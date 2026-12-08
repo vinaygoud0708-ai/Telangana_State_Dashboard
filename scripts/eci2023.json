@@ -1,0 +1,10947 @@
+{
+ "1": {
+  "no": 1,
+  "name": "Sirpur",
+  "electors": 227164,
+  "cands": [
+   {
+    "party": "BJP",
+    "votes": 63702
+   },
+   {
+    "party": "BHRS",
+    "votes": 60614
+   },
+   {
+    "party": "BSP",
+    "votes": 44646
+   },
+   {
+    "party": "INC",
+    "votes": 8427
+   },
+   {
+    "party": "NOTA",
+    "votes": 2196
+   },
+   {
+    "party": "IND",
+    "votes": 1813
+   },
+   {
+    "party": "IND",
+    "votes": 1324
+   },
+   {
+    "party": "IND",
+    "votes": 1301
+   },
+   {
+    "party": "PRCP",
+    "votes": 1085
+   },
+   {
+    "party": "IPBP",
+    "votes": 627
+   },
+   {
+    "party": "AIFB",
+    "votes": 360
+   },
+   {
+    "party": "GGP",
+    "votes": 305
+   },
+   {
+    "party": "NIP",
+    "votes": 246
+   },
+   {
+    "party": "RPI",
+    "votes": 234
+   }
+  ],
+  "general": 185719,
+  "postal": 1161,
+  "total": 186880,
+  "turnout": 82.27
+ },
+ "2": {
+  "no": 2,
+  "name": "Chennur (SC)",
+  "electors": 188417,
+  "cands": [
+   {
+    "party": "INC",
+    "votes": 87541
+   },
+   {
+    "party": "BHRS",
+    "votes": 50026
+   },
+   {
+    "party": "BJP",
+    "votes": 3375
+   },
+   {
+    "party": "IND",
+    "votes": 2166
+   },
+   {
+    "party": "NOTA",
+    "votes": 1792
+   },
+   {
+    "party": "IND",
+    "votes": 1444
+   },
+   {
+    "party": "BSP",
+    "votes": 1398
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 948
+   },
+   {
+    "party": "SP(I)",
+    "votes": 837
+   },
+   {
+    "party": "IND",
+    "votes": 832
+   },
+   {
+    "party": "AIFB",
+    "votes": 579
+   },
+   {
+    "party": "TLGNARJYS",
+    "votes": 405
+   },
+   {
+    "party": "BMUP",
+    "votes": 337
+   },
+   {
+    "party": "PS",
+    "votes": 304
+   },
+   {
+    "party": "AIMEP",
+    "votes": 246
+   }
+  ],
+  "general": 150786,
+  "postal": 1444,
+  "total": 152230,
+  "turnout": 80.79
+ },
+ "3": {
+  "no": 3,
+  "name": "Bellampalli (SC)",
+  "electors": 173500,
+  "cands": [
+   {
+    "party": "INC",
+    "votes": 82217
+   },
+   {
+    "party": "BHRS",
+    "votes": 45339
+   },
+   {
+    "party": "BJP",
+    "votes": 3812
+   },
+   {
+    "party": "IND",
+    "votes": 2357
+   },
+   {
+    "party": "NOTA",
+    "votes": 2179
+   },
+   {
+    "party": "IND",
+    "votes": 1512
+   },
+   {
+    "party": "RPI",
+    "votes": 1289
+   },
+   {
+    "party": "BSP",
+    "votes": 1183
+   },
+   {
+    "party": "IND",
+    "votes": 606
+   },
+   {
+    "party": "BCYP",
+    "votes": 387
+   },
+   {
+    "party": "SP(I)",
+    "votes": 340
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 258
+   },
+   {
+    "party": "BMUP",
+    "votes": 198
+   },
+   {
+    "party": "CPIM",
+    "votes": 186
+   }
+  ],
+  "general": 140821,
+  "postal": 1042,
+  "total": 141863,
+  "turnout": 81.77
+ },
+ "4": {
+  "no": 4,
+  "name": "Mancherial",
+  "electors": 275141,
+  "cands": [
+   {
+    "party": "INC",
+    "votes": 105945
+   },
+   {
+    "party": "BJP",
+    "votes": 39829
+   },
+   {
+    "party": "BHRS",
+    "votes": 37989
+   },
+   {
+    "party": "IND",
+    "votes": 1890
+   },
+   {
+    "party": "BSP",
+    "votes": 1280
+   },
+   {
+    "party": "IND",
+    "votes": 1054
+   },
+   {
+    "party": "NOTA",
+    "votes": 942
+   },
+   {
+    "party": "IND",
+    "votes": 740
+   },
+   {
+    "party": "IND",
+    "votes": 636
+   },
+   {
+    "party": "IND",
+    "votes": 515
+   },
+   {
+    "party": "IND",
+    "votes": 334
+   },
+   {
+    "party": "IND",
+    "votes": 295
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 246
+   },
+   {
+    "party": "IND",
+    "votes": 218
+   },
+   {
+    "party": "IND",
+    "votes": 169
+   },
+   {
+    "party": "VTRP",
+    "votes": 164
+   },
+   {
+    "party": "BARESP",
+    "votes": 136
+   },
+   {
+    "party": "AIFB",
+    "votes": 128
+   }
+  ],
+  "general": 190057,
+  "postal": 2453,
+  "total": 192510,
+  "turnout": 69.97
+ },
+ "5": {
+  "no": 5,
+  "name": "Asifabad (ST)",
+  "electors": 226778,
+  "cands": [
+   {
+    "party": "BHRS",
+    "votes": 83052
+   },
+   {
+    "party": "INC",
+    "votes": 60242
+   },
+   {
+    "party": "IND",
+    "votes": 16469
+   },
+   {
+    "party": "BJP",
+    "votes": 6613
+   },
+   {
+    "party": "BSP",
+    "votes": 3544
+   },
+   {
+    "party": "PRSHP",
+    "votes": 2567
+   },
+   {
+    "party": "IND",
+    "votes": 2093
+   },
+   {
+    "party": "IND",
+    "votes": 1534
+   },
+   {
+    "party": "NOTA",
+    "votes": 1516
+   },
+   {
+    "party": "IND",
+    "votes": 1481
+   },
+   {
+    "party": "IND",
+    "votes": 989
+   },
+   {
+    "party": "IND",
+    "votes": 847
+   },
+   {
+    "party": "IND",
+    "votes": 838
+   },
+   {
+    "party": "GGP",
+    "votes": 759
+   },
+   {
+    "party": "BMUP",
+    "votes": 664
+   },
+   {
+    "party": "IND",
+    "votes": 587
+   },
+   {
+    "party": "JAC",
+    "votes": 463
+   },
+   {
+    "party": "VTRP",
+    "votes": 408
+   }
+  ],
+  "general": 183519,
+  "postal": 1147,
+  "total": 184666,
+  "turnout": 81.43
+ },
+ "6": {
+  "no": 6,
+  "name": "Khanapur (ST)",
+  "electors": 220942,
+  "cands": [
+   {
+    "party": "INC",
+    "votes": 58870
+   },
+   {
+    "party": "BHRS",
+    "votes": 54168
+   },
+   {
+    "party": "BJP",
+    "votes": 52398
+   },
+   {
+    "party": "NOTA",
+    "votes": 2114
+   },
+   {
+    "party": "BSP",
+    "votes": 1706
+   },
+   {
+    "party": "IND",
+    "votes": 1294
+   },
+   {
+    "party": "IND",
+    "votes": 1245
+   },
+   {
+    "party": "GGP",
+    "votes": 1068
+   },
+   {
+    "party": "IND",
+    "votes": 573
+   },
+   {
+    "party": "CPIM",
+    "votes": 364
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 267
+   },
+   {
+    "party": "PPOI",
+    "votes": 172
+   }
+  ],
+  "general": 172412,
+  "postal": 1827,
+  "total": 174239,
+  "turnout": 78.86
+ },
+ "7": {
+  "no": 7,
+  "name": "Adilabad",
+  "electors": 240559,
+  "cands": [
+   {
+    "party": "BJP",
+    "votes": 67608
+   },
+   {
+    "party": "BHRS",
+    "votes": 60916
+   },
+   {
+    "party": "INC",
+    "votes": 47724
+   },
+   {
+    "party": "IND",
+    "votes": 1946
+   },
+   {
+    "party": "IND",
+    "votes": 1391
+   },
+   {
+    "party": "IND",
+    "votes": 1173
+   },
+   {
+    "party": "IND",
+    "votes": 1058
+   },
+   {
+    "party": "IND",
+    "votes": 945
+   },
+   {
+    "party": "IND",
+    "votes": 878
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 801
+   },
+   {
+    "party": "AODRP",
+    "votes": 769
+   },
+   {
+    "party": "NOTA",
+    "votes": 592
+   },
+   {
+    "party": "IND",
+    "votes": 550
+   },
+   {
+    "party": "YGATLSIP",
+    "votes": 294
+   },
+   {
+    "party": "PEP",
+    "votes": 240
+   },
+   {
+    "party": "BMUP",
+    "votes": 231
+   },
+   {
+    "party": "RPI",
+    "votes": 231
+   },
+   {
+    "party": "IND",
+    "votes": 175
+   },
+   {
+    "party": "BCYP",
+    "votes": 166
+   },
+   {
+    "party": "GGP",
+    "votes": 163
+   },
+   {
+    "party": "IND",
+    "votes": 163
+   },
+   {
+    "party": "IND",
+    "votes": 157
+   },
+   {
+    "party": "IND",
+    "votes": 150
+   },
+   {
+    "party": "IND",
+    "votes": 123
+   },
+   {
+    "party": "BALP",
+    "votes": 117
+   },
+   {
+    "party": "IND",
+    "votes": 91
+   }
+  ],
+  "general": 185883,
+  "postal": 2769,
+  "total": 188652,
+  "turnout": 78.42
+ },
+ "8": {
+  "no": 8,
+  "name": "Boath (ST)",
+  "electors": 208599,
+  "cands": [
+   {
+    "party": "BHRS",
+    "votes": 76792
+   },
+   {
+    "party": "BJP",
+    "votes": 53992
+   },
+   {
+    "party": "INC",
+    "votes": 32797
+   },
+   {
+    "party": "NOTA",
+    "votes": 2565
+   },
+   {
+    "party": "BSP",
+    "votes": 2071
+   },
+   {
+    "party": "RaJPa",
+    "votes": 1391
+   },
+   {
+    "party": "IND",
+    "votes": 1235
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 1017
+   },
+   {
+    "party": "IND",
+    "votes": 878
+   },
+   {
+    "party": "BCYP",
+    "votes": 682
+   },
+   {
+    "party": "GGP",
+    "votes": 598
+   }
+  ],
+  "general": 172378,
+  "postal": 1640,
+  "total": 174018,
+  "turnout": 83.42
+ },
+ "9": {
+  "no": 9,
+  "name": "Nirmal",
+  "electors": 253551,
+  "cands": [
+   {
+    "party": "BJP",
+    "votes": 106400
+   },
+   {
+    "party": "BHRS",
+    "votes": 55697
+   },
+   {
+    "party": "INC",
+    "votes": 28642
+   },
+   {
+    "party": "NOTA",
+    "votes": 1526
+   },
+   {
+    "party": "IND",
+    "votes": 1161
+   },
+   {
+    "party": "BSP",
+    "votes": 959
+   },
+   {
+    "party": "IND",
+    "votes": 836
+   },
+   {
+    "party": "AODRP",
+    "votes": 409
+   },
+   {
+    "party": "BMUP",
+    "votes": 335
+   },
+   {
+    "party": "IND",
+    "votes": 286
+   },
+   {
+    "party": "IND",
+    "votes": 239
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 175
+   },
+   {
+    "party": "AIFB",
+    "votes": 138
+   },
+   {
+    "party": "IND",
+    "votes": 128
+   }
+  ],
+  "general": 194412,
+  "postal": 2519,
+  "total": 196931,
+  "turnout": 77.67
+ },
+ "10": {
+  "no": 10,
+  "name": "Mudhole",
+  "electors": 249826,
+  "cands": [
+   {
+    "party": "BJP",
+    "votes": 98252
+   },
+   {
+    "party": "BHRS",
+    "votes": 74253
+   },
+   {
+    "party": "INC",
+    "votes": 15588
+   },
+   {
+    "party": "IND",
+    "votes": 4939
+   },
+   {
+    "party": "BSP",
+    "votes": 3292
+   },
+   {
+    "party": "NOTA",
+    "votes": 1906
+   },
+   {
+    "party": "IND",
+    "votes": 1442
+   },
+   {
+    "party": "IND",
+    "votes": 560
+   },
+   {
+    "party": "IND",
+    "votes": 471
+   },
+   {
+    "party": "RPI",
+    "votes": 296
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 291
+   },
+   {
+    "party": "IND",
+    "votes": 283
+   },
+   {
+    "party": "IND",
+    "votes": 252
+   },
+   {
+    "party": "AIFB",
+    "votes": 218
+   },
+   {
+    "party": "IPBP",
+    "votes": 159
+   }
+  ],
+  "general": 200973,
+  "postal": 1229,
+  "total": 202202,
+  "turnout": 80.94
+ },
+ "11": {
+  "no": 11,
+  "name": "Armur",
+  "electors": 210341,
+  "cands": [
+   {
+    "party": "BJP",
+    "votes": 72658
+   },
+   {
+    "party": "INC",
+    "votes": 42989
+   },
+   {
+    "party": "BHRS",
+    "votes": 39395
+   },
+   {
+    "party": "NOTA",
+    "votes": 1499
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 1477
+   },
+   {
+    "party": "BSP",
+    "votes": 1390
+   },
+   {
+    "party": "IND",
+    "votes": 945
+   },
+   {
+    "party": "IND",
+    "votes": 462
+   },
+   {
+    "party": "IND",
+    "votes": 368
+   },
+   {
+    "party": "IND",
+    "votes": 200
+   },
+   {
+    "party": "MBT",
+    "votes": 117
+   },
+   {
+    "party": "BCYP",
+    "votes": 114
+   },
+   {
+    "party": "VTRP",
+    "votes": 106
+   },
+   {
+    "party": "BALP",
+    "votes": 106
+   }
+  ],
+  "general": 159745,
+  "postal": 2081,
+  "total": 161826,
+  "turnout": 76.94
+ },
+ "12": {
+  "no": 12,
+  "name": "Bodhan",
+  "electors": 220238,
+  "cands": [
+   {
+    "party": "INC",
+    "votes": 66963
+   },
+   {
+    "party": "BHRS",
+    "votes": 63901
+   },
+   {
+    "party": "BJP",
+    "votes": 33555
+   },
+   {
+    "party": "AODRP",
+    "votes": 1591
+   },
+   {
+    "party": "BSP",
+    "votes": 1425
+   },
+   {
+    "party": "NOTA",
+    "votes": 872
+   },
+   {
+    "party": "AIFB",
+    "votes": 663
+   },
+   {
+    "party": "IND",
+    "votes": 636
+   },
+   {
+    "party": "IND",
+    "votes": 523
+   },
+   {
+    "party": "IND",
+    "votes": 520
+   },
+   {
+    "party": "MCPI",
+    "votes": 481
+   },
+   {
+    "party": "IND",
+    "votes": 303
+   },
+   {
+    "party": "AIMEIEM",
+    "votes": 202
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 171
+   },
+   {
+    "party": "PPOI",
+    "votes": 123
+   }
+  ],
+  "general": 170801,
+  "postal": 1128,
+  "total": 171929,
+  "turnout": 78.07
+ },
+ "13": {
+  "no": 13,
+  "name": "Jukkal (SC)",
+  "electors": 200100,
+  "cands": [
+   {
+    "party": "INC",
+    "votes": 64489
+   },
+   {
+    "party": "BHRS",
+    "votes": 63337
+   },
+   {
+    "party": "BJP",
+    "votes": 28437
+   },
+   {
+    "party": "BSP",
+    "votes": 1809
+   },
+   {
+    "party": "IND",
+    "votes": 1038
+   },
+   {
+    "party": "IND",
+    "votes": 965
+   },
+   {
+    "party": "IND",
+    "votes": 780
+   },
+   {
+    "party": "BMUP",
+    "votes": 599
+   },
+   {
+    "party": "NRCP",
+    "votes": 511
+   },
+   {
+    "party": "NOTA",
+    "votes": 469
+   },
+   {
+    "party": "IND",
+    "votes": 463
+   },
+   {
+    "party": "IND",
+    "votes": 396
+   },
+   {
+    "party": "IND",
+    "votes": 341
+   },
+   {
+    "party": "IND",
+    "votes": 204
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 200
+   },
+   {
+    "party": "TLGNARJYS",
+    "votes": 187
+   },
+   {
+    "party": "IPBP",
+    "votes": 162
+   },
+   {
+    "party": "BAHUBP",
+    "votes": 152
+   }
+  ],
+  "general": 163723,
+  "postal": 816,
+  "total": 164539,
+  "turnout": 82.23
+ },
+ "14": {
+  "no": 14,
+  "name": "Banswada",
+  "electors": 195384,
+  "cands": [
+   {
+    "party": "BHRS",
+    "votes": 76278
+   },
+   {
+    "party": "INC",
+    "votes": 52814
+   },
+   {
+    "party": "BJP",
+    "votes": 23685
+   },
+   {
+    "party": "IND",
+    "votes": 3671
+   },
+   {
+    "party": "BSP",
+    "votes": 1435
+   },
+   {
+    "party": "NOTA",
+    "votes": 1012
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 843
+   },
+   {
+    "party": "IND",
+    "votes": 341
+   }
+  ],
+  "general": 158661,
+  "postal": 1418,
+  "total": 160079,
+  "turnout": 81.93
+ },
+ "15": {
+  "no": 15,
+  "name": "Yellareddy",
+  "electors": 220789,
+  "cands": [
+   {
+    "party": "INC",
+    "votes": 86989
+   },
+   {
+    "party": "BHRS",
+    "votes": 62988
+   },
+   {
+    "party": "BJP",
+    "votes": 27000
+   },
+   {
+    "party": "BSP",
+    "votes": 1973
+   },
+   {
+    "party": "NOTA",
+    "votes": 1300
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 894
+   },
+   {
+    "party": "BCYP",
+    "votes": 867
+   },
+   {
+    "party": "IND",
+    "votes": 736
+   },
+   {
+    "party": "GNASURKP",
+    "votes": 681
+   },
+   {
+    "party": "IND",
+    "votes": 552
+   },
+   {
+    "party": "PRSHP",
+    "votes": 459
+   },
+   {
+    "party": "VTRP",
+    "votes": 361
+   }
+  ],
+  "general": 183414,
+  "postal": 1386,
+  "total": 184800,
+  "turnout": 83.7
+ },
+ "16": {
+  "no": 16,
+  "name": "Kamareddy",
+  "electors": 252620,
+  "cands": [
+   {
+    "party": "BJP",
+    "votes": 66652
+   },
+   {
+    "party": "BHRS",
+    "votes": 59911
+   },
+   {
+    "party": "INC",
+    "votes": 54916
+   },
+   {
+    "party": "IND",
+    "votes": 1823
+   },
+   {
+    "party": "BSP",
+    "votes": 1201
+   },
+   {
+    "party": "IND",
+    "votes": 736
+   },
+   {
+    "party": "IND",
+    "votes": 534
+   },
+   {
+    "party": "PRJSNP",
+    "votes": 484
+   },
+   {
+    "party": "NOTA",
+    "votes": 474
+   },
+   {
+    "party": "IND",
+    "votes": 403
+   },
+   {
+    "party": "BLFP",
+    "votes": 340
+   },
+   {
+    "party": "IND",
+    "votes": 323
+   },
+   {
+    "party": "IND",
+    "votes": 323
+   },
+   {
+    "party": "IND",
+    "votes": 320
+   },
+   {
+    "party": "URTP",
+    "votes": 308
+   },
+   {
+    "party": "IND",
+    "votes": 300
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 298
+   },
+   {
+    "party": "RPI",
+    "votes": 285
+   },
+   {
+    "party": "YGATLSIP",
+    "votes": 249
+   },
+   {
+    "party": "IND",
+    "votes": 249
+   },
+   {
+    "party": "IND",
+    "votes": 248
+   },
+   {
+    "party": "IND",
+    "votes": 236
+   },
+   {
+    "party": "RDHP",
+    "votes": 216
+   },
+   {
+    "party": "IND",
+    "votes": 203
+   },
+   {
+    "party": "IND",
+    "votes": 186
+   },
+   {
+    "party": "IND",
+    "votes": 167
+   },
+   {
+    "party": "IND",
+    "votes": 157
+   },
+   {
+    "party": "BUJNBHRTP",
+    "votes": 151
+   },
+   {
+    "party": "IND",
+    "votes": 144
+   },
+   {
+    "party": "IND",
+    "votes": 143
+   },
+   {
+    "party": "BMUP",
+    "votes": 126
+   },
+   {
+    "party": "IND",
+    "votes": 120
+   },
+   {
+    "party": "IND",
+    "votes": 112
+   },
+   {
+    "party": "IND",
+    "votes": 93
+   },
+   {
+    "party": "IND",
+    "votes": 89
+   },
+   {
+    "party": "AIFB",
+    "votes": 84
+   },
+   {
+    "party": "IND",
+    "votes": 81
+   },
+   {
+    "party": "IND",
+    "votes": 78
+   },
+   {
+    "party": "IND",
+    "votes": 64
+   },
+   {
+    "party": "IND",
+    "votes": 62
+   }
+  ],
+  "general": 190811,
+  "postal": 2078,
+  "total": 192889,
+  "turnout": 76.36
+ },
+ "17": {
+  "no": 17,
+  "name": "Nizamabad (Urban)",
+  "electors": 294902,
+  "cands": [
+   {
+    "party": "BJP",
+    "votes": 75240
+   },
+   {
+    "party": "INC",
+    "votes": 59853
+   },
+   {
+    "party": "BHRS",
+    "votes": 44829
+   },
+   {
+    "party": "NOTA",
+    "votes": 538
+   },
+   {
+    "party": "IND",
+    "votes": 512
+   },
+   {
+    "party": "BSP",
+    "votes": 483
+   },
+   {
+    "party": "AODRP",
+    "votes": 475
+   },
+   {
+    "party": "IND",
+    "votes": 391
+   },
+   {
+    "party": "IND",
+    "votes": 305
+   },
+   {
+    "party": "URTP",
+    "votes": 303
+   },
+   {
+    "party": "IND",
+    "votes": 268
+   },
+   {
+    "party": "IND",
+    "votes": 205
+   },
+   {
+    "party": "RPI",
+    "votes": 138
+   },
+   {
+    "party": "IND",
+    "votes": 114
+   },
+   {
+    "party": "IPBP",
+    "votes": 111
+   },
+   {
+    "party": "BLFP",
+    "votes": 106
+   },
+   {
+    "party": "YGATLSIP",
+    "votes": 105
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 95
+   },
+   {
+    "party": "AYSRCP",
+    "votes": 83
+   },
+   {
+    "party": "MBT",
+    "votes": 79
+   },
+   {
+    "party": "IND",
+    "votes": 63
+   },
+   {
+    "party": "RSPS",
+    "votes": 36
+   }
+  ],
+  "general": 181811,
+  "postal": 2521,
+  "total": 184332,
+  "turnout": 62.51
+ },
+ "18": {
+  "no": 18,
+  "name": "Nizamabad (Rural)",
+  "electors": 253417,
+  "cands": [
+   {
+    "party": "INC",
+    "votes": 78378
+   },
+   {
+    "party": "BHRS",
+    "votes": 56415
+   },
+   {
+    "party": "BJP",
+    "votes": 49723
+   },
+   {
+    "party": "BSP",
+    "votes": 2293
+   },
+   {
+    "party": "NOTA",
+    "votes": 2268
+   },
+   {
+    "party": "IND",
+    "votes": 1730
+   },
+   {
+    "party": "IND",
+    "votes": 1096
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 1007
+   },
+   {
+    "party": "IND",
+    "votes": 386
+   },
+   {
+    "party": "IND",
+    "votes": 376
+   },
+   {
+    "party": "IND",
+    "votes": 359
+   },
+   {
+    "party": "IND",
+    "votes": 327
+   },
+   {
+    "party": "MCPI",
+    "votes": 282
+   },
+   {
+    "party": "RPI",
+    "votes": 224
+   },
+   {
+    "party": "BCYP",
+    "votes": 154
+   }
+  ],
+  "general": 193510,
+  "postal": 1508,
+  "total": 195018,
+  "turnout": 76.96
+ },
+ "19": {
+  "no": 19,
+  "name": "Balkonda",
+  "electors": 221511,
+  "cands": [
+   {
+    "party": "BHRS",
+    "votes": 70417
+   },
+   {
+    "party": "INC",
+    "votes": 65884
+   },
+   {
+    "party": "BJP",
+    "votes": 30250
+   },
+   {
+    "party": "AODRP",
+    "votes": 3313
+   },
+   {
+    "party": "BSP",
+    "votes": 1228
+   },
+   {
+    "party": "NOTA",
+    "votes": 1162
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 935
+   },
+   {
+    "party": "BCYP",
+    "votes": 868
+   },
+   {
+    "party": "BLFP",
+    "votes": 782
+   }
+  ],
+  "general": 173049,
+  "postal": 1790,
+  "total": 174839,
+  "turnout": 78.93
+ },
+ "20": {
+  "no": 20,
+  "name": "Koratla",
+  "electors": 240901,
+  "cands": [
+   {
+    "party": "BHRS",
+    "votes": 72115
+   },
+   {
+    "party": "BJP",
+    "votes": 61810
+   },
+   {
+    "party": "INC",
+    "votes": 39647
+   },
+   {
+    "party": "BSP",
+    "votes": 2466
+   },
+   {
+    "party": "IND",
+    "votes": 2141
+   },
+   {
+    "party": "NOTA",
+    "votes": 1391
+   },
+   {
+    "party": "IND",
+    "votes": 1376
+   },
+   {
+    "party": "IND",
+    "votes": 738
+   },
+   {
+    "party": "AIFB",
+    "votes": 657
+   },
+   {
+    "party": "IND",
+    "votes": 344
+   },
+   {
+    "party": "LJD",
+    "votes": 194
+   },
+   {
+    "party": "URTP",
+    "votes": 173
+   },
+   {
+    "party": "IND",
+    "votes": 172
+   },
+   {
+    "party": "BMUP",
+    "votes": 133
+   },
+   {
+    "party": "BCYP",
+    "votes": 118
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 115
+   }
+  ],
+  "general": 182140,
+  "postal": 1450,
+  "total": 183590,
+  "turnout": 76.21
+ },
+ "21": {
+  "no": 21,
+  "name": "Jagtial",
+  "electors": 231513,
+  "cands": [
+   {
+    "party": "BHRS",
+    "votes": 70243
+   },
+   {
+    "party": "INC",
+    "votes": 54421
+   },
+   {
+    "party": "BJP",
+    "votes": 42138
+   },
+   {
+    "party": "AODRP",
+    "votes": 2438
+   },
+   {
+    "party": "NOTA",
+    "votes": 1471
+   },
+   {
+    "party": "BSP",
+    "votes": 1242
+   },
+   {
+    "party": "IND",
+    "votes": 946
+   },
+   {
+    "party": "IND",
+    "votes": 797
+   },
+   {
+    "party": "IND",
+    "votes": 520
+   },
+   {
+    "party": "MTRSP",
+    "votes": 485
+   },
+   {
+    "party": "IND",
+    "votes": 426
+   },
+   {
+    "party": "IND",
+    "votes": 333
+   },
+   {
+    "party": "PPOI",
+    "votes": 316
+   },
+   {
+    "party": "BCUF",
+    "votes": 198
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 197
+   },
+   {
+    "party": "VTRP",
+    "votes": 188
+   }
+  ],
+  "general": 174484,
+  "postal": 1875,
+  "total": 176359,
+  "turnout": 76.18
+ },
+ "22": {
+  "no": 22,
+  "name": "Dharmapuri (SC)",
+  "electors": 227013,
+  "cands": [
+   {
+    "party": "INC",
+    "votes": 91393
+   },
+   {
+    "party": "BHRS",
+    "votes": 69354
+   },
+   {
+    "party": "BJP",
+    "votes": 7345
+   },
+   {
+    "party": "IND",
+    "votes": 3847
+   },
+   {
+    "party": "IND",
+    "votes": 2678
+   },
+   {
+    "party": "NOTA",
+    "votes": 2392
+   },
+   {
+    "party": "BSP",
+    "votes": 1344
+   },
+   {
+    "party": "IND",
+    "votes": 1022
+   },
+   {
+    "party": "IND",
+    "votes": 657
+   },
+   {
+    "party": "IND",
+    "votes": 537
+   },
+   {
+    "party": "IND",
+    "votes": 346
+   },
+   {
+    "party": "IND",
+    "votes": 193
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 177
+   },
+   {
+    "party": "IND",
+    "votes": 153
+   },
+   {
+    "party": "IND",
+    "votes": 137
+   },
+   {
+    "party": "AIFB",
+    "votes": 115
+   }
+  ],
+  "general": 180451,
+  "postal": 1239,
+  "total": 181690,
+  "turnout": 80.04
+ },
+ "23": {
+  "no": 23,
+  "name": "Ramagundam",
+  "electors": 221251,
+  "cands": [
+   {
+    "party": "INC",
+    "votes": 92227
+   },
+   {
+    "party": "BHRS",
+    "votes": 35433
+   },
+   {
+    "party": "BJP",
+    "votes": 12966
+   },
+   {
+    "party": "IND",
+    "votes": 4048
+   },
+   {
+    "party": "NOTA",
+    "votes": 1572
+   },
+   {
+    "party": "BSP",
+    "votes": 853
+   },
+   {
+    "party": "IND",
+    "votes": 811
+   },
+   {
+    "party": "IND",
+    "votes": 628
+   },
+   {
+    "party": "AODRP",
+    "votes": 627
+   },
+   {
+    "party": "telp",
+    "votes": 534
+   },
+   {
+    "party": "IND",
+    "votes": 439
+   },
+   {
+    "party": "IND",
+    "votes": 377
+   },
+   {
+    "party": "IND",
+    "votes": 346
+   },
+   {
+    "party": "IND",
+    "votes": 326
+   },
+   {
+    "party": "IND",
+    "votes": 247
+   },
+   {
+    "party": "IND",
+    "votes": 221
+   },
+   {
+    "party": "VTRP",
+    "votes": 214
+   },
+   {
+    "party": "IND",
+    "votes": 185
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 171
+   },
+   {
+    "party": "JSKHP",
+    "votes": 166
+   },
+   {
+    "party": "IND",
+    "votes": 150
+   },
+   {
+    "party": "PPOI",
+    "votes": 149
+   },
+   {
+    "party": "BHRTSWDCNG",
+    "votes": 149
+   },
+   {
+    "party": "NIP",
+    "votes": 149
+   }
+  ],
+  "general": 151859,
+  "postal": 1129,
+  "total": 152988,
+  "turnout": 69.15
+ },
+ "24": {
+  "no": 24,
+  "name": "Manthani",
+  "electors": 236597,
+  "cands": [
+   {
+    "party": "INC",
+    "votes": 103822
+   },
+   {
+    "party": "BHRS",
+    "votes": 72442
+   },
+   {
+    "party": "BJP",
+    "votes": 5779
+   },
+   {
+    "party": "BSP",
+    "votes": 2937
+   },
+   {
+    "party": "AODRP",
+    "votes": 2414
+   },
+   {
+    "party": "IND",
+    "votes": 1404
+   },
+   {
+    "party": "IND",
+    "votes": 913
+   },
+   {
+    "party": "IND",
+    "votes": 845
+   },
+   {
+    "party": "NOTA",
+    "votes": 776
+   },
+   {
+    "party": "IND",
+    "votes": 765
+   },
+   {
+    "party": "IND",
+    "votes": 621
+   },
+   {
+    "party": "AIFB",
+    "votes": 566
+   },
+   {
+    "party": "ABDP",
+    "votes": 551
+   },
+   {
+    "party": "IND",
+    "votes": 533
+   },
+   {
+    "party": "IND",
+    "votes": 456
+   },
+   {
+    "party": "telp",
+    "votes": 346
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 311
+   },
+   {
+    "party": "IND",
+    "votes": 311
+   },
+   {
+    "party": "IND",
+    "votes": 270
+   },
+   {
+    "party": "BHRTSWDCNG",
+    "votes": 200
+   },
+   {
+    "party": "PS",
+    "votes": 158
+   },
+   {
+    "party": "IND",
+    "votes": 123
+   }
+  ],
+  "general": 195635,
+  "postal": 908,
+  "total": 196543,
+  "turnout": 83.07
+ },
+ "25": {
+  "no": 25,
+  "name": "Peddapalle",
+  "electors": 254530,
+  "cands": [
+   {
+    "party": "INC",
+    "votes": 118888
+   },
+   {
+    "party": "BHRS",
+    "votes": 63780
+   },
+   {
+    "party": "BSP",
+    "votes": 10315
+   },
+   {
+    "party": "BJP",
+    "votes": 6312
+   },
+   {
+    "party": "IND",
+    "votes": 1869
+   },
+   {
+    "party": "IND",
+    "votes": 1168
+   },
+   {
+    "party": "IND",
+    "votes": 1143
+   },
+   {
+    "party": "IND",
+    "votes": 1023
+   },
+   {
+    "party": "NOTA",
+    "votes": 865
+   },
+   {
+    "party": "IND",
+    "votes": 815
+   },
+   {
+    "party": "IND",
+    "votes": 432
+   },
+   {
+    "party": "IND",
+    "votes": 270
+   },
+   {
+    "party": "BHRTSWDCNG",
+    "votes": 236
+   },
+   {
+    "party": "IND",
+    "votes": 224
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 198
+   },
+   {
+    "party": "IND",
+    "votes": 178
+   },
+   {
+    "party": "NIP",
+    "votes": 120
+   },
+   {
+    "party": "PPOI",
+    "votes": 108
+   }
+  ],
+  "general": 206568,
+  "postal": 1376,
+  "total": 207944,
+  "turnout": 81.7
+ },
+ "26": {
+  "no": 26,
+  "name": "Karimnagar",
+  "electors": 355156,
+  "cands": [
+   {
+    "party": "BHRS",
+    "votes": 92179
+   },
+   {
+    "party": "BJP",
+    "votes": 89016
+   },
+   {
+    "party": "INC",
+    "votes": 40057
+   },
+   {
+    "party": "BSP",
+    "votes": 1546
+   },
+   {
+    "party": "NOTA",
+    "votes": 1269
+   },
+   {
+    "party": "IND",
+    "votes": 986
+   },
+   {
+    "party": "IND",
+    "votes": 706
+   },
+   {
+    "party": "IND",
+    "votes": 444
+   },
+   {
+    "party": "AIFB",
+    "votes": 430
+   },
+   {
+    "party": "IND",
+    "votes": 405
+   },
+   {
+    "party": "IND",
+    "votes": 363
+   },
+   {
+    "party": "IND",
+    "votes": 298
+   },
+   {
+    "party": "IND",
+    "votes": 288
+   },
+   {
+    "party": "IND",
+    "votes": 278
+   },
+   {
+    "party": "IND",
+    "votes": 197
+   },
+   {
+    "party": "IND",
+    "votes": 181
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 159
+   },
+   {
+    "party": "IND",
+    "votes": 142
+   },
+   {
+    "party": "IND",
+    "votes": 111
+   },
+   {
+    "party": "IND",
+    "votes": 108
+   },
+   {
+    "party": "INJSP",
+    "votes": 98
+   },
+   {
+    "party": "IND",
+    "votes": 84
+   },
+   {
+    "party": "BMUP",
+    "votes": 84
+   },
+   {
+    "party": "PPOI",
+    "votes": 79
+   },
+   {
+    "party": "PS",
+    "votes": 79
+   },
+   {
+    "party": "IND",
+    "votes": 70
+   },
+   {
+    "party": "IND",
+    "votes": 66
+   },
+   {
+    "party": "IND",
+    "votes": 51
+   }
+  ],
+  "general": 224467,
+  "postal": 5307,
+  "total": 229774,
+  "turnout": 64.7
+ },
+ "27": {
+  "no": 27,
+  "name": "Choppadandi (SC)",
+  "electors": 233183,
+  "cands": [
+   {
+    "party": "INC",
+    "votes": 90395
+   },
+   {
+    "party": "BHRS",
+    "votes": 52956
+   },
+   {
+    "party": "BJP",
+    "votes": 26669
+   },
+   {
+    "party": "BSP",
+    "votes": 5153
+   },
+   {
+    "party": "IND",
+    "votes": 1400
+   },
+   {
+    "party": "NOTA",
+    "votes": 1260
+   },
+   {
+    "party": "IND",
+    "votes": 994
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 745
+   },
+   {
+    "party": "IND",
+    "votes": 652
+   },
+   {
+    "party": "IND",
+    "votes": 401
+   },
+   {
+    "party": "PPID",
+    "votes": 375
+   },
+   {
+    "party": "AIFB",
+    "votes": 358
+   },
+   {
+    "party": "JASWP",
+    "votes": 345
+   },
+   {
+    "party": "VTRP",
+    "votes": 248
+   },
+   {
+    "party": "PPOI",
+    "votes": 237
+   }
+  ],
+  "general": 181205,
+  "postal": 983,
+  "total": 182188,
+  "turnout": 78.13
+ },
+ "28": {
+  "no": 28,
+  "name": "Vemulawada",
+  "electors": 222304,
+  "cands": [
+   {
+    "party": "INC",
+    "votes": 71451
+   },
+   {
+    "party": "BHRS",
+    "votes": 56870
+   },
+   {
+    "party": "BJP",
+    "votes": 29710
+   },
+   {
+    "party": "BSP",
+    "votes": 4649
+   },
+   {
+    "party": "AODRP",
+    "votes": 2836
+   },
+   {
+    "party": "IND",
+    "votes": 1928
+   },
+   {
+    "party": "NOTA",
+    "votes": 1280
+   },
+   {
+    "party": "IND",
+    "votes": 1266
+   },
+   {
+    "party": "IND",
+    "votes": 1200
+   },
+   {
+    "party": "YGATLSIP",
+    "votes": 611
+   },
+   {
+    "party": "IND",
+    "votes": 503
+   },
+   {
+    "party": "IND",
+    "votes": 429
+   },
+   {
+    "party": "IND",
+    "votes": 419
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 375
+   },
+   {
+    "party": "AIFB",
+    "votes": 247
+   },
+   {
+    "party": "PRSHP",
+    "votes": 232
+   },
+   {
+    "party": "PPOI",
+    "votes": 139
+   }
+  ],
+  "general": 172882,
+  "postal": 1263,
+  "total": 174145,
+  "turnout": 78.34
+ },
+ "29": {
+  "no": 29,
+  "name": "Sircilla",
+  "electors": 244532,
+  "cands": [
+   {
+    "party": "BHRS",
+    "votes": 89244
+   },
+   {
+    "party": "INC",
+    "votes": 59557
+   },
+   {
+    "party": "BJP",
+    "votes": 18328
+   },
+   {
+    "party": "BSP",
+    "votes": 7585
+   },
+   {
+    "party": "VTRP",
+    "votes": 2568
+   },
+   {
+    "party": "IND",
+    "votes": 1983
+   },
+   {
+    "party": "IND",
+    "votes": 1752
+   },
+   {
+    "party": "AODRP",
+    "votes": 1526
+   },
+   {
+    "party": "AIFB",
+    "votes": 1166
+   },
+   {
+    "party": "NOTA",
+    "votes": 842
+   },
+   {
+    "party": "IND",
+    "votes": 766
+   },
+   {
+    "party": "IND",
+    "votes": 750
+   },
+   {
+    "party": "IND",
+    "votes": 440
+   },
+   {
+    "party": "ABDP",
+    "votes": 408
+   },
+   {
+    "party": "RPPRINAT",
+    "votes": 375
+   },
+   {
+    "party": "IND",
+    "votes": 342
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 333
+   },
+   {
+    "party": "IND",
+    "votes": 183
+   },
+   {
+    "party": "IND",
+    "votes": 178
+   },
+   {
+    "party": "IND",
+    "votes": 157
+   },
+   {
+    "party": "PPOI",
+    "votes": 136
+   },
+   {
+    "party": "IPBP",
+    "votes": 121
+   }
+  ],
+  "general": 187322,
+  "postal": 1418,
+  "total": 188740,
+  "turnout": 77.18
+ },
+ "30": {
+  "no": 30,
+  "name": "Manakondur (SC)",
+  "electors": 221741,
+  "cands": [
+   {
+    "party": "INC",
+    "votes": 96773
+   },
+   {
+    "party": "BHRS",
+    "votes": 64408
+   },
+   {
+    "party": "BJP",
+    "votes": 14879
+   },
+   {
+    "party": "BSP",
+    "votes": 3345
+   },
+   {
+    "party": "IND",
+    "votes": 2216
+   },
+   {
+    "party": "NOTA",
+    "votes": 1998
+   },
+   {
+    "party": "AIMEP",
+    "votes": 844
+   },
+   {
+    "party": "BCYP",
+    "votes": 357
+   },
+   {
+    "party": "IPBP",
+    "votes": 343
+   },
+   {
+    "party": "SP(I)",
+    "votes": 342
+   },
+   {
+    "party": "AIFB",
+    "votes": 324
+   }
+  ],
+  "general": 184413,
+  "postal": 1416,
+  "total": 185829,
+  "turnout": 83.8
+ },
+ "31": {
+  "no": 31,
+  "name": "Huzurabad",
+  "electors": 249738,
+  "cands": [
+   {
+    "party": "BHRS",
+    "votes": 80333
+   },
+   {
+    "party": "BJP",
+    "votes": 63460
+   },
+   {
+    "party": "INC",
+    "votes": 53164
+   },
+   {
+    "party": "BSP",
+    "votes": 2150
+   },
+   {
+    "party": "NOTA",
+    "votes": 1208
+   },
+   {
+    "party": "AODRP",
+    "votes": 1153
+   },
+   {
+    "party": "IND",
+    "votes": 1096
+   },
+   {
+    "party": "IND",
+    "votes": 999
+   },
+   {
+    "party": "IND",
+    "votes": 924
+   },
+   {
+    "party": "IND",
+    "votes": 762
+   },
+   {
+    "party": "IND",
+    "votes": 682
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 592
+   },
+   {
+    "party": "MCPI",
+    "votes": 573
+   },
+   {
+    "party": "IND",
+    "votes": 504
+   },
+   {
+    "party": "PPID",
+    "votes": 345
+   },
+   {
+    "party": "BALP",
+    "votes": 305
+   },
+   {
+    "party": "IND",
+    "votes": 286
+   },
+   {
+    "party": "IND",
+    "votes": 151
+   },
+   {
+    "party": "DABAP",
+    "votes": 150
+   },
+   {
+    "party": "NIP",
+    "votes": 149
+   },
+   {
+    "party": "PPOI",
+    "votes": 119
+   },
+   {
+    "party": "IND",
+    "votes": 107
+   },
+   {
+    "party": "BCYP",
+    "votes": 99
+   }
+  ],
+  "general": 207622,
+  "postal": 1689,
+  "total": 209311,
+  "turnout": 83.81
+ },
+ "32": {
+  "no": 32,
+  "name": "Husnabad",
+  "electors": 242397,
+  "cands": [
+   {
+    "party": "INC",
+    "votes": 100955
+   },
+   {
+    "party": "BHRS",
+    "votes": 81611
+   },
+   {
+    "party": "BJP",
+    "votes": 8338
+   },
+   {
+    "party": "IND",
+    "votes": 5104
+   },
+   {
+    "party": "BSP",
+    "votes": 2694
+   },
+   {
+    "party": "IND",
+    "votes": 1305
+   },
+   {
+    "party": "NOTA",
+    "votes": 1222
+   },
+   {
+    "party": "IND",
+    "votes": 805
+   },
+   {
+    "party": "JASWP",
+    "votes": 655
+   },
+   {
+    "party": "IPBP",
+    "votes": 540
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 487
+   },
+   {
+    "party": "IND",
+    "votes": 455
+   },
+   {
+    "party": "TDDP",
+    "votes": 442
+   },
+   {
+    "party": "IND",
+    "votes": 436
+   },
+   {
+    "party": "IND",
+    "votes": 431
+   },
+   {
+    "party": "PPID",
+    "votes": 371
+   },
+   {
+    "party": "IND",
+    "votes": 341
+   },
+   {
+    "party": "VTRP",
+    "votes": 173
+   },
+   {
+    "party": "NNKP",
+    "votes": 170
+   },
+   {
+    "party": "BCYP",
+    "votes": 163
+   }
+  ],
+  "general": 205017,
+  "postal": 1681,
+  "total": 206698,
+  "turnout": 85.27
+ },
+ "33": {
+  "no": 33,
+  "name": "Siddipet",
+  "electors": 233840,
+  "cands": [
+   {
+    "party": "BHRS",
+    "votes": 105514
+   },
+   {
+    "party": "INC",
+    "votes": 23206
+   },
+   {
+    "party": "BJP",
+    "votes": 23201
+   },
+   {
+    "party": "BSP",
+    "votes": 16610
+   },
+   {
+    "party": "IND",
+    "votes": 4970
+   },
+   {
+    "party": "NOTA",
+    "votes": 1300
+   },
+   {
+    "party": "IND",
+    "votes": 928
+   },
+   {
+    "party": "IND",
+    "votes": 881
+   },
+   {
+    "party": "IND",
+    "votes": 675
+   },
+   {
+    "party": "IND",
+    "votes": 543
+   },
+   {
+    "party": "IND",
+    "votes": 504
+   },
+   {
+    "party": "ABDP",
+    "votes": 478
+   },
+   {
+    "party": "IND",
+    "votes": 443
+   },
+   {
+    "party": "IND",
+    "votes": 358
+   },
+   {
+    "party": "IND",
+    "votes": 338
+   },
+   {
+    "party": "IND",
+    "votes": 291
+   },
+   {
+    "party": "IND",
+    "votes": 227
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 218
+   },
+   {
+    "party": "BCYP",
+    "votes": 206
+   },
+   {
+    "party": "IND",
+    "votes": 196
+   },
+   {
+    "party": "IPBP",
+    "votes": 164
+   },
+   {
+    "party": "IND",
+    "votes": 152
+   }
+  ],
+  "general": 177989,
+  "postal": 3414,
+  "total": 181403,
+  "turnout": 77.58
+ },
+ "34": {
+  "no": 34,
+  "name": "Medak",
+  "electors": 216835,
+  "cands": [
+   {
+    "party": "INC",
+    "votes": 87126
+   },
+   {
+    "party": "BHRS",
+    "votes": 76969
+   },
+   {
+    "party": "BJP",
+    "votes": 13657
+   },
+   {
+    "party": "IND",
+    "votes": 2489
+   },
+   {
+    "party": "NOTA",
+    "votes": 1860
+   },
+   {
+    "party": "BSP",
+    "votes": 1112
+   },
+   {
+    "party": "IND",
+    "votes": 810
+   },
+   {
+    "party": "IND",
+    "votes": 773
+   },
+   {
+    "party": "MCPI",
+    "votes": 761
+   },
+   {
+    "party": "IBP",
+    "votes": 380
+   },
+   {
+    "party": "IND",
+    "votes": 283
+   },
+   {
+    "party": "IND",
+    "votes": 221
+   },
+   {
+    "party": "BCYP",
+    "votes": 217
+   },
+   {
+    "party": "IND",
+    "votes": 205
+   }
+  ],
+  "general": 184920,
+  "postal": 1943,
+  "total": 186863,
+  "turnout": 86.18
+ },
+ "35": {
+  "no": 35,
+  "name": "Narayankhed",
+  "electors": 231255,
+  "cands": [
+   {
+    "party": "INC",
+    "votes": 91373
+   },
+   {
+    "party": "BHRS",
+    "votes": 84826
+   },
+   {
+    "party": "BJP",
+    "votes": 7823
+   },
+   {
+    "party": "BSP",
+    "votes": 1561
+   },
+   {
+    "party": "IND",
+    "votes": 1137
+   },
+   {
+    "party": "IND",
+    "votes": 960
+   },
+   {
+    "party": "IND",
+    "votes": 951
+   },
+   {
+    "party": "NOTA",
+    "votes": 861
+   },
+   {
+    "party": "IND",
+    "votes": 860
+   },
+   {
+    "party": "IND",
+    "votes": 773
+   },
+   {
+    "party": "BMUP",
+    "votes": 645
+   },
+   {
+    "party": "YGATLSIP",
+    "votes": 574
+   },
+   {
+    "party": "IND",
+    "votes": 402
+   },
+   {
+    "party": "IND",
+    "votes": 381
+   },
+   {
+    "party": "BARESP",
+    "votes": 340
+   },
+   {
+    "party": "IND",
+    "votes": 157
+   },
+   {
+    "party": "NRCP",
+    "votes": 148
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 137
+   },
+   {
+    "party": "JJSP",
+    "votes": 127
+   }
+  ],
+  "general": 192478,
+  "postal": 1558,
+  "total": 194036,
+  "turnout": 83.91
+ },
+ "36": {
+  "no": 36,
+  "name": "Andole (SC)",
+  "electors": 249301,
+  "cands": [
+   {
+    "party": "INC",
+    "votes": 114147
+   },
+   {
+    "party": "BHRS",
+    "votes": 85954
+   },
+   {
+    "party": "BJP",
+    "votes": 5524
+   },
+   {
+    "party": "IND",
+    "votes": 1254
+   },
+   {
+    "party": "IND",
+    "votes": 851
+   },
+   {
+    "party": "IND",
+    "votes": 811
+   },
+   {
+    "party": "IND",
+    "votes": 810
+   },
+   {
+    "party": "BSP",
+    "votes": 762
+   },
+   {
+    "party": "NOTA",
+    "votes": 548
+   },
+   {
+    "party": "IND",
+    "votes": 527
+   },
+   {
+    "party": "YGATLSIP",
+    "votes": 304
+   },
+   {
+    "party": "IND",
+    "votes": 254
+   },
+   {
+    "party": "IND",
+    "votes": 243
+   },
+   {
+    "party": "IND",
+    "votes": 179
+   },
+   {
+    "party": "IND",
+    "votes": 134
+   },
+   {
+    "party": "BMUP",
+    "votes": 129
+   },
+   {
+    "party": "BCYP",
+    "votes": 112
+   },
+   {
+    "party": "IND",
+    "votes": 109
+   },
+   {
+    "party": "IPBP",
+    "votes": 98
+   }
+  ],
+  "general": 211344,
+  "postal": 1406,
+  "total": 212750,
+  "turnout": 85.34
+ },
+ "37": {
+  "no": 37,
+  "name": "Narsapur",
+  "electors": 223632,
+  "cands": [
+   {
+    "party": "BHRS",
+    "votes": 88410
+   },
+   {
+    "party": "INC",
+    "votes": 79555
+   },
+   {
+    "party": "BJP",
+    "votes": 22865
+   },
+   {
+    "party": "NOTA",
+    "votes": 1386
+   },
+   {
+    "party": "IND",
+    "votes": 1098
+   },
+   {
+    "party": "BSP",
+    "votes": 1090
+   },
+   {
+    "party": "IND",
+    "votes": 850
+   },
+   {
+    "party": "IND",
+    "votes": 751
+   },
+   {
+    "party": "IND",
+    "votes": 695
+   },
+   {
+    "party": "BCYP",
+    "votes": 604
+   },
+   {
+    "party": "IND",
+    "votes": 559
+   },
+   {
+    "party": "IPBP",
+    "votes": 199
+   }
+  ],
+  "general": 196993,
+  "postal": 1069,
+  "total": 198062,
+  "turnout": 88.57
+ },
+ "38": {
+  "no": 38,
+  "name": "Zahirabad (SC)",
+  "electors": 270889,
+  "cands": [
+   {
+    "party": "BHRS",
+    "votes": 97205
+   },
+   {
+    "party": "INC",
+    "votes": 84415
+   },
+   {
+    "party": "BJP",
+    "votes": 13645
+   },
+   {
+    "party": "BSP",
+    "votes": 5251
+   },
+   {
+    "party": "IND",
+    "votes": 1630
+   },
+   {
+    "party": "AODRP",
+    "votes": 1174
+   },
+   {
+    "party": "IND",
+    "votes": 1135
+   },
+   {
+    "party": "IND",
+    "votes": 668
+   },
+   {
+    "party": "NOTA",
+    "votes": 613
+   },
+   {
+    "party": "IND",
+    "votes": 511
+   },
+   {
+    "party": "IND",
+    "votes": 497
+   },
+   {
+    "party": "PRJVLGUP",
+    "votes": 494
+   },
+   {
+    "party": "IND",
+    "votes": 317
+   },
+   {
+    "party": "TPSP",
+    "votes": 226
+   },
+   {
+    "party": "VTRP",
+    "votes": 190
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 186
+   },
+   {
+    "party": "BMUP",
+    "votes": 183
+   },
+   {
+    "party": "RPI",
+    "votes": 180
+   },
+   {
+    "party": "BHRTSWDCNG",
+    "votes": 151
+   },
+   {
+    "party": "IND",
+    "votes": 137
+   },
+   {
+    "party": "IPBP",
+    "votes": 114
+   },
+   {
+    "party": "IND",
+    "votes": 85
+   },
+   {
+    "party": "IND",
+    "votes": 82
+   }
+  ],
+  "general": 207763,
+  "postal": 1326,
+  "total": 209089,
+  "turnout": 77.19
+ },
+ "39": {
+  "no": 39,
+  "name": "Sangareddy",
+  "electors": 245329,
+  "cands": [
+   {
+    "party": "BHRS",
+    "votes": 83112
+   },
+   {
+    "party": "INC",
+    "votes": 74895
+   },
+   {
+    "party": "BJP",
+    "votes": 20921
+   },
+   {
+    "party": "TPSP",
+    "votes": 2094
+   },
+   {
+    "party": "BSP",
+    "votes": 1051
+   },
+   {
+    "party": "NOTA",
+    "votes": 811
+   },
+   {
+    "party": "IND",
+    "votes": 447
+   },
+   {
+    "party": "IND",
+    "votes": 375
+   },
+   {
+    "party": "IND",
+    "votes": 364
+   },
+   {
+    "party": "IND",
+    "votes": 364
+   },
+   {
+    "party": "IND",
+    "votes": 311
+   },
+   {
+    "party": "IND",
+    "votes": 266
+   },
+   {
+    "party": "BCYP",
+    "votes": 252
+   },
+   {
+    "party": "IND",
+    "votes": 252
+   },
+   {
+    "party": "IND",
+    "votes": 249
+   },
+   {
+    "party": "DJHP",
+    "votes": 226
+   },
+   {
+    "party": "TECPI",
+    "votes": 218
+   },
+   {
+    "party": "BMUP",
+    "votes": 174
+   },
+   {
+    "party": "IND",
+    "votes": 157
+   },
+   {
+    "party": "IND",
+    "votes": 134
+   },
+   {
+    "party": "IND",
+    "votes": 124
+   },
+   {
+    "party": "IND",
+    "votes": 121
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 116
+   },
+   {
+    "party": "IPBP",
+    "votes": 110
+   },
+   {
+    "party": "IND",
+    "votes": 98
+   },
+   {
+    "party": "AIMEP",
+    "votes": 69
+   },
+   {
+    "party": "VTRP",
+    "votes": 67
+   },
+   {
+    "party": "IND",
+    "votes": 67
+   },
+   {
+    "party": "BARESP",
+    "votes": 61
+   }
+  ],
+  "general": 184979,
+  "postal": 2527,
+  "total": 187506,
+  "turnout": 76.43
+ },
+ "40": {
+  "no": 40,
+  "name": "Patancheru",
+  "electors": 397307,
+  "cands": [
+   {
+    "party": "BHRS",
+    "votes": 105387
+   },
+   {
+    "party": "INC",
+    "votes": 98296
+   },
+   {
+    "party": "BSP",
+    "votes": 46162
+   },
+   {
+    "party": "BJP",
+    "votes": 19963
+   },
+   {
+    "party": "NOTA",
+    "votes": 2663
+   },
+   {
+    "party": "CPI(M)",
+    "votes": 1158
+   },
+   {
+    "party": "MCPI",
+    "votes": 678
+   },
+   {
+    "party": "IND",
+    "votes": 574
+   },
+   {
+    "party": "IND",
+    "votes": 409
+   },
+   {
+    "party": "SUCI",
+    "votes": 394
+   },
+   {
+    "party": "IND",
+    "votes": 315
+   },
+   {
+    "party": "IND",
+    "votes": 250
+   },
+   {
+    "party": "RSHTSMNYPP",
+    "votes": 212
+   },
+   {
+    "party": "IND",
+    "votes": 149
+   },
+   {
+    "party": "IPBP",
+    "votes": 100
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 87
+   },
+   {
+    "party": "BCYP",
+    "votes": 84
+   }
+  ],
+  "general": 275893,
+  "postal": 988,
+  "total": 276881,
+  "turnout": 69.69
+ },
+ "41": {
+  "no": 41,
+  "name": "Dubbak",
+  "electors": 198158,
+  "cands": [
+   {
+    "party": "BHRS",
+    "votes": 97879
+   },
+   {
+    "party": "BJP",
+    "votes": 44366
+   },
+   {
+    "party": "INC",
+    "votes": 25235
+   },
+   {
+    "party": "NOTA",
+    "votes": 2269
+   },
+   {
+    "party": "BSP",
+    "votes": 1213
+   },
+   {
+    "party": "IND",
+    "votes": 1196
+   },
+   {
+    "party": "IND",
+    "votes": 634
+   },
+   {
+    "party": "ABDP",
+    "votes": 606
+   },
+   {
+    "party": "IND",
+    "votes": 583
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 472
+   },
+   {
+    "party": "PEP",
+    "votes": 205
+   },
+   {
+    "party": "RSHTSMNYPP",
+    "votes": 107
+   }
+  ],
+  "general": 173370,
+  "postal": 1395,
+  "total": 174765,
+  "turnout": 88.19
+ },
+ "42": {
+  "no": 42,
+  "name": "Gajwel",
+  "electors": 274726,
+  "cands": [
+   {
+    "party": "BHRS",
+    "votes": 111684
+   },
+   {
+    "party": "BJP",
+    "votes": 66653
+   },
+   {
+    "party": "INC",
+    "votes": 32568
+   },
+   {
+    "party": "BSP",
+    "votes": 2743
+   },
+   {
+    "party": "YGATLSIP",
+    "votes": 2232
+   },
+   {
+    "party": "IND",
+    "votes": 1998
+   },
+   {
+    "party": "IND",
+    "votes": 1400
+   },
+   {
+    "party": "IND",
+    "votes": 1371
+   },
+   {
+    "party": "ABDP",
+    "votes": 1281
+   },
+   {
+    "party": "PEOPRTCP",
+    "votes": 1049
+   },
+   {
+    "party": "IPBP",
+    "votes": 967
+   },
+   {
+    "party": "NOTA",
+    "votes": 832
+   },
+   {
+    "party": "SP(I)",
+    "votes": 721
+   },
+   {
+    "party": "MTRSP",
+    "votes": 647
+   },
+   {
+    "party": "IND",
+    "votes": 553
+   },
+   {
+    "party": "sps",
+    "votes": 508
+   },
+   {
+    "party": "YVTRP",
+    "votes": 495
+   },
+   {
+    "party": "BCYP",
+    "votes": 474
+   },
+   {
+    "party": "IND",
+    "votes": 319
+   },
+   {
+    "party": "IND",
+    "votes": 275
+   },
+   {
+    "party": "IND",
+    "votes": 262
+   },
+   {
+    "party": "NNKP",
+    "votes": 259
+   },
+   {
+    "party": "IND",
+    "votes": 237
+   },
+   {
+    "party": "JSKHP",
+    "votes": 232
+   },
+   {
+    "party": "IND",
+    "votes": 213
+   },
+   {
+    "party": "IND",
+    "votes": 207
+   },
+   {
+    "party": "IND",
+    "votes": 186
+   },
+   {
+    "party": "IND",
+    "votes": 176
+   },
+   {
+    "party": "AINHCP",
+    "votes": 175
+   },
+   {
+    "party": "VTRP",
+    "votes": 161
+   },
+   {
+    "party": "IND",
+    "votes": 158
+   },
+   {
+    "party": "NRCP",
+    "votes": 144
+   },
+   {
+    "party": "BLIP",
+    "votes": 132
+   },
+   {
+    "party": "GNASURKP",
+    "votes": 129
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 127
+   },
+   {
+    "party": "IND",
+    "votes": 124
+   },
+   {
+    "party": "IND",
+    "votes": 114
+   },
+   {
+    "party": "IND",
+    "votes": 107
+   },
+   {
+    "party": "IND",
+    "votes": 101
+   },
+   {
+    "party": "IND",
+    "votes": 94
+   },
+   {
+    "party": "IND",
+    "votes": 79
+   },
+   {
+    "party": "IND",
+    "votes": 77
+   },
+   {
+    "party": "IND",
+    "votes": 64
+   },
+   {
+    "party": "IND",
+    "votes": 50
+   },
+   {
+    "party": "IND",
+    "votes": 39
+   }
+  ],
+  "general": 230970,
+  "postal": 1447,
+  "total": 232417,
+  "turnout": 84.6
+ },
+ "43": {
+  "no": 43,
+  "name": "Medchal",
+  "electors": 637995,
+  "cands": [
+   {
+    "party": "BHRS",
+    "votes": 186017
+   },
+   {
+    "party": "INC",
+    "votes": 152598
+   },
+   {
+    "party": "BJP",
+    "votes": 50535
+   },
+   {
+    "party": "NOTA",
+    "votes": 3737
+   },
+   {
+    "party": "BSP",
+    "votes": 1885
+   },
+   {
+    "party": "IND",
+    "votes": 946
+   },
+   {
+    "party": "IND",
+    "votes": 564
+   },
+   {
+    "party": "IND",
+    "votes": 515
+   },
+   {
+    "party": "IND",
+    "votes": 465
+   },
+   {
+    "party": "SHP",
+    "votes": 441
+   },
+   {
+    "party": "IND",
+    "votes": 401
+   },
+   {
+    "party": "IND",
+    "votes": 385
+   },
+   {
+    "party": "IND",
+    "votes": 256
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 237
+   },
+   {
+    "party": "MCPI",
+    "votes": 235
+   },
+   {
+    "party": "BHOP",
+    "votes": 217
+   },
+   {
+    "party": "IND",
+    "votes": 186
+   },
+   {
+    "party": "IND",
+    "votes": 181
+   },
+   {
+    "party": "RSHTSMNYPP",
+    "votes": 175
+   },
+   {
+    "party": "TLGNARJYS",
+    "votes": 153
+   },
+   {
+    "party": "BCYP",
+    "votes": 137
+   },
+   {
+    "party": "IND",
+    "votes": 129
+   },
+   {
+    "party": "DJHP",
+    "votes": 121
+   }
+  ],
+  "general": 397077,
+  "postal": 3439,
+  "total": 400516,
+  "turnout": 62.78
+ },
+ "44": {
+  "no": 44,
+  "name": "Malkajgiri",
+  "electors": 489299,
+  "cands": [
+   {
+    "party": "BHRS",
+    "votes": 125049
+   },
+   {
+    "party": "INC",
+    "votes": 75519
+   },
+   {
+    "party": "BJP",
+    "votes": 55427
+   },
+   {
+    "party": "NOTA",
+    "votes": 2608
+   },
+   {
+    "party": "BSP",
+    "votes": 1279
+   },
+   {
+    "party": "IND",
+    "votes": 1161
+   },
+   {
+    "party": "PRJVLGUP",
+    "votes": 699
+   },
+   {
+    "party": "RPPRINAT",
+    "votes": 476
+   },
+   {
+    "party": "AINHCP",
+    "votes": 361
+   },
+   {
+    "party": "NRCP",
+    "votes": 297
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 256
+   },
+   {
+    "party": "TDDP",
+    "votes": 199
+   },
+   {
+    "party": "IPBP",
+    "votes": 179
+   },
+   {
+    "party": "IND",
+    "votes": 164
+   },
+   {
+    "party": "IND",
+    "votes": 160
+   },
+   {
+    "party": "IND",
+    "votes": 141
+   },
+   {
+    "party": "IND",
+    "votes": 128
+   },
+   {
+    "party": "DJHP",
+    "votes": 127
+   },
+   {
+    "party": "AIFB",
+    "votes": 95
+   },
+   {
+    "party": "IND",
+    "votes": 92
+   },
+   {
+    "party": "TLGNARJYS",
+    "votes": 92
+   },
+   {
+    "party": "IND",
+    "votes": 86
+   },
+   {
+    "party": "SHP",
+    "votes": 81
+   },
+   {
+    "party": "BHRTSWDCNG",
+    "votes": 79
+   },
+   {
+    "party": "RDHP",
+    "votes": 78
+   },
+   {
+    "party": "IND",
+    "votes": 75
+   },
+   {
+    "party": "PEP",
+    "votes": 75
+   },
+   {
+    "party": "TPJRP",
+    "votes": 71
+   },
+   {
+    "party": "IND",
+    "votes": 71
+   },
+   {
+    "party": "IND",
+    "votes": 62
+   },
+   {
+    "party": "IND",
+    "votes": 59
+   },
+   {
+    "party": "PRCP",
+    "votes": 58
+   },
+   {
+    "party": "IND",
+    "votes": 57
+   },
+   {
+    "party": "IND",
+    "votes": 50
+   }
+  ],
+  "general": 264025,
+  "postal": 1386,
+  "total": 265411,
+  "turnout": 54.24
+ },
+ "45": {
+  "no": 45,
+  "name": "Quthbullapur",
+  "electors": 699239,
+  "cands": [
+   {
+    "party": "BHRS",
+    "votes": 187999
+   },
+   {
+    "party": "BJP",
+    "votes": 102423
+   },
+   {
+    "party": "INC",
+    "votes": 101554
+   },
+   {
+    "party": "NOTA",
+    "votes": 4079
+   },
+   {
+    "party": "BSP",
+    "votes": 1759
+   },
+   {
+    "party": "sps",
+    "votes": 746
+   },
+   {
+    "party": "IND",
+    "votes": 603
+   },
+   {
+    "party": "IND",
+    "votes": 502
+   },
+   {
+    "party": "IND",
+    "votes": 435
+   },
+   {
+    "party": "IND",
+    "votes": 299
+   },
+   {
+    "party": "IND",
+    "votes": 279
+   },
+   {
+    "party": "IPBP",
+    "votes": 256
+   },
+   {
+    "party": "VTRP",
+    "votes": 247
+   },
+   {
+    "party": "MCPI",
+    "votes": 199
+   },
+   {
+    "party": "NRCP",
+    "votes": 150
+   },
+   {
+    "party": "AIFB",
+    "votes": 137
+   }
+  ],
+  "general": 399783,
+  "postal": 1884,
+  "total": 401667,
+  "turnout": 57.44
+ },
+ "46": {
+  "no": 46,
+  "name": "Kukatpalle",
+  "electors": 463917,
+  "cands": [
+   {
+    "party": "BHRS",
+    "votes": 135635
+   },
+   {
+    "party": "INC",
+    "votes": 65248
+   },
+   {
+    "party": "JnP",
+    "votes": 39830
+   },
+   {
+    "party": "NOTA",
+    "votes": 2458
+   },
+   {
+    "party": "IND",
+    "votes": 1769
+   },
+   {
+    "party": "BSP",
+    "votes": 1382
+   },
+   {
+    "party": "JJSP",
+    "votes": 762
+   },
+   {
+    "party": "IND",
+    "votes": 344
+   },
+   {
+    "party": "IND",
+    "votes": 321
+   },
+   {
+    "party": "TLGNARJYS",
+    "votes": 318
+   },
+   {
+    "party": "MCPI",
+    "votes": 291
+   },
+   {
+    "party": "IND",
+    "votes": 290
+   },
+   {
+    "party": "IND",
+    "votes": 268
+   },
+   {
+    "party": "IND",
+    "votes": 230
+   },
+   {
+    "party": "IND",
+    "votes": 225
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 192
+   },
+   {
+    "party": "IND",
+    "votes": 189
+   },
+   {
+    "party": "IND",
+    "votes": 177
+   },
+   {
+    "party": "IND",
+    "votes": 149
+   },
+   {
+    "party": "IND",
+    "votes": 142
+   },
+   {
+    "party": "IPBP",
+    "votes": 140
+   },
+   {
+    "party": "LJD",
+    "votes": 134
+   },
+   {
+    "party": "SHP",
+    "votes": 123
+   },
+   {
+    "party": "PEP",
+    "votes": 91
+   },
+   {
+    "party": "IND",
+    "votes": 86
+   }
+  ],
+  "general": 249909,
+  "postal": 885,
+  "total": 250794,
+  "turnout": 54.06
+ },
+ "47": {
+  "no": 47,
+  "name": "Uppal",
+  "electors": 529574,
+  "cands": [
+   {
+    "party": "BHRS",
+    "votes": 132929
+   },
+   {
+    "party": "INC",
+    "votes": 83900
+   },
+   {
+    "party": "BJP",
+    "votes": 47340
+   },
+   {
+    "party": "NOTA",
+    "votes": 2536
+   },
+   {
+    "party": "AODRP",
+    "votes": 1850
+   },
+   {
+    "party": "BSP",
+    "votes": 1528
+   },
+   {
+    "party": "IND",
+    "votes": 996
+   },
+   {
+    "party": "IND",
+    "votes": 533
+   },
+   {
+    "party": "VTRP",
+    "votes": 394
+   },
+   {
+    "party": "IND",
+    "votes": 295
+   },
+   {
+    "party": "IND",
+    "votes": 252
+   },
+   {
+    "party": "IND",
+    "votes": 241
+   },
+   {
+    "party": "RPPRINAT",
+    "votes": 236
+   },
+   {
+    "party": "IND",
+    "votes": 203
+   },
+   {
+    "party": "IND",
+    "votes": 162
+   },
+   {
+    "party": "BHRTSWDCNG",
+    "votes": 158
+   },
+   {
+    "party": "IND",
+    "votes": 151
+   },
+   {
+    "party": "IND",
+    "votes": 120
+   },
+   {
+    "party": "IPBP",
+    "votes": 117
+   },
+   {
+    "party": "PPOI",
+    "votes": 112
+   },
+   {
+    "party": "IND",
+    "votes": 111
+   },
+   {
+    "party": "AIMEP",
+    "votes": 106
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 94
+   },
+   {
+    "party": "IND",
+    "votes": 80
+   },
+   {
+    "party": "PRSHP",
+    "votes": 80
+   },
+   {
+    "party": "AINHCP",
+    "votes": 76
+   },
+   {
+    "party": "PRCP",
+    "votes": 68
+   },
+   {
+    "party": "IND",
+    "votes": 65
+   },
+   {
+    "party": "IND",
+    "votes": 65
+   },
+   {
+    "party": "IND",
+    "votes": 64
+   },
+   {
+    "party": "IND",
+    "votes": 63
+   },
+   {
+    "party": "IND",
+    "votes": 59
+   },
+   {
+    "party": "VSWABHRTP",
+    "votes": 55
+   }
+  ],
+  "general": 273226,
+  "postal": 1813,
+  "total": 275039,
+  "turnout": 51.94
+ },
+ "48": {
+  "no": 48,
+  "name": "Ibrahimpatnam",
+  "electors": 327638,
+  "cands": [
+   {
+    "party": "INC",
+    "votes": 126506
+   },
+   {
+    "party": "BHRS",
+    "votes": 89806
+   },
+   {
+    "party": "BJP",
+    "votes": 15790
+   },
+   {
+    "party": "CPI(M)",
+    "votes": 3948
+   },
+   {
+    "party": "AODRP",
+    "votes": 2356
+   },
+   {
+    "party": "BSP",
+    "votes": 2114
+   },
+   {
+    "party": "NOTA",
+    "votes": 1427
+   },
+   {
+    "party": "PRJVLGUP",
+    "votes": 869
+   },
+   {
+    "party": "PEOPRTCP",
+    "votes": 636
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 559
+   },
+   {
+    "party": "IND",
+    "votes": 470
+   },
+   {
+    "party": "TJP",
+    "votes": 468
+   },
+   {
+    "party": "IPBP",
+    "votes": 451
+   },
+   {
+    "party": "VTRP",
+    "votes": 305
+   },
+   {
+    "party": "IND",
+    "votes": 288
+   },
+   {
+    "party": "YGATLSIP",
+    "votes": 284
+   },
+   {
+    "party": "IND",
+    "votes": 273
+   },
+   {
+    "party": "IND",
+    "votes": 271
+   },
+   {
+    "party": "TRP",
+    "votes": 221
+   },
+   {
+    "party": "IND",
+    "votes": 203
+   },
+   {
+    "party": "IND",
+    "votes": 181
+   },
+   {
+    "party": "IND",
+    "votes": 154
+   },
+   {
+    "party": "IND",
+    "votes": 152
+   },
+   {
+    "party": "IND",
+    "votes": 147
+   },
+   {
+    "party": "IND",
+    "votes": 128
+   },
+   {
+    "party": "IND",
+    "votes": 125
+   },
+   {
+    "party": "IND",
+    "votes": 111
+   },
+   {
+    "party": "NRCP",
+    "votes": 110
+   },
+   {
+    "party": "BCYP",
+    "votes": 108
+   }
+  ],
+  "general": 245443,
+  "postal": 3018,
+  "total": 248461,
+  "turnout": 75.83
+ },
+ "49": {
+  "no": 49,
+  "name": "Lal Bahadur Nagar",
+  "electors": 593762,
+  "cands": [
+   {
+    "party": "BHRS",
+    "votes": 111380
+   },
+   {
+    "party": "BJP",
+    "votes": 89075
+   },
+   {
+    "party": "INC",
+    "votes": 83273
+   },
+   {
+    "party": "NOTA",
+    "votes": 2966
+   },
+   {
+    "party": "BSP",
+    "votes": 1456
+   },
+   {
+    "party": "IND",
+    "votes": 1373
+   },
+   {
+    "party": "AODRP",
+    "votes": 892
+   },
+   {
+    "party": "AIFB",
+    "votes": 518
+   },
+   {
+    "party": "NRCP",
+    "votes": 332
+   },
+   {
+    "party": "VTRP",
+    "votes": 254
+   },
+   {
+    "party": "INDPJC",
+    "votes": 183
+   },
+   {
+    "party": "YGATLSIP",
+    "votes": 165
+   },
+   {
+    "party": "IND",
+    "votes": 158
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 154
+   },
+   {
+    "party": "PEP",
+    "votes": 141
+   },
+   {
+    "party": "BKSP",
+    "votes": 140
+   },
+   {
+    "party": "IND",
+    "votes": 137
+   },
+   {
+    "party": "JNRJP",
+    "votes": 130
+   },
+   {
+    "party": "TRP",
+    "votes": 129
+   },
+   {
+    "party": "IND",
+    "votes": 129
+   },
+   {
+    "party": "IND",
+    "votes": 123
+   },
+   {
+    "party": "IPBP",
+    "votes": 122
+   },
+   {
+    "party": "IND",
+    "votes": 119
+   },
+   {
+    "party": "IND",
+    "votes": 119
+   },
+   {
+    "party": "IND",
+    "votes": 111
+   },
+   {
+    "party": "SJPI",
+    "votes": 109
+   },
+   {
+    "party": "JMBP",
+    "votes": 108
+   },
+   {
+    "party": "TJP",
+    "votes": 92
+   },
+   {
+    "party": "IND",
+    "votes": 91
+   },
+   {
+    "party": "IND",
+    "votes": 86
+   },
+   {
+    "party": "IND",
+    "votes": 85
+   },
+   {
+    "party": "JSKHP",
+    "votes": 80
+   },
+   {
+    "party": "IND",
+    "votes": 72
+   },
+   {
+    "party": "IND",
+    "votes": 69
+   },
+   {
+    "party": "IND",
+    "votes": 69
+   },
+   {
+    "party": "BCYP",
+    "votes": 69
+   },
+   {
+    "party": "BLFP",
+    "votes": 60
+   },
+   {
+    "party": "BLIP",
+    "votes": 59
+   },
+   {
+    "party": "PRCP",
+    "votes": 54
+   },
+   {
+    "party": "TLGNARJYS",
+    "votes": 52
+   },
+   {
+    "party": "IND",
+    "votes": 52
+   },
+   {
+    "party": "IND",
+    "votes": 51
+   },
+   {
+    "party": "RPPRINAT",
+    "votes": 51
+   },
+   {
+    "party": "IND",
+    "votes": 47
+   },
+   {
+    "party": "IND",
+    "votes": 43
+   },
+   {
+    "party": "IND",
+    "votes": 43
+   },
+   {
+    "party": "IND",
+    "votes": 42
+   },
+   {
+    "party": "IND",
+    "votes": 41
+   },
+   {
+    "party": "IND",
+    "votes": 27
+   }
+  ],
+  "general": 291583,
+  "postal": 3548,
+  "total": 295131,
+  "turnout": 49.71
+ },
+ "50": {
+  "no": 50,
+  "name": "Maheswaram",
+  "electors": 546654,
+  "cands": [
+   {
+    "party": "BHRS",
+    "votes": 125578
+   },
+   {
+    "party": "BJP",
+    "votes": 99391
+   },
+   {
+    "party": "INC",
+    "votes": 70657
+   },
+   {
+    "party": "BSP",
+    "votes": 2697
+   },
+   {
+    "party": "NOTA",
+    "votes": 2031
+   },
+   {
+    "party": "IND",
+    "votes": 1007
+   },
+   {
+    "party": "JMBP",
+    "votes": 691
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 642
+   },
+   {
+    "party": "BKSP",
+    "votes": 462
+   },
+   {
+    "party": "IND",
+    "votes": 442
+   },
+   {
+    "party": "IND",
+    "votes": 300
+   },
+   {
+    "party": "JSKHP",
+    "votes": 253
+   },
+   {
+    "party": "IND",
+    "votes": 233
+   },
+   {
+    "party": "IND",
+    "votes": 230
+   },
+   {
+    "party": "IND",
+    "votes": 214
+   },
+   {
+    "party": "AIMEIEM",
+    "votes": 171
+   },
+   {
+    "party": "IND",
+    "votes": 170
+   },
+   {
+    "party": "JNRJP",
+    "votes": 163
+   },
+   {
+    "party": "PEP",
+    "votes": 138
+   },
+   {
+    "party": "IND",
+    "votes": 124
+   },
+   {
+    "party": "PPOI",
+    "votes": 112
+   },
+   {
+    "party": "IND",
+    "votes": 107
+   },
+   {
+    "party": "BCYP",
+    "votes": 106
+   },
+   {
+    "party": "IND",
+    "votes": 103
+   },
+   {
+    "party": "DJHP",
+    "votes": 84
+   },
+   {
+    "party": "VTRP",
+    "votes": 82
+   },
+   {
+    "party": "IND",
+    "votes": 73
+   },
+   {
+    "party": "TRP",
+    "votes": 73
+   }
+  ],
+  "general": 303108,
+  "postal": 3226,
+  "total": 306334,
+  "turnout": 56.04
+ },
+ "51": {
+  "no": 51,
+  "name": "Rajendranagar",
+  "electors": 582030,
+  "cands": [
+   {
+    "party": "BHRS",
+    "votes": 121734
+   },
+   {
+    "party": "BJP",
+    "votes": 89638
+   },
+   {
+    "party": "INC",
+    "votes": 82057
+   },
+   {
+    "party": "AIMIM",
+    "votes": 25670
+   },
+   {
+    "party": "NOTA",
+    "votes": 1832
+   },
+   {
+    "party": "BSP",
+    "votes": 1265
+   },
+   {
+    "party": "IND",
+    "votes": 795
+   },
+   {
+    "party": "MCPI",
+    "votes": 719
+   },
+   {
+    "party": "DJHP",
+    "votes": 677
+   },
+   {
+    "party": "RCPI(R)",
+    "votes": 614
+   },
+   {
+    "party": "AIFB",
+    "votes": 572
+   },
+   {
+    "party": "PRCP",
+    "votes": 352
+   },
+   {
+    "party": "NRCP",
+    "votes": 311
+   },
+   {
+    "party": "IND",
+    "votes": 246
+   },
+   {
+    "party": "PPOI",
+    "votes": 226
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 169
+   },
+   {
+    "party": "IND",
+    "votes": 153
+   },
+   {
+    "party": "VTRP",
+    "votes": 152
+   },
+   {
+    "party": "IPBP",
+    "votes": 149
+   },
+   {
+    "party": "JMBP",
+    "votes": 136
+   },
+   {
+    "party": "IND",
+    "votes": 136
+   },
+   {
+    "party": "BMUP",
+    "votes": 130
+   },
+   {
+    "party": "IND",
+    "votes": 127
+   },
+   {
+    "party": "RJ",
+    "votes": 118
+   },
+   {
+    "party": "IND",
+    "votes": 117
+   },
+   {
+    "party": "IND",
+    "votes": 98
+   }
+  ],
+  "general": 326002,
+  "postal": 2191,
+  "total": 328193,
+  "turnout": 56.39
+ },
+ "52": {
+  "no": 52,
+  "name": "Serilingampally",
+  "electors": 732560,
+  "cands": [
+   {
+    "party": "BHRS",
+    "votes": 157332
+   },
+   {
+    "party": "INC",
+    "votes": 110780
+   },
+   {
+    "party": "BJP",
+    "votes": 80148
+   },
+   {
+    "party": "NOTA",
+    "votes": 3145
+   },
+   {
+    "party": "BSP",
+    "votes": 1120
+   },
+   {
+    "party": "IND",
+    "votes": 1003
+   },
+   {
+    "party": "IND",
+    "votes": 739
+   },
+   {
+    "party": "IND",
+    "votes": 395
+   },
+   {
+    "party": "IND",
+    "votes": 372
+   },
+   {
+    "party": "MCPI",
+    "votes": 352
+   },
+   {
+    "party": "IND",
+    "votes": 285
+   },
+   {
+    "party": "IND",
+    "votes": 223
+   },
+   {
+    "party": "IND",
+    "votes": 206
+   },
+   {
+    "party": "YGATLSIP",
+    "votes": 165
+   },
+   {
+    "party": "IND",
+    "votes": 146
+   },
+   {
+    "party": "IND",
+    "votes": 139
+   },
+   {
+    "party": "IND",
+    "votes": 134
+   },
+   {
+    "party": "IND",
+    "votes": 130
+   },
+   {
+    "party": "AIMEP",
+    "votes": 106
+   },
+   {
+    "party": "IND",
+    "votes": 91
+   },
+   {
+    "party": "PPOI",
+    "votes": 85
+   },
+   {
+    "party": "IND",
+    "votes": 84
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 77
+   },
+   {
+    "party": "IND",
+    "votes": 73
+   },
+   {
+    "party": "PRJVLGUP",
+    "votes": 73
+   },
+   {
+    "party": "IND",
+    "votes": 72
+   },
+   {
+    "party": "BMUP",
+    "votes": 68
+   },
+   {
+    "party": "NRCP",
+    "votes": 63
+   },
+   {
+    "party": "IND",
+    "votes": 63
+   },
+   {
+    "party": "IND",
+    "votes": 60
+   },
+   {
+    "party": "IPBP",
+    "votes": 57
+   },
+   {
+    "party": "IND",
+    "votes": 44
+   }
+  ],
+  "general": 356597,
+  "postal": 1233,
+  "total": 357830,
+  "turnout": 48.85
+ },
+ "53": {
+  "no": 53,
+  "name": "Chevella (SC)",
+  "electors": 262079,
+  "cands": [
+   {
+    "party": "BHRS",
+    "votes": 76218
+   },
+   {
+    "party": "INC",
+    "votes": 75950
+   },
+   {
+    "party": "BJP",
+    "votes": 38455
+   },
+   {
+    "party": "BSP",
+    "votes": 1720
+   },
+   {
+    "party": "NOTA",
+    "votes": 1423
+   },
+   {
+    "party": "PRJVLGUP",
+    "votes": 871
+   },
+   {
+    "party": "IND",
+    "votes": 757
+   },
+   {
+    "party": "IND",
+    "votes": 444
+   },
+   {
+    "party": "IND",
+    "votes": 383
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 189
+   },
+   {
+    "party": "IPBP",
+    "votes": 147
+   },
+   {
+    "party": "GNASURKP",
+    "votes": 129
+   },
+   {
+    "party": "MBT",
+    "votes": 116
+   }
+  ],
+  "general": 194834,
+  "postal": 1968,
+  "total": 196802,
+  "turnout": 75.09
+ },
+ "54": {
+  "no": 54,
+  "name": "Pargi",
+  "electors": 259674,
+  "cands": [
+   {
+    "party": "INC",
+    "votes": 98570
+   },
+   {
+    "party": "BHRS",
+    "votes": 74537
+   },
+   {
+    "party": "BJP",
+    "votes": 16658
+   },
+   {
+    "party": "AODRP",
+    "votes": 2182
+   },
+   {
+    "party": "BSP",
+    "votes": 2151
+   },
+   {
+    "party": "IND",
+    "votes": 1396
+   },
+   {
+    "party": "NOTA",
+    "votes": 1124
+   },
+   {
+    "party": "BMUP",
+    "votes": 1069
+   },
+   {
+    "party": "sps",
+    "votes": 934
+   },
+   {
+    "party": "IND",
+    "votes": 737
+   },
+   {
+    "party": "IND",
+    "votes": 574
+   },
+   {
+    "party": "IND",
+    "votes": 503
+   },
+   {
+    "party": "IND",
+    "votes": 361
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 278
+   },
+   {
+    "party": "BCYP",
+    "votes": 199
+   },
+   {
+    "party": "TRP",
+    "votes": 160
+   }
+  ],
+  "general": 198546,
+  "postal": 2887,
+  "total": 201433,
+  "turnout": 77.57
+ },
+ "55": {
+  "no": 55,
+  "name": "Vicarabad (SC)",
+  "electors": 228330,
+  "cands": [
+   {
+    "party": "INC",
+    "votes": 86885
+   },
+   {
+    "party": "BHRS",
+    "votes": 73992
+   },
+   {
+    "party": "BJP",
+    "votes": 7132
+   },
+   {
+    "party": "BSP",
+    "votes": 2443
+   },
+   {
+    "party": "NOTA",
+    "votes": 1412
+   },
+   {
+    "party": "IND",
+    "votes": 617
+   },
+   {
+    "party": "AODRP",
+    "votes": 590
+   },
+   {
+    "party": "IND",
+    "votes": 348
+   },
+   {
+    "party": "PRJVLGUP",
+    "votes": 228
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 206
+   },
+   {
+    "party": "PPOI",
+    "votes": 186
+   },
+   {
+    "party": "IPBP",
+    "votes": 142
+   },
+   {
+    "party": "BARESP",
+    "votes": 101
+   }
+  ],
+  "general": 172486,
+  "postal": 1796,
+  "total": 174282,
+  "turnout": 76.33
+ },
+ "56": {
+  "no": 56,
+  "name": "Tandur",
+  "electors": 236125,
+  "cands": [
+   {
+    "party": "INC",
+    "votes": 84662
+   },
+   {
+    "party": "BHRS",
+    "votes": 78079
+   },
+   {
+    "party": "JnP",
+    "votes": 4087
+   },
+   {
+    "party": "BSP",
+    "votes": 2546
+   },
+   {
+    "party": "IND",
+    "votes": 910
+   },
+   {
+    "party": "IND",
+    "votes": 854
+   },
+   {
+    "party": "NRCP",
+    "votes": 637
+   },
+   {
+    "party": "IND",
+    "votes": 610
+   },
+   {
+    "party": "NOTA",
+    "votes": 592
+   },
+   {
+    "party": "IND",
+    "votes": 522
+   },
+   {
+    "party": "PRJVLGUP",
+    "votes": 284
+   },
+   {
+    "party": "IND",
+    "votes": 262
+   },
+   {
+    "party": "IND",
+    "votes": 249
+   },
+   {
+    "party": "IND",
+    "votes": 191
+   },
+   {
+    "party": "IND",
+    "votes": 149
+   },
+   {
+    "party": "BLIP",
+    "votes": 125
+   },
+   {
+    "party": "BMUP",
+    "votes": 107
+   },
+   {
+    "party": "JSKHP",
+    "votes": 81
+   },
+   {
+    "party": "IND",
+    "votes": 77
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 76
+   },
+   {
+    "party": "BLFP",
+    "votes": 64
+   },
+   {
+    "party": "BCYP",
+    "votes": 61
+   }
+  ],
+  "general": 173751,
+  "postal": 1474,
+  "total": 175225,
+  "turnout": 74.21
+ },
+ "57": {
+  "no": 57,
+  "name": "Musheerabad",
+  "electors": 301811,
+  "cands": [
+   {
+    "party": "BHRS",
+    "votes": 75207
+   },
+   {
+    "party": "INC",
+    "votes": 37410
+   },
+   {
+    "party": "BJP",
+    "votes": 35423
+   },
+   {
+    "party": "NOTA",
+    "votes": 1344
+   },
+   {
+    "party": "CPI(M)",
+    "votes": 835
+   },
+   {
+    "party": "BSP",
+    "votes": 617
+   },
+   {
+    "party": "NRCP",
+    "votes": 262
+   },
+   {
+    "party": "ABDP",
+    "votes": 191
+   },
+   {
+    "party": "IND",
+    "votes": 179
+   },
+   {
+    "party": "INDPJC",
+    "votes": 172
+   },
+   {
+    "party": "BALP",
+    "votes": 164
+   },
+   {
+    "party": "IND",
+    "votes": 159
+   },
+   {
+    "party": "JNRJP",
+    "votes": 138
+   },
+   {
+    "party": "IND",
+    "votes": 111
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 107
+   },
+   {
+    "party": "YGATLSIP",
+    "votes": 104
+   },
+   {
+    "party": "AINHCP",
+    "votes": 102
+   },
+   {
+    "party": "DABAP",
+    "votes": 75
+   },
+   {
+    "party": "AIFB",
+    "votes": 71
+   },
+   {
+    "party": "IND",
+    "votes": 64
+   },
+   {
+    "party": "PEP",
+    "votes": 56
+   },
+   {
+    "party": "IND",
+    "votes": 52
+   },
+   {
+    "party": "IND",
+    "votes": 50
+   },
+   {
+    "party": "IPBP",
+    "votes": 48
+   },
+   {
+    "party": "IND",
+    "votes": 47
+   },
+   {
+    "party": "IND",
+    "votes": 47
+   },
+   {
+    "party": "IND",
+    "votes": 41
+   },
+   {
+    "party": "IND",
+    "votes": 41
+   },
+   {
+    "party": "JMBP",
+    "votes": 41
+   },
+   {
+    "party": "IND",
+    "votes": 35
+   },
+   {
+    "party": "IND",
+    "votes": 31
+   },
+   {
+    "party": "IND",
+    "votes": 28
+   }
+  ],
+  "general": 152535,
+  "postal": 717,
+  "total": 153252,
+  "turnout": 50.78
+ },
+ "58": {
+  "no": 58,
+  "name": "Malakpet",
+  "electors": 317875,
+  "cands": [
+   {
+    "party": "AIMIM",
+    "votes": 55805
+   },
+   {
+    "party": "INC",
+    "votes": 29699
+   },
+   {
+    "party": "BJP",
+    "votes": 23731
+   },
+   {
+    "party": "BHRS",
+    "votes": 18646
+   },
+   {
+    "party": "NOTA",
+    "votes": 881
+   },
+   {
+    "party": "SP(I)",
+    "votes": 641
+   },
+   {
+    "party": "BSP",
+    "votes": 460
+   },
+   {
+    "party": "IND",
+    "votes": 279
+   },
+   {
+    "party": "ABDP",
+    "votes": 207
+   },
+   {
+    "party": "IND",
+    "votes": 201
+   },
+   {
+    "party": "IND",
+    "votes": 183
+   },
+   {
+    "party": "YGATLSIP",
+    "votes": 151
+   },
+   {
+    "party": "IND",
+    "votes": 126
+   },
+   {
+    "party": "IND",
+    "votes": 110
+   },
+   {
+    "party": "VTRP",
+    "votes": 108
+   },
+   {
+    "party": "IND",
+    "votes": 93
+   },
+   {
+    "party": "IND",
+    "votes": 88
+   },
+   {
+    "party": "ASPKR",
+    "votes": 81
+   },
+   {
+    "party": "AIMEIEM",
+    "votes": 80
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 72
+   },
+   {
+    "party": "IND",
+    "votes": 61
+   },
+   {
+    "party": "IND",
+    "votes": 58
+   },
+   {
+    "party": "IND",
+    "votes": 55
+   },
+   {
+    "party": "NRCP",
+    "votes": 55
+   },
+   {
+    "party": "AYSRCP",
+    "votes": 52
+   },
+   {
+    "party": "GNASURKP",
+    "votes": 37
+   },
+   {
+    "party": "IPBP",
+    "votes": 33
+   },
+   {
+    "party": "IND",
+    "votes": 31
+   }
+  ],
+  "general": 131362,
+  "postal": 662,
+  "total": 132024,
+  "turnout": 41.53
+ },
+ "59": {
+  "no": 59,
+  "name": "Amberpet",
+  "electors": 277125,
+  "cands": [
+   {
+    "party": "BHRS",
+    "votes": 74416
+   },
+   {
+    "party": "BJP",
+    "votes": 49879
+   },
+   {
+    "party": "INC",
+    "votes": 18004
+   },
+   {
+    "party": "NOTA",
+    "votes": 1317
+   },
+   {
+    "party": "AODRP",
+    "votes": 486
+   },
+   {
+    "party": "BSP",
+    "votes": 392
+   },
+   {
+    "party": "IND",
+    "votes": 300
+   },
+   {
+    "party": "YGATLSIP",
+    "votes": 273
+   },
+   {
+    "party": "IND",
+    "votes": 265
+   },
+   {
+    "party": "IND",
+    "votes": 201
+   },
+   {
+    "party": "IND",
+    "votes": 177
+   },
+   {
+    "party": "INDPJC",
+    "votes": 116
+   },
+   {
+    "party": "IND",
+    "votes": 110
+   },
+   {
+    "party": "IND",
+    "votes": 96
+   },
+   {
+    "party": "IND",
+    "votes": 95
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 82
+   },
+   {
+    "party": "IND",
+    "votes": 77
+   },
+   {
+    "party": "PEP",
+    "votes": 57
+   },
+   {
+    "party": "NRCP",
+    "votes": 49
+   },
+   {
+    "party": "DJMK",
+    "votes": 48
+   },
+   {
+    "party": "BHRTSWDCNG",
+    "votes": 48
+   }
+  ],
+  "general": 145479,
+  "postal": 1009,
+  "total": 146488,
+  "turnout": 52.86
+ },
+ "60": {
+  "no": 60,
+  "name": "Khairatabad",
+  "electors": 296036,
+  "cands": [
+   {
+    "party": "BHRS",
+    "votes": 67368
+   },
+   {
+    "party": "INC",
+    "votes": 45358
+   },
+   {
+    "party": "BJP",
+    "votes": 38094
+   },
+   {
+    "party": "NOTA",
+    "votes": 1194
+   },
+   {
+    "party": "BSP",
+    "votes": 544
+   },
+   {
+    "party": "IND",
+    "votes": 325
+   },
+   {
+    "party": "IND",
+    "votes": 233
+   },
+   {
+    "party": "SUCI",
+    "votes": 224
+   },
+   {
+    "party": "IND",
+    "votes": 215
+   },
+   {
+    "party": "IND",
+    "votes": 183
+   },
+   {
+    "party": "GNASURKP",
+    "votes": 161
+   },
+   {
+    "party": "YGATLSIP",
+    "votes": 124
+   },
+   {
+    "party": "JMBP",
+    "votes": 99
+   },
+   {
+    "party": "IND",
+    "votes": 95
+   },
+   {
+    "party": "BARESP",
+    "votes": 91
+   },
+   {
+    "party": "IND",
+    "votes": 82
+   },
+   {
+    "party": "NRCP",
+    "votes": 68
+   },
+   {
+    "party": "IND",
+    "votes": 68
+   },
+   {
+    "party": "IND",
+    "votes": 64
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 59
+   },
+   {
+    "party": "IND",
+    "votes": 58
+   },
+   {
+    "party": "IPBP",
+    "votes": 55
+   },
+   {
+    "party": "IND",
+    "votes": 47
+   },
+   {
+    "party": "mmsp",
+    "votes": 44
+   },
+   {
+    "party": "NJANP",
+    "votes": 38
+   },
+   {
+    "party": "JAC",
+    "votes": 33
+   }
+  ],
+  "general": 154244,
+  "postal": 680,
+  "total": 154924,
+  "turnout": 52.33
+ },
+ "61": {
+  "no": 61,
+  "name": "Jubilee Hills",
+  "electors": 385287,
+  "cands": [
+   {
+    "party": "BHRS",
+    "votes": 80549
+   },
+   {
+    "party": "INC",
+    "votes": 64212
+   },
+   {
+    "party": "BJP",
+    "votes": 25866
+   },
+   {
+    "party": "AIMIM",
+    "votes": 7848
+   },
+   {
+    "party": "NOTA",
+    "votes": 1374
+   },
+   {
+    "party": "AODRP",
+    "votes": 925
+   },
+   {
+    "party": "BSP",
+    "votes": 847
+   },
+   {
+    "party": "IND",
+    "votes": 223
+   },
+   {
+    "party": "IND",
+    "votes": 212
+   },
+   {
+    "party": "IND",
+    "votes": 199
+   },
+   {
+    "party": "INDPJC",
+    "votes": 190
+   },
+   {
+    "party": "IND",
+    "votes": 149
+   },
+   {
+    "party": "IND",
+    "votes": 144
+   },
+   {
+    "party": "NRCP",
+    "votes": 122
+   },
+   {
+    "party": "IND",
+    "votes": 109
+   },
+   {
+    "party": "IND",
+    "votes": 92
+   },
+   {
+    "party": "sps",
+    "votes": 75
+   },
+   {
+    "party": "IND",
+    "votes": 65
+   },
+   {
+    "party": "IND",
+    "votes": 58
+   },
+   {
+    "party": "IND",
+    "votes": 53
+   }
+  ],
+  "general": 182567,
+  "postal": 745,
+  "total": 183312,
+  "turnout": 47.58
+ },
+ "62": {
+  "no": 62,
+  "name": "Sanathnagar",
+  "electors": 249032,
+  "cands": [
+   {
+    "party": "BHRS",
+    "votes": 72557
+   },
+   {
+    "party": "BJP",
+    "votes": 30730
+   },
+   {
+    "party": "INC",
+    "votes": 22492
+   },
+   {
+    "party": "NOTA",
+    "votes": 1040
+   },
+   {
+    "party": "BSP",
+    "votes": 418
+   },
+   {
+    "party": "IND",
+    "votes": 165
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 152
+   },
+   {
+    "party": "SJPI",
+    "votes": 146
+   },
+   {
+    "party": "IND",
+    "votes": 121
+   },
+   {
+    "party": "IND",
+    "votes": 103
+   },
+   {
+    "party": "TLGNARJYS",
+    "votes": 75
+   },
+   {
+    "party": "IND",
+    "votes": 59
+   },
+   {
+    "party": "JMBP",
+    "votes": 51
+   },
+   {
+    "party": "AIFB",
+    "votes": 49
+   },
+   {
+    "party": "IND",
+    "votes": 43
+   },
+   {
+    "party": "IPBP",
+    "votes": 34
+   },
+   {
+    "party": "mmsp",
+    "votes": 28
+   }
+  ],
+  "general": 127848,
+  "postal": 415,
+  "total": 128263,
+  "turnout": 51.5
+ },
+ "63": {
+  "no": 63,
+  "name": "Nampally",
+  "electors": 332791,
+  "cands": [
+   {
+    "party": "AIMIM",
+    "votes": 62185
+   },
+   {
+    "party": "INC",
+    "votes": 60148
+   },
+   {
+    "party": "BHRS",
+    "votes": 15420
+   },
+   {
+    "party": "BJP",
+    "votes": 11216
+   },
+   {
+    "party": "NOTA",
+    "votes": 544
+   },
+   {
+    "party": "IND",
+    "votes": 342
+   },
+   {
+    "party": "BSP",
+    "votes": 277
+   },
+   {
+    "party": "IND",
+    "votes": 177
+   },
+   {
+    "party": "IND",
+    "votes": 163
+   },
+   {
+    "party": "IND",
+    "votes": 162
+   },
+   {
+    "party": "IND",
+    "votes": 161
+   },
+   {
+    "party": "IND",
+    "votes": 152
+   },
+   {
+    "party": "IND",
+    "votes": 136
+   },
+   {
+    "party": "BMUP",
+    "votes": 135
+   },
+   {
+    "party": "IND",
+    "votes": 121
+   },
+   {
+    "party": "IND",
+    "votes": 86
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 77
+   },
+   {
+    "party": "IND",
+    "votes": 72
+   },
+   {
+    "party": "JMBP",
+    "votes": 70
+   },
+   {
+    "party": "IND",
+    "votes": 65
+   },
+   {
+    "party": "IND",
+    "votes": 63
+   },
+   {
+    "party": "IND",
+    "votes": 56
+   },
+   {
+    "party": "IND",
+    "votes": 49
+   },
+   {
+    "party": "IND",
+    "votes": 49
+   },
+   {
+    "party": "IND",
+    "votes": 48
+   },
+   {
+    "party": "PPOI",
+    "votes": 46
+   },
+   {
+    "party": "IND",
+    "votes": 45
+   },
+   {
+    "party": "IND",
+    "votes": 42
+   },
+   {
+    "party": "NRCP",
+    "votes": 33
+   },
+   {
+    "party": "IND",
+    "votes": 33
+   },
+   {
+    "party": "IND",
+    "votes": 28
+   },
+   {
+    "party": "BHRTSWDCNG",
+    "votes": 26
+   },
+   {
+    "party": "IND",
+    "votes": 25
+   },
+   {
+    "party": "IND",
+    "votes": 24
+   },
+   {
+    "party": "IND",
+    "votes": 24
+   }
+  ],
+  "general": 151815,
+  "postal": 485,
+  "total": 152300,
+  "turnout": 45.76
+ },
+ "64": {
+  "no": 64,
+  "name": "Karwan",
+  "electors": 359485,
+  "cands": [
+   {
+    "party": "AIMIM",
+    "votes": 83388
+   },
+   {
+    "party": "BJP",
+    "votes": 41402
+   },
+   {
+    "party": "BHRS",
+    "votes": 29194
+   },
+   {
+    "party": "INC",
+    "votes": 18160
+   },
+   {
+    "party": "NOTA",
+    "votes": 896
+   },
+   {
+    "party": "YGATLSIP",
+    "votes": 630
+   },
+   {
+    "party": "BSP",
+    "votes": 589
+   },
+   {
+    "party": "IND",
+    "votes": 290
+   },
+   {
+    "party": "IND",
+    "votes": 228
+   },
+   {
+    "party": "IND",
+    "votes": 220
+   },
+   {
+    "party": "MBT",
+    "votes": 170
+   },
+   {
+    "party": "VTRP",
+    "votes": 125
+   },
+   {
+    "party": "AIFB",
+    "votes": 93
+   },
+   {
+    "party": "IND",
+    "votes": 91
+   },
+   {
+    "party": "BRS",
+    "votes": 90
+   },
+   {
+    "party": "PEP",
+    "votes": 72
+   },
+   {
+    "party": "JMBP",
+    "votes": 71
+   },
+   {
+    "party": "IND",
+    "votes": 65
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 62
+   }
+  ],
+  "general": 175081,
+  "postal": 755,
+  "total": 175836,
+  "turnout": 48.91
+ },
+ "65": {
+  "no": 65,
+  "name": "Goshamahal",
+  "electors": 270633,
+  "cands": [
+   {
+    "party": "BJP",
+    "votes": 80182
+   },
+   {
+    "party": "BHRS",
+    "votes": 58725
+   },
+   {
+    "party": "INC",
+    "votes": 6265
+   },
+   {
+    "party": "NOTA",
+    "votes": 626
+   },
+   {
+    "party": "IND",
+    "votes": 480
+   },
+   {
+    "party": "IND",
+    "votes": 348
+   },
+   {
+    "party": "IND",
+    "votes": 231
+   },
+   {
+    "party": "JAC",
+    "votes": 211
+   },
+   {
+    "party": "IND",
+    "votes": 169
+   },
+   {
+    "party": "IND",
+    "votes": 157
+   },
+   {
+    "party": "PEP",
+    "votes": 110
+   },
+   {
+    "party": "NRCP",
+    "votes": 100
+   },
+   {
+    "party": "IND",
+    "votes": 88
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 81
+   },
+   {
+    "party": "IND",
+    "votes": 70
+   },
+   {
+    "party": "IND",
+    "votes": 69
+   },
+   {
+    "party": "BCYP",
+    "votes": 66
+   },
+   {
+    "party": "JMBP",
+    "votes": 63
+   },
+   {
+    "party": "SP(I)",
+    "votes": 61
+   },
+   {
+    "party": "IND",
+    "votes": 58
+   },
+   {
+    "party": "AIMEIEM",
+    "votes": 53
+   },
+   {
+    "party": "IND",
+    "votes": 46
+   }
+  ],
+  "general": 147880,
+  "postal": 379,
+  "total": 148259,
+  "turnout": 54.78
+ },
+ "66": {
+  "no": 66,
+  "name": "Charminar",
+  "electors": 226126,
+  "cands": [
+   {
+    "party": "AIMIM",
+    "votes": 49103
+   },
+   {
+    "party": "BJP",
+    "votes": 26250
+   },
+   {
+    "party": "INC",
+    "votes": 10899
+   },
+   {
+    "party": "BHRS",
+    "votes": 8874
+   },
+   {
+    "party": "NRCP",
+    "votes": 991
+   },
+   {
+    "party": "NOTA",
+    "votes": 837
+   },
+   {
+    "party": "IND",
+    "votes": 369
+   },
+   {
+    "party": "BSP",
+    "votes": 272
+   },
+   {
+    "party": "AIMEIEM",
+    "votes": 170
+   },
+   {
+    "party": "YGATLSIP",
+    "votes": 125
+   },
+   {
+    "party": "IND",
+    "votes": 71
+   },
+   {
+    "party": "IND",
+    "votes": 48
+   },
+   {
+    "party": "IND",
+    "votes": 41
+   },
+   {
+    "party": "GNASURKP",
+    "votes": 30
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 23
+   }
+  ],
+  "general": 97826,
+  "postal": 277,
+  "total": 98103,
+  "turnout": 43.38
+ },
+ "67": {
+  "no": 67,
+  "name": "Chandrayangutta",
+  "electors": 337912,
+  "cands": [
+   {
+    "party": "AIMIM",
+    "votes": 99776
+   },
+   {
+    "party": "BHRS",
+    "votes": 18116
+   },
+   {
+    "party": "BJP",
+    "votes": 16414
+   },
+   {
+    "party": "INC",
+    "votes": 14589
+   },
+   {
+    "party": "NOTA",
+    "votes": 1460
+   },
+   {
+    "party": "IND",
+    "votes": 1190
+   },
+   {
+    "party": "MBT",
+    "votes": 804
+   },
+   {
+    "party": "BSP",
+    "votes": 362
+   },
+   {
+    "party": "IND",
+    "votes": 257
+   },
+   {
+    "party": "YGATLSIP",
+    "votes": 246
+   },
+   {
+    "party": "IND",
+    "votes": 175
+   },
+   {
+    "party": "JMBP",
+    "votes": 116
+   },
+   {
+    "party": "NRCP",
+    "votes": 111
+   },
+   {
+    "party": "IND",
+    "votes": 93
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 62
+   }
+  ],
+  "general": 153220,
+  "postal": 551,
+  "total": 153771,
+  "turnout": 45.51
+ },
+ "68": {
+  "no": 68,
+  "name": "Yakutpura",
+  "electors": 353141,
+  "cands": [
+   {
+    "party": "AIMIM",
+    "votes": 46153
+   },
+   {
+    "party": "MBT",
+    "votes": 45275
+   },
+   {
+    "party": "BJP",
+    "votes": 22354
+   },
+   {
+    "party": "BHRS",
+    "votes": 15516
+   },
+   {
+    "party": "INC",
+    "votes": 6954
+   },
+   {
+    "party": "NOTA",
+    "votes": 704
+   },
+   {
+    "party": "IND",
+    "votes": 459
+   },
+   {
+    "party": "IND",
+    "votes": 386
+   },
+   {
+    "party": "BSP",
+    "votes": 348
+   },
+   {
+    "party": "VTRP",
+    "votes": 286
+   },
+   {
+    "party": "IND",
+    "votes": 276
+   },
+   {
+    "party": "IND",
+    "votes": 236
+   },
+   {
+    "party": "IND",
+    "votes": 232
+   },
+   {
+    "party": "IND",
+    "votes": 183
+   },
+   {
+    "party": "IND",
+    "votes": 167
+   },
+   {
+    "party": "IND",
+    "votes": 128
+   },
+   {
+    "party": "AIFB",
+    "votes": 102
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 86
+   },
+   {
+    "party": "IND",
+    "votes": 78
+   },
+   {
+    "party": "IND",
+    "votes": 74
+   },
+   {
+    "party": "IND",
+    "votes": 68
+   },
+   {
+    "party": "AIMEIEM",
+    "votes": 67
+   },
+   {
+    "party": "PEP",
+    "votes": 65
+   },
+   {
+    "party": "IND",
+    "votes": 65
+   },
+   {
+    "party": "IND",
+    "votes": 53
+   },
+   {
+    "party": "IND",
+    "votes": 41
+   },
+   {
+    "party": "IPBP",
+    "votes": 39
+   },
+   {
+    "party": "PRSHP",
+    "votes": 39
+   }
+  ],
+  "general": 139878,
+  "postal": 556,
+  "total": 140434,
+  "turnout": 39.77
+ },
+ "69": {
+  "no": 69,
+  "name": "Bahadurpura",
+  "electors": 316675,
+  "cands": [
+   {
+    "party": "AIMIM",
+    "votes": 89451
+   },
+   {
+    "party": "BHRS",
+    "votes": 22426
+   },
+   {
+    "party": "INC",
+    "votes": 14448
+   },
+   {
+    "party": "BJP",
+    "votes": 11621
+   },
+   {
+    "party": "MBT",
+    "votes": 2862
+   },
+   {
+    "party": "NOTA",
+    "votes": 1279
+   },
+   {
+    "party": "NRCP",
+    "votes": 621
+   },
+   {
+    "party": "IND",
+    "votes": 289
+   },
+   {
+    "party": "mmsp",
+    "votes": 230
+   },
+   {
+    "party": "AIMEIEM",
+    "votes": 186
+   },
+   {
+    "party": "AIFB",
+    "votes": 129
+   },
+   {
+    "party": "JMBP",
+    "votes": 102
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 81
+   }
+  ],
+  "general": 143394,
+  "postal": 331,
+  "total": 143725,
+  "turnout": 45.39
+ },
+ "70": {
+  "no": 70,
+  "name": "Secunderabad",
+  "electors": 262539,
+  "cands": [
+   {
+    "party": "BHRS",
+    "votes": 78223
+   },
+   {
+    "party": "INC",
+    "votes": 32983
+   },
+   {
+    "party": "BJP",
+    "votes": 25202
+   },
+   {
+    "party": "NOTA",
+    "votes": 1518
+   },
+   {
+    "party": "BSP",
+    "votes": 652
+   },
+   {
+    "party": "AODRP",
+    "votes": 470
+   },
+   {
+    "party": "MCPI",
+    "votes": 249
+   },
+   {
+    "party": "IND",
+    "votes": 224
+   },
+   {
+    "party": "IND",
+    "votes": 224
+   },
+   {
+    "party": "IBP",
+    "votes": 214
+   },
+   {
+    "party": "IND",
+    "votes": 159
+   },
+   {
+    "party": "NRCP",
+    "votes": 155
+   },
+   {
+    "party": "IND",
+    "votes": 106
+   },
+   {
+    "party": "IND",
+    "votes": 104
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 100
+   },
+   {
+    "party": "VTRP",
+    "votes": 92
+   },
+   {
+    "party": "IPBP",
+    "votes": 68
+   },
+   {
+    "party": "TPJRP",
+    "votes": 59
+   },
+   {
+    "party": "IND",
+    "votes": 58
+   },
+   {
+    "party": "IND",
+    "votes": 58
+   },
+   {
+    "party": "IND",
+    "votes": 56
+   },
+   {
+    "party": "AIFB",
+    "votes": 48
+   },
+   {
+    "party": "IND",
+    "votes": 45
+   },
+   {
+    "party": "LJD",
+    "votes": 41
+   },
+   {
+    "party": "IND",
+    "votes": 40
+   }
+  ],
+  "general": 140229,
+  "postal": 919,
+  "total": 141148,
+  "turnout": 53.76
+ },
+ "71": {
+  "no": 71,
+  "name": "Secunderabad Cantt. (SC)",
+  "electors": 250788,
+  "cands": [
+   {
+    "party": "BHRS",
+    "votes": 59057
+   },
+   {
+    "party": "BJP",
+    "votes": 41888
+   },
+   {
+    "party": "INC",
+    "votes": 20825
+   },
+   {
+    "party": "NOTA",
+    "votes": 1220
+   },
+   {
+    "party": "BSP",
+    "votes": 521
+   },
+   {
+    "party": "SHP",
+    "votes": 278
+   },
+   {
+    "party": "IND",
+    "votes": 218
+   },
+   {
+    "party": "INDPJC",
+    "votes": 184
+   },
+   {
+    "party": "IND",
+    "votes": 148
+   },
+   {
+    "party": "IND",
+    "votes": 111
+   },
+   {
+    "party": "IPBP",
+    "votes": 67
+   }
+  ],
+  "general": 124064,
+  "postal": 453,
+  "total": 124517,
+  "turnout": 49.65
+ },
+ "72": {
+  "no": 72,
+  "name": "Kodangal",
+  "electors": 236789,
+  "cands": [
+   {
+    "party": "INC",
+    "votes": 107429
+   },
+   {
+    "party": "BHRS",
+    "votes": 74897
+   },
+   {
+    "party": "BJP",
+    "votes": 3988
+   },
+   {
+    "party": "IND",
+    "votes": 2173
+   },
+   {
+    "party": "BSP",
+    "votes": 2133
+   },
+   {
+    "party": "NOTA",
+    "votes": 2002
+   },
+   {
+    "party": "IND",
+    "votes": 770
+   },
+   {
+    "party": "IND",
+    "votes": 463
+   },
+   {
+    "party": "IND",
+    "votes": 380
+   },
+   {
+    "party": "IND",
+    "votes": 273
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 215
+   },
+   {
+    "party": "BMUP",
+    "votes": 161
+   },
+   {
+    "party": "TLGNARJYS",
+    "votes": 152
+   },
+   {
+    "party": "IND",
+    "votes": 127
+   }
+  ],
+  "general": 194017,
+  "postal": 1146,
+  "total": 195163,
+  "turnout": 82.42
+ },
+ "73": {
+  "no": 73,
+  "name": "Narayanpet",
+  "electors": 232062,
+  "cands": [
+   {
+    "party": "INC",
+    "votes": 84708
+   },
+   {
+    "party": "BHRS",
+    "votes": 76757
+   },
+   {
+    "party": "BJP",
+    "votes": 15078
+   },
+   {
+    "party": "BSP",
+    "votes": 2468
+   },
+   {
+    "party": "NOTA",
+    "votes": 1517
+   },
+   {
+    "party": "IND",
+    "votes": 1082
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 919
+   },
+   {
+    "party": "IND",
+    "votes": 370
+   }
+  ],
+  "general": 181709,
+  "postal": 1190,
+  "total": 182899,
+  "turnout": 78.81
+ },
+ "74": {
+  "no": 74,
+  "name": "Mahbubnagar",
+  "electors": 252678,
+  "cands": [
+   {
+    "party": "INC",
+    "votes": 87227
+   },
+   {
+    "party": "BHRS",
+    "votes": 68489
+   },
+   {
+    "party": "BJP",
+    "votes": 19919
+   },
+   {
+    "party": "BSP",
+    "votes": 1317
+   },
+   {
+    "party": "IND",
+    "votes": 1174
+   },
+   {
+    "party": "NOTA",
+    "votes": 1157
+   },
+   {
+    "party": "IND",
+    "votes": 737
+   },
+   {
+    "party": "IND",
+    "votes": 608
+   },
+   {
+    "party": "IND",
+    "votes": 231
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 122
+   },
+   {
+    "party": "AIFB",
+    "votes": 121
+   },
+   {
+    "party": "IND",
+    "votes": 117
+   },
+   {
+    "party": "BMUP",
+    "votes": 106
+   },
+   {
+    "party": "JSKHP",
+    "votes": 89
+   },
+   {
+    "party": "PGSP",
+    "votes": 81
+   },
+   {
+    "party": "BCYP",
+    "votes": 77
+   }
+  ],
+  "general": 177704,
+  "postal": 3868,
+  "total": 181572,
+  "turnout": 71.86
+ },
+ "75": {
+  "no": 75,
+  "name": "Jadcherla",
+  "electors": 220503,
+  "cands": [
+   {
+    "party": "INC",
+    "votes": 90865
+   },
+   {
+    "party": "BHRS",
+    "votes": 75694
+   },
+   {
+    "party": "BJP",
+    "votes": 7312
+   },
+   {
+    "party": "BSP",
+    "votes": 1725
+   },
+   {
+    "party": "NOTA",
+    "votes": 1655
+   },
+   {
+    "party": "IND",
+    "votes": 975
+   },
+   {
+    "party": "IND",
+    "votes": 975
+   },
+   {
+    "party": "IND",
+    "votes": 276
+   },
+   {
+    "party": "GNASURKP",
+    "votes": 197
+   },
+   {
+    "party": "AIFB",
+    "votes": 180
+   },
+   {
+    "party": "RCPI(R)",
+    "votes": 173
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 154
+   },
+   {
+    "party": "BCYP",
+    "votes": 145
+   },
+   {
+    "party": "BMUP",
+    "votes": 137
+   },
+   {
+    "party": "RSHTSMNYPP",
+    "votes": 107
+   },
+   {
+    "party": "JSKHP",
+    "votes": 70
+   }
+  ],
+  "general": 179635,
+  "postal": 1005,
+  "total": 180640,
+  "turnout": 81.92
+ },
+ "76": {
+  "no": 76,
+  "name": "Devarkadra",
+  "electors": 235352,
+  "cands": [
+   {
+    "party": "INC",
+    "votes": 88551
+   },
+   {
+    "party": "BHRS",
+    "votes": 87159
+   },
+   {
+    "party": "BJP",
+    "votes": 13164
+   },
+   {
+    "party": "BSP",
+    "votes": 1909
+   },
+   {
+    "party": "NOTA",
+    "votes": 1706
+   },
+   {
+    "party": "IND",
+    "votes": 1102
+   },
+   {
+    "party": "IND",
+    "votes": 763
+   },
+   {
+    "party": "IND",
+    "votes": 500
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 162
+   },
+   {
+    "party": "JSKHP",
+    "votes": 124
+   },
+   {
+    "party": "PEP",
+    "votes": 115
+   },
+   {
+    "party": "AIFB",
+    "votes": 87
+   },
+   {
+    "party": "VTRP",
+    "votes": 81
+   }
+  ],
+  "general": 194542,
+  "postal": 881,
+  "total": 195423,
+  "turnout": 83.03
+ },
+ "77": {
+  "no": 77,
+  "name": "Makthal",
+  "electors": 242316,
+  "cands": [
+   {
+    "party": "INC",
+    "votes": 74917
+   },
+   {
+    "party": "BHRS",
+    "votes": 57392
+   },
+   {
+    "party": "BJP",
+    "votes": 45455
+   },
+   {
+    "party": "BSP",
+    "votes": 2454
+   },
+   {
+    "party": "NOTA",
+    "votes": 1896
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 1154
+   },
+   {
+    "party": "IND",
+    "votes": 1082
+   },
+   {
+    "party": "AIFB",
+    "votes": 979
+   },
+   {
+    "party": "IND",
+    "votes": 873
+   },
+   {
+    "party": "IND",
+    "votes": 653
+   },
+   {
+    "party": "IND",
+    "votes": 509
+   },
+   {
+    "party": "IND",
+    "votes": 470
+   }
+  ],
+  "general": 186860,
+  "postal": 974,
+  "total": 187834,
+  "turnout": 77.52
+ },
+ "78": {
+  "no": 78,
+  "name": "Wanaparthy",
+  "electors": 271371,
+  "cands": [
+   {
+    "party": "INC",
+    "votes": 107115
+   },
+   {
+    "party": "BHRS",
+    "votes": 81795
+   },
+   {
+    "party": "BJP",
+    "votes": 9185
+   },
+   {
+    "party": "BSP",
+    "votes": 3982
+   },
+   {
+    "party": "AODRP",
+    "votes": 2393
+   },
+   {
+    "party": "IND",
+    "votes": 2146
+   },
+   {
+    "party": "IND",
+    "votes": 2013
+   },
+   {
+    "party": "NOTA",
+    "votes": 1938
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 1271
+   },
+   {
+    "party": "IND",
+    "votes": 371
+   },
+   {
+    "party": "IND",
+    "votes": 301
+   },
+   {
+    "party": "PEP",
+    "votes": 229
+   },
+   {
+    "party": "IND",
+    "votes": 224
+   },
+   {
+    "party": "IND",
+    "votes": 201
+   }
+  ],
+  "general": 210739,
+  "postal": 2425,
+  "total": 213164,
+  "turnout": 78.55
+ },
+ "79": {
+  "no": 79,
+  "name": "Gadwal",
+  "electors": 256644,
+  "cands": [
+   {
+    "party": "BHRS",
+    "votes": 94097
+   },
+   {
+    "party": "INC",
+    "votes": 87061
+   },
+   {
+    "party": "AIFB",
+    "votes": 13454
+   },
+   {
+    "party": "BJP",
+    "votes": 7558
+   },
+   {
+    "party": "IND",
+    "votes": 2826
+   },
+   {
+    "party": "BSP",
+    "votes": 1771
+   },
+   {
+    "party": "IND",
+    "votes": 1143
+   },
+   {
+    "party": "IND",
+    "votes": 838
+   },
+   {
+    "party": "IND",
+    "votes": 778
+   },
+   {
+    "party": "NOTA",
+    "votes": 775
+   },
+   {
+    "party": "IND",
+    "votes": 692
+   },
+   {
+    "party": "IND",
+    "votes": 593
+   },
+   {
+    "party": "BHRTSWDCNG",
+    "votes": 584
+   },
+   {
+    "party": "IND",
+    "votes": 514
+   },
+   {
+    "party": "IND",
+    "votes": 445
+   },
+   {
+    "party": "IND",
+    "votes": 433
+   },
+   {
+    "party": "IND",
+    "votes": 299
+   },
+   {
+    "party": "PPOI",
+    "votes": 294
+   },
+   {
+    "party": "NRCP",
+    "votes": 269
+   },
+   {
+    "party": "IND",
+    "votes": 241
+   },
+   {
+    "party": "VTRP",
+    "votes": 207
+   }
+  ],
+  "general": 213274,
+  "postal": 1598,
+  "total": 214872,
+  "turnout": 83.72
+ },
+ "80": {
+  "no": 80,
+  "name": "Alampur (SC)",
+  "electors": 237997,
+  "cands": [
+   {
+    "party": "BHRS",
+    "votes": 104060
+   },
+   {
+    "party": "INC",
+    "votes": 73487
+   },
+   {
+    "party": "BSP",
+    "votes": 6082
+   },
+   {
+    "party": "BJP",
+    "votes": 4711
+   },
+   {
+    "party": "NOTA",
+    "votes": 2013
+   },
+   {
+    "party": "IND",
+    "votes": 1263
+   },
+   {
+    "party": "IND",
+    "votes": 1152
+   },
+   {
+    "party": "IND",
+    "votes": 1085
+   },
+   {
+    "party": "IND",
+    "votes": 863
+   },
+   {
+    "party": "BCYP",
+    "votes": 795
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 455
+   },
+   {
+    "party": "IND",
+    "votes": 324
+   },
+   {
+    "party": "AINSMP",
+    "votes": 259
+   },
+   {
+    "party": "AIFB",
+    "votes": 248
+   }
+  ],
+  "general": 195426,
+  "postal": 1371,
+  "total": 196797,
+  "turnout": 82.69
+ },
+ "81": {
+  "no": 81,
+  "name": "Nagarkurnool",
+  "electors": 233014,
+  "cands": [
+   {
+    "party": "INC",
+    "votes": 87161
+   },
+   {
+    "party": "BHRS",
+    "votes": 81913
+   },
+   {
+    "party": "BSP",
+    "votes": 4914
+   },
+   {
+    "party": "sps",
+    "votes": 2172
+   },
+   {
+    "party": "JnP",
+    "votes": 1955
+   },
+   {
+    "party": "IND",
+    "votes": 1693
+   },
+   {
+    "party": "NOTA",
+    "votes": 1122
+   },
+   {
+    "party": "IND",
+    "votes": 1120
+   },
+   {
+    "party": "IND",
+    "votes": 740
+   },
+   {
+    "party": "IND",
+    "votes": 580
+   },
+   {
+    "party": "BMUP",
+    "votes": 503
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 224
+   },
+   {
+    "party": "PPOI",
+    "votes": 144
+   },
+   {
+    "party": "VTRP",
+    "votes": 120
+   },
+   {
+    "party": "PEP",
+    "votes": 105
+   },
+   {
+    "party": "BARESP",
+    "votes": 150
+   }
+  ],
+  "general": 183148,
+  "postal": 1468,
+  "total": 184616,
+  "turnout": 79.23
+ },
+ "82": {
+  "no": 82,
+  "name": "Achampet (SC)",
+  "electors": 242302,
+  "cands": [
+   {
+    "party": "INC",
+    "votes": 115337
+   },
+   {
+    "party": "BHRS",
+    "votes": 66011
+   },
+   {
+    "party": "BJP",
+    "votes": 4267
+   },
+   {
+    "party": "NOTA",
+    "votes": 2833
+   },
+   {
+    "party": "IND",
+    "votes": 2684
+   },
+   {
+    "party": "BSP",
+    "votes": 1189
+   },
+   {
+    "party": "AODRP",
+    "votes": 852
+   },
+   {
+    "party": "IND",
+    "votes": 745
+   },
+   {
+    "party": "IND",
+    "votes": 530
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 350
+   },
+   {
+    "party": "YGATLSIP",
+    "votes": 239
+   },
+   {
+    "party": "IND",
+    "votes": 209
+   },
+   {
+    "party": "ABDP",
+    "votes": 194
+   },
+   {
+    "party": "BMUP",
+    "votes": 103
+   },
+   {
+    "party": "PRSHP",
+    "votes": 77
+   }
+  ],
+  "general": 193597,
+  "postal": 2023,
+  "total": 195620,
+  "turnout": 80.73
+ },
+ "83": {
+  "no": 83,
+  "name": "Kalwakurthy",
+  "electors": 241897,
+  "cands": [
+   {
+    "party": "INC",
+    "votes": 75858
+   },
+   {
+    "party": "BJP",
+    "votes": 70448
+   },
+   {
+    "party": "BHRS",
+    "votes": 42847
+   },
+   {
+    "party": "BSP",
+    "votes": 2667
+   },
+   {
+    "party": "AODRP",
+    "votes": 1941
+   },
+   {
+    "party": "VTRP",
+    "votes": 1111
+   },
+   {
+    "party": "YGATLSIP",
+    "votes": 922
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 907
+   },
+   {
+    "party": "SUCI",
+    "votes": 714
+   },
+   {
+    "party": "BARESP",
+    "votes": 685
+   },
+   {
+    "party": "NOTA",
+    "votes": 661
+   },
+   {
+    "party": "JMBP",
+    "votes": 532
+   },
+   {
+    "party": "IND",
+    "votes": 420
+   },
+   {
+    "party": "IND",
+    "votes": 405
+   },
+   {
+    "party": "GNASURKP",
+    "votes": 365
+   },
+   {
+    "party": "ASPKR",
+    "votes": 346
+   },
+   {
+    "party": "BCYP",
+    "votes": 334
+   },
+   {
+    "party": "IPBP",
+    "votes": 293
+   },
+   {
+    "party": "IND",
+    "votes": 257
+   },
+   {
+    "party": "BMUP",
+    "votes": 215
+   },
+   {
+    "party": "IND",
+    "votes": 214
+   },
+   {
+    "party": "IND",
+    "votes": 209
+   },
+   {
+    "party": "TECPI",
+    "votes": 151
+   },
+   {
+    "party": "BLFP",
+    "votes": 146
+   },
+   {
+    "party": "IND",
+    "votes": 104
+   }
+  ],
+  "general": 201226,
+  "postal": 1526,
+  "total": 202752,
+  "turnout": 83.82
+ },
+ "84": {
+  "no": 84,
+  "name": "Shadnagar",
+  "electors": 236392,
+  "cands": [
+   {
+    "party": "INC",
+    "votes": 77817
+   },
+   {
+    "party": "BHRS",
+    "votes": 70689
+   },
+   {
+    "party": "AIFB",
+    "votes": 31651
+   },
+   {
+    "party": "BJP",
+    "votes": 8164
+   },
+   {
+    "party": "BSP",
+    "votes": 2623
+   },
+   {
+    "party": "NOTA",
+    "votes": 1389
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 904
+   },
+   {
+    "party": "IND",
+    "votes": 661
+   },
+   {
+    "party": "IND",
+    "votes": 413
+   },
+   {
+    "party": "IND",
+    "votes": 261
+   },
+   {
+    "party": "IND",
+    "votes": 260
+   },
+   {
+    "party": "IND",
+    "votes": 259
+   },
+   {
+    "party": "JASWP",
+    "votes": 222
+   },
+   {
+    "party": "AINSMP",
+    "votes": 135
+   },
+   {
+    "party": "VTRP",
+    "votes": 107
+   }
+  ],
+  "general": 194027,
+  "postal": 1528,
+  "total": 195555,
+  "turnout": 82.72
+ },
+ "85": {
+  "no": 85,
+  "name": "Kollapur",
+  "electors": 234348,
+  "cands": [
+   {
+    "party": "INC",
+    "votes": 93609
+   },
+   {
+    "party": "BHRS",
+    "votes": 63678
+   },
+   {
+    "party": "BJP",
+    "votes": 20389
+   },
+   {
+    "party": "IND",
+    "votes": 5754
+   },
+   {
+    "party": "BSP",
+    "votes": 2623
+   },
+   {
+    "party": "NOTA",
+    "votes": 1037
+   },
+   {
+    "party": "sps",
+    "votes": 889
+   },
+   {
+    "party": "NRCP",
+    "votes": 883
+   },
+   {
+    "party": "IND",
+    "votes": 808
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 766
+   },
+   {
+    "party": "IND",
+    "votes": 657
+   },
+   {
+    "party": "IND",
+    "votes": 491
+   },
+   {
+    "party": "IND",
+    "votes": 314
+   },
+   {
+    "party": "IND",
+    "votes": 166
+   },
+   {
+    "party": "IND",
+    "votes": 164
+   }
+  ],
+  "general": 190562,
+  "postal": 1666,
+  "total": 192228,
+  "turnout": 82.03
+ },
+ "86": {
+  "no": 86,
+  "name": "Devarakonda (ST)",
+  "electors": 251710,
+  "cands": [
+   {
+    "party": "INC",
+    "votes": 111344
+   },
+   {
+    "party": "BHRS",
+    "votes": 81323
+   },
+   {
+    "party": "BJP",
+    "votes": 9815
+   },
+   {
+    "party": "BSP",
+    "votes": 4017
+   },
+   {
+    "party": "NOTA",
+    "votes": 1613
+   },
+   {
+    "party": "IND",
+    "votes": 1354
+   },
+   {
+    "party": "IND",
+    "votes": 1061
+   },
+   {
+    "party": "IND",
+    "votes": 856
+   },
+   {
+    "party": "SP(I)",
+    "votes": 692
+   },
+   {
+    "party": "VTRP",
+    "votes": 627
+   },
+   {
+    "party": "IND",
+    "votes": 352
+   },
+   {
+    "party": "IND",
+    "votes": 299
+   },
+   {
+    "party": "TRP",
+    "votes": 284
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 244
+   }
+  ],
+  "general": 212600,
+  "postal": 1281,
+  "total": 213881,
+  "turnout": 84.97
+ },
+ "87": {
+  "no": 87,
+  "name": "Nagarjuna Sagar",
+  "electors": 233514,
+  "cands": [
+   {
+    "party": "INC",
+    "votes": 119831
+   },
+   {
+    "party": "BHRS",
+    "votes": 63982
+   },
+   {
+    "party": "BJP",
+    "votes": 6491
+   },
+   {
+    "party": "IND",
+    "votes": 2331
+   },
+   {
+    "party": "IND",
+    "votes": 2065
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 1470
+   },
+   {
+    "party": "BSP",
+    "votes": 1317
+   },
+   {
+    "party": "IND",
+    "votes": 1149
+   },
+   {
+    "party": "AODRP",
+    "votes": 1124
+   },
+   {
+    "party": "NOTA",
+    "votes": 1056
+   },
+   {
+    "party": "MCPI",
+    "votes": 312
+   },
+   {
+    "party": "IND",
+    "votes": 259
+   },
+   {
+    "party": "IND",
+    "votes": 236
+   },
+   {
+    "party": "YGATLSIP",
+    "votes": 235
+   },
+   {
+    "party": "CPIM",
+    "votes": 131
+   },
+   {
+    "party": "JMBP",
+    "votes": 99
+   }
+  ],
+  "general": 200235,
+  "postal": 1853,
+  "total": 202088,
+  "turnout": 86.54
+ },
+ "88": {
+  "no": 88,
+  "name": "Miryalaguda",
+  "electors": 231502,
+  "cands": [
+   {
+    "party": "INC",
+    "votes": 114462
+   },
+   {
+    "party": "BHRS",
+    "votes": 65680
+   },
+   {
+    "party": "CPI(M)",
+    "votes": 3234
+   },
+   {
+    "party": "BJP",
+    "votes": 3042
+   },
+   {
+    "party": "IND",
+    "votes": 1155
+   },
+   {
+    "party": "IND",
+    "votes": 1038
+   },
+   {
+    "party": "PPOI",
+    "votes": 574
+   },
+   {
+    "party": "IND",
+    "votes": 553
+   },
+   {
+    "party": "NOTA",
+    "votes": 527
+   },
+   {
+    "party": "IND",
+    "votes": 492
+   },
+   {
+    "party": "IND",
+    "votes": 479
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 379
+   },
+   {
+    "party": "IND",
+    "votes": 332
+   },
+   {
+    "party": "MCPI",
+    "votes": 317
+   },
+   {
+    "party": "PRJVNIP",
+    "votes": 305
+   },
+   {
+    "party": "IND",
+    "votes": 199
+   },
+   {
+    "party": "IND",
+    "votes": 195
+   },
+   {
+    "party": "VTRP",
+    "votes": 164
+   },
+   {
+    "party": "BCYP",
+    "votes": 148
+   },
+   {
+    "party": "TSP",
+    "votes": 107
+   },
+   {
+    "party": "JSKHP",
+    "votes": 102
+   },
+   {
+    "party": "BMUP",
+    "votes": 101
+   },
+   {
+    "party": "IND",
+    "votes": 84
+   },
+   {
+    "party": "NRCP",
+    "votes": 72
+   }
+  ],
+  "general": 191235,
+  "postal": 2506,
+  "total": 193741,
+  "turnout": 83.69
+ },
+ "89": {
+  "no": 89,
+  "name": "Huzurnagar",
+  "electors": 247708,
+  "cands": [
+   {
+    "party": "INC",
+    "votes": 116707
+   },
+   {
+    "party": "BHRS",
+    "votes": 71819
+   },
+   {
+    "party": "AIFB",
+    "votes": 8280
+   },
+   {
+    "party": "BJP",
+    "votes": 3715
+   },
+   {
+    "party": "AODRP",
+    "votes": 2333
+   },
+   {
+    "party": "CPI(M)",
+    "votes": 1914
+   },
+   {
+    "party": "IND",
+    "votes": 1777
+   },
+   {
+    "party": "BSP",
+    "votes": 1481
+   },
+   {
+    "party": "IND",
+    "votes": 1269
+   },
+   {
+    "party": "IND",
+    "votes": 1060
+   },
+   {
+    "party": "IND",
+    "votes": 849
+   },
+   {
+    "party": "NOTA",
+    "votes": 843
+   },
+   {
+    "party": "TSP",
+    "votes": 491
+   },
+   {
+    "party": "IND",
+    "votes": 410
+   },
+   {
+    "party": "IND",
+    "votes": 404
+   },
+   {
+    "party": "IND",
+    "votes": 381
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 370
+   },
+   {
+    "party": "IND",
+    "votes": 266
+   },
+   {
+    "party": "IND",
+    "votes": 164
+   },
+   {
+    "party": "IND",
+    "votes": 146
+   },
+   {
+    "party": "IND",
+    "votes": 142
+   },
+   {
+    "party": "IND",
+    "votes": 134
+   },
+   {
+    "party": "MCPI",
+    "votes": 124
+   },
+   {
+    "party": "IND",
+    "votes": 118
+   },
+   {
+    "party": "PPOI",
+    "votes": 101
+   }
+  ],
+  "general": 213237,
+  "postal": 2061,
+  "total": 215298,
+  "turnout": 86.92
+ },
+ "90": {
+  "no": 90,
+  "name": "Kodad",
+  "electors": 241669,
+  "cands": [
+   {
+    "party": "INC",
+    "votes": 125783
+   },
+   {
+    "party": "BHRS",
+    "votes": 67611
+   },
+   {
+    "party": "BSP",
+    "votes": 3369
+   },
+   {
+    "party": "JnP",
+    "votes": 2151
+   },
+   {
+    "party": "CPI(M)",
+    "votes": 1195
+   },
+   {
+    "party": "AODRP",
+    "votes": 1044
+   },
+   {
+    "party": "IND",
+    "votes": 1009
+   },
+   {
+    "party": "IND",
+    "votes": 918
+   },
+   {
+    "party": "NOTA",
+    "votes": 887
+   },
+   {
+    "party": "IND",
+    "votes": 597
+   },
+   {
+    "party": "IND",
+    "votes": 427
+   },
+   {
+    "party": "SJPI",
+    "votes": 374
+   },
+   {
+    "party": "IND",
+    "votes": 361
+   },
+   {
+    "party": "IND",
+    "votes": 349
+   },
+   {
+    "party": "AIFB",
+    "votes": 340
+   },
+   {
+    "party": "IND",
+    "votes": 318
+   },
+   {
+    "party": "BCYP",
+    "votes": 268
+   },
+   {
+    "party": "IND",
+    "votes": 257
+   },
+   {
+    "party": "IND",
+    "votes": 219
+   },
+   {
+    "party": "MCPI",
+    "votes": 215
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 173
+   },
+   {
+    "party": "PRJVNIP",
+    "votes": 171
+   },
+   {
+    "party": "IND",
+    "votes": 169
+   },
+   {
+    "party": "IND",
+    "votes": 115
+   },
+   {
+    "party": "IND",
+    "votes": 109
+   },
+   {
+    "party": "BLIP",
+    "votes": 90
+   },
+   {
+    "party": "IND",
+    "votes": 87
+   },
+   {
+    "party": "IND",
+    "votes": 77
+   },
+   {
+    "party": "IND",
+    "votes": 69
+   },
+   {
+    "party": "IND",
+    "votes": 63
+   },
+   {
+    "party": "IND",
+    "votes": 46
+   },
+   {
+    "party": "IND",
+    "votes": 41
+   },
+   {
+    "party": "IND",
+    "votes": 36
+   },
+   {
+    "party": "IND",
+    "votes": 31
+   },
+   {
+    "party": "IND",
+    "votes": 23
+   }
+  ],
+  "general": 206676,
+  "postal": 2316,
+  "total": 208992,
+  "turnout": 86.48
+ },
+ "91": {
+  "no": 91,
+  "name": "Suryapet",
+  "electors": 241901,
+  "cands": [
+   {
+    "party": "BHRS",
+    "votes": 75143
+   },
+   {
+    "party": "INC",
+    "votes": 70537
+   },
+   {
+    "party": "BJP",
+    "votes": 40407
+   },
+   {
+    "party": "BSP",
+    "votes": 13907
+   },
+   {
+    "party": "IND",
+    "votes": 1072
+   },
+   {
+    "party": "IND",
+    "votes": 961
+   },
+   {
+    "party": "NOTA",
+    "votes": 774
+   },
+   {
+    "party": "IND",
+    "votes": 679
+   },
+   {
+    "party": "IND",
+    "votes": 542
+   },
+   {
+    "party": "IND",
+    "votes": 432
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 404
+   },
+   {
+    "party": "IND",
+    "votes": 391
+   },
+   {
+    "party": "IND",
+    "votes": 262
+   },
+   {
+    "party": "PRJVNIP",
+    "votes": 235
+   },
+   {
+    "party": "YGATLSIP",
+    "votes": 221
+   },
+   {
+    "party": "IND",
+    "votes": 185
+   },
+   {
+    "party": "IND",
+    "votes": 178
+   },
+   {
+    "party": "MCPI",
+    "votes": 120
+   },
+   {
+    "party": "rpsn",
+    "votes": 75
+   },
+   {
+    "party": "JSKHP",
+    "votes": 73
+   },
+   {
+    "party": "BMUP",
+    "votes": 71
+   }
+  ],
+  "general": 203564,
+  "postal": 3105,
+  "total": 206669,
+  "turnout": 85.44
+ },
+ "92": {
+  "no": 92,
+  "name": "Nalgonda",
+  "electors": 244545,
+  "cands": [
+   {
+    "party": "INC",
+    "votes": 107405
+   },
+   {
+    "party": "BHRS",
+    "votes": 53073
+   },
+   {
+    "party": "AIFB",
+    "votes": 27096
+   },
+   {
+    "party": "BJP",
+    "votes": 7828
+   },
+   {
+    "party": "CPI(M)",
+    "votes": 1439
+   },
+   {
+    "party": "IND",
+    "votes": 977
+   },
+   {
+    "party": "NOTA",
+    "votes": 901
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 877
+   },
+   {
+    "party": "IND",
+    "votes": 725
+   },
+   {
+    "party": "IND",
+    "votes": 404
+   },
+   {
+    "party": "IND",
+    "votes": 384
+   },
+   {
+    "party": "AODRP",
+    "votes": 373
+   },
+   {
+    "party": "IND",
+    "votes": 245
+   },
+   {
+    "party": "IND",
+    "votes": 220
+   },
+   {
+    "party": "IND",
+    "votes": 209
+   },
+   {
+    "party": "IND",
+    "votes": 175
+   },
+   {
+    "party": "BCYP",
+    "votes": 170
+   },
+   {
+    "party": "YGATLSIP",
+    "votes": 165
+   },
+   {
+    "party": "IND",
+    "votes": 156
+   },
+   {
+    "party": "IND",
+    "votes": 141
+   },
+   {
+    "party": "IND",
+    "votes": 136
+   },
+   {
+    "party": "IND",
+    "votes": 128
+   },
+   {
+    "party": "IND",
+    "votes": 124
+   },
+   {
+    "party": "IND",
+    "votes": 116
+   },
+   {
+    "party": "IND",
+    "votes": 103
+   },
+   {
+    "party": "JAC",
+    "votes": 101
+   },
+   {
+    "party": "PEP",
+    "votes": 94
+   },
+   {
+    "party": "NRCP",
+    "votes": 78
+   },
+   {
+    "party": "IND",
+    "votes": 59
+   },
+   {
+    "party": "IND",
+    "votes": 49
+   },
+   {
+    "party": "IND",
+    "votes": 43
+   },
+   {
+    "party": "IND",
+    "votes": 33
+   }
+  ],
+  "general": 199479,
+  "postal": 4548,
+  "total": 204027,
+  "turnout": 83.43
+ },
+ "93": {
+  "no": 93,
+  "name": "Munugode",
+  "electors": 252699,
+  "cands": [
+   {
+    "party": "INC",
+    "votes": 119624
+   },
+   {
+    "party": "BHRS",
+    "votes": 79034
+   },
+   {
+    "party": "BJP",
+    "votes": 22319
+   },
+   {
+    "party": "CPI(M)",
+    "votes": 2351
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 1708
+   },
+   {
+    "party": "BCYP",
+    "votes": 1085
+   },
+   {
+    "party": "IND",
+    "votes": 915
+   },
+   {
+    "party": "NOTA",
+    "votes": 849
+   },
+   {
+    "party": "NRCP",
+    "votes": 704
+   },
+   {
+    "party": "IND",
+    "votes": 392
+   },
+   {
+    "party": "AODRP",
+    "votes": 368
+   },
+   {
+    "party": "IND",
+    "votes": 345
+   },
+   {
+    "party": "IND",
+    "votes": 345
+   },
+   {
+    "party": "IND",
+    "votes": 344
+   },
+   {
+    "party": "IND",
+    "votes": 311
+   },
+   {
+    "party": "VTRP",
+    "votes": 271
+   },
+   {
+    "party": "BLFP",
+    "votes": 222
+   },
+   {
+    "party": "IND",
+    "votes": 220
+   },
+   {
+    "party": "IND",
+    "votes": 217
+   },
+   {
+    "party": "IND",
+    "votes": 200
+   },
+   {
+    "party": "IND",
+    "votes": 187
+   },
+   {
+    "party": "NNKP",
+    "votes": 164
+   },
+   {
+    "party": "IND",
+    "votes": 151
+   },
+   {
+    "party": "YGATLSIP",
+    "votes": 150
+   },
+   {
+    "party": "BARESP",
+    "votes": 128
+   },
+   {
+    "party": "SJPI",
+    "votes": 127
+   },
+   {
+    "party": "TLGNARJYS",
+    "votes": 117
+   },
+   {
+    "party": "IND",
+    "votes": 116
+   },
+   {
+    "party": "IND",
+    "votes": 91
+   },
+   {
+    "party": "IND",
+    "votes": 89
+   },
+   {
+    "party": "IND",
+    "votes": 63
+   },
+   {
+    "party": "BHRTSWDCNG",
+    "votes": 62
+   },
+   {
+    "party": "IND",
+    "votes": 57
+   },
+   {
+    "party": "IND",
+    "votes": 51
+   },
+   {
+    "party": "IND",
+    "votes": 49
+   },
+   {
+    "party": "IND",
+    "votes": 47
+   },
+   {
+    "party": "IND",
+    "votes": 47
+   },
+   {
+    "party": "IND",
+    "votes": 40
+   },
+   {
+    "party": "IND",
+    "votes": 31
+   },
+   {
+    "party": "IND",
+    "votes": 17
+   }
+  ],
+  "general": 232158,
+  "postal": 1450,
+  "total": 233608,
+  "turnout": 92.45
+ },
+ "94": {
+  "no": 94,
+  "name": "Bhongir",
+  "electors": 216995,
+  "cands": [
+   {
+    "party": "INC",
+    "votes": 102742
+   },
+   {
+    "party": "BHRS",
+    "votes": 76541
+   },
+   {
+    "party": "BJP",
+    "votes": 9200
+   },
+   {
+    "party": "CPI(M)",
+    "votes": 1315
+   },
+   {
+    "party": "NOTA",
+    "votes": 882
+   },
+   {
+    "party": "IND",
+    "votes": 853
+   },
+   {
+    "party": "IND",
+    "votes": 744
+   },
+   {
+    "party": "PEP",
+    "votes": 560
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 545
+   },
+   {
+    "party": "AODRP",
+    "votes": 515
+   },
+   {
+    "party": "DABAP",
+    "votes": 385
+   },
+   {
+    "party": "IND",
+    "votes": 372
+   },
+   {
+    "party": "AIFB",
+    "votes": 356
+   },
+   {
+    "party": "YGATLSIP",
+    "votes": 281
+   },
+   {
+    "party": "TRPS",
+    "votes": 258
+   },
+   {
+    "party": "IND",
+    "votes": 141
+   },
+   {
+    "party": "IND",
+    "votes": 133
+   },
+   {
+    "party": "IND",
+    "votes": 114
+   },
+   {
+    "party": "AINHCP",
+    "votes": 74
+   },
+   {
+    "party": "BHRTSWDCNG",
+    "votes": 66
+   }
+  ],
+  "general": 195060,
+  "postal": 1017,
+  "total": 196077,
+  "turnout": 90.36
+ },
+ "95": {
+  "no": 95,
+  "name": "Nakrekal (SC)",
+  "electors": 250653,
+  "cands": [
+   {
+    "party": "INC",
+    "votes": 133540
+   },
+   {
+    "party": "BHRS",
+    "votes": 64701
+   },
+   {
+    "party": "BJP",
+    "votes": 5668
+   },
+   {
+    "party": "CPI(M)",
+    "votes": 3238
+   },
+   {
+    "party": "BSP",
+    "votes": 2603
+   },
+   {
+    "party": "NOTA",
+    "votes": 969
+   },
+   {
+    "party": "PRSHP",
+    "votes": 780
+   },
+   {
+    "party": "IND",
+    "votes": 714
+   },
+   {
+    "party": "IND",
+    "votes": 699
+   },
+   {
+    "party": "IND",
+    "votes": 672
+   },
+   {
+    "party": "IND",
+    "votes": 659
+   },
+   {
+    "party": "IND",
+    "votes": 629
+   },
+   {
+    "party": "IND",
+    "votes": 580
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 555
+   },
+   {
+    "party": "IND",
+    "votes": 553
+   },
+   {
+    "party": "JSKHP",
+    "votes": 454
+   },
+   {
+    "party": "IND",
+    "votes": 353
+   },
+   {
+    "party": "MTRSP",
+    "votes": 341
+   },
+   {
+    "party": "YGATLSIP",
+    "votes": 334
+   },
+   {
+    "party": "BLFP",
+    "votes": 251
+   },
+   {
+    "party": "SJPI",
+    "votes": 215
+   },
+   {
+    "party": "IND",
+    "votes": 206
+   },
+   {
+    "party": "IND",
+    "votes": 199
+   },
+   {
+    "party": "TRP",
+    "votes": 120
+   }
+  ],
+  "general": 217147,
+  "postal": 1886,
+  "total": 219033,
+  "turnout": 87.38
+ },
+ "96": {
+  "no": 96,
+  "name": "Thungathurthi (SC)",
+  "electors": 255163,
+  "cands": [
+   {
+    "party": "INC",
+    "votes": 129535
+   },
+   {
+    "party": "BHRS",
+    "votes": 78441
+   },
+   {
+    "party": "BJP",
+    "votes": 4412
+   },
+   {
+    "party": "IND",
+    "votes": 2221
+   },
+   {
+    "party": "IND",
+    "votes": 2197
+   },
+   {
+    "party": "MCPI",
+    "votes": 1621
+   },
+   {
+    "party": "BSP",
+    "votes": 1399
+   },
+   {
+    "party": "NOTA",
+    "votes": 1355
+   },
+   {
+    "party": "YGATLSIP",
+    "votes": 1350
+   },
+   {
+    "party": "IND",
+    "votes": 763
+   },
+   {
+    "party": "TECPI",
+    "votes": 512
+   },
+   {
+    "party": "IND",
+    "votes": 434
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 403
+   },
+   {
+    "party": "RPPRINAT",
+    "votes": 310
+   },
+   {
+    "party": "BARESP",
+    "votes": 217
+   }
+  ],
+  "general": 223496,
+  "postal": 1674,
+  "total": 225170,
+  "turnout": 88.25
+ },
+ "97": {
+  "no": 97,
+  "name": "Alair",
+  "electors": 233366,
+  "cands": [
+   {
+    "party": "INC",
+    "votes": 122140
+   },
+   {
+    "party": "BHRS",
+    "votes": 72504
+   },
+   {
+    "party": "BJP",
+    "votes": 9659
+   },
+   {
+    "party": "IND",
+    "votes": 1591
+   },
+   {
+    "party": "IND",
+    "votes": 1206
+   },
+   {
+    "party": "IND",
+    "votes": 956
+   },
+   {
+    "party": "IND",
+    "votes": 921
+   },
+   {
+    "party": "AODRP",
+    "votes": 752
+   },
+   {
+    "party": "NOTA",
+    "votes": 659
+   },
+   {
+    "party": "IND",
+    "votes": 644
+   },
+   {
+    "party": "BMUP",
+    "votes": 263
+   },
+   {
+    "party": "TRP",
+    "votes": 231
+   },
+   {
+    "party": "IND",
+    "votes": 213
+   },
+   {
+    "party": "IND",
+    "votes": 188
+   },
+   {
+    "party": "YGATLSIP",
+    "votes": 153
+   },
+   {
+    "party": "IND",
+    "votes": 119
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 117
+   },
+   {
+    "party": "IND",
+    "votes": 109
+   },
+   {
+    "party": "TRPS",
+    "votes": 102
+   },
+   {
+    "party": "INDPJC",
+    "votes": 83
+   },
+   {
+    "party": "VTRP",
+    "votes": 78
+   },
+   {
+    "party": "IND",
+    "votes": 73
+   }
+  ],
+  "general": 211745,
+  "postal": 1016,
+  "total": 212761,
+  "turnout": 91.17
+ },
+ "98": {
+  "no": 98,
+  "name": "Jangoan",
+  "electors": 237242,
+  "cands": [
+   {
+    "party": "BHRS",
+    "votes": 98975
+   },
+   {
+    "party": "INC",
+    "votes": 83192
+   },
+   {
+    "party": "BJP",
+    "votes": 7734
+   },
+   {
+    "party": "AODRP",
+    "votes": 3044
+   },
+   {
+    "party": "CPI(M)",
+    "votes": 1765
+   },
+   {
+    "party": "IND",
+    "votes": 1568
+   },
+   {
+    "party": "NOTA",
+    "votes": 1467
+   },
+   {
+    "party": "IND",
+    "votes": 944
+   },
+   {
+    "party": "IND",
+    "votes": 640
+   },
+   {
+    "party": "IND",
+    "votes": 635
+   },
+   {
+    "party": "IND",
+    "votes": 628
+   },
+   {
+    "party": "BLFP",
+    "votes": 603
+   },
+   {
+    "party": "IND",
+    "votes": 545
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 476
+   },
+   {
+    "party": "IND",
+    "votes": 341
+   },
+   {
+    "party": "RPI(A)",
+    "votes": 328
+   },
+   {
+    "party": "IPBP",
+    "votes": 234
+   },
+   {
+    "party": "IND",
+    "votes": 205
+   },
+   {
+    "party": "BCYP",
+    "votes": 149
+   },
+   {
+    "party": "TLGNARJYS",
+    "votes": 127
+   }
+  ],
+  "general": 201940,
+  "postal": 1660,
+  "total": 203600,
+  "turnout": 85.82
+ },
+ "99": {
+  "no": 99,
+  "name": "Ghanpur (Station) (SC)",
+  "electors": 249321,
+  "cands": [
+   {
+    "party": "BHRS",
+    "votes": 101696
+   },
+   {
+    "party": "INC",
+    "votes": 93917
+   },
+   {
+    "party": "BJP",
+    "votes": 4984
+   },
+   {
+    "party": "IND",
+    "votes": 2466
+   },
+   {
+    "party": "IND",
+    "votes": 2417
+   },
+   {
+    "party": "IND",
+    "votes": 1800
+   },
+   {
+    "party": "IND",
+    "votes": 1267
+   },
+   {
+    "party": "IND",
+    "votes": 1253
+   },
+   {
+    "party": "NOTA",
+    "votes": 1153
+   },
+   {
+    "party": "RPI(A)",
+    "votes": 1127
+   },
+   {
+    "party": "IND",
+    "votes": 994
+   },
+   {
+    "party": "IND",
+    "votes": 938
+   },
+   {
+    "party": "MTRSP",
+    "votes": 395
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 291
+   },
+   {
+    "party": "TRP",
+    "votes": 243
+   },
+   {
+    "party": "IND",
+    "votes": 231
+   },
+   {
+    "party": "BCYP",
+    "votes": 166
+   },
+   {
+    "party": "AIFB",
+    "votes": 157
+   },
+   {
+    "party": "JASWP",
+    "votes": 144
+   },
+   {
+    "party": "VTRP",
+    "votes": 116
+   }
+  ],
+  "general": 214499,
+  "postal": 1256,
+  "total": 215755,
+  "turnout": 86.54
+ },
+ "100": {
+  "no": 100,
+  "name": "Palakurthi",
+  "electors": 251632,
+  "cands": [
+   {
+    "party": "INC",
+    "votes": 126848
+   },
+   {
+    "party": "BHRS",
+    "votes": 79214
+   },
+   {
+    "party": "IND",
+    "votes": 4146
+   },
+   {
+    "party": "BJP",
+    "votes": 2982
+   },
+   {
+    "party": "NOTA",
+    "votes": 2743
+   },
+   {
+    "party": "IND",
+    "votes": 1120
+   },
+   {
+    "party": "IND",
+    "votes": 1047
+   },
+   {
+    "party": "AODRP",
+    "votes": 956
+   },
+   {
+    "party": "IND",
+    "votes": 225
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 157
+   },
+   {
+    "party": "BCYP",
+    "votes": 155
+   },
+   {
+    "party": "IND",
+    "votes": 154
+   },
+   {
+    "party": "CPI(ML)(L)",
+    "votes": 131
+   },
+   {
+    "party": "BMUP",
+    "votes": 121
+   },
+   {
+    "party": "AIBPSP",
+    "votes": 80
+   },
+   {
+    "party": "IND",
+    "votes": 77
+   }
+  ],
+  "general": 218484,
+  "postal": 1672,
+  "total": 220156,
+  "turnout": 87.49
+ },
+ "101": {
+  "no": 101,
+  "name": "Dornakal (ST)",
+  "electors": 219426,
+  "cands": [
+   {
+    "party": "INC",
+    "votes": 115587
+   },
+   {
+    "party": "BHRS",
+    "votes": 62456
+   },
+   {
+    "party": "IND",
+    "votes": 2773
+   },
+   {
+    "party": "IND",
+    "votes": 2244
+   },
+   {
+    "party": "BSP",
+    "votes": 1892
+   },
+   {
+    "party": "BJP",
+    "votes": 1817
+   },
+   {
+    "party": "TJP",
+    "votes": 1471
+   },
+   {
+    "party": "NOTA",
+    "votes": 1392
+   },
+   {
+    "party": "IND",
+    "votes": 1346
+   },
+   {
+    "party": "YGATLSIP",
+    "votes": 520
+   },
+   {
+    "party": "BMUP",
+    "votes": 286
+   },
+   {
+    "party": "IND",
+    "votes": 261
+   },
+   {
+    "party": "BLIP",
+    "votes": 214
+   },
+   {
+    "party": "BCYP",
+    "votes": 208
+   },
+   {
+    "party": "RPI",
+    "votes": 156
+   }
+  ],
+  "general": 191579,
+  "postal": 1044,
+  "total": 192623,
+  "turnout": 87.78
+ },
+ "102": {
+  "no": 102,
+  "name": "Mahabubabad (ST)",
+  "electors": 253524,
+  "cands": [
+   {
+    "party": "INC",
+    "votes": 116644
+   },
+   {
+    "party": "BHRS",
+    "votes": 66473
+   },
+   {
+    "party": "BJP",
+    "votes": 17038
+   },
+   {
+    "party": "BSP",
+    "votes": 2016
+   },
+   {
+    "party": "NOTA",
+    "votes": 1932
+   },
+   {
+    "party": "IND",
+    "votes": 1498
+   },
+   {
+    "party": "MCPI",
+    "votes": 1435
+   },
+   {
+    "party": "IND",
+    "votes": 762
+   },
+   {
+    "party": "IND",
+    "votes": 743
+   },
+   {
+    "party": "RPPRINAT",
+    "votes": 579
+   },
+   {
+    "party": "BMUP",
+    "votes": 493
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 435
+   },
+   {
+    "party": "IND",
+    "votes": 280
+   }
+  ],
+  "general": 208598,
+  "postal": 1730,
+  "total": 210328,
+  "turnout": 82.96
+ },
+ "103": {
+  "no": 103,
+  "name": "Narsampet",
+  "electors": 232519,
+  "cands": [
+   {
+    "party": "INC",
+    "votes": 104185
+   },
+   {
+    "party": "BHRS",
+    "votes": 85296
+   },
+   {
+    "party": "BJP",
+    "votes": 3062
+   },
+   {
+    "party": "AODRP",
+    "votes": 2451
+   },
+   {
+    "party": "BSP",
+    "votes": 1531
+   },
+   {
+    "party": "IND",
+    "votes": 1400
+   },
+   {
+    "party": "IND",
+    "votes": 1347
+   },
+   {
+    "party": "IND",
+    "votes": 1115
+   },
+   {
+    "party": "MCPI",
+    "votes": 1091
+   },
+   {
+    "party": "NOTA",
+    "votes": 738
+   },
+   {
+    "party": "YGATLSIP",
+    "votes": 717
+   },
+   {
+    "party": "IND",
+    "votes": 617
+   },
+   {
+    "party": "IND",
+    "votes": 561
+   },
+   {
+    "party": "JSKHP",
+    "votes": 519
+   },
+   {
+    "party": "IND",
+    "votes": 352
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 207
+   },
+   {
+    "party": "BCYP",
+    "votes": 197
+   }
+  ],
+  "general": 204011,
+  "postal": 1375,
+  "total": 205386,
+  "turnout": 88.33
+ },
+ "104": {
+  "no": 104,
+  "name": "Parkal",
+  "electors": 221590,
+  "cands": [
+   {
+    "party": "INC",
+    "votes": 72573
+   },
+   {
+    "party": "BHRS",
+    "votes": 64632
+   },
+   {
+    "party": "BJP",
+    "votes": 38735
+   },
+   {
+    "party": "MCPI",
+    "votes": 1621
+   },
+   {
+    "party": "BSP",
+    "votes": 1394
+   },
+   {
+    "party": "IND",
+    "votes": 1017
+   },
+   {
+    "party": "NOTA",
+    "votes": 966
+   },
+   {
+    "party": "IND",
+    "votes": 824
+   },
+   {
+    "party": "IND",
+    "votes": 760
+   },
+   {
+    "party": "IND",
+    "votes": 723
+   },
+   {
+    "party": "IND",
+    "votes": 628
+   },
+   {
+    "party": "IND",
+    "votes": 529
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 458
+   },
+   {
+    "party": "IND",
+    "votes": 452
+   },
+   {
+    "party": "BCYP",
+    "votes": 411
+   },
+   {
+    "party": "PPID",
+    "votes": 373
+   },
+   {
+    "party": "IND",
+    "votes": 352
+   },
+   {
+    "party": "IND",
+    "votes": 317
+   },
+   {
+    "party": "IND",
+    "votes": 314
+   },
+   {
+    "party": "IND",
+    "votes": 281
+   },
+   {
+    "party": "IND",
+    "votes": 251
+   },
+   {
+    "party": "IND",
+    "votes": 214
+   },
+   {
+    "party": "IND",
+    "votes": 207
+   },
+   {
+    "party": "RPC(S)",
+    "votes": 166
+   },
+   {
+    "party": "IND",
+    "votes": 129
+   },
+   {
+    "party": "VTRP",
+    "votes": 105
+   },
+   {
+    "party": "IND",
+    "votes": 95
+   },
+   {
+    "party": "BHRTSWDCNG",
+    "votes": 90
+   },
+   {
+    "party": "IND",
+    "votes": 64
+   }
+  ],
+  "general": 187362,
+  "postal": 1319,
+  "total": 188681,
+  "turnout": 85.15
+ },
+ "105": {
+  "no": 105,
+  "name": "Warangal West",
+  "electors": 286757,
+  "cands": [
+   {
+    "party": "INC",
+    "votes": 72649
+   },
+   {
+    "party": "BHRS",
+    "votes": 57318
+   },
+   {
+    "party": "BJP",
+    "votes": 30826
+   },
+   {
+    "party": "NOTA",
+    "votes": 2426
+   },
+   {
+    "party": "AODRP",
+    "votes": 1399
+   },
+   {
+    "party": "BSP",
+    "votes": 808
+   },
+   {
+    "party": "ASPKR",
+    "votes": 243
+   },
+   {
+    "party": "IND",
+    "votes": 205
+   },
+   {
+    "party": "IND",
+    "votes": 186
+   },
+   {
+    "party": "IND",
+    "votes": 184
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 172
+   },
+   {
+    "party": "MCPI",
+    "votes": 167
+   },
+   {
+    "party": "TDDP",
+    "votes": 129
+   },
+   {
+    "party": "IND",
+    "votes": 115
+   },
+   {
+    "party": "IND",
+    "votes": 105
+   },
+   {
+    "party": "IND",
+    "votes": 93
+   }
+  ],
+  "general": 162394,
+  "postal": 4631,
+  "total": 167025,
+  "turnout": 58.25
+ },
+ "106": {
+  "no": 106,
+  "name": "Warangal East",
+  "electors": 254726,
+  "cands": [
+   {
+    "party": "INC",
+    "votes": 67757
+   },
+   {
+    "party": "BJP",
+    "votes": 52105
+   },
+   {
+    "party": "BHRS",
+    "votes": 42783
+   },
+   {
+    "party": "NOTA",
+    "votes": 1978
+   },
+   {
+    "party": "AODRP",
+    "votes": 1217
+   },
+   {
+    "party": "BSP",
+    "votes": 970
+   },
+   {
+    "party": "IBP",
+    "votes": 513
+   },
+   {
+    "party": "IND",
+    "votes": 434
+   },
+   {
+    "party": "IND",
+    "votes": 360
+   },
+   {
+    "party": "IND",
+    "votes": 343
+   },
+   {
+    "party": "IND",
+    "votes": 296
+   },
+   {
+    "party": "IND",
+    "votes": 276
+   },
+   {
+    "party": "IND",
+    "votes": 263
+   },
+   {
+    "party": "IND",
+    "votes": 259
+   },
+   {
+    "party": "VTRP",
+    "votes": 233
+   },
+   {
+    "party": "IND",
+    "votes": 215
+   },
+   {
+    "party": "IND",
+    "votes": 205
+   },
+   {
+    "party": "IND",
+    "votes": 204
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 183
+   },
+   {
+    "party": "IND",
+    "votes": 178
+   },
+   {
+    "party": "MCPI",
+    "votes": 145
+   },
+   {
+    "party": "IND",
+    "votes": 138
+   },
+   {
+    "party": "IND",
+    "votes": 122
+   },
+   {
+    "party": "IND",
+    "votes": 105
+   },
+   {
+    "party": "IND",
+    "votes": 102
+   },
+   {
+    "party": "NIP",
+    "votes": 68
+   },
+   {
+    "party": "IND",
+    "votes": 66
+   },
+   {
+    "party": "BHRTSWDCNG",
+    "votes": 62
+   },
+   {
+    "party": "TDDP",
+    "votes": 61
+   },
+   {
+    "party": "IND",
+    "votes": 46
+   }
+  ],
+  "general": 169953,
+  "postal": 1734,
+  "total": 171687,
+  "turnout": 67.4
+ },
+ "107": {
+  "no": 107,
+  "name": "Waradhanapet (SC)",
+  "electors": 269363,
+  "cands": [
+   {
+    "party": "INC",
+    "votes": 106696
+   },
+   {
+    "party": "BHRS",
+    "votes": 87238
+   },
+   {
+    "party": "BJP",
+    "votes": 12275
+   },
+   {
+    "party": "NOTA",
+    "votes": 3612
+   },
+   {
+    "party": "IND",
+    "votes": 2919
+   },
+   {
+    "party": "BSP",
+    "votes": 1874
+   },
+   {
+    "party": "IND",
+    "votes": 971
+   },
+   {
+    "party": "IND",
+    "votes": 805
+   },
+   {
+    "party": "MCPI",
+    "votes": 643
+   },
+   {
+    "party": "IND",
+    "votes": 419
+   },
+   {
+    "party": "IND",
+    "votes": 379
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 341
+   },
+   {
+    "party": "TDDP",
+    "votes": 242
+   },
+   {
+    "party": "CPI(ML)(L)",
+    "votes": 218
+   },
+   {
+    "party": "VTRP",
+    "votes": 144
+   }
+  ],
+  "general": 215985,
+  "postal": 2791,
+  "total": 218776,
+  "turnout": 81.22
+ },
+ "108": {
+  "no": 108,
+  "name": "Bhupalpalle",
+  "electors": 273803,
+  "cands": [
+   {
+    "party": "INC",
+    "votes": 123116
+   },
+   {
+    "party": "BHRS",
+    "votes": 70417
+   },
+   {
+    "party": "BJP",
+    "votes": 14731
+   },
+   {
+    "party": "AODRP",
+    "votes": 3464
+   },
+   {
+    "party": "IND",
+    "votes": 2901
+   },
+   {
+    "party": "BSP",
+    "votes": 2010
+   },
+   {
+    "party": "ABDP",
+    "votes": 1130
+   },
+   {
+    "party": "TECPI",
+    "votes": 1012
+   },
+   {
+    "party": "MCPI",
+    "votes": 916
+   },
+   {
+    "party": "IND",
+    "votes": 833
+   },
+   {
+    "party": "NOTA",
+    "votes": 830
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 661
+   },
+   {
+    "party": "IND",
+    "votes": 491
+   },
+   {
+    "party": "IND",
+    "votes": 463
+   },
+   {
+    "party": "IND",
+    "votes": 406
+   },
+   {
+    "party": "SJPI",
+    "votes": 389
+   },
+   {
+    "party": "IND",
+    "votes": 328
+   },
+   {
+    "party": "JSKHP",
+    "votes": 314
+   },
+   {
+    "party": "IND",
+    "votes": 280
+   },
+   {
+    "party": "IND",
+    "votes": 275
+   },
+   {
+    "party": "BHRTSWDCNG",
+    "votes": 240
+   },
+   {
+    "party": "BHRTSMJDLP",
+    "votes": 179
+   },
+   {
+    "party": "RPC(S)",
+    "votes": 157
+   },
+   {
+    "party": "CPI(ML)(L)",
+    "votes": 145
+   }
+  ],
+  "general": 224431,
+  "postal": 1257,
+  "total": 225688,
+  "turnout": 82.43
+ },
+ "109": {
+  "no": 109,
+  "name": "Mulug (ST)",
+  "electors": 226574,
+  "cands": [
+   {
+    "party": "INC",
+    "votes": 102267
+   },
+   {
+    "party": "BHRS",
+    "votes": 68567
+   },
+   {
+    "party": "BJP",
+    "votes": 5388
+   },
+   {
+    "party": "IND",
+    "votes": 3709
+   },
+   {
+    "party": "NOTA",
+    "votes": 1937
+   },
+   {
+    "party": "IND",
+    "votes": 1538
+   },
+   {
+    "party": "MCPI",
+    "votes": 1504
+   },
+   {
+    "party": "BSP",
+    "votes": 1347
+   },
+   {
+    "party": "IND",
+    "votes": 483
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 353
+   },
+   {
+    "party": "IND",
+    "votes": 300
+   },
+   {
+    "party": "GNDWDKP",
+    "votes": 190
+   }
+  ],
+  "general": 185830,
+  "postal": 1753,
+  "total": 187583,
+  "turnout": 82.79
+ },
+ "110": {
+  "no": 110,
+  "name": "Pinapaka (ST)",
+  "electors": 198604,
+  "cands": [
+   {
+    "party": "INC",
+    "votes": 90510
+   },
+   {
+    "party": "BHRS",
+    "votes": 56004
+   },
+   {
+    "party": "BJP",
+    "votes": 2627
+   },
+   {
+    "party": "IND",
+    "votes": 2167
+   },
+   {
+    "party": "IND",
+    "votes": 1998
+   },
+   {
+    "party": "IND",
+    "votes": 1429
+   },
+   {
+    "party": "IND",
+    "votes": 1028
+   },
+   {
+    "party": "NOTA",
+    "votes": 905
+   },
+   {
+    "party": "BSP",
+    "votes": 719
+   },
+   {
+    "party": "IND",
+    "votes": 703
+   },
+   {
+    "party": "IND",
+    "votes": 361
+   },
+   {
+    "party": "IND",
+    "votes": 354
+   },
+   {
+    "party": "ABDP",
+    "votes": 300
+   },
+   {
+    "party": "IND",
+    "votes": 156
+   },
+   {
+    "party": "GNDWDKP",
+    "votes": 144
+   },
+   {
+    "party": "VTRP",
+    "votes": 134
+   },
+   {
+    "party": "IND",
+    "votes": 134
+   },
+   {
+    "party": "IND",
+    "votes": 130
+   },
+   {
+    "party": "BCYP",
+    "votes": 80
+   }
+  ],
+  "general": 158978,
+  "postal": 905,
+  "total": 159883,
+  "turnout": 80.5
+ },
+ "111": {
+  "no": 111,
+  "name": "Yellandu (ST)",
+  "electors": 219836,
+  "cands": [
+   {
+    "party": "INC",
+    "votes": 109171
+   },
+   {
+    "party": "BHRS",
+    "votes": 51862
+   },
+   {
+    "party": "BJP",
+    "votes": 2568
+   },
+   {
+    "party": "CPI(M)",
+    "votes": 2137
+   },
+   {
+    "party": "IND",
+    "votes": 1698
+   },
+   {
+    "party": "NOTA",
+    "votes": 1418
+   },
+   {
+    "party": "IND",
+    "votes": 1393
+   },
+   {
+    "party": "IND",
+    "votes": 1215
+   },
+   {
+    "party": "BSP",
+    "votes": 1159
+   },
+   {
+    "party": "AIFB",
+    "votes": 1087
+   },
+   {
+    "party": "IND",
+    "votes": 826
+   },
+   {
+    "party": "IND",
+    "votes": 729
+   },
+   {
+    "party": "IND",
+    "votes": 655
+   },
+   {
+    "party": "IND",
+    "votes": 437
+   },
+   {
+    "party": "GNDWDKP",
+    "votes": 428
+   },
+   {
+    "party": "IND",
+    "votes": 383
+   },
+   {
+    "party": "ABDP",
+    "votes": 343
+   },
+   {
+    "party": "IND",
+    "votes": 309
+   },
+   {
+    "party": "BCYP",
+    "votes": 197
+   },
+   {
+    "party": "VTRP",
+    "votes": 177
+   },
+   {
+    "party": "BMUP",
+    "votes": 147
+   }
+  ],
+  "general": 176277,
+  "postal": 2062,
+  "total": 178339,
+  "turnout": 81.12
+ },
+ "112": {
+  "no": 112,
+  "name": "Khammam",
+  "electors": 323072,
+  "cands": [
+   {
+    "party": "INC",
+    "votes": 136016
+   },
+   {
+    "party": "BHRS",
+    "votes": 86635
+   },
+   {
+    "party": "JnP",
+    "votes": 4040
+   },
+   {
+    "party": "CPI(M)",
+    "votes": 1940
+   },
+   {
+    "party": "NOTA",
+    "votes": 1925
+   },
+   {
+    "party": "IND",
+    "votes": 1176
+   },
+   {
+    "party": "IND",
+    "votes": 997
+   },
+   {
+    "party": "BSP",
+    "votes": 619
+   },
+   {
+    "party": "IND",
+    "votes": 527
+   },
+   {
+    "party": "VTRP",
+    "votes": 362
+   },
+   {
+    "party": "AODRP",
+    "votes": 272
+   },
+   {
+    "party": "IND",
+    "votes": 264
+   },
+   {
+    "party": "IND",
+    "votes": 229
+   },
+   {
+    "party": "RPI(A)",
+    "votes": 152
+   },
+   {
+    "party": "IND",
+    "votes": 134
+   },
+   {
+    "party": "PPOI",
+    "votes": 132
+   },
+   {
+    "party": "IND",
+    "votes": 102
+   },
+   {
+    "party": "AIFB",
+    "votes": 83
+   },
+   {
+    "party": "YGATLSIP",
+    "votes": 69
+   },
+   {
+    "party": "IND",
+    "votes": 66
+   },
+   {
+    "party": "IND",
+    "votes": 54
+   },
+   {
+    "party": "IBP",
+    "votes": 51
+   },
+   {
+    "party": "BLFP",
+    "votes": 51
+   },
+   {
+    "party": "IND",
+    "votes": 45
+   },
+   {
+    "party": "IND",
+    "votes": 45
+   },
+   {
+    "party": "DABAP",
+    "votes": 44
+   },
+   {
+    "party": "BARESP",
+    "votes": 39
+   },
+   {
+    "party": "IND",
+    "votes": 34
+   },
+   {
+    "party": "IND",
+    "votes": 31
+   },
+   {
+    "party": "IND",
+    "votes": 25
+   },
+   {
+    "party": "IND",
+    "votes": 22
+   },
+   {
+    "party": "IND",
+    "votes": 22
+   },
+   {
+    "party": "IND",
+    "votes": 21
+   }
+  ],
+  "general": 230724,
+  "postal": 5500,
+  "total": 236224,
+  "turnout": 73.12
+ },
+ "113": {
+  "no": 113,
+  "name": "Palair",
+  "electors": 236451,
+  "cands": [
+   {
+    "party": "INC",
+    "votes": 127820
+   },
+   {
+    "party": "BHRS",
+    "votes": 71170
+   },
+   {
+    "party": "CPI(M)",
+    "votes": 5308
+   },
+   {
+    "party": "BSP",
+    "votes": 2095
+   },
+   {
+    "party": "BJP",
+    "votes": 1815
+   },
+   {
+    "party": "AODRP",
+    "votes": 1080
+   },
+   {
+    "party": "IND",
+    "votes": 678
+   },
+   {
+    "party": "IND",
+    "votes": 654
+   },
+   {
+    "party": "IND",
+    "votes": 573
+   },
+   {
+    "party": "IND",
+    "votes": 545
+   },
+   {
+    "party": "IND",
+    "votes": 532
+   },
+   {
+    "party": "NOTA",
+    "votes": 520
+   },
+   {
+    "party": "IND",
+    "votes": 488
+   },
+   {
+    "party": "IND",
+    "votes": 407
+   },
+   {
+    "party": "MCPI",
+    "votes": 293
+   },
+   {
+    "party": "IND",
+    "votes": 282
+   },
+   {
+    "party": "IND",
+    "votes": 260
+   },
+   {
+    "party": "PPOI",
+    "votes": 246
+   },
+   {
+    "party": "IND",
+    "votes": 221
+   },
+   {
+    "party": "IND",
+    "votes": 207
+   },
+   {
+    "party": "PRJVNIP",
+    "votes": 199
+   },
+   {
+    "party": "IND",
+    "votes": 177
+   },
+   {
+    "party": "IND",
+    "votes": 169
+   },
+   {
+    "party": "IND",
+    "votes": 159
+   },
+   {
+    "party": "BMUP",
+    "votes": 113
+   },
+   {
+    "party": "SKJLP",
+    "votes": 108
+   },
+   {
+    "party": "BHRTSWDCNG",
+    "votes": 90
+   },
+   {
+    "party": "IND",
+    "votes": 87
+   },
+   {
+    "party": "IND",
+    "votes": 72
+   },
+   {
+    "party": "IND",
+    "votes": 66
+   },
+   {
+    "party": "IND",
+    "votes": 65
+   },
+   {
+    "party": "DABAP",
+    "votes": 62
+   },
+   {
+    "party": "IND",
+    "votes": 60
+   },
+   {
+    "party": "IND",
+    "votes": 53
+   },
+   {
+    "party": "IND",
+    "votes": 52
+   },
+   {
+    "party": "IND",
+    "votes": 47
+   },
+   {
+    "party": "IND",
+    "votes": 47
+   },
+   {
+    "party": "IND",
+    "votes": 31
+   }
+  ],
+  "general": 214864,
+  "postal": 1987,
+  "total": 216851,
+  "turnout": 91.71
+ },
+ "114": {
+  "no": 114,
+  "name": "Madhira (SC)",
+  "electors": 221473,
+  "cands": [
+   {
+    "party": "INC",
+    "votes": 108970
+   },
+   {
+    "party": "BHRS",
+    "votes": 73518
+   },
+   {
+    "party": "CPI(M)",
+    "votes": 6575
+   },
+   {
+    "party": "BJP",
+    "votes": 2021
+   },
+   {
+    "party": "NOTA",
+    "votes": 1453
+   },
+   {
+    "party": "AODRP",
+    "votes": 1242
+   },
+   {
+    "party": "IND",
+    "votes": 850
+   },
+   {
+    "party": "AIFB",
+    "votes": 375
+   },
+   {
+    "party": "IND",
+    "votes": 340
+   },
+   {
+    "party": "IND",
+    "votes": 322
+   },
+   {
+    "party": "YVTRP",
+    "votes": 188
+   },
+   {
+    "party": "IND",
+    "votes": 169
+   },
+   {
+    "party": "IND",
+    "votes": 99
+   },
+   {
+    "party": "IND",
+    "votes": 90
+   },
+   {
+    "party": "PPOI",
+    "votes": 83
+   },
+   {
+    "party": "PRSHP",
+    "votes": 69
+   }
+  ],
+  "general": 194614,
+  "postal": 1750,
+  "total": 196364,
+  "turnout": 88.66
+ },
+ "115": {
+  "no": 115,
+  "name": "Wyra (ST)",
+  "electors": 193264,
+  "cands": [
+   {
+    "party": "INC",
+    "votes": 93913
+   },
+   {
+    "party": "BHRS",
+    "votes": 60868
+   },
+   {
+    "party": "CPI(M)",
+    "votes": 4439
+   },
+   {
+    "party": "JnP",
+    "votes": 2712
+   },
+   {
+    "party": "AODRP",
+    "votes": 1895
+   },
+   {
+    "party": "BSP",
+    "votes": 1719
+   },
+   {
+    "party": "NOTA",
+    "votes": 1230
+   },
+   {
+    "party": "IND",
+    "votes": 1145
+   },
+   {
+    "party": "IND",
+    "votes": 762
+   },
+   {
+    "party": "GNDWDKP",
+    "votes": 355
+   },
+   {
+    "party": "INDPJC",
+    "votes": 152
+   },
+   {
+    "party": "VTRP",
+    "votes": 118
+   },
+   {
+    "party": "CPI(ML)(L)",
+    "votes": 99
+   }
+  ],
+  "general": 167346,
+  "postal": 2061,
+  "total": 169407,
+  "turnout": 87.66
+ },
+ "116": {
+  "no": 116,
+  "name": "Sathupalle (SC)",
+  "electors": 243220,
+  "cands": [
+   {
+    "party": "INC",
+    "votes": 111245
+   },
+   {
+    "party": "BHRS",
+    "votes": 91805
+   },
+   {
+    "party": "BJP",
+    "votes": 1882
+   },
+   {
+    "party": "BSP",
+    "votes": 1415
+   },
+   {
+    "party": "AODRP",
+    "votes": 1305
+   },
+   {
+    "party": "CPI(M)",
+    "votes": 1225
+   },
+   {
+    "party": "IND",
+    "votes": 793
+   },
+   {
+    "party": "IND",
+    "votes": 769
+   },
+   {
+    "party": "NOTA",
+    "votes": 635
+   },
+   {
+    "party": "IND",
+    "votes": 572
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 416
+   },
+   {
+    "party": "IND",
+    "votes": 401
+   },
+   {
+    "party": "IND",
+    "votes": 388
+   },
+   {
+    "party": "PPOI",
+    "votes": 373
+   },
+   {
+    "party": "IND",
+    "votes": 332
+   },
+   {
+    "party": "ASPKR",
+    "votes": 332
+   },
+   {
+    "party": "IND",
+    "votes": 254
+   },
+   {
+    "party": "SKJLP",
+    "votes": 238
+   },
+   {
+    "party": "IND",
+    "votes": 225
+   },
+   {
+    "party": "MTRSP",
+    "votes": 177
+   },
+   {
+    "party": "BMUP",
+    "votes": 175
+   },
+   {
+    "party": "IND",
+    "votes": 171
+   },
+   {
+    "party": "BCYP",
+    "votes": 140
+   },
+   {
+    "party": "IND",
+    "votes": 81
+   }
+  ],
+  "general": 212605,
+  "postal": 2744,
+  "total": 215349,
+  "turnout": 88.54
+ },
+ "117": {
+  "no": 117,
+  "name": "Kothagudem",
+  "electors": 244006,
+  "cands": [
+   {
+    "party": "CPI",
+    "votes": 80336
+   },
+   {
+    "party": "AIFB",
+    "votes": 53789
+   },
+   {
+    "party": "BHRS",
+    "votes": 37555
+   },
+   {
+    "party": "JnP",
+    "votes": 1945
+   },
+   {
+    "party": "BSP",
+    "votes": 1879
+   },
+   {
+    "party": "AODRP",
+    "votes": 1710
+   },
+   {
+    "party": "NOTA",
+    "votes": 1427
+   },
+   {
+    "party": "IND",
+    "votes": 886
+   },
+   {
+    "party": "IND",
+    "votes": 836
+   },
+   {
+    "party": "IND",
+    "votes": 766
+   },
+   {
+    "party": "IND",
+    "votes": 652
+   },
+   {
+    "party": "IND",
+    "votes": 593
+   },
+   {
+    "party": "IND",
+    "votes": 484
+   },
+   {
+    "party": "IND",
+    "votes": 482
+   },
+   {
+    "party": "IND",
+    "votes": 455
+   },
+   {
+    "party": "IND",
+    "votes": 437
+   },
+   {
+    "party": "BCYP",
+    "votes": 414
+   },
+   {
+    "party": "IND",
+    "votes": 410
+   },
+   {
+    "party": "YVTRP",
+    "votes": 322
+   },
+   {
+    "party": "IND",
+    "votes": 309
+   },
+   {
+    "party": "IND",
+    "votes": 309
+   },
+   {
+    "party": "GNDWDKP",
+    "votes": 261
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 261
+   },
+   {
+    "party": "IND",
+    "votes": 232
+   },
+   {
+    "party": "IND",
+    "votes": 230
+   },
+   {
+    "party": "IND",
+    "votes": 228
+   },
+   {
+    "party": "IND",
+    "votes": 202
+   },
+   {
+    "party": "IND",
+    "votes": 163
+   },
+   {
+    "party": "IND",
+    "votes": 130
+   },
+   {
+    "party": "IND",
+    "votes": 115
+   },
+   {
+    "party": "PPOI",
+    "votes": 102
+   }
+  ],
+  "general": 186343,
+  "postal": 1577,
+  "total": 187920,
+  "turnout": 77.01
+ },
+ "118": {
+  "no": 118,
+  "name": "Aswaraopeta (ST)",
+  "electors": 156012,
+  "cands": [
+   {
+    "party": "INC",
+    "votes": 74993
+   },
+   {
+    "party": "BHRS",
+    "votes": 46088
+   },
+   {
+    "party": "CPI(M)",
+    "votes": 2488
+   },
+   {
+    "party": "JnP",
+    "votes": 2281
+   },
+   {
+    "party": "IND",
+    "votes": 1907
+   },
+   {
+    "party": "AODRP",
+    "votes": 1754
+   },
+   {
+    "party": "BSP",
+    "votes": 1580
+   },
+   {
+    "party": "NOTA",
+    "votes": 1363
+   },
+   {
+    "party": "IND",
+    "votes": 922
+   },
+   {
+    "party": "GNDWDKP",
+    "votes": 857
+   },
+   {
+    "party": "BCYP",
+    "votes": 678
+   },
+   {
+    "party": "IND",
+    "votes": 484
+   },
+   {
+    "party": "IND",
+    "votes": 419
+   },
+   {
+    "party": "IND",
+    "votes": 232
+   },
+   {
+    "party": "GGP",
+    "votes": 178
+   }
+  ],
+  "general": 135501,
+  "postal": 723,
+  "total": 136224,
+  "turnout": 87.32
+ },
+ "119": {
+  "no": 119,
+  "name": "Bhadrachalam (ST)",
+  "electors": 148713,
+  "cands": [
+   {
+    "party": "BHRS",
+    "votes": 53252
+   },
+   {
+    "party": "INC",
+    "votes": 47533
+   },
+   {
+    "party": "CPI(M)",
+    "votes": 5860
+   },
+   {
+    "party": "IND",
+    "votes": 2083
+   },
+   {
+    "party": "BJP",
+    "votes": 1931
+   },
+   {
+    "party": "NOTA",
+    "votes": 1672
+   },
+   {
+    "party": "IND",
+    "votes": 1327
+   },
+   {
+    "party": "BSP",
+    "votes": 1303
+   },
+   {
+    "party": "IND",
+    "votes": 823
+   },
+   {
+    "party": "GNDWDKP",
+    "votes": 725
+   },
+   {
+    "party": "IND",
+    "votes": 588
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 395
+   },
+   {
+    "party": "VTRP",
+    "votes": 331
+   },
+   {
+    "party": "BCYP",
+    "votes": 306
+   }
+  ],
+  "general": 116977,
+  "postal": 1152,
+  "total": 118129,
+  "turnout": 79.43
+ }
+}

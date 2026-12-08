@@ -1,0 +1,530 @@
+[
+ {
+  "category": "Census frame",
+  "severity": "info",
+  "where": "9 village polygons",
+  "found": "Polygon population differs from the single Census 2011 village of the same code",
+  "fixed": "Kept the polygon figure: it is the 2011 population re-cut to the current village / urban boundary",
+  "evidence": "State totals agree exactly (35,003,674 in both). The differences come from towns, outgrowths and merged villages being re-cut into today's polygons (net 415,058 moved into coded polygons)."
+ },
+ {
+  "category": "Census frame",
+  "severity": "info",
+  "where": "107 Census 2011 units with no polygon of their own",
+  "found": "11,045,371 people (mostly towns and GHMC parts)",
+  "fixed": "Counted inside the current urban-area polygon that contains them",
+  "evidence": "TGRAC urban polygons carry these populations; totals reconcile to the person"
+ },
+ {
+  "category": "AC assignment",
+  "severity": "high",
+  "where": "Waghapur (569002), Adilabad tahsil",
+  "found": "GIS tag boath-st",
+  "fixed": "adilabad",
+  "evidence": "Delimitation Order 2008: whole tahsil belongs to that AC (Adilabad audit)"
+ },
+ {
+  "category": "AC assignment",
+  "severity": "high",
+  "where": "Gowri (569263),  tahsil",
+  "found": "GIS tag adilabad",
+  "fixed": "asifabad-st",
+  "evidence": "Delimitation Order 2008: whole tahsil belongs to that AC (Adilabad audit)"
+ },
+ {
+  "category": "AC assignment (check)",
+  "severity": "medium",
+  "where": "Rangayapalle (UI) (576116), Lingal tahsil, 0 people",
+  "found": "GIS tags it kollapur while the rest of the tahsil is achampet-sc",
+  "fixed": "Kept the GIS tag (not changed)",
+  "evidence": "May be a legitimate village-level split in the Delimitation Order 2008; verify before relying on AC totals"
+ },
+ {
+  "category": "AC assignment",
+  "severity": "high",
+  "where": "Balanagar (Balanagar, Medchal Malkajgiri), 179,590 people",
+  "found": "One urban polygon covers parts of 2 ACs: Kukatpalle, Serilingampally",
+  "fixed": "Not split: counted in no single AC (no ward-level Census data to divide it)",
+  "evidence": "GHMC and other city ACs are made of municipal wards; 2011 village data cannot divide a ward-built city polygon"
+ },
+ {
+  "category": "AC assignment",
+  "severity": "high",
+  "where": "Begumpet (Balanagar, Medchal Malkajgiri), 21,871 people",
+  "found": "One urban polygon covers parts of 2 ACs: Kukatpalle, Serilingampally",
+  "fixed": "Not split: counted in no single AC (no ward-level Census data to divide it)",
+  "evidence": "GHMC and other city ACs are made of municipal wards; 2011 village data cannot divide a ward-built city polygon"
+ },
+ {
+  "category": "AC assignment",
+  "severity": "high",
+  "where": "Fathe Nagar (Balanagar, Medchal Malkajgiri), 41,373 people",
+  "found": "One urban polygon covers parts of 2 ACs: Kukatpalle, Serilingampally",
+  "fixed": "Not split: counted in no single AC (no ward-level Census data to divide it)",
+  "evidence": "GHMC and other city ACs are made of municipal wards; 2011 village data cannot divide a ward-built city polygon"
+ },
+ {
+  "category": "AC assignment",
+  "severity": "high",
+  "where": "Hydernagar (Kukatpally, Medchal Malkajgiri), 87,393 people",
+  "found": "One urban polygon covers parts of 2 ACs: Kukatpalle, Serilingampally",
+  "fixed": "Not split: counted in no single AC (no ward-level Census data to divide it)",
+  "evidence": "GHMC and other city ACs are made of municipal wards; 2011 village data cannot divide a ward-built city polygon"
+ },
+ {
+  "category": "AC assignment",
+  "severity": "high",
+  "where": "Kukatpally (Kukatpally, Medchal Malkajgiri), 114,457 people",
+  "found": "One urban polygon covers parts of 2 ACs: Kukatpalle, Serilingampally",
+  "fixed": "Not split: counted in no single AC (no ward-level Census data to divide it)",
+  "evidence": "GHMC and other city ACs are made of municipal wards; 2011 village data cannot divide a ward-built city polygon"
+ },
+ {
+  "category": "AC assignment",
+  "severity": "high",
+  "where": "Moosapet (Kukatpally, Medchal Malkajgiri), 52,236 people",
+  "found": "One urban polygon covers parts of 2 ACs: Kukatpalle, Serilingampally",
+  "fixed": "Not split: counted in no single AC (no ward-level Census data to divide it)",
+  "evidence": "GHMC and other city ACs are made of municipal wards; 2011 village data cannot divide a ward-built city polygon"
+ },
+ {
+  "category": "AC assignment",
+  "severity": "high",
+  "where": "Old Bowenpally (Balanagar, Medchal Malkajgiri), 71,076 people",
+  "found": "One urban polygon covers parts of 2 ACs: Kukatpalle, Serilingampally",
+  "fixed": "Not split: counted in no single AC (no ward-level Census data to divide it)",
+  "evidence": "GHMC and other city ACs are made of municipal wards; 2011 village data cannot divide a ward-built city polygon"
+ },
+ {
+  "category": "AC assignment",
+  "severity": "high",
+  "where": "Allapur (Kukatpally, Medchal Malkajgiri), 0 people",
+  "found": "One urban polygon covers parts of 2 ACs: Kukatpalle, Serilingampally",
+  "fixed": "Not split: counted in no single AC (no ward-level Census data to divide it)",
+  "evidence": "GHMC and other city ACs are made of municipal wards; 2011 village data cannot divide a ward-built city polygon"
+ },
+ {
+  "category": "AC assignment",
+  "severity": "high",
+  "where": "Baghabambari (Kukatpally, Medchal Malkajgiri), 0 people",
+  "found": "One urban polygon covers parts of 2 ACs: Kukatpalle, Serilingampally",
+  "fixed": "Not split: counted in no single AC (no ward-level Census data to divide it)",
+  "evidence": "GHMC and other city ACs are made of municipal wards; 2011 village data cannot divide a ward-built city polygon"
+ },
+ {
+  "category": "AC assignment",
+  "severity": "high",
+  "where": "Bobbuguda (Balanagar, Medchal Malkajgiri), 0 people",
+  "found": "One urban polygon covers parts of 2 ACs: Kukatpalle, Serilingampally",
+  "fixed": "Not split: counted in no single AC (no ward-level Census data to divide it)",
+  "evidence": "GHMC and other city ACs are made of municipal wards; 2011 village data cannot divide a ward-built city polygon"
+ },
+ {
+  "category": "AC assignment",
+  "severity": "high",
+  "where": "Ferozguda (Balanagar, Medchal Malkajgiri), 0 people",
+  "found": "One urban polygon covers parts of 2 ACs: Kukatpalle, Serilingampally",
+  "fixed": "Not split: counted in no single AC (no ward-level Census data to divide it)",
+  "evidence": "GHMC and other city ACs are made of municipal wards; 2011 village data cannot divide a ward-built city polygon"
+ },
+ {
+  "category": "AC assignment",
+  "severity": "high",
+  "where": "Hasmathpet (Balanagar, Medchal Malkajgiri), 0 people",
+  "found": "One urban polygon covers parts of 2 ACs: Kukatpalle, Serilingampally",
+  "fixed": "Not split: counted in no single AC (no ward-level Census data to divide it)",
+  "evidence": "GHMC and other city ACs are made of municipal wards; 2011 village data cannot divide a ward-built city polygon"
+ },
+ {
+  "category": "AC assignment",
+  "severity": "high",
+  "where": "Shamshiguda (Kukatpally, Medchal Malkajgiri), 0 people",
+  "found": "One urban polygon covers parts of 2 ACs: Kukatpalle, Serilingampally",
+  "fixed": "Not split: counted in no single AC (no ward-level Census data to divide it)",
+  "evidence": "GHMC and other city ACs are made of municipal wards; 2011 village data cannot divide a ward-built city polygon"
+ },
+ {
+  "category": "AC assignment",
+  "severity": "high",
+  "where": "Musheerabad (Musheerabad, Hyderabad), 347,861 people",
+  "found": "One urban polygon covers parts of 3 ACs: Musheerabad, Sanathnagar, Secunderabad",
+  "fixed": "Not split: counted in no single AC (no ward-level Census data to divide it)",
+  "evidence": "GHMC and other city ACs are made of municipal wards; 2011 village data cannot divide a ward-built city polygon"
+ },
+ {
+  "category": "AC assignment",
+  "severity": "high",
+  "where": "Bahadurpura (Bahadurpura, Hyderabad), 468,158 people",
+  "found": "One urban polygon covers parts of 2 ACs: Charminar, Bahadurpura",
+  "fixed": "Not split: counted in no single AC (no ward-level Census data to divide it)",
+  "evidence": "GHMC and other city ACs are made of municipal wards; 2011 village data cannot divide a ward-built city polygon"
+ },
+ {
+  "category": "AC assignment",
+  "severity": "high",
+  "where": "Saidabad (Saidabad, Hyderabad), 345,722 people",
+  "found": "One urban polygon covers parts of 2 ACs: Yakutpura, Malakpet",
+  "fixed": "Not split: counted in no single AC (no ward-level Census data to divide it)",
+  "evidence": "GHMC and other city ACs are made of municipal wards; 2011 village data cannot divide a ward-built city polygon"
+ },
+ {
+  "category": "AC assignment",
+  "severity": "high",
+  "where": "Asifnagar (Asifnagar, Hyderabad), 442,229 people",
+  "found": "One urban polygon covers parts of 3 ACs: Nampally, Karwan, Goshamahal",
+  "fixed": "Not split: counted in no single AC (no ward-level Census data to divide it)",
+  "evidence": "GHMC and other city ACs are made of municipal wards; 2011 village data cannot divide a ward-built city polygon"
+ },
+ {
+  "category": "AC assignment",
+  "severity": "high",
+  "where": "Himayatnagar (Himayatnagar, Hyderabad), 108,062 people",
+  "found": "One urban polygon covers parts of 3 ACs: Musheerabad, Amberpet, Khairatabad",
+  "fixed": "Not split: counted in no single AC (no ward-level Census data to divide it)",
+  "evidence": "GHMC and other city ACs are made of municipal wards; 2011 village data cannot divide a ward-built city polygon"
+ },
+ {
+  "category": "AC assignment",
+  "severity": "high",
+  "where": "Shaikpet (Shaikpet, Hyderabad), 250,932 people",
+  "found": "One urban polygon covers parts of 4 ACs: Khairatabad, Jubilee Hills, Nampally, Karwan",
+  "fixed": "Not split: counted in no single AC (no ward-level Census data to divide it)",
+  "evidence": "GHMC and other city ACs are made of municipal wards; 2011 village data cannot divide a ward-built city polygon"
+ },
+ {
+  "category": "AC assignment",
+  "severity": "high",
+  "where": "Khairatabad (Khairatabad, Hyderabad), 271,385 people",
+  "found": "One urban polygon covers parts of 3 ACs: Khairatabad, Jubilee Hills, Sanathnagar",
+  "fixed": "Not split: counted in no single AC (no ward-level Census data to divide it)",
+  "evidence": "GHMC and other city ACs are made of municipal wards; 2011 village data cannot divide a ward-built city polygon"
+ },
+ {
+  "category": "AC assignment",
+  "severity": "high",
+  "where": "Maredpally (Maredpally, Hyderabad), 172,542 people",
+  "found": "One urban polygon covers parts of 2 ACs: Secunderabad, Secunderabad Cantt. (SC)",
+  "fixed": "Not split: counted in no single AC (no ward-level Census data to divide it)",
+  "evidence": "GHMC and other city ACs are made of municipal wards; 2011 village data cannot divide a ward-built city polygon"
+ },
+ {
+  "category": "AC assignment",
+  "severity": "high",
+  "where": "Tirumalgiri (Tirumalgiri, Hyderabad), 217,910 people",
+  "found": "One urban polygon covers parts of 2 ACs: Sanathnagar, Secunderabad Cantt. (SC)",
+  "fixed": "Not split: counted in no single AC (no ward-level Census data to divide it)",
+  "evidence": "GHMC and other city ACs are made of municipal wards; 2011 village data cannot divide a ward-built city polygon"
+ },
+ {
+  "category": "AC assignment",
+  "severity": "high",
+  "where": "Amberpet (Amberpet, Hyderabad), 153,558 people",
+  "found": "One urban polygon covers parts of 2 ACs: Malakpet, Amberpet",
+  "fixed": "Not split: counted in no single AC (no ward-level Census data to divide it)",
+  "evidence": "GHMC and other city ACs are made of municipal wards; 2011 village data cannot divide a ward-built city polygon"
+ },
+ {
+  "category": "AC assignment",
+  "severity": "high",
+  "where": "Nampally (Nampally, Hyderabad), 189,378 people",
+  "found": "One urban polygon covers parts of 3 ACs: Khairatabad, Nampally, Goshamahal",
+  "fixed": "Not split: counted in no single AC (no ward-level Census data to divide it)",
+  "evidence": "GHMC and other city ACs are made of municipal wards; 2011 village data cannot divide a ward-built city polygon"
+ },
+ {
+  "category": "AC assignment",
+  "severity": "high",
+  "where": "Ammerpet (Ammerpet, Hyderabad), 59,070 people",
+  "found": "One urban polygon covers parts of 2 ACs: Jubilee Hills, Sanathnagar",
+  "fixed": "Not split: counted in no single AC (no ward-level Census data to divide it)",
+  "evidence": "GHMC and other city ACs are made of municipal wards; 2011 village data cannot divide a ward-built city polygon"
+ },
+ {
+  "category": "AC assignment",
+  "severity": "high",
+  "where": "Secunderabad (Secunderabad, Hyderabad), 135,370 people",
+  "found": "One urban polygon covers parts of 3 ACs: Musheerabad, Sanathnagar, Secunderabad Cantt. (SC)",
+  "fixed": "Not split: counted in no single AC (no ward-level Census data to divide it)",
+  "evidence": "GHMC and other city ACs are made of municipal wards; 2011 village data cannot divide a ward-built city polygon"
+ },
+ {
+  "category": "AC assignment",
+  "severity": "high",
+  "where": "Charminar (Charminar, Hyderabad), 237,594 people",
+  "found": "One urban polygon covers parts of 2 ACs: Yakutpura, Malakpet",
+  "fixed": "Not split: counted in no single AC (no ward-level Census data to divide it)",
+  "evidence": "GHMC and other city ACs are made of municipal wards; 2011 village data cannot divide a ward-built city polygon"
+ },
+ {
+  "category": "AC assignment",
+  "severity": "high",
+  "where": "Zinkalawada (Balanagar, Medchal Malkajgiri), 0 people",
+  "found": "One urban polygon covers parts of 2 ACs: Kukatpalle, Serilingampally",
+  "fixed": "Not split: counted in no single AC (no ward-level Census data to divide it)",
+  "evidence": "GHMC and other city ACs are made of municipal wards; 2011 village data cannot divide a ward-built city polygon"
+ },
+ {
+  "category": "Muslim population",
+  "severity": "low",
+  "where": "Bhadrachalam tahsil (Khammam)",
+  "found": "Part of the tahsil (38,961 people) went to Andhra Pradesh (Polavaram)",
+  "fixed": "Not used (Muslim split unknown)",
+  "evidence": "Census 2011 frame, change_status TRANSFERRED_TO_AP_POLAVARAM"
+ },
+ {
+  "category": "Muslim population",
+  "severity": "low",
+  "where": "Burgampahad tahsil (Khammam)",
+  "found": "Part of the tahsil (7,502 people) went to Andhra Pradesh (Polavaram)",
+  "fixed": "Not used (Muslim split unknown)",
+  "evidence": "Census 2011 frame, change_status TRANSFERRED_TO_AP_POLAVARAM"
+ },
+ {
+  "category": "Muslim population",
+  "severity": "low",
+  "where": "Kunavaram tahsil (Khammam)",
+  "found": "Part of the tahsil (26,245 people) went to Andhra Pradesh (Polavaram)",
+  "fixed": "Not used (Muslim split unknown)",
+  "evidence": "Census 2011 frame, change_status TRANSFERRED_TO_AP_POLAVARAM"
+ },
+ {
+  "category": "Muslim population",
+  "severity": "low",
+  "where": "Chintur tahsil (Khammam)",
+  "found": "Part of the tahsil (40,725 people) went to Andhra Pradesh (Polavaram)",
+  "fixed": "Not used (Muslim split unknown)",
+  "evidence": "Census 2011 frame, change_status TRANSFERRED_TO_AP_POLAVARAM"
+ },
+ {
+  "category": "Muslim population",
+  "severity": "low",
+  "where": "Vararamachandrapuram tahsil (Khammam)",
+  "found": "Part of the tahsil (25,597 people) went to Andhra Pradesh (Polavaram)",
+  "fixed": "Not used (Muslim split unknown)",
+  "evidence": "Census 2011 frame, change_status TRANSFERRED_TO_AP_POLAVARAM"
+ },
+ {
+  "category": "Muslim population",
+  "severity": "low",
+  "where": "Velairpadu tahsil (Khammam)",
+  "found": "Part of the tahsil (22,882 people) went to Andhra Pradesh (Polavaram)",
+  "fixed": "Not used (Muslim split unknown)",
+  "evidence": "Census 2011 frame, change_status TRANSFERRED_TO_AP_POLAVARAM"
+ },
+ {
+  "category": "Muslim population",
+  "severity": "low",
+  "where": "Kukunoor tahsil (Khammam)",
+  "found": "Part of the tahsil (28,392 people) went to Andhra Pradesh (Polavaram)",
+  "fixed": "Not used (Muslim split unknown)",
+  "evidence": "Census 2011 frame, change_status TRANSFERRED_TO_AP_POLAVARAM"
+ },
+ {
+  "category": "AC population",
+  "severity": "high",
+  "where": "Nizamabad (Urban)",
+  "found": "Village-sum population 162,179",
+  "fixed": "Marked as not reliable; no deviation computed",
+  "evidence": "2011 population 162,179 vs 307,524 electors in 2025 (ratio 0.53) points to city polygons tagged to a neighbouring AC"
+ },
+ {
+  "category": "AC population",
+  "severity": "high",
+  "where": "Nizamabad (Rural)",
+  "found": "Village-sum population 471,754",
+  "fixed": "Marked as not reliable; no deviation computed",
+  "evidence": "2011 population 471,754 vs 260,676 electors in 2025 (ratio 1.81) points to city polygons tagged to a neighbouring AC"
+ },
+ {
+  "category": "AC population",
+  "severity": "high",
+  "where": "Quthbullapur",
+  "found": "Village-sum population 494,996",
+  "fixed": "Marked as not reliable; no deviation computed",
+  "evidence": "2011 population 494,996 vs 734,155 electors in 2025 (ratio 0.67) points to city polygons tagged to a neighbouring AC"
+ },
+ {
+  "category": "AC population",
+  "severity": "high",
+  "where": "Kukatpalle",
+  "found": "Village-sum population 0",
+  "fixed": "Marked as not reliable; no deviation computed",
+  "evidence": "14 shared city polygon(s) with 567,996 people cannot be divided between ACs"
+ },
+ {
+  "category": "AC population",
+  "severity": "high",
+  "where": "Uppal",
+  "found": "Village-sum population 404,857",
+  "fixed": "Marked as not reliable; no deviation computed",
+  "evidence": "2011 population 404,857 vs 543,112 electors in 2025 (ratio 0.75) points to city polygons tagged to a neighbouring AC"
+ },
+ {
+  "category": "AC population",
+  "severity": "high",
+  "where": "Lal Bahadur Nagar",
+  "found": "Village-sum population 369,034",
+  "fixed": "Marked as not reliable; no deviation computed",
+  "evidence": "2011 population 369,034 vs 606,190 electors in 2025 (ratio 0.61) points to city polygons tagged to a neighbouring AC"
+ },
+ {
+  "category": "AC population",
+  "severity": "high",
+  "where": "Maheswaram",
+  "found": "Village-sum population 299,682",
+  "fixed": "Marked as not reliable; no deviation computed",
+  "evidence": "2011 population 299,682 vs 564,125 electors in 2025 (ratio 0.53) points to city polygons tagged to a neighbouring AC"
+ },
+ {
+  "category": "AC population",
+  "severity": "high",
+  "where": "Rajendranagar",
+  "found": "Village-sum population 374,990",
+  "fixed": "Marked as not reliable; no deviation computed",
+  "evidence": "2011 population 374,990 vs 619,158 electors in 2025 (ratio 0.61) points to city polygons tagged to a neighbouring AC"
+ },
+ {
+  "category": "AC population",
+  "severity": "high",
+  "where": "Serilingampally",
+  "found": "Village-sum population 309,320",
+  "fixed": "Marked as not reliable; no deviation computed",
+  "evidence": "14 shared city polygon(s) with 567,996 people cannot be divided between ACs"
+ },
+ {
+  "category": "AC population",
+  "severity": "high",
+  "where": "Musheerabad",
+  "found": "Village-sum population 0",
+  "fixed": "Marked as not reliable; no deviation computed",
+  "evidence": "3 shared city polygon(s) with 591,293 people cannot be divided between ACs"
+ },
+ {
+  "category": "AC population",
+  "severity": "high",
+  "where": "Malakpet",
+  "found": "Village-sum population 0",
+  "fixed": "Marked as not reliable; no deviation computed",
+  "evidence": "3 shared city polygon(s) with 736,874 people cannot be divided between ACs"
+ },
+ {
+  "category": "AC population",
+  "severity": "high",
+  "where": "Amberpet",
+  "found": "Village-sum population 0",
+  "fixed": "Marked as not reliable; no deviation computed",
+  "evidence": "2 shared city polygon(s) with 261,620 people cannot be divided between ACs"
+ },
+ {
+  "category": "AC population",
+  "severity": "high",
+  "where": "Khairatabad",
+  "found": "Village-sum population 0",
+  "fixed": "Marked as not reliable; no deviation computed",
+  "evidence": "4 shared city polygon(s) with 819,757 people cannot be divided between ACs"
+ },
+ {
+  "category": "AC population",
+  "severity": "high",
+  "where": "Jubilee Hills",
+  "found": "Village-sum population 0",
+  "fixed": "Marked as not reliable; no deviation computed",
+  "evidence": "3 shared city polygon(s) with 581,387 people cannot be divided between ACs"
+ },
+ {
+  "category": "AC population",
+  "severity": "high",
+  "where": "Sanathnagar",
+  "found": "Village-sum population 0",
+  "fixed": "Marked as not reliable; no deviation computed",
+  "evidence": "5 shared city polygon(s) with 1,031,596 people cannot be divided between ACs"
+ },
+ {
+  "category": "AC population",
+  "severity": "high",
+  "where": "Nampally",
+  "found": "Village-sum population 0",
+  "fixed": "Marked as not reliable; no deviation computed",
+  "evidence": "3 shared city polygon(s) with 882,539 people cannot be divided between ACs"
+ },
+ {
+  "category": "AC population",
+  "severity": "high",
+  "where": "Karwan",
+  "found": "Village-sum population 213,359",
+  "fixed": "Marked as not reliable; no deviation computed",
+  "evidence": "2 shared city polygon(s) with 693,161 people cannot be divided between ACs"
+ },
+ {
+  "category": "AC population",
+  "severity": "high",
+  "where": "Goshamahal",
+  "found": "Village-sum population 0",
+  "fixed": "Marked as not reliable; no deviation computed",
+  "evidence": "2 shared city polygon(s) with 631,607 people cannot be divided between ACs"
+ },
+ {
+  "category": "AC population",
+  "severity": "high",
+  "where": "Charminar",
+  "found": "Village-sum population 0",
+  "fixed": "Marked as not reliable; no deviation computed",
+  "evidence": "1 shared city polygon(s) with 468,158 people cannot be divided between ACs"
+ },
+ {
+  "category": "AC population",
+  "severity": "high",
+  "where": "Yakutpura",
+  "found": "Village-sum population 0",
+  "fixed": "Marked as not reliable; no deviation computed",
+  "evidence": "2 shared city polygon(s) with 583,316 people cannot be divided between ACs"
+ },
+ {
+  "category": "AC population",
+  "severity": "high",
+  "where": "Bahadurpura",
+  "found": "Village-sum population 0",
+  "fixed": "Marked as not reliable; no deviation computed",
+  "evidence": "1 shared city polygon(s) with 468,158 people cannot be divided between ACs"
+ },
+ {
+  "category": "AC population",
+  "severity": "high",
+  "where": "Secunderabad",
+  "found": "Village-sum population 0",
+  "fixed": "Marked as not reliable; no deviation computed",
+  "evidence": "2 shared city polygon(s) with 520,403 people cannot be divided between ACs"
+ },
+ {
+  "category": "AC population",
+  "severity": "high",
+  "where": "Secunderabad Cantt. (SC)",
+  "found": "Village-sum population 0",
+  "fixed": "Marked as not reliable; no deviation computed",
+  "evidence": "3 shared city polygon(s) with 525,822 people cannot be divided between ACs"
+ },
+ {
+  "category": "AC population",
+  "severity": "high",
+  "where": "Warangal West",
+  "found": "Village-sum population 124,465",
+  "fixed": "Marked as not reliable; no deviation computed",
+  "evidence": "2011 population 124,465 vs 285,251 electors in 2025 (ratio 0.44) points to city polygons tagged to a neighbouring AC"
+ },
+ {
+  "category": "AC population",
+  "severity": "high",
+  "where": "Warangal East",
+  "found": "Village-sum population 19,110",
+  "fixed": "Marked as not reliable; no deviation computed",
+  "evidence": "2011 population 19,110 vs 259,835 electors in 2025 (ratio 0.07) points to city polygons tagged to a neighbouring AC"
+ },
+ {
+  "category": "AC population",
+  "severity": "high",
+  "where": "Waradhanapet (SC)",
+  "found": "Village-sum population 787,025",
+  "fixed": "Marked as not reliable; no deviation computed",
+  "evidence": "2011 population 787,025 vs 275,927 electors in 2025 (ratio 2.85) points to city polygons tagged to a neighbouring AC"
+ }
+]
