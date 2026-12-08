@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from 'react'
 import { Info } from 'lucide-react'
 import type { BasemapMode, DataTabKey, LayerKey, LayerVisibility, MixedTab, SelectionMode, Village, Workspace } from './types'
-import { acById, data, issues, mandalById, villageById, villagesByMandal, mandalParts, partById, partsOn, wsMandalName } from './lib/data'
+import { acById, coveredBy, data, issues, mandalById, villageById, villagesByMandal, mandalParts, partById, partsOn, unitHas, unitLabel, wsMandalName, wsOfficialAcs } from './lib/data'
 import { aggregate, resolveWorkspace } from './lib/aggregate'
 import { downloadCsv } from './lib/csv'
 import type { CsvColumn } from './lib/csv'
@@ -47,6 +47,8 @@ const villageColumns: Array<CsvColumn<Village>> = [
   { label: 'Urban local body', value: (v) => v.ulb ?? '' },
 ]
 
+const EMPTY_WS: Workspace = { units: [], mandals: [], excluded: [], extra: [] }
+
 const initialLayers: LayerVisibility = { mandals: true, villages: true, acBorders: true, districtBoundary: true, labels: true, highways: true, roads: false, forest: false, rivers: true, lakes: true }
 
 export default function App() {
@@ -55,7 +57,7 @@ export default function App() {
   const [mandalId, setMandalId] = useState('all')
   const [mode, setMode] = useState<SelectionMode>('mixed')
   const [mixedTab, setMixedTab] = useState<MixedTab>('mandals')
-  const [ws, setWs] = useState<Workspace>({ mandals: [], excluded: [], extra: [] })
+  const [ws, setWs] = useState<Workspace>(EMPTY_WS)
   const [layers, setLayers] = useState<LayerVisibility>(initialLayers)
   const [basemap, setBasemap] = useState<BasemapMode>('light')
   const [tab, setTab] = useState<DataTabKey>('crosswalk')
@@ -79,9 +81,9 @@ export default function App() {
     setWs((w) => {
       if (w.mandals.includes(id)) {
         const inM = new Set((villagesByMandal.get(id) ?? []).map((v) => v.id))
-        return { mandals: w.mandals.filter((m) => m !== id), excluded: w.excluded.filter((x) => !inM.has(x)), extra: w.extra }
+        return { ...w, mandals: w.mandals.filter((m) => m !== id), excluded: w.excluded.filter((x) => !inM.has(x)) }
       }
-      return { mandals: [...w.mandals, id], excluded: w.excluded, extra: w.extra.filter((x) => villageById.get(x)?.mandalId !== id) }
+      return { ...w, mandals: [...w.mandals, id], extra: w.extra.filter((x) => villageById.get(x)?.mandalId !== id) }
     })
   }, [])
   const togglePart = useCallback((partId: string) => {
@@ -93,14 +95,14 @@ export default function App() {
       const inM = new Set((villagesByMandal.get(mid) ?? []).map((v) => v.id))
       if (!w.mandals.includes(mid)) {
         const others = siblings.filter((p) => p.id !== partId).flatMap((p) => p.villageIds)
-        return { mandals: [...w.mandals, mid], excluded: [...w.excluded.filter((x) => !inM.has(x)), ...others], extra: w.extra.filter((x) => !inM.has(x)) }
+        return { ...w, mandals: [...w.mandals, mid], excluded: [...w.excluded.filter((x) => !inM.has(x)), ...others], extra: w.extra.filter((x) => !inM.has(x)) }
       }
       const ex = new Set(w.excluded)
       const on = part.villageIds.some((id) => !ex.has(id))
       if (on) part.villageIds.forEach((id) => ex.add(id))
       else part.villageIds.forEach((id) => ex.delete(id))
       if ([...inM].every((id) => ex.has(id))) {
-        return { mandals: w.mandals.filter((m) => m !== mid), excluded: w.excluded.filter((x) => !inM.has(x)), extra: w.extra }
+        return { ...w, mandals: w.mandals.filter((m) => m !== mid), excluded: w.excluded.filter((x) => !inM.has(x)) }
       }
       return { ...w, excluded: [...ex] }
     })
@@ -109,7 +111,7 @@ export default function App() {
     const v = villageById.get(id)
     if (!v) return
     setWs((w) => {
-      if (w.mandals.includes(v.mandalId)) {
+      if (coveredBy(w, v)) {
         return { ...w, excluded: w.excluded.includes(id) ? w.excluded.filter((x) => x !== id) : [...w.excluded, id] }
       }
       return { ...w, extra: w.extra.includes(id) ? w.extra.filter((x) => x !== id) : [...w.extra, id] }
@@ -117,9 +119,28 @@ export default function App() {
   }, [])
   const selectMandals = (ids: string[]) => setWs((w) => {
     const set = new Set([...w.mandals, ...ids])
-    return { mandals: [...set], excluded: w.excluded, extra: w.extra.filter((x) => !set.has(villageById.get(x)?.mandalId ?? '')) }
+    return { ...w, mandals: [...set], extra: w.extra.filter((x) => !set.has(villageById.get(x)?.mandalId ?? '')) }
   })
-  const clearWs = () => setWs({ mandals: [], excluded: [], extra: [] })
+  const clearWs = () => setWs(EMPTY_WS)
+  /** Add or remove a whole AC ('ac:<id>'), parliamentary constituency ('pc:<name>') or district ('d:<name>'). */
+  const toggleUnit = useCallback((key: string) => {
+    setWs((w) => {
+      if (w.units.includes(key)) {
+        const next = { ...w, units: w.units.filter((u) => u !== key) }
+        return { ...next, excluded: next.excluded.filter((x) => { const v = villageById.get(x); return !!v && coveredBy(next, v) }) }
+      }
+      return { ...w, units: [...w.units, key], extra: w.extra.filter((x) => { const v = villageById.get(x); return !v || !unitHas(key, v) }) }
+    })
+  }, [])
+  const selectUnits = (keys: string[]) => setWs((w) => {
+    const units = [...new Set([...w.units, ...keys])]
+    return { ...w, units, extra: w.extra.filter((x) => { const v = villageById.get(x); return !v || !units.some((u) => unitHas(u, v)) }) }
+  })
+  const removeUnits = (keys: string[]) => setWs((w) => {
+    const drop = new Set(keys)
+    const next = { ...w, units: w.units.filter((u) => !drop.has(u)) }
+    return { ...next, excluded: next.excluded.filter((x) => { const v = villageById.get(x); return !!v && coveredBy(next, v) }) }
+  })
 
   // scope resolution
   const scope = useMemo(() => {
@@ -132,10 +153,15 @@ export default function App() {
       villages = wsList.map((id) => villageById.get(id)!)
       const partEx = new Set(ws.mandals.flatMap((m) => (mandalParts.get(m) ?? []).filter((_, i) => partsOn(ws, m)?.[i] === false).flatMap((p) => p.villageIds)))
       const onlyPartExclusions = ws.excluded.every((x) => partEx.has(x))
-      title = ws.mandals.length && !ws.extra.length && onlyPartExclusions && ws.mandals.length <= 3
-        ? ws.mandals.map((m) => wsMandalName(ws, m)).join(' + ')
-        : `Custom workspace · ${wsList.length} village${wsList.length === 1 ? "" : "s"}`
-      eyebrow = 'Workspace sandbox'
+      const names = [...ws.units.map((u) => unitLabel(u).replace(/^\d+\. /, '')), ...ws.mandals.map((m) => wsMandalName(ws, m))]
+      const nAc = ws.units.filter((u) => u.startsWith('ac:')).length
+      const nPc = ws.units.filter((u) => u.startsWith('pc:')).length
+      const nD = ws.units.filter((u) => u.startsWith('d:')).length
+      const parts = [nAc && `${nAc} AC${nAc > 1 ? 's' : ''}`, nPc && `${nPc} PC${nPc > 1 ? 's' : ''}`, nD && `${nD} district${nD > 1 ? 's' : ''}`, ws.mandals.length && `${ws.mandals.length} mandal${ws.mandals.length > 1 ? 's' : ''}`, ws.extra.length && `+${ws.extra.length} village${ws.extra.length > 1 ? 's' : ''}`].filter(Boolean)
+      title = names.length && !ws.extra.length && onlyPartExclusions && names.length <= 3
+        ? names.join(' + ')
+        : parts.length ? `Combined · ${parts.join(', ')}` : `Custom workspace · ${wsList.length} village${wsList.length === 1 ? "" : "s"}`
+      eyebrow = `Workspace · combined totals · ${wsList.length.toLocaleString('en-IN')} villages`
     } else if (mandalId !== 'all') {
       kind = 'mandal'
       const m = mandalById.get(mandalId)!
@@ -165,7 +191,14 @@ export default function App() {
   const agg = useMemo(() => aggregate(scope.villages), [scope.villages])
   const ac = scope.kind === 'ac' ? acById.get(acId)! : null
   const mandal = scope.kind === 'mandal' ? mandalById.get(mandalId)! : scope.kind === 'workspace' && agg.mandalIds.length === 1 ? mandalById.get(agg.mandalIds[0]) ?? null : null
-  const official = scope.kind === 'ac' || scope.kind === 'region'
+  const officialAcs = useMemo(() => (scope.kind === 'workspace' ? wsOfficialAcs(ws) : null), [scope.kind, ws])
+  const official = scope.kind === 'ac' || scope.kind === 'region' || !!officialAcs
+  const offSum = useMemo(() => {
+    if (!officialAcs) return null
+    const electors = officialAcs.reduce((s, c) => s + c.election2023.electors, 0)
+    const votes = officialAcs.reduce((s, c) => s + c.election2023.votesPolled, 0)
+    return { electors, votes, turnout: electors ? (votes / electors) * 100 : null }
+  }, [officialAcs])
 
   const filterBounds = useMemo(() => {
     if (mandalId !== 'all') return mandalById.get(mandalId)!.bbox
@@ -191,7 +224,7 @@ export default function App() {
       { label: 'Muslim (Census 2011, exact units only)', value: (m) => m.muslim ?? 'unavailable' },
     ])
 
-  const clickTarget = mode === 'mandal' ? 'mandal' : mode === 'village' ? 'village' : mixedTab === 'mandals' ? 'mandal' : 'village'
+  const clickTarget = mode === 'mixed' ? (mixedTab === 'mandals' ? 'mandal' : 'village') : mode
 
   return (
     <div className="min-h-screen">
@@ -205,10 +238,10 @@ export default function App() {
             scPct: agg.scPct,
             st: agg.st,
             stPct: agg.stPct,
-            electors: ac ? ac.election2023.electors : scope.kind === 'region' ? data.region.electors2023 : agg.estElectors2023,
+            electors: offSum ? offSum.electors : ac ? ac.election2023.electors : scope.kind === 'region' ? data.region.electors2023 : agg.estElectors2023,
             electorsEstimated: !official,
-            votes: ac ? ac.election2023.votesPolled : scope.kind === 'region' ? data.region.votesPolled2023 : agg.estVotes2023,
-            turnout: ac ? ac.election2023.turnoutPct : scope.kind === 'region' ? (data.region.votesPolled2023 / data.region.electors2023) * 100 : null,
+            votes: offSum ? offSum.votes : ac ? ac.election2023.votesPolled : scope.kind === 'region' ? data.region.votesPolled2023 : agg.estVotes2023,
+            turnout: offSum ? offSum.turnout : ac ? ac.election2023.turnoutPct : scope.kind === 'region' ? (data.region.votesPolled2023 / data.region.electors2023) * 100 : null,
             urbanPct: agg.urbanPct,
             urban: agg.urban,
           }}
@@ -220,6 +253,7 @@ export default function App() {
             mode={mode} onMode={setMode} mixedTab={mixedTab} onMixedTab={setMixedTab}
             ws={ws} wsIds={wsIds}
             onToggleMandal={toggleMandal} onTogglePart={togglePart} onToggleVillage={toggleVillage} onSelectMandals={selectMandals} onClear={clearWs}
+            onToggleUnit={toggleUnit} onSelectUnits={selectUnits} onRemoveUnits={removeUnits}
             layers={layers} onLayer={(k: LayerKey, v: boolean) => setLayers((l) => ({ ...l, [k]: v }))}
             exportLabel={`Export ${scope.villages.length.toLocaleString('en-IN')} ${scope.kind === 'workspace' ? 'workspace' : scope.kind} villages`}
             onExport={exportScope}
@@ -231,13 +265,13 @@ export default function App() {
               focusKey={`${district}|${acId}|${mandalId}|${locateNonce}`}
               highlightMandal={mandalId} highlightAc={acId}
               layers={layers} basemap={basemap} onBasemap={setBasemap}
-              onMandalClick={toggleMandal} onPartClick={togglePart} onVillageClick={toggleVillage}
+              onMandalClick={toggleMandal} onPartClick={togglePart} onVillageClick={toggleVillage} onUnitClick={toggleUnit}
               scopeKicker={scope.eyebrow} scopeName={scope.title} stats={agg}
               mode={mode} onMode={setMode} mixedTab={mixedTab} onMixedTab={setMixedTab}
             />
           </div>
           <Inspector
-            kind={scope.kind} eyebrow={scope.eyebrow} title={scope.title} agg={agg} ac={ac} mandal={mandal}
+            kind={scope.kind} eyebrow={scope.eyebrow} title={scope.title} agg={agg} ac={ac} mandal={mandal} officialAcs={officialAcs}
             onLocate={() => setLocateNonce((n) => n + 1)}
             onClear={wsList.length ? clearWs : mandalId !== 'all' || acId !== 'all' || district !== 'all' ? () => { setDistrict('all'); setAcId('all'); setMandalId('all') } : null}
             onReallocate={scope.kind === 'workspace' ? () => setRealloc(true) : null}

@@ -1,11 +1,16 @@
 import type { BcGroup, CasteProfile, Totals, Village, Workspace } from '../types'
-import { acById, data, villagesByMandal } from './data'
+import { acById, data, sharedCovered, sharedVillages, unitVillages, villagesByMandal, wsAcSet } from './data'
 
-/** Final workspace = (villages of selected mandals − excluded) ∪ extra, unique by Village_ID. */
+/** Final workspace = (villages of selected mandals and whole areas − excluded) ∪ extra, unique by Village_ID. */
 export function resolveWorkspace(ws: Workspace): string[] {
   const ids = new Set<string>()
   const excluded = new Set(ws.excluded)
   for (const m of ws.mandals) for (const v of villagesByMandal.get(m) ?? []) if (!excluded.has(v.id)) ids.add(v.id)
+  for (const u of ws.units) for (const v of unitVillages(u)) if (!excluded.has(v.id)) ids.add(v.id)
+  if (ws.units.length) {
+    const acSet = wsAcSet(ws)
+    for (const v of sharedVillages) if (sharedCovered(v, acSet) && !excluded.has(v.id)) ids.add(v.id)
+  }
   for (const id of ws.extra) ids.add(id)
   return [...ids]
 }

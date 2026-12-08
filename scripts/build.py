@@ -360,9 +360,25 @@ def agg_fast(vs):
 
 # ------------------------------------------------------------------ constituencies
 PM = {'BHRS': 'BRS', 'INC': 'INC', 'BJP': 'BJP', 'AIMIM': 'AIMIM'}
-pc_of = collections.defaultdict(collections.Counter)
+# Parliamentary constituencies by AC number, Delimitation of Parliamentary and Assembly
+# Constituencies Order 2008 (the GIS 'Parliament' tag is blank or wrong for 22 city/Warangal ACs).
+PC_ACS = {
+    'Adilabad (ST)': [1, 5, 6, 7, 8, 9, 10], 'Peddapalle (SC)': [2, 3, 4, 22, 23, 24, 25],
+    'Karimnagar': [26, 27, 28, 29, 30, 31, 32], 'Nizamabad': [11, 12, 17, 18, 19, 20, 21],
+    'Zahirabad': [13, 14, 15, 16, 35, 36, 38], 'Medak': [33, 34, 37, 39, 40, 41, 42],
+    'Malkajgiri': [43, 44, 45, 46, 47, 49, 71], 'Secunderabad': [57, 59, 60, 61, 62, 63, 70],
+    'Hyderabad': [58, 64, 65, 66, 67, 68, 69], 'Chevella': [50, 51, 52, 53, 54, 55, 56],
+    'Mahabubnagar': [72, 73, 74, 75, 76, 77, 84], 'Nagarkurnool (SC)': [78, 79, 80, 81, 82, 83, 85],
+    'Nalgonda': [86, 87, 88, 89, 90, 91, 92], 'Bhuvanagiri': [48, 93, 94, 95, 96, 97, 98],
+    'Warangal (SC)': [99, 100, 104, 105, 106, 107, 108], 'Mahabubabad (ST)': [101, 102, 103, 109, 110, 111, 119],
+    'Khammam': [112, 113, 114, 115, 116, 117, 118],
+}
+PC_OF_NO = {n: pc for pc, ns in PC_ACS.items() for n in ns}
+assert sorted(PC_OF_NO) == list(range(1, 120))
+PC_OF_ID = {AC_BY_NO[n]['id']: pc for n, pc in PC_OF_NO.items()}
 for v in villages:
-    if v['acId']: pc_of[v['acId']][v['pcName']] += max(v['population'], 1)
+    pcs = sorted({PC_OF_ID[x] for x in v['acIds']})
+    v['pcName'] = ' + '.join(pcs)
 STATE_POP = 35003674
 avg = STATE_POP / 119
 constituencies = []
@@ -377,7 +393,7 @@ for no in range(1, 120):
     c = csv_by_no[no]; s = ssr_by_no[no]
     ratio = a['population'] / s.total_electors if s.total_electors else 0
     reliable = not sh and 0.75 <= ratio <= 1.6
-    pc = pc_of[cid].most_common(1)[0][0] if pc_of[cid] else ''
+    pc = PC_OF_NO[no]
     a.update(dict(id=cid, no=no, name=meta['name'], reservation=meta['reservation'], parliamentConstituency=pc,
                   districts=sorted({v['district'] for v in vs + sh}), mandalIds=sorted({v['mandalId'] for v in vs + sh}),
                   mandalCount=len({v['mandalId'] for v in vs + sh}),

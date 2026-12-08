@@ -5,7 +5,7 @@ import { BarChart3, Crosshair, Maximize2, Minimize2 } from 'lucide-react'
 import type { Aggregate } from '../lib/aggregate'
 import type { BasemapMode, LayerVisibility, MixedTab, SelectionMode, Workspace } from '../types'
 import type { Feature, FeatureCollection, Point } from 'geojson'
-import { acColors, acGeo, acTints, data, districtGeo, loadDistrictVillages, mandalById, mandalParts, mandalsGeo, partById, partsGeo, partsOn, regionBounds, villageById } from '../lib/data'
+import { acById, acColors, acGeo, acTints, coveredBy, data, districtGeo, loadDistrictVillages, mandalById, mandalParts, mandalsGeo, parseUnit, partById, partsGeo, partsOn, pcAcs, regionBounds, unitKey, unitPopulation, villageById } from '../lib/data'
 import { cx, fmt, pct } from '../lib/format'
 
 const GOOGLE_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY
@@ -14,7 +14,7 @@ type Bounds = [number, number, number, number]
 interface Props {
   ws: Workspace
   wsIds: Set<string>
-  clickTarget: 'mandal' | 'village'
+  clickTarget: 'mandal' | 'village' | 'ac' | 'pc' | 'district'
   focusBounds: Bounds | null
   focusKey: string
   highlightMandal: string
@@ -25,6 +25,7 @@ interface Props {
   onMandalClick: (id: string) => void
   onPartClick: (id: string) => void
   onVillageClick: (id: string) => void
+  onUnitClick: (key: string) => void
   scopeKicker: string
   scopeName: string
   stats: Aggregate
@@ -209,7 +210,7 @@ export function MapView(p: Props) {
       map.addSource('mandals', { type: 'geojson', data: mandalsGeo, promoteId: 'id' })
       map.addSource('villages', { type: 'geojson', data: EMPTY, promoteId: 'id' })
       map.addSource('acs', { type: 'geojson', data: acGeo, promoteId: 'id' })
-      map.addSource('district', { type: 'geojson', data: districtGeo })
+      map.addSource('district', { type: 'geojson', data: districtGeo, promoteId: 'id' })
       map.addSource('parts', { type: 'geojson', data: partsGeo, promoteId: 'id' })
       map.addLayer({
         id: 'mandal-fill', type: 'fill', source: 'mandals',
@@ -234,8 +235,16 @@ export function MapView(p: Props) {
       map.addLayer({ id: 'part-fill', type: 'fill', source: 'parts', paint: { 'fill-color': '#000000', 'fill-opacity': 0 } })
       map.addLayer({ id: 'part-sel', type: 'line', source: 'parts', paint: { 'line-color': '#b8860b', 'line-width': ['case', ['boolean', ['feature-state', 'sel'], false], 3.6, 0] } })
       map.addLayer({ id: 'mandal-sel', type: 'line', source: 'mandals', paint: { 'line-color': '#b8860b', 'line-width': ['case', ['boolean', ['feature-state', 'sel'], false], 3.6, 0] } })
+      // whole-area selection (ACs / PCs / districts): gold wash when zoomed out, fading once villages show
+      const selWash = (o: number) => ['case', ['boolean', ['feature-state', 'sel'], false], o, ['boolean', ['feature-state', 'hover'], false], o * 0.6, 0]
+      const washOpacity = ['interpolate', ['linear'], ['zoom'], 7, selWash(0.42), 9, selWash(0.1)] as unknown as ExpressionSpecification
+      map.addLayer({ id: 'ac-fill', type: 'fill', source: 'acs', paint: { 'fill-color': '#d6a93b', 'fill-opacity': washOpacity } })
+      map.addLayer({ id: 'district-fill', type: 'fill', source: 'district', paint: { 'fill-color': '#d6a93b', 'fill-opacity': washOpacity } })
       map.addLayer({ id: 'ac-line', type: 'line', source: 'acs', paint: { 'line-color': acColorExpr('id', acColors), 'line-width': ['case', ['boolean', ['feature-state', 'hl'], false], 4.5, 2.6], 'line-dasharray': [3, 1.5] } })
       map.addLayer({ id: 'district-line', type: 'line', source: 'district', paint: { 'line-color': '#0b1220', 'line-width': 3.2 } })
+      const selLine = ['case', ['boolean', ['feature-state', 'sel'], false], 3.4, ['boolean', ['feature-state', 'hover'], false], 2.4, 0] as unknown as ExpressionSpecification
+      map.addLayer({ id: 'ac-sel', type: 'line', source: 'acs', paint: { 'line-color': '#b8860b', 'line-width': selLine } })
+      map.addLayer({ id: 'district-sel', type: 'line', source: 'district', paint: { 'line-color': '#b8860b', 'line-width': selLine } })
       // overlays sit above the tinted fills but below boundary lines
       for (const id of OSM_ORDER) map.moveLayer(id, 'village-line')
       addGoogleSatellite(map).then((ok) => {
@@ -278,7 +287,47 @@ export function MapView(p: Props) {
       loadVisible()
 
       let hovered: string | null = null
+      let hoverUnits: Array<{ source: string; id: string }> = []
+      const clearUnitHover = () => {
+        for (const h of hoverUnits) map.setFeatureState(h, { hover: false })
+        hoverUnits = []
+      }
+      const districtName = new Map(data.districts.map((d) => [d.id, d.name]))
       map.on('mousemove', (e) => {
+        const pu = propsRef.current
+        if (pu.clickTarget === 'ac' || pu.clickTarget === 'pc' || pu.clickTarget === 'district') {
+          if (hovered) { map.setFeatureState({ source: 'villages', id: hovered }, { hover: false }); hovered = null }
+          clearUnitHover()
+          const isD = pu.clickTarget === 'district'
+          const f = map.queryRenderedFeatures(e.point, { layers: [isD ? 'district-fill' : 'ac-fill'] })[0]
+          if (!f) { setHover(null); map.getCanvas().style.cursor = ''; return }
+          map.getCanvas().style.cursor = 'pointer'
+          const fid = String(f.properties.id)
+          if (isD) {
+            const d = data.districts.find((x) => x.id === fid)
+            if (!d) return
+            hoverUnits = [{ source: 'district', id: fid }]
+            const on = pu.ws.units.includes(unitKey('d', d.name))
+            setHover({ x: e.point.x, y: e.point.y, html: { kicker: 'District', title: d.name, lines: [`${d.mandalCount} mandals · ${d.villageCount} villages/towns`, `Population ${fmt(d.population)} · SC ${pct(d.scPct)} · ST ${pct(d.stPct)}`], status: on ? 'Selected · click to remove' : 'Click to add whole district' } })
+          } else {
+            const c = acById.get(fid)
+            if (!c) return
+            if (pu.clickTarget === 'pc') {
+              const acs = pcAcs.get(c.parliamentConstituency) ?? []
+              hoverUnits = acs.map((x) => ({ source: 'acs', id: x.id }))
+              const key = unitKey('pc', c.parliamentConstituency)
+              const on = pu.ws.units.includes(key)
+              setHover({ x: e.point.x, y: e.point.y, html: { kicker: 'Parliamentary constituency', title: c.parliamentConstituency, lines: [acs.map((x) => x.name).join(', '), `Electors 2023 ${fmt(acs.reduce((n, x) => n + x.election2023.electors, 0))} · Population 2011 ${fmt(unitPopulation(key))}`], status: on ? 'Selected · click to remove' : 'Click to add all 7 ACs' } })
+            } else {
+              hoverUnits = [{ source: 'acs', id: fid }]
+              const on = pu.ws.units.includes(unitKey('ac', fid))
+              setHover({ x: e.point.x, y: e.point.y, html: { kicker: `AC ${c.no} · ${c.parliamentConstituency} PC`, title: c.name, lines: [`Electors 2023 ${fmt(c.election2023.electors)} · won by ${c.election2023.winner.party}`, c.populationReliable ? `Population 2011 ${fmt(c.population)} · SC ${pct(c.scPct)} · ST ${pct(c.stPct)}` : 'Population 2011 not exact (city polygons span ACs)'], status: on ? 'Selected · click to remove' : 'Click to add whole AC' } })
+            }
+          }
+          for (const h of hoverUnits) map.setFeatureState(h, { hover: true })
+          return
+        }
+        clearUnitHover()
         const f = map.queryRenderedFeatures(e.point, { layers: ['village-fill', 'part-fill', 'mandal-fill'] })
         const vf = f.find((x) => x.layer.id === 'village-fill')
         const mf = f.find((x) => x.layer.id === 'mandal-fill')
@@ -293,7 +342,7 @@ export function MapView(p: Props) {
           if (!v) return
           hovered = v.id
           map.setFeatureState({ source: 'villages', id: v.id }, { hover: true })
-          const viaM = pr.ws.mandals.includes(v.mandalId)
+          const viaM = coveredBy(pr.ws, v)
           const status = viaM ? (pr.ws.excluded.includes(v.id) ? 'Excluded from workspace · click to add back' : 'In workspace · click to exclude')
             : pr.ws.extra.includes(v.id) ? 'Added to workspace · click to remove' : 'Click to add to workspace'
           const lines = [
@@ -328,9 +377,19 @@ export function MapView(p: Props) {
           setHover({ x: e.point.x, y: e.point.y, html: { kicker: m.split ? 'Mandal · split across ACs' : 'Mandal', title: m.name, lines, status: pr.clickTarget === 'mandal' ? (on ? 'Selected · click to remove' : 'Click to select whole mandal') : undefined } })
         }
       })
-      map.on('mouseout', () => setHover(null))
+      map.on('mouseout', () => { setHover(null); clearUnitHover() })
       map.on('click', (e) => {
         const pr = propsRef.current
+        if (pr.clickTarget === 'ac' || pr.clickTarget === 'pc' || pr.clickTarget === 'district') {
+          const isD = pr.clickTarget === 'district'
+          const f = map.queryRenderedFeatures(e.point, { layers: [isD ? 'district-fill' : 'ac-fill'] })[0]
+          if (!f) return
+          const fid = String(f.properties.id)
+          if (isD) pr.onUnitClick(unitKey('d', districtName.get(fid) ?? fid))
+          else if (pr.clickTarget === 'pc') pr.onUnitClick(unitKey('pc', acById.get(fid)!.parliamentConstituency))
+          else pr.onUnitClick(unitKey('ac', fid))
+          return
+        }
         if (pr.clickTarget === 'mandal') {
           const pf = map.queryRenderedFeatures(e.point, { layers: ['part-fill'] })
           if (pf.length) { pr.onPartClick(String(pf[0].properties.id)); return }
@@ -365,8 +424,26 @@ export function MapView(p: Props) {
       wholeSel.delete(mid)
       parts.forEach((pt, i) => (on[i] ? partSel.add(pt.id) : pt.villageIds.forEach((v) => partOff.add(v))))
     }
-    for (const id of p.wsIds) next.set(id, sel.has(villageById.get(id)!.mandalId) ? 'ws' : 'add')
-    for (const id of ex) if (sel.has(villageById.get(id)?.mandalId ?? '') && !partOff.has(id)) next.set(id, 'ex')
+    const hasUnits = p.ws.units.length > 0
+    for (const id of p.wsIds) {
+      const v = villageById.get(id)!
+      next.set(id, sel.has(v.mandalId) || (hasUnits && coveredBy(p.ws, v)) ? 'ws' : 'add')
+    }
+    for (const id of ex) {
+      const v = villageById.get(id)
+      if (v && !partOff.has(id) && coveredBy(p.ws, v)) next.set(id, 'ex')
+    }
+    // whole ACs / PCs / districts
+    const acSel = new Set<string>()
+    const dSel = new Set<string>()
+    for (const u of p.ws.units) {
+      const [k, id] = parseUnit(u)
+      if (k === 'ac') acSel.add(id)
+      else if (k === 'pc') for (const c of pcAcs.get(id) ?? []) acSel.add(c.id)
+      else { const d = data.districts.find((x) => x.name === id); if (d) dSel.add(d.id) }
+    }
+    for (const c of data.constituencies) map.setFeatureState({ source: 'acs', id: c.id }, { sel: acSel.has(c.id) })
+    for (const d of data.districts) map.setFeatureState({ source: 'district', id: d.id }, { sel: dSel.has(d.id) })
     const prev = prevState.current.v
     for (const id of prev.keys()) if (!next.has(id)) map.setFeatureState({ source: 'villages', id }, { st: 'none' })
     for (const [id, s] of next) if (prev.get(id) !== s) map.setFeatureState({ source: 'villages', id }, { st: s })
@@ -485,7 +562,7 @@ export function MapView(p: Props) {
         <div className="pointer-events-auto rounded-xl bg-white/95 px-3 py-2 shadow-lift ring-1 ring-ink-100 backdrop-blur">
           <p className="text-[9.5px] font-bold uppercase tracking-[0.16em] text-ink-400">{p.scopeKicker}</p>
           <p className="font-display text-[14px] font-extrabold text-ink-950">{p.scopeName}</p>
-          <p className="text-[11px] text-ink-500">{p.clickTarget === 'village' && zoomedOut ? 'Zoom in to see and click villages' : `Click ${p.clickTarget === 'village' ? 'villages' : 'mandals'} to ${p.clickTarget === 'village' ? 'add, exclude or remove' : 'select or remove'}`}</p>
+          <p className="text-[11px] text-ink-500">{p.clickTarget === 'village' && zoomedOut ? 'Zoom in to see and click villages' : p.clickTarget === 'village' ? 'Click villages to add, exclude or remove' : `Click ${({ mandal: 'mandals', ac: 'assembly constituencies', pc: 'the map to pick parliamentary constituencies', district: 'districts' } as const)[p.clickTarget]} to select or remove`}</p>
         </div>
         <div className="pointer-events-auto flex gap-1 rounded-xl bg-white/95 p-1 shadow-lift ring-1 ring-ink-100">
           {(['light', 'satellite', ...(googleOk ? ['google'] : [])] as BasemapMode[]).map((b) => (
@@ -500,6 +577,11 @@ export function MapView(p: Props) {
           <p className="mb-1.5 px-1 text-[9.5px] font-bold uppercase tracking-[0.16em] text-ink-700">Selection granularity</p>
           <div className="flex gap-1">
             {([['mandal', 'Mandal', 'Pick whole mandals only'], ['village', 'Village', 'Pick individual villages only'], ['mixed', 'Mixed', 'Whole mandals plus extra villages']] as const).map(([v, l, t]) => (
+              <button key={v} title={t} onClick={() => p.onMode(v)} className={cx('rounded-lg px-3 py-1.5 text-[12px] font-bold transition', p.mode === v ? 'bg-ink-900 text-white shadow' : 'bg-white/60 text-ink-800 hover:bg-white/90')}>{l}</button>
+            ))}
+          </div>
+          <div className="mt-1 flex gap-1">
+            {([['ac', 'AC', 'Click whole assembly constituencies'], ['pc', 'PC', 'Click to pick whole parliamentary constituencies'], ['district', 'District', 'Click whole districts']] as const).map(([v, l, t]) => (
               <button key={v} title={t} onClick={() => p.onMode(v)} className={cx('rounded-lg px-3 py-1.5 text-[12px] font-bold transition', p.mode === v ? 'bg-ink-900 text-white shadow' : 'bg-white/60 text-ink-800 hover:bg-white/90')}>{l}</button>
             ))}
           </div>

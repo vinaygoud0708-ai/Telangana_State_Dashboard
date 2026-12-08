@@ -16,6 +16,8 @@ interface Props {
   agg: Aggregate
   ac: Constituency | null
   mandal: Mandal | null
+  /** set when the workspace is exactly whole ACs / PCs: official ECI figures are summed */
+  officialAcs?: Constituency[] | null
   onLocate: () => void
   onClear: (() => void) | null
   onReallocate: (() => void) | null
@@ -35,13 +37,26 @@ function Section({ title, children, right }: { title: string; children: ReactNod
   )
 }
 
-export function Inspector({ kind, eyebrow, title, agg, ac, mandal, onLocate, onClear, onReallocate }: Props) {
+const PARTY_KEY: Record<string, string> = { BHRS: 'BRS', BRS: 'BRS', INC: 'INC', BJP: 'BJP', AIMIM: 'AIMIM' }
+const PARTIES = ['BRS', 'INC', 'BJP', 'AIMIM', 'Others'] as const
+
+export function Inspector({ kind, eyebrow, title, agg, ac, mandal, officialAcs, onLocate, onClear, onReallocate }: Props) {
   const [showSubs, setShowSubs] = useState(false)
+  const [showAcs, setShowAcs] = useState(false)
   const pop = agg.population || 1
-  const official = kind === 'ac' || kind === 'region'
-  const electors2023 = kind === 'ac' && ac ? ac.election2023.electors : kind === 'region' ? data.region.electors2023 : agg.estElectors2023
-  const votes2023 = kind === 'ac' && ac ? ac.election2023.votesPolled : kind === 'region' ? data.region.votesPolled2023 : agg.estVotes2023
-  const ssr = kind === 'ac' && ac ? ac.ssr2025.total : kind === 'region' ? data.region.ssr2025 : agg.estElectors2025
+  const offs = officialAcs && officialAcs.length ? officialAcs : null
+  const sum = (f: (c: Constituency) => number) => (offs ? offs.reduce((s, c) => s + f(c), 0) : 0)
+  const official = kind === 'ac' || kind === 'region' || !!offs
+  const electors2023 = offs ? sum((c) => c.election2023.electors) : kind === 'ac' && ac ? ac.election2023.electors : kind === 'region' ? data.region.electors2023 : agg.estElectors2023
+  const votes2023 = offs ? sum((c) => c.election2023.votesPolled) : kind === 'ac' && ac ? ac.election2023.votesPolled : kind === 'region' ? data.region.votesPolled2023 : agg.estVotes2023
+  const ssr = offs ? sum((c) => c.ssr2025.total) : kind === 'ac' && ac ? ac.ssr2025.total : kind === 'region' ? data.region.ssr2025 : agg.estElectors2025
+  const partyVotes = offs ? Object.fromEntries(PARTIES.map((k) => [k, sum((c) => c.election2023.parties[k] ?? 0)])) as Record<(typeof PARTIES)[number], number> : null
+  const seats = new Map<string, number>()
+  for (const c of offs ?? []) {
+    const k = PARTY_KEY[c.election2023.winner.party] ?? c.election2023.winner.party
+    seats.set(k, (seats.get(k) ?? 0) + 1)
+  }
+  const unreliable = offs ? offs.filter((c) => !c.populationReliable) : []
   const c = agg.caste
   const seatEq = agg.population / AVG
   const probable = agg.acShare[0]
@@ -85,13 +100,13 @@ export function Inspector({ kind, eyebrow, title, agg, ac, mandal, onLocate, onC
 
       {kind === 'workspace' && probable ? (
         <div className="rounded-xl border border-gold-500/30 bg-gradient-to-br from-gold-500/10 to-transparent p-3">
-          <SectionLabel className="text-[#8a6415]">Probable constituency</SectionLabel>
+          <SectionLabel className="text-[#8a6415]">{agg.acShare.length > 2 ? 'Largest constituency in the selection' : 'Probable constituency'}</SectionLabel>
           <p className="mt-1 font-display text-[16px] font-extrabold text-ink-950">{acName(probable.acId === 'shared' ? null : probable.acId)}</p>
           <p className="text-[11.5px] text-ink-600">
             {pct((probable.population / pop) * 100)} of the selection's population · {acById.get(probable.acId)?.parliamentConstituency ?? 'several'} PC
           </p>
           {agg.acShare.length > 1 ? (
-            <div className="mt-2 space-y-1">
+            <div className="mt-2 max-h-56 space-y-1 overflow-y-auto pr-1">
               {agg.acShare.map((s) => (
                 <div key={s.acId} className="flex items-center gap-2 text-[11px]">
                   <span className="w-28 truncate text-ink-600">{acName(s.acId === 'shared' ? null : s.acId)}</span>
@@ -138,10 +153,14 @@ export function Inspector({ kind, eyebrow, title, agg, ac, mandal, onLocate, onC
         <div className="grid grid-cols-3 gap-2">
           <Stat label="Electors 2023" value={fmt(electors2023)} />
           <Stat label="Votes polled" value={fmt(votes2023)} sub={official ? pct((votes2023 / electors2023) * 100, 2) + ' turnout' : undefined} />
-          <Stat label="SSR-2025" value={fmt(ssr)} sub={kind === 'ac' && ac ? `${ac.ssr2025.pollingStations} polling stations` : kind === 'region' ? `${fmt(data.region.pollingStations)} PS` : undefined} />
+          <Stat label="SSR-2025" value={fmt(ssr)} sub={offs ? `${fmt(sum((c) => c.ssr2025.pollingStations))} PS` : kind === 'ac' && ac ? `${ac.ssr2025.pollingStations} polling stations` : kind === 'region' ? `${fmt(data.region.pollingStations)} PS` : undefined} />
         </div>
         {!official ? (
           <p className="mt-1.5 text-[10.5px] leading-4 text-ink-400">Estimates: each village gets its AC's official total × its share of the AC's 2011 population. ECI and CEO publish these only per whole AC.{agg.estCoverage < agg.population ? ` Covers ${pct((agg.estCoverage / pop) * 100, 0)} of this selection: city ACs built from wards are left out.` : ''}</p>
+        ) : null}
+        {offs ? <p className="mt-1.5 text-[10.5px] leading-4 text-ink-400">Official ECI 2023 and SSR-2025 totals, summed over {offs.length} whole AC{offs.length > 1 ? 's' : ''}.</p> : null}
+        {unreliable.length ? (
+          <Note tone="amber">2011 population is not exact for {unreliable.map((c) => c.name).join(', ')}: city polygons there span several ACs or are tagged to a neighbour. Electors are official.</Note>
         ) : null}
         {kind === 'ac' && ac && !ac.populationReliable ? (
           <Note tone="amber">2011 population for this AC cannot be taken from village data: {ac.sharedPopulation ? `${fmt(ac.sharedPopulation)} people live in city polygons shared with other ACs.` : 'its city polygons are tagged to a neighbouring AC in the GIS layer.'} Electors above are official.</Note>
@@ -164,6 +183,48 @@ export function Inspector({ kind, eyebrow, title, agg, ac, mandal, onLocate, onC
               ))}
             </div>
           </div>
+        </Section>
+      ) : null}
+
+      {offs && partyVotes ? (
+        <Section title="ECI 2023 · combined result" right={<Badge tone="outline">{offs.length} ACs</Badge>}>
+          <div className="flex flex-wrap gap-1.5">
+            {[...seats.entries()].sort((a, b) => b[1] - a[1]).map(([k, n]) => (
+              <span key={k} className="flex items-center gap-1.5 rounded-lg bg-ink-950 px-2.5 py-1 text-[11.5px] font-bold text-white">
+                <span className="h-2 w-2 rounded-full" style={{ backgroundColor: partyColors[k as keyof typeof partyColors] ?? '#94a3b8' }} />{k} {n} seat{n > 1 ? 's' : ''}
+              </span>
+            ))}
+          </div>
+          <div className="mt-2.5">
+            <StackBar parts={PARTIES.map((k) => ({ label: k, value: partyVotes[k], color: partyColors[k] }))} />
+            <div className="mt-1.5 grid grid-cols-2 gap-x-4">
+              {PARTIES.filter((k) => k !== 'AIMIM' || partyVotes.AIMIM).map((k) => (
+                <Row key={k} label={k === 'Others' ? 'Others + NOTA' : k} value={fmt(partyVotes[k])} sub={pct((partyVotes[k] / (votes2023 || 1)) * 100)} color={partyColors[k]} />
+              ))}
+            </div>
+          </div>
+          <button onClick={() => setShowAcs((s) => !s)} className="mt-2 flex items-center gap-1 text-[11.5px] font-semibold text-teal-500 hover:underline">
+            {showAcs ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />} AC-wise breakdown ({offs.length})
+          </button>
+          {showAcs ? (
+            <div className="mt-1.5 max-h-72 overflow-y-auto rounded-lg border border-ink-100">
+              <table className="w-full text-[11px]">
+                <thead className="sticky top-0 bg-ink-50 text-left text-[9.5px] uppercase tracking-wider text-ink-400">
+                  <tr><th className="px-2 py-1.5">AC</th><th className="px-1">Won</th><th className="px-1 text-right">Electors</th><th className="px-2 text-right">Pop 2011</th></tr>
+                </thead>
+                <tbody>
+                  {offs.map((c) => (
+                    <tr key={c.id} className="border-t border-ink-100">
+                      <td className="px-2 py-1 text-ink-800"><span className="mr-1 inline-block h-1.5 w-1.5 rounded-full" style={{ backgroundColor: acColors[c.id] }} />{c.no}. {c.name}</td>
+                      <td className="px-1 font-semibold text-ink-600">{PARTY_KEY[c.election2023.winner.party] ?? c.election2023.winner.party}</td>
+                      <td className="px-1 text-right tabular-nums">{fmt(c.election2023.electors)}</td>
+                      <td className={cx('px-2 text-right tabular-nums', c.populationReliable ? 'text-ink-700' : 'text-ink-300')}>{c.populationReliable ? fmt(c.population) : 'n/a'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : null}
         </Section>
       ) : null}
 

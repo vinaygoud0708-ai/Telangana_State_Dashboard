@@ -73,6 +73,75 @@ export function wsMandalName(ws: Workspace, mandalId: string): string {
   return m.name
 }
 
+// ------------------------------------------------------------------ whole-area workspace units
+export type UnitKind = 'ac' | 'pc' | 'd'
+export const unitKey = (k: UnitKind, id: string) => `${k}:${id}`
+export const parseUnit = (key: string): [UnitKind, string] => {
+  const i = key.indexOf(':')
+  return [key.slice(0, i) as UnitKind, key.slice(i + 1)]
+}
+/** ACs of each parliamentary constituency (Delimitation Order 2008), in AC number order. */
+export const pcAcs = new Map<string, Constituency[]>()
+for (const c of [...data.constituencies].sort((a, b) => a.no - b.no)) {
+  const list = pcAcs.get(c.parliamentConstituency) ?? []
+  list.push(c)
+  pcAcs.set(c.parliamentConstituency, list)
+}
+const villagesByUnit = new Map<string, Village[]>()
+for (const v of data.villages) {
+  const keys = [unitKey('d', v.district)]
+  if (v.acId) keys.push(unitKey('ac', v.acId))
+  if (pcAcs.has(v.pcName)) keys.push(unitKey('pc', v.pcName))
+  for (const k of keys) {
+    const list = villagesByUnit.get(k) ?? []
+    list.push(v)
+    villagesByUnit.set(k, list)
+  }
+}
+export const unitVillages = (key: string): Village[] => villagesByUnit.get(key) ?? []
+/** Does a whole-area unit contain this village? (AC: polygons tagged to that AC only; PC: polygons wholly inside the PC.) */
+export function unitHas(key: string, v: Village): boolean {
+  const [k, id] = parseUnit(key)
+  return k === 'ac' ? v.acId === id : k === 'pc' ? v.pcName === id : v.district === id
+}
+/** City polygons that span several ACs (acId null). They join a selection once every AC they touch is selected. */
+export const sharedVillages = data.villages.filter((v) => v.acId === null && v.acIds.length > 0)
+export function wsAcSet(ws: Workspace): Set<string> {
+  const out = new Set<string>()
+  for (const u of ws.units) {
+    const [k, id] = parseUnit(u)
+    if (k === 'ac') out.add(id)
+    else if (k === 'pc') for (const c of pcAcs.get(id) ?? []) out.add(c.id)
+  }
+  return out
+}
+export const sharedCovered = (v: Village, acSet: Set<string>) => v.acId === null && v.acIds.length > 0 && v.acIds.every((a) => acSet.has(a))
+export const coveredBy = (ws: Workspace, v: Village) =>
+  ws.mandals.includes(v.mandalId) || ws.units.some((u) => unitHas(u, v)) || (v.acId === null && ws.units.length > 0 && sharedCovered(v, wsAcSet(ws)))
+export function unitLabel(key: string): string {
+  const [k, id] = parseUnit(key)
+  if (k === 'ac') {
+    const c = acById.get(id)
+    return c ? `${c.no}. ${c.name}` : id
+  }
+  return k === 'pc' ? `${id} PC` : `${id} district`
+}
+export function unitPopulation(key: string): number {
+  return unitVillages(key).reduce((s, v) => s + v.population, 0)
+}
+/** When the workspace is only whole ACs / PCs (nothing added or removed), the ACs it covers, so official ECI figures can be summed. */
+export function wsOfficialAcs(ws: Workspace): Constituency[] | null {
+  if (!ws.units.length || ws.mandals.length || ws.excluded.length || ws.extra.length) return null
+  const out = new Map<string, Constituency>()
+  for (const u of ws.units) {
+    const [k, id] = parseUnit(u)
+    if (k === 'd') return null
+    if (k === 'ac') out.set(id, acById.get(id)!)
+    else for (const c of pcAcs.get(id) ?? []) out.set(c.id, c)
+  }
+  return [...out.values()].sort((a, b) => a.no - b.no)
+}
+
 // 12 well-separated hues; neighbouring AC numbers get different colours
 const PALETTE = ['#2563eb', '#c2410c', '#a21caf', '#0f766e', '#b45309', '#be123c', '#4f46e5', '#0891b2', '#4d7c0f', '#7c3aed', '#db2777', '#0d9488']
 const TINTS = ['#93c5fd', '#fdba74', '#f0abfc', '#5eead4', '#fcd34d', '#fda4af', '#a5b4fc', '#a5f3fc', '#bef264', '#c4b5fd', '#f9a8d4', '#99f6e4']
