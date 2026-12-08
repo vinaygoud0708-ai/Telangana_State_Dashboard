@@ -1,4 +1,5 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import type maplibregl from 'maplibre-gl'
 import { Info } from 'lucide-react'
 import type { BasemapMode, DataTabKey, LayerKey, LayerVisibility, MixedTab, SelectionMode, Village, Workspace } from './types'
 import { acById, coveredBy, data, issues, mandalById, villageById, villagesByMandal, mandalParts, partById, partsOn, unitHas, unitLabel, wsMandalName, wsOfficialAcs } from './lib/data'
@@ -14,6 +15,10 @@ import { Inspector } from './components/Inspector'
 import type { ScopeKind } from './components/Inspector'
 import { DataTabs } from './components/DataTabs'
 import { ReallocationPanel } from './components/ReallocationPanel'
+import { PaintLegend, PaintPanel } from './components/PaintPanel'
+import type { PaintState, PaintTool } from './lib/paint'
+import { applyPaint, groupTotals, loadStoredPaint, resolvePaint, sanitizePaint, storePaint } from './lib/paint'
+import { downloadJson, exportPaintPng } from './lib/paintExport'
 
 const villageColumns: Array<CsvColumn<Village>> = [
   { label: 'Unit ID (Census 2011 code or U + polygon id)', value: (v) => v.id },
@@ -63,6 +68,78 @@ export default function App() {
   const [tab, setTab] = useState<DataTabKey>('crosswalk')
   const [realloc, setRealloc] = useState(false)
   const [locateNonce, setLocateNonce] = useState(0)
+
+  // ---- paint mode
+  const [paint, setPaint] = useState<PaintState>(loadStoredPaint)
+  const [paintOn, setPaintOn] = useState(false)
+  const [paintTool, setPaintTool] = useState<PaintTool>('brush')
+  const history = useRef<PaintState[]>([])
+  const [histLen, setHistLen] = useState(0)
+  const mapObj = useRef<maplibregl.Map | null>(null)
+  const pushHistory = useCallback((s: PaintState) => {
+    history.current = [...history.current.slice(-49), s]
+    setHistLen(history.current.length)
+  }, [])
+  const changePaint = useCallback((fn: (s: PaintState) => PaintState, hist = false) => {
+    setPaint((s) => { if (hist) pushHistory(s); return fn(s) })
+  }, [pushHistory])
+  useEffect(() => { const t = setTimeout(() => storePaint(paint), 300); return () => clearTimeout(t) }, [paint])
+  const paintByVillage = useMemo(() => resolvePaint(paint), [paint.paints])
+  const paintTotals = useMemo(() => groupTotals(paint, paintByVillage), [paint, paintByVillage])
+  const onPaintStart = useCallback(() => setPaint((s) => { pushHistory(s); return s }), [pushHistory])
+  const onPaintKey = useCallback((key: string) => {
+    const tool = paintToolRef.current
+    setPaint((s) => ({ ...s, paints: applyPaint(s.paints, key, tool === 'eraser' ? null : s.active) }))
+  }, [])
+  const paintToolRef = useRef(paintTool)
+  paintToolRef.current = paintTool
+  const undoPaint = () => {
+    const prev = history.current.pop()
+    setHistLen(history.current.length)
+    if (prev) setPaint((s) => {
+      const same = prev.groups.map((g) => g.id).join() === s.groups.map((g) => g.id).join()
+      return same ? { ...s, paints: prev.paints } : { ...prev, style: s.style }
+    })
+  }
+  const togglePaint = () => {
+    if (!paintOn && (mode === 'village' || mode === 'mixed')) setMode('ac')
+    setPaintOn(!paintOn)
+  }
+  const paintStamp = () => (paint.style.title ? paint.style.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') : 'telangana-painted-map')
+  const exportPaintCsv = () =>
+    downloadCsv(`${paintStamp()}-${todayStamp()}.csv`, paintTotals.filter((t) => t.agg.villageCount), [
+      { label: 'Group', value: (t) => t.group.name },
+      { label: 'Colour', value: (t) => t.group.color },
+      { label: 'Districts painted', value: (t) => t.areas.d },
+      { label: 'ACs painted', value: (t) => t.areas.ac },
+      { label: 'Mandals painted', value: (t) => t.areas.m },
+      { label: 'Villages painted', value: (t) => t.areas.v },
+      { label: 'Villages / towns', value: (t) => t.agg.villageCount },
+      { label: 'Population 2011', value: (t) => t.agg.population },
+      { label: 'Male', value: (t) => t.agg.male },
+      { label: 'Female', value: (t) => t.agg.female },
+      { label: 'SC', value: (t) => t.agg.sc },
+      { label: 'SC %', value: (t) => t.agg.scPct.toFixed(2) },
+      { label: 'ST', value: (t) => t.agg.st },
+      { label: 'ST %', value: (t) => t.agg.stPct.toFixed(2) },
+      { label: 'Urban', value: (t) => t.agg.urban },
+      { label: 'Urban %', value: (t) => t.agg.urbanPct.toFixed(2) },
+      { label: 'Muslim (Census 2011, exact units only)', value: (t) => t.agg.muslim ?? 'unavailable' },
+      { label: 'Electors 2023', value: (t) => t.electors },
+      { label: 'Electors basis', value: (t) => (t.electorsOfficial ? 'ECI official (whole ACs)' : 'estimate') },
+      { label: 'ACs', value: (t) => t.agg.acIds.map((a) => acById.get(a)?.name ?? a).join('; ') },
+    ])
+  const loadPaintFile = (f: File) => {
+    f.text().then((txt) => {
+      try {
+        const obj = JSON.parse(txt)
+        pushHistory(paint)
+        setPaint(sanitizePaint(obj.paint ?? obj))
+      } catch (e) {
+        console.warn('Not a painted-map file', e)
+      }
+    })
+  }
 
   const wsList = useMemo(() => resolveWorkspace(ws), [ws])
   const wsIds = useMemo(() => new Set(wsList), [wsList])
@@ -266,6 +343,22 @@ export default function App() {
               highlightMandal={mandalId} highlightAc={acId}
               layers={layers} basemap={basemap} onBasemap={setBasemap}
               onMandalClick={toggleMandal} onPartClick={togglePart} onVillageClick={toggleVillage} onUnitClick={toggleUnit}
+              paint={paint} paintOn={paintOn} paintTool={paintTool} onPaintStart={onPaintStart} onPaintKey={onPaintKey}
+              onTogglePaint={togglePaint} onMap={(m) => { mapObj.current = m }}
+              paintLegend={<PaintLegend state={paint} totals={paintTotals} />}
+              paintPanel={
+                <PaintPanel
+                  state={paint} onChange={changePaint} tool={paintTool} onTool={setPaintTool}
+                  mode={mode} onMode={setMode} totals={paintTotals}
+                  canUndo={histLen > 0} onUndo={undoPaint}
+                  onClearAll={() => changePaint((s) => ({ ...s, paints: {} }), true)}
+                  onExportPng={() => mapObj.current && exportPaintPng(mapObj.current, paint, paintTotals, `${paintStamp()}-${todayStamp()}.png`)}
+                  onExportCsv={exportPaintCsv}
+                  onSaveFile={() => downloadJson(`${paintStamp()}-${todayStamp()}.json`, { app: 'Telangana State Dashboard', version: 1, paint })}
+                  onLoadFile={loadPaintFile}
+                  onClose={() => setPaintOn(false)}
+                />
+              }
               scopeKicker={scope.eyebrow} scopeName={scope.title} stats={agg}
               mode={mode} onMode={setMode} mixedTab={mixedTab} onMixedTab={setMixedTab}
             />
