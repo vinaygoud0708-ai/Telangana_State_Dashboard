@@ -99,9 +99,11 @@ export function PlannerMap(p: Props) {
         'fill-color': ['coalesce', ['feature-state', 'c'], '#ffffff'],
         'fill-opacity': ['case', ['boolean', ['feature-state', 'hover'], false], 0.95, ['to-boolean', ['feature-state', 'c']], 0.72, 0.12],
       } })
-      map.addLayer({ id: 'village-line', type: 'line', source: 'villages', minzoom: 9, paint: { 'line-color': '#334155', 'line-width': 0.4, 'line-opacity': ['interpolate', ['linear'], ['zoom'], 9, 0.15, 12, 0.45] } })
-      map.addLayer({ id: 'mandal-line', type: 'line', source: 'mandal-lines', paint: { 'line-color': '#475569', 'line-width': ['interpolate', ['linear'], ['zoom'], 6, 0.3, 10, 1.1], 'line-opacity': 0.55, 'line-dasharray': [3, 2] } })
-      map.addLayer({ id: 'district-line', type: 'line', source: 'district-lines', paint: { 'line-color': '#1e293b', 'line-width': ['interpolate', ['linear'], ['zoom'], 6, 0.8, 10, 2], 'line-opacity': 0.6 } })
+      // village outlines: thin but always visible once zoomed in; mandal outlines: thick with a white casing; districts: thickest
+      map.addLayer({ id: 'village-line', type: 'line', source: 'villages', minzoom: 7.5, paint: { 'line-color': '#475569', 'line-width': ['interpolate', ['linear'], ['zoom'], 7.5, 0.25, 10, 0.6, 13, 1.1], 'line-opacity': ['interpolate', ['linear'], ['zoom'], 7.5, 0.25, 9, 0.5, 12, 0.75] } })
+      map.addLayer({ id: 'mandal-casing', type: 'line', source: 'mandal-lines', layout: { 'line-join': 'round' }, paint: { 'line-color': '#ffffff', 'line-width': ['interpolate', ['linear'], ['zoom'], 6, 1.6, 8, 3, 10, 4.4, 13, 6], 'line-opacity': 0.85 } })
+      map.addLayer({ id: 'mandal-line', type: 'line', source: 'mandal-lines', layout: { 'line-join': 'round' }, paint: { 'line-color': '#1e293b', 'line-width': ['interpolate', ['linear'], ['zoom'], 6, 0.7, 8, 1.4, 10, 2.2, 13, 3] } })
+      map.addLayer({ id: 'district-line', type: 'line', source: 'district-lines', layout: { 'line-join': 'round' }, paint: { 'line-color': '#0b1220', 'line-width': ['interpolate', ['linear'], ['zoom'], 6, 1.6, 8, 2.6, 10, 3.8, 13, 5] } })
       map.addLayer({ id: 'ac-line', type: 'line', source: 'ac-lines', layout: { 'line-join': 'round' }, paint: { 'line-color': '#ffffff', 'line-width': ['interpolate', ['linear'], ['zoom'], 6, 1.2, 10, 2.6] } })
       map.addLayer({ id: 'ac-line-core', type: 'line', source: 'ac-lines', layout: { 'line-join': 'round' }, paint: { 'line-color': '#0b1220', 'line-width': ['interpolate', ['linear'], ['zoom'], 6, 0.5, 10, 1] } })
       map.addLayer({ id: 'pc-line', type: 'line', source: 'pc-lines', layout: { 'line-join': 'round' }, paint: { 'line-color': '#0b1220', 'line-width': ['interpolate', ['linear'], ['zoom'], 6, 2.6, 10, 5] } })

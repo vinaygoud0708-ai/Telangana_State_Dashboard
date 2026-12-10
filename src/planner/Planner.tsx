@@ -1,19 +1,21 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import type { ReactNode } from 'react'
 import type maplibregl from 'maplibre-gl'
 import { ArrowLeft, Copy, FileDown, FileText, FileUp, Info, Layers, Loader2, Plus, Redo2, Tag, Trash2, Undo2 } from 'lucide-react'
-import { cx, fmt } from '../lib/format'
+import { cx, fmt, pct, signed } from '../lib/format'
 import type { Geo } from './geo'
 import { loadGeo } from './geo'
 import type { PickLevel, Plan } from './model'
 import { acList, addAc, addPc, assignVillages, deleteAc, deletePc, emptyPlan, moveAc, movePc, newId, seedFromCurrent, toggleAction, unassignFrom, updateAc, updatePc } from './model'
 import type { History } from './history'
 import { emptyHistory, makeStep, record, redoStep, undoStep } from './history'
-import { rollup } from './rollup'
+import { muslimShown, rollup } from './rollup'
+import type { Rollup, Totals } from './rollup'
 import { downloadPlan, loadLibrary, readPlanFile, saveLibrary } from './store'
 import type { Library } from './store'
 import { PlannerMap } from './PlannerMap'
 import { PlanTree } from './PlanTree'
-import { TotalsTable } from './TotalsTable'
+import { CoverageBadge, TotalsTable } from './TotalsTable'
 
 const LEVELS: Array<[PickLevel, string]> = [['district', 'District'], ['mandal', 'Mandal'], ['village', 'Village']]
 
@@ -249,7 +251,7 @@ export default function Planner() {
               ))}
             </div>
             <p className="pointer-events-none absolute bottom-[52px] left-3 z-10 rounded bg-white/80 px-1.5 py-0.5 text-[10px] text-ink-500">Mandal names from zoom 7.5, village names when zoomed in</p>
-            <Legend roll={roll} />
+            <LivePanel roll={roll} activeAcId={activeAcId} showEstimates={plan.showEstimates} />
           </div>
           <div className="rounded-2xl bg-white p-3 shadow-card ring-1 ring-ink-100">
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
@@ -273,23 +275,70 @@ export default function Planner() {
   )
 }
 
-function Legend({ roll }: { roll: ReturnType<typeof rollup> }) {
-  const [open, setOpen] = useState(true)
-  const pcs = roll.pcs.filter((p) => !p.pc.hidden && p.acs.length)
-  if (!pcs.length) return null
+function Stat({ label, value, pctv, badge }: { label: string; value: string; pctv?: string; badge?: ReactNode }) {
   return (
-    <div className="absolute bottom-8 right-3 z-10 max-h-[60%] w-[230px] overflow-hidden rounded-xl bg-white/92 shadow-lift ring-1 ring-ink-100 backdrop-blur" data-testid="planner-legend">
-      <button onClick={() => setOpen((o) => !o)} className="flex w-full items-center justify-between px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-ink-600">Legend {open ? '−' : '+'}</button>
+    <div className="flex items-baseline justify-between gap-2 py-[3px]">
+      <span className="text-ink-500">{label}</span>
+      <span className="text-right tabular-nums"><b className="text-ink-950">{value}</b>{pctv ? <span className="ml-1 text-ink-500">{pctv}</span> : null}{badge ? <span className="ml-1">{badge}</span> : null}</span>
+    </div>
+  )
+}
+function Figures({ t, est }: { t: Totals; est: boolean }) {
+  const m = muslimShown(t.muslim, est)
+  return (
+    <>
+      <Stat label="Population" value={fmt(t.population)} pctv={t.deviationPct === null ? undefined : `${signed(t.deviationPct)} vs quota`} />
+      <Stat label="SC" value={fmt(t.sc)} pctv={pct(t.scPct)} />
+      <Stat label="ST" value={fmt(t.st)} pctv={pct(t.stPct)} />
+      <Stat label="Muslim" value={m.value === null ? '—' : `${m.status === 'estimated' ? '~' : ''}${fmt(m.value)}`} pctv={pct(m.pct(t.population))} badge={<CoverageBadge c={t.population ? m.status : 'unavailable'} title={t.muslim.reason} />} />
+      <Stat label="Villages / towns" value={fmt(t.villages)} />
+    </>
+  )
+}
+/** Live totals for the PC being built (replaces the map legend), so figures never need a scroll. */
+function LivePanel({ roll, activeAcId, showEstimates }: { roll: Rollup; activeAcId: string | null; showEstimates: boolean }) {
+  const [open, setOpen] = useState(true)
+  const ac = roll.acs.find((r) => r.ac.id === activeAcId)
+  const pc = ac ? roll.pcs.find((p) => p.pc.id === ac.pc.id) : undefined
+  return (
+    <div className="absolute bottom-8 right-3 z-10 max-h-[calc(100%-110px)] w-[300px] overflow-hidden rounded-xl bg-white shadow-lift ring-1 ring-ink-200" data-testid="live-panel">
+      <button onClick={() => setOpen((o) => !o)} className="flex w-full items-center justify-between border-b border-ink-100 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-ink-600">
+        {pc ? 'Live totals · PC you are building' : 'Live totals · whole plan'} <span>{open ? '−' : '+'}</span>
+      </button>
       {open ? (
-        <div className="max-h-[calc(60vh-40px)] overflow-y-auto px-2.5 pb-2 text-[11px]">
-          {pcs.map((pc) => (
-            <div key={pc.pc.id} className="mb-1.5">
-              <p className="flex items-center gap-1.5 font-bold text-ink-950"><span className="h-3 w-3 rounded-sm" style={{ background: pc.pc.color }} />PC {pc.no}. {pc.pc.name}</p>
-              {pc.acs.filter((a) => !a.ac.hidden).map((a) => (
-                <p key={a.ac.id} className="flex items-center gap-1.5 pl-3 text-ink-700"><span className="h-2.5 w-2.5 shrink-0 rounded-sm" style={{ background: a.ac.color }} /><span className="truncate">{a.no}. {a.ac.name}</span></p>
-              ))}
-            </div>
-          ))}
+        <div className="max-h-[calc(100vh-330px)] overflow-y-auto px-3 py-2 text-[11.5px]">
+          {pc && ac ? (
+            <>
+              <p className="flex items-center gap-1.5 font-display text-[13.5px] font-extrabold text-ink-950"><span className="h-3 w-3 shrink-0 rounded-sm" style={{ background: pc.pc.color }} />PC {pc.no}. {pc.pc.name}</p>
+              <p className="mb-1 text-[10.5px] text-ink-500">{pc.acs.length} AC{pc.acs.length === 1 ? '' : 's'} · PC quota {fmt(roll.pcQuota)}</p>
+              <Figures t={pc.t} est={showEstimates} />
+              <div className="mt-2 rounded-lg bg-gold-500/10 px-2 py-1.5 ring-1 ring-gold-500/40">
+                <p className="flex items-center gap-1.5 text-[12px] font-bold text-ink-950"><span className="h-2.5 w-2.5 shrink-0 rounded-sm" style={{ background: ac.ac.color }} />AC {ac.no}. {ac.ac.name} <span className="font-normal text-ink-500">(building)</span></p>
+                <Figures t={ac.t} est={showEstimates} />
+              </div>
+              {pc.acs.length > 1 ? (
+                <table className="mt-2 w-full text-[10.5px] tabular-nums">
+                  <thead><tr className="text-ink-400"><th className="text-left font-semibold">AC</th><th className="text-right font-semibold">Pop.</th><th className="text-right font-semibold">SC%</th><th className="text-right font-semibold">ST%</th><th className="text-right font-semibold">vs quota</th></tr></thead>
+                  <tbody>
+                    {pc.acs.map((r) => (
+                      <tr key={r.ac.id} className={cx('border-t border-ink-100', r.ac.id === ac.ac.id && 'font-bold text-ink-950')}>
+                        <td className="max-w-[110px] truncate py-0.5 pr-1"><span className="mr-1 inline-block h-2 w-2 rounded-sm" style={{ background: r.ac.color }} />{r.ac.name}</td>
+                        <td className="text-right">{fmt(r.t.population)}</td>
+                        <td className="text-right">{pct(r.t.scPct)}</td>
+                        <td className="text-right">{pct(r.t.stPct)}</td>
+                        <td className="text-right">{r.t.deviationPct === null ? '' : signed(r.t.deviationPct)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              ) : null}
+            </>
+          ) : (
+            <>
+              <p className="mb-1 text-[10.5px] text-ink-500">{roll.pcs.length} PCs · {roll.acs.length} ACs. Pick an AC to see its PC here.</p>
+              <Figures t={roll.plan} est={showEstimates} />
+            </>
+          )}
         </div>
       ) : null}
     </div>
