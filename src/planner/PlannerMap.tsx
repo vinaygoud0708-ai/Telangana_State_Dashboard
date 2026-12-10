@@ -1,0 +1,242 @@
+import { useEffect, useRef, useState } from 'react'
+import maplibregl from 'maplibre-gl'
+import type { StyleSpecification } from 'maplibre-gl'
+import type { FeatureCollection } from 'geojson'
+import { mandalById, regionBounds, villageById } from '../lib/data'
+import { cx, fmt } from '../lib/format'
+import type { Geo } from './geo'
+import { boundaryLines, labelPoint } from './geo'
+import type { PickLevel, Plan } from './model'
+import { acIndex, areaLabel, areaVillages } from './model'
+import type { Rollup } from './rollup'
+import { inkOn } from './colors'
+
+interface Props {
+  geo: Geo
+  plan: Plan
+  roll: Rollup
+  level: PickLevel
+  activeAcId: string | null
+  basemap: boolean
+  showLabels: boolean
+  /** a stroke: start (first area decides add or remove), more areas, end (one undo step) */
+  onStrokeStart: () => void
+  onArea: (ids: string[]) => void
+  onStrokeEnd: () => void
+  onMap?: (m: maplibregl.Map) => void
+}
+
+const EMPTY: FeatureCollection = { type: 'FeatureCollection', features: [] }
+
+function style(): StyleSpecification {
+  return {
+    version: 8,
+    sources: {
+      light: { type: 'raster', tiles: ['a', 'b', 'c'].map((s) => `https://${s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}@2x.png`), tileSize: 256, maxzoom: 19, attribution: '© OpenStreetMap contributors © CARTO' },
+    },
+    layers: [
+      { id: 'bg', type: 'background', paint: { 'background-color': '#eef2f6' } },
+      { id: 'light', type: 'raster', source: 'light', paint: { 'raster-opacity': 0.9 } },
+    ],
+  }
+}
+
+export function PlannerMap(p: Props) {
+  const box = useRef<HTMLDivElement>(null)
+  const mapRef = useRef<maplibregl.Map | null>(null)
+  const [ready, setReady] = useState(false)
+  const [hover, setHover] = useState<{ x: number; y: number; vid: string } | null>(null)
+  const prevColors = useRef(new Map<string, string>())
+  const prevHover = useRef<string[]>([])
+  const markers = useRef<maplibregl.Marker[]>([])
+  const live = useRef(p)
+  live.current = p
+
+  useEffect(() => {
+    const map = new maplibregl.Map({
+      container: box.current!, style: style(), bounds: regionBounds, fitBoundsOptions: { padding: 24 },
+      attributionControl: { compact: true }, maxZoom: 16, boxZoom: false, doubleClickZoom: false,
+      canvasContextAttributes: { preserveDrawingBuffer: true },
+    })
+    mapRef.current = map
+    live.current.onMap?.(map)
+    map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right')
+    map.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'bottom-left')
+    map.on('load', () => {
+      const g = live.current.geo
+      map.addSource('villages', { type: 'geojson', data: g.villages, promoteId: 'id' })
+      map.addSource('mandal-lines', { type: 'geojson', data: { type: 'Feature', properties: {}, geometry: g.mandalLines } })
+      map.addSource('district-lines', { type: 'geojson', data: { type: 'Feature', properties: {}, geometry: g.districtLines } })
+      map.addSource('outline', { type: 'geojson', data: { type: 'Feature', properties: {}, geometry: g.outline } })
+      map.addSource('ac-lines', { type: 'geojson', data: EMPTY })
+      map.addSource('pc-lines', { type: 'geojson', data: EMPTY })
+      map.addLayer({ id: 'village-fill', type: 'fill', source: 'villages', paint: {
+        'fill-color': ['coalesce', ['feature-state', 'c'], '#ffffff'],
+        'fill-opacity': ['case', ['boolean', ['feature-state', 'hover'], false], 0.95, ['to-boolean', ['feature-state', 'c']], 0.72, 0.12],
+      } })
+      map.addLayer({ id: 'village-line', type: 'line', source: 'villages', minzoom: 9, paint: { 'line-color': '#334155', 'line-width': 0.4, 'line-opacity': ['interpolate', ['linear'], ['zoom'], 9, 0.15, 12, 0.45] } })
+      map.addLayer({ id: 'mandal-line', type: 'line', source: 'mandal-lines', paint: { 'line-color': '#475569', 'line-width': ['interpolate', ['linear'], ['zoom'], 6, 0.3, 10, 1.1], 'line-opacity': 0.55, 'line-dasharray': [3, 2] } })
+      map.addLayer({ id: 'district-line', type: 'line', source: 'district-lines', paint: { 'line-color': '#1e293b', 'line-width': ['interpolate', ['linear'], ['zoom'], 6, 0.8, 10, 2], 'line-opacity': 0.6 } })
+      map.addLayer({ id: 'ac-line', type: 'line', source: 'ac-lines', layout: { 'line-join': 'round' }, paint: { 'line-color': '#ffffff', 'line-width': ['interpolate', ['linear'], ['zoom'], 6, 1.2, 10, 2.6] } })
+      map.addLayer({ id: 'ac-line-core', type: 'line', source: 'ac-lines', layout: { 'line-join': 'round' }, paint: { 'line-color': '#0b1220', 'line-width': ['interpolate', ['linear'], ['zoom'], 6, 0.5, 10, 1] } })
+      map.addLayer({ id: 'pc-line', type: 'line', source: 'pc-lines', layout: { 'line-join': 'round' }, paint: { 'line-color': '#0b1220', 'line-width': ['interpolate', ['linear'], ['zoom'], 6, 2.6, 10, 5] } })
+      map.addLayer({ id: 'outline', type: 'line', source: 'outline', paint: { 'line-color': '#0b1220', 'line-width': 1.6 } })
+      setReady(true)
+    })
+
+    // ---- clicks and Shift + drag strokes
+    let painting = false
+    let seen = new Set<string>()
+    const vidAt = (pt: maplibregl.Point) => {
+      const f = map.queryRenderedFeatures(pt, { layers: ['village-fill'] })[0]
+      return f ? String(f.properties?.id ?? f.id) : null
+    }
+    const areaKey = (vid: string) => {
+      const v = villageById.get(vid)!
+      const lv = live.current.level
+      return lv === 'village' ? vid : lv === 'mandal' ? `m:${v.mandalId}` : `d:${v.district}`
+    }
+    const hit = (vid: string | null) => {
+      if (!vid) return
+      const k = areaKey(vid)
+      if (seen.has(k)) return
+      seen.add(k)
+      live.current.onArea(areaVillages(vid, live.current.level))
+    }
+    map.on('click', (e) => {
+      if (!live.current.activeAcId || e.originalEvent.shiftKey) return
+      const vid = vidAt(e.point)
+      if (!vid) return
+      seen = new Set()
+      live.current.onStrokeStart()
+      hit(vid)
+      live.current.onStrokeEnd()
+    })
+    map.on('mousedown', (e) => {
+      if (!e.originalEvent.shiftKey || !live.current.activeAcId) return
+      e.preventDefault()
+      map.dragPan.disable()
+      painting = true
+      seen = new Set()
+      live.current.onStrokeStart()
+      hit(vidAt(e.point))
+    })
+    const end = () => {
+      if (!painting) return
+      painting = false
+      map.dragPan.enable()
+      live.current.onStrokeEnd()
+    }
+    map.on('mouseup', end)
+    window.addEventListener('mouseup', end)
+    map.on('mousemove', (e) => {
+      if (painting) hit(vidAt(e.point))
+      const vid = vidAt(e.point)
+      setHover(vid ? { x: e.point.x, y: e.point.y, vid } : null)
+      map.getCanvas().style.cursor = vid && live.current.activeAcId ? 'pointer' : ''
+    })
+    map.on('mouseout', () => setHover(null))
+    return () => { window.removeEventListener('mouseup', end); map.remove() }
+  }, [])
+
+  // ---- colours from the assignment table (only villages whose colour changed are touched)
+  useEffect(() => {
+    const map = mapRef.current
+    if (!ready || !map) return
+    const idx = acIndex(p.plan)
+    const next = new Map<string, string>()
+    for (const [vid, a] of Object.entries(p.plan.assign)) {
+      const r = idx.get(a)
+      if (r && !r.ac.hidden && !r.pc.hidden) next.set(vid, r.ac.color)
+    }
+    const prev = prevColors.current
+    for (const [vid] of prev) if (!next.has(vid)) map.setFeatureState({ source: 'villages', id: vid }, { c: null })
+    for (const [vid, c] of next) if (prev.get(vid) !== c) map.setFeatureState({ source: 'villages', id: vid }, { c })
+    prevColors.current = next
+    const acOf = (v: string) => p.plan.assign[v]
+    const pcOf = (v: string) => { const a = p.plan.assign[v]; return a ? idx.get(a)?.pc.id : undefined }
+    ;(map.getSource('ac-lines') as maplibregl.GeoJSONSource).setData({ type: 'Feature', properties: {}, geometry: boundaryLines(p.geo, acOf) })
+    ;(map.getSource('pc-lines') as maplibregl.GeoJSONSource).setData({ type: 'Feature', properties: {}, geometry: boundaryLines(p.geo, pcOf) })
+  }, [ready, p.plan, p.geo])
+
+  // ---- labels: AC numbers, PC names (HTML markers, so they need no font server)
+  useEffect(() => {
+    const map = mapRef.current
+    if (!ready || !map) return
+    for (const m of markers.current) m.remove()
+    markers.current = []
+    if (!p.showLabels) return
+    const zoomCls = () => {
+      const z = map.getZoom()
+      box.current?.classList.toggle('planner-z-low', z < 7.4)
+    }
+    for (const r of p.roll.acs) {
+      if (r.ac.hidden || r.pc.hidden || !r.ids.length) continue
+      const pt = labelPoint(r.ids)
+      if (!pt) continue
+      const el = document.createElement('div')
+      el.className = 'planner-ac-label'
+      el.textContent = String(r.no)
+      el.title = `${r.no}. ${r.ac.name} (${r.pc.name})`
+      el.style.background = r.ac.color
+      el.style.color = inkOn(r.ac.color)
+      markers.current.push(new maplibregl.Marker({ element: el }).setLngLat(pt).addTo(map))
+    }
+    for (const pc of p.roll.pcs) {
+      if (pc.pc.hidden || !pc.t.villages) continue
+      const pt = labelPoint(pc.acs.flatMap((a) => a.ids))
+      if (!pt) continue
+      const el = document.createElement('div')
+      el.className = 'planner-pc-label'
+      el.textContent = pc.pc.name
+      markers.current.push(new maplibregl.Marker({ element: el, offset: [0, -18] }).setLngLat(pt).addTo(map))
+    }
+    zoomCls()
+    map.on('zoom', zoomCls)
+    return () => { map.off('zoom', zoomCls) }
+  }, [ready, p.roll, p.showLabels])
+
+  // ---- basemap toggle
+  useEffect(() => {
+    const map = mapRef.current
+    if (ready && map) map.setLayoutProperty('light', 'visibility', p.basemap ? 'visible' : 'none')
+  }, [ready, p.basemap])
+
+  // ---- hover: highlight the whole area a click would take
+  useEffect(() => {
+    const map = mapRef.current
+    if (!ready || !map) return
+    for (const id of prevHover.current) map.setFeatureState({ source: 'villages', id }, { hover: false })
+    const ids = hover && p.activeAcId ? areaVillages(hover.vid, p.level) : hover ? [hover.vid] : []
+    for (const id of ids) map.setFeatureState({ source: 'villages', id }, { hover: true })
+    prevHover.current = ids
+  }, [ready, hover?.vid, p.level, p.activeAcId])
+
+  const hv = hover ? villageById.get(hover.vid) : null
+  const idx = acIndex(p.plan)
+  const hr = hv ? idx.get(p.plan.assign[hv.id]) : undefined
+  const act = p.activeAcId ? idx.get(p.activeAcId) : undefined
+  let hint = ''
+  if (hv && act) {
+    const ids = areaVillages(hv.id, p.level)
+    const all = ids.every((id) => p.plan.assign[id] === act.ac.id)
+    hint = all ? `Click to remove ${areaLabel(hv.id, p.level)} from ${act.ac.name}` : `Click to add ${areaLabel(hv.id, p.level)} to ${act.ac.name}`
+  }
+  return (
+    <div className="relative h-full w-full overflow-hidden rounded-2xl bg-ink-100 ring-1 ring-ink-100">
+      <div ref={box} className="absolute inset-0" data-testid="planner-map" />
+      {!ready ? <div className="absolute inset-0 grid place-items-center text-[13px] text-ink-500">Loading map…</div> : null}
+      {hv && hover ? (
+        <div className="pointer-events-none absolute z-10 max-w-[280px] rounded-xl bg-white/95 px-3 py-2 text-[11.5px] shadow-lift ring-1 ring-ink-100" style={{ left: Math.min(hover.x + 14, (box.current?.clientWidth ?? 600) - 290), top: hover.y + 14 }}>
+          <p className="font-display text-[13px] font-extrabold text-ink-950">{hv.name}</p>
+          <p className="text-ink-500">{mandalById.get(hv.mandalId)?.name ?? hv.mandalName} mandal · {hv.district}</p>
+          <p className="mt-0.5 tabular-nums text-ink-700">Population {fmt(hv.population)} · SC {fmt(hv.sc)} · ST {fmt(hv.st)}</p>
+          <p className={cx('mt-1 font-semibold', hr ? 'text-ink-900' : 'text-ink-400')}>
+            {hr ? <><span className="mr-1 inline-block h-2.5 w-2.5 rounded-sm align-middle" style={{ background: hr.ac.color }} />{hr.no}. {hr.ac.name} · {hr.pc.name}</> : 'Not assigned yet'}
+          </p>
+          {hint ? <p className="mt-1 text-[10.5px] text-teal-500">{hint}</p> : null}
+        </div>
+      ) : null}
+    </div>
+  )
+}

@@ -4,3 +4,4 @@ __pycache__/
 *.tsbuildinfo
 .env
 .env.local
+scripts/coverage.geojson
