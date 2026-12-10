@@ -27,6 +27,8 @@ export default function Planner() {
   const [activeAcId, setActiveAcId] = useState<string | null>(null)
   const [basemap, setBasemap] = useState(true)
   const [labels, setLabels] = useState(true)
+  const [mandalNames, setMandalNames] = useState(true)
+  const [villageNames, setVillageNames] = useState(true)
   const [notice, setNotice] = useState('')
   const [pdfBusy, setPdfBusy] = useState(false)
   const mapObj = useRef<maplibregl.Map | null>(null)
@@ -236,15 +238,17 @@ export default function Planner() {
         <section className="flex min-w-0 flex-col gap-3">
           <div className="relative h-[calc(100vh-150px)] min-h-[460px]">
             {geo ? (
-              <PlannerMap geo={geo} plan={plan} roll={roll} level={level} activeAcId={activeAcId} basemap={basemap} showLabels={labels}
+              <PlannerMap geo={geo} plan={plan} roll={roll} level={level} activeAcId={activeAcId} basemap={basemap} showLabels={labels} showMandals={mandalNames} showVillages={villageNames}
                 onStrokeStart={onStrokeStart} onArea={onArea} onStrokeEnd={onStrokeEnd} onMap={(m) => { mapObj.current = m }} />
             ) : (
               <div className="grid h-full place-items-center rounded-2xl bg-white text-[13px] text-ink-500 ring-1 ring-ink-100">{geoErr ? `Could not load village boundaries: ${geoErr}` : 'Loading village boundaries…'}</div>
             )}
-            <div className="absolute left-3 top-3 z-10 flex gap-1.5">
-              <button onClick={() => setBasemap((b) => !b)} className={cx('flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-semibold shadow ring-1', basemap ? 'bg-ink-900 text-white ring-ink-900' : 'bg-white text-ink-700 ring-ink-200')}><Layers className="h-3.5 w-3.5" />Basemap</button>
-              <button onClick={() => setLabels((b) => !b)} className={cx('flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-semibold shadow ring-1', labels ? 'bg-ink-900 text-white ring-ink-900' : 'bg-white text-ink-700 ring-ink-200')}><Tag className="h-3.5 w-3.5" />Labels</button>
+            <div className="absolute left-3 top-3 z-10 flex flex-wrap gap-1.5" data-testid="map-toggles">
+              {([['Basemap', basemap, setBasemap, Layers], ['AC & PC names', labels, setLabels, Tag], ['Mandal names', mandalNames, setMandalNames, Tag], ['Village names', villageNames, setVillageNames, Tag]] as const).map(([l, on, set, Icon]) => (
+                <button key={l} onClick={() => set((b: boolean) => !b)} aria-pressed={on} className={cx('flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-semibold shadow ring-1', on ? 'bg-ink-900 text-white ring-ink-900' : 'bg-white text-ink-700 ring-ink-200')}><Icon className="h-3.5 w-3.5" />{l}</button>
+              ))}
             </div>
+            <p className="pointer-events-none absolute bottom-[52px] left-3 z-10 rounded bg-white/80 px-1.5 py-0.5 text-[10px] text-ink-500">Mandal names from zoom 7.5, village names when zoomed in</p>
             <Legend roll={roll} />
           </div>
           <div className="rounded-2xl bg-white p-3 shadow-card ring-1 ring-ink-100">
