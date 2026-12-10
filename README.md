@@ -27,3 +27,23 @@ python3 scripts/report.py   # -> DATA-AUDIT.md and data-errors.csv
 Rules: Census 2011 only, nothing imputed; missing values show as unavailable. Electors / votes for part of an AC
 are estimates (AC total × population share) and labelled so. City polygons that span several ACs are not split.
 Village polygons are loaded per district when you zoom in, so the first load stays small.
+
+## Delimitation scenario planner
+
+Open **Scenario planner** in the header (or `#/planner`). Build your own proposed Parliamentary and Assembly
+constituencies from districts, mandals and villages. This is a user-made proposal tool, not official boundaries.
+
+- Pick an AC in the panel, then click areas: an area not in that AC joins it (moving out of any other AC); an area
+  already wholly in it leaves it. "A click picks" sets district, mandal or village. Shift + drag paints several areas.
+- Every village is in at most one AC (`assign: { villageId: acId }`), so nothing is counted twice. Names and colours
+  never change boundaries or totals.
+- Undo / redo (Ctrl+Z, Ctrl+Shift+Z), several plans saved in the browser (`tsd-plans-v1`), plan files (`.plan.json`).
+- Totals roll up village → AC → PC → plan. Population, SC and ST are exact. Muslim figures exist only per 2011 tahsil:
+  Exact (whole tahsils), Partial (a tahsil is split), Estimated (opt-in, tahsil share by population), Unavailable.
+- Download PDF: vector map with AC numbers and PC names, Hyderabad inset, legend, PC and AC tables, data notes.
+
+Code: `src/planner/` (model, history, rollup, geo, pdf, UI). Tests: `npm test`.
+
+Boundaries come from `public/planner/villages.topo.json`, a shared-edge TopoJSON rebuilt with `npm run geometry`
+(`scripts/coverage.py` turns the per-district village files into a gap-free, overlap-free partition, then
+`scripts/topo.mjs` writes the TopoJSON). Re-run it after `build.py` changes the village files.
