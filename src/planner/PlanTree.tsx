@@ -37,7 +37,7 @@ export function PlanTree(p: Props) {
   const [closed, setClosed] = useState<Set<string>>(new Set())
   const toggle = (id: string) => setClosed((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n })
   const nameInput = (value: string, onChange: (v: string) => void, label: string, cls: string) => (
-    <input value={value} onChange={(e) => onChange(e.target.value)} onFocus={p.onRenameStart} onBlur={p.onRenameEnd} onClick={(e) => e.stopPropagation()}
+    <input value={value} onChange={(e) => onChange(e.target.value)} onFocus={p.onRenameStart} onBlur={p.onRenameEnd}
       className={cx('min-w-0 flex-1 rounded-md bg-transparent px-1 py-0.5 hover:bg-white focus:bg-white focus:outline-none focus:ring-1 focus:ring-ink-300', cls)} aria-label={label} />
   )
   return (
