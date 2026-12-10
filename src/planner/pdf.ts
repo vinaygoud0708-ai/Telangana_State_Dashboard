@@ -10,6 +10,7 @@ import { acIndex } from './model'
 import type { Coverage, Rollup, Totals } from './rollup'
 import { coverageLabel, muslimShown } from './rollup'
 import { fileName } from './store'
+import { inkOn } from './colors'
 
 /**
  * Print-ready PDF of a plan. The map is drawn as vector shapes from the plan's own boundaries (no basemap tiles),
@@ -85,6 +86,17 @@ function drawMap(doc: jsPDF, plan: Plan, roll: Rollup, geo: Geo, f: Frame, bbox:
     const pt = labelPoint(r.ids)
     if (!pt || (inset && !inBox(pt, bbox))) continue
     const [x, y] = P(pt)
+    if (inset || roll.acs.length <= 40) {
+      // few ACs (or the enlarged inset): print the names
+      doc.setFontSize(inset ? 6.2 : 6.5)
+      const label = r.ac.name || `AC ${r.no}`
+      const w = doc.getTextWidth(label) + 2.2
+      doc.setFillColor(...rgb(r.ac.color)); doc.setDrawColor(255, 255, 255); doc.setLineWidth(0.3)
+      doc.roundedRect(x - w / 2, y - 1.8, w, 3.6, 1.6, 1.6, 'FD')
+      doc.setTextColor(...rgb(inkOn(r.ac.color)))
+      doc.text(label, x, y, { align: 'center', baseline: 'middle' })
+      continue
+    }
     const rad = small ? 1.55 : 2.2
     doc.setFillColor(255, 255, 255); doc.setDrawColor(...rgb('#0b1220')); doc.setLineWidth(0.12)
     doc.circle(x, y, rad, 'FD')
@@ -195,7 +207,7 @@ export function buildPlanPdf(plan: Plan, roll: Rollup, geo: Geo): jsPDF {
     ['Thick dark line: proposed PC boundary', () => { doc.setDrawColor(11, 18, 32); doc.setLineWidth(0.9); doc.line(px, y - 1, px + 8, y - 1) }],
     ['Thin line: proposed AC boundary', () => { doc.setDrawColor(31, 41, 55); doc.setLineWidth(0.25); doc.line(px, y - 1, px + 8, y - 1) }],
     ['Grey: not assigned to any AC', () => { doc.setFillColor(236, 239, 243); doc.rect(px, y - 2.5, 8, 3, 'F') }],
-    ['Numbered circle: AC number (see legend)', () => { doc.setFillColor(255, 255, 255); doc.setDrawColor(11, 18, 32); doc.setLineWidth(0.12); doc.circle(px + 4, y - 1, 1.5, 'FD') }],
+    [roll.acs.length <= 40 ? 'Coloured tag: proposed AC name' : 'Numbered circle: AC number (see legend)', () => { doc.setFillColor(255, 255, 255); doc.setDrawColor(11, 18, 32); doc.setLineWidth(0.12); doc.circle(px + 4, y - 1, 1.5, 'FD') }],
   ]
   for (const [label, draw] of key) { draw(); doc.text(label, px + 10, y); y += 4.2 }
   y += 1

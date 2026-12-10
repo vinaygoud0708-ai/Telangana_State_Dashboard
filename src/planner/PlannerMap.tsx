@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import maplibregl from 'maplibre-gl'
 import type { StyleSpecification } from 'maplibre-gl'
 import type { FeatureCollection } from 'geojson'
-import { mandalById, regionBounds, villageById } from '../lib/data'
+import { data, mandalById, regionBounds, villageById } from '../lib/data'
 import { cx, fmt } from '../lib/format'
 import type { Geo } from './geo'
 import { boundaryLines, labelPoint } from './geo'
@@ -18,7 +18,10 @@ interface Props {
   level: PickLevel
   activeAcId: string | null
   basemap: boolean
+  /** proposed AC and PC names */
   showLabels: boolean
+  showMandals: boolean
+  showVillages: boolean
   /** a stroke: start (first area decides add or remove), more areas, end (one undo step) */
   onStrokeStart: () => void
   onArea: (ids: string[]) => void
@@ -28,9 +31,31 @@ interface Props {
 
 const EMPTY: FeatureCollection = { type: 'FeatureCollection', features: [] }
 
+const mandalPoints: FeatureCollection = {
+  type: 'FeatureCollection',
+  features: data.mandals.filter((m) => m.labelPoint).map((m) => ({ type: 'Feature', properties: { name: m.name, pop: m.population }, geometry: { type: 'Point', coordinates: m.labelPoint! } })),
+}
+const villagePoints: FeatureCollection = {
+  type: 'FeatureCollection',
+  features: data.villages.filter((v) => v.labelPoint && v.population > 0).map((v) => ({ type: 'Feature', properties: { name: v.name, pop: v.population }, geometry: { type: 'Point', coordinates: v.labelPoint! } })),
+}
+
+/** Hide name labels that would overlap one already shown (earlier in the list wins). */
+function declutter(els: HTMLElement[]) {
+  const shown: DOMRect[] = []
+  for (const el of els) el.style.visibility = 'hidden'
+  for (const el of els) {
+    const r = el.getBoundingClientRect()
+    if (!r.width) continue
+    const hit = shown.some((o) => r.left < o.right + 2 && r.right > o.left - 2 && r.top < o.bottom + 1 && r.bottom > o.top - 1)
+    if (!hit) { el.style.visibility = 'visible'; shown.push(r) }
+  }
+}
+
 function style(): StyleSpecification {
   return {
     version: 8,
+    glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
     sources: {
       light: { type: 'raster', tiles: ['a', 'b', 'c'].map((s) => `https://${s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}@2x.png`), tileSize: 256, maxzoom: 19, attribution: '© OpenStreetMap contributors © CARTO' },
     },
@@ -81,6 +106,18 @@ export function PlannerMap(p: Props) {
       map.addLayer({ id: 'ac-line-core', type: 'line', source: 'ac-lines', layout: { 'line-join': 'round' }, paint: { 'line-color': '#0b1220', 'line-width': ['interpolate', ['linear'], ['zoom'], 6, 0.5, 10, 1] } })
       map.addLayer({ id: 'pc-line', type: 'line', source: 'pc-lines', layout: { 'line-join': 'round' }, paint: { 'line-color': '#0b1220', 'line-width': ['interpolate', ['linear'], ['zoom'], 6, 2.6, 10, 5] } })
       map.addLayer({ id: 'outline', type: 'line', source: 'outline', paint: { 'line-color': '#0b1220', 'line-width': 1.6 } })
+      map.addSource('mandal-names', { type: 'geojson', data: mandalPoints })
+      map.addSource('village-names', { type: 'geojson', data: villagePoints })
+      map.addLayer({ id: 'village-names', type: 'symbol', source: 'village-names', minzoom: 10, layout: {
+        visibility: live.current.showVillages ? 'visible' : 'none',
+        'text-field': ['get', 'name'], 'text-font': ['Noto Sans Regular'], 'text-size': ['interpolate', ['linear'], ['zoom'], 10, 10, 14, 13],
+        'symbol-sort-key': ['-', 0, ['get', 'pop']], 'text-padding': 3, 'text-max-width': 8,
+      }, paint: { 'text-color': '#1e293b', 'text-halo-color': '#ffffff', 'text-halo-width': 1.4 } })
+      map.addLayer({ id: 'mandal-names', type: 'symbol', source: 'mandal-names', minzoom: 7.5, layout: {
+        visibility: live.current.showMandals ? 'visible' : 'none',
+        'text-field': ['get', 'name'], 'text-font': ['Noto Sans Bold'], 'text-size': ['interpolate', ['linear'], ['zoom'], 7.5, 10, 11, 14], 'text-transform': 'uppercase', 'text-letter-spacing': 0.06,
+        'symbol-sort-key': ['-', 0, ['get', 'pop']], 'text-padding': 4, 'text-max-width': 9,
+      }, paint: { 'text-color': '#334155', 'text-halo-color': '#ffffff', 'text-halo-width': 1.8 } })
       setReady(true)
     })
 
@@ -159,42 +196,59 @@ export function PlannerMap(p: Props) {
     ;(map.getSource('pc-lines') as maplibregl.GeoJSONSource).setData({ type: 'Feature', properties: {}, geometry: boundaryLines(p.geo, pcOf) })
   }, [ready, p.plan, p.geo])
 
-  // ---- labels: AC numbers, PC names (HTML markers, so they need no font server)
+  // ---- labels: the AC and PC names the person typed (HTML markers, decluttered so they never overlap)
   useEffect(() => {
     const map = mapRef.current
     if (!ready || !map) return
     for (const m of markers.current) m.remove()
     markers.current = []
     if (!p.showLabels) return
-    const zoomCls = () => {
-      const z = map.getZoom()
-      box.current?.classList.toggle('planner-z-low', z < 7.4)
-    }
-    for (const r of p.roll.acs) {
-      if (r.ac.hidden || r.pc.hidden || !r.ids.length) continue
-      const pt = labelPoint(r.ids)
-      if (!pt) continue
-      const el = document.createElement('div')
-      el.className = 'planner-ac-label'
-      el.textContent = String(r.no)
-      el.title = `${r.no}. ${r.ac.name} (${r.pc.name})`
-      el.style.background = r.ac.color
-      el.style.color = inkOn(r.ac.color)
-      markers.current.push(new maplibregl.Marker({ element: el }).setLngLat(pt).addTo(map))
-    }
+    const els: HTMLElement[] = []
+    const pcEls: HTMLElement[] = []
     for (const pc of p.roll.pcs) {
       if (pc.pc.hidden || !pc.t.villages) continue
       const pt = labelPoint(pc.acs.flatMap((a) => a.ids))
       if (!pt) continue
       const el = document.createElement('div')
       el.className = 'planner-pc-label'
-      el.textContent = pc.pc.name
-      markers.current.push(new maplibregl.Marker({ element: el, offset: [0, -18] }).setLngLat(pt).addTo(map))
+      el.textContent = pc.pc.name || `PC ${pc.no}`
+      pcEls.push(el)
+      markers.current.push(new maplibregl.Marker({ element: el, offset: [0, -24] }).setLngLat(pt).addTo(map))
     }
-    zoomCls()
-    map.on('zoom', zoomCls)
-    return () => { map.off('zoom', zoomCls) }
+    const acs = p.roll.acs.filter((r) => !r.ac.hidden && !r.pc.hidden && r.ids.length).sort((a, b) => b.t.population - a.t.population)
+    for (const r of acs) {
+      const pt = labelPoint(r.ids)
+      if (!pt) continue
+      const el = document.createElement('div')
+      el.className = 'planner-ac-label'
+      el.textContent = r.ac.name || `AC ${r.no}`
+      el.title = `${r.no}. ${r.ac.name} (${r.pc.name})`
+      el.style.background = r.ac.color
+      el.style.color = inkOn(r.ac.color)
+      els.push(el)
+      markers.current.push(new maplibregl.Marker({ element: el }).setLngLat(pt).addTo(map))
+    }
+    const all = [...pcEls, ...els]
+    let raf = 0
+    const tidy = () => {
+      cancelAnimationFrame(raf)
+      raf = requestAnimationFrame(() => {
+        box.current?.classList.toggle('planner-z-low', map.getZoom() < 7.4)
+        declutter(all)
+      })
+    }
+    tidy()
+    map.on('moveend', tidy)
+    return () => { map.off('moveend', tidy); cancelAnimationFrame(raf) }
   }, [ready, p.roll, p.showLabels])
+
+  // ---- mandal and village name layers
+  useEffect(() => {
+    const map = mapRef.current
+    if (!ready || !map) return
+    map.setLayoutProperty('mandal-names', 'visibility', p.showMandals ? 'visible' : 'none')
+    map.setLayoutProperty('village-names', 'visibility', p.showVillages ? 'visible' : 'none')
+  }, [ready, p.showMandals, p.showVillages])
 
   // ---- basemap toggle
   useEffect(() => {
