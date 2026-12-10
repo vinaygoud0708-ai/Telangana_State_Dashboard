@@ -1,4 +1,4 @@
-import { Download, Landmark, PenTool, ShieldCheck } from 'lucide-react'
+import { Download, ExternalLink, Landmark, PenTool, ShieldCheck } from 'lucide-react'
 import { data } from '../lib/data'
 import { fmt } from '../lib/format'
 
@@ -20,9 +20,10 @@ export function Header({ onExport, issueCount, onAudit }: { onExport: () => void
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <a href="#/planner" className="flex items-center gap-2 rounded-xl bg-teal-500 px-3 py-2 text-[12px] font-bold text-white shadow-lift transition hover:bg-teal-400" data-testid="open-planner">
+          <a href="#/planner" target="_blank" rel="noopener" title="Opens the Delimitation Scenario Planner in a new tab" className="flex items-center gap-2 rounded-xl bg-teal-500 px-3 py-2 text-[12px] font-bold text-white shadow-lift transition hover:bg-teal-400" data-testid="open-planner">
             <PenTool className="h-4 w-4" />
-            Scenario planner
+            Delimitation Scenario Planner
+            <ExternalLink className="h-3.5 w-3.5 opacity-80" />
           </a>
           <button onClick={onAudit} className="flex items-center gap-2 rounded-xl bg-white/5 px-3 py-2 text-[12px] font-semibold text-ink-100 ring-1 ring-white/15 transition hover:bg-white/10">
             <ShieldCheck className="h-4 w-4 text-emerald-300" />
