@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import type maplibregl from 'maplibre-gl'
-import { ArrowLeft, Copy, FileDown, FileText, FileUp, Info, Layers, Loader2, Plus, Redo2, Tag, Trash2, Undo2 } from 'lucide-react'
+import { ArrowLeft, Calculator, Copy, FileDown, FileText, FileUp, Info, Layers, Loader2, Maximize2, Minimize2, Plus, Redo2, SlidersHorizontal, Tag, Trash2, Undo2, X } from 'lucide-react'
 import { cx, fmt, pct, signed } from '../lib/format'
+import { regionBounds } from '../lib/data'
 import type { Geo } from './geo'
 import { loadGeo } from './geo'
 import type { PickLevel, Plan } from './model'
@@ -19,6 +20,28 @@ import { CoverageBadge, TotalsTable } from './TotalsTable'
 
 const LEVELS: Array<[PickLevel, string]> = [['district', 'District'], ['mandal', 'Mandal'], ['village', 'Village']]
 
+/** How the planner map and its panels look (saved in this browser). Never affects boundaries or totals. */
+interface View {
+  basemap: boolean; labels: boolean; mandalNames: boolean; villageNames: boolean
+  fill: number; bold: boolean; text: 'S' | 'M' | 'L' | 'XL'
+  scope: 'pc' | 'plan' | 'allpcs'
+  figs: { sc: boolean; st: boolean; muslim: boolean; quota: boolean; villages: boolean }
+}
+const VIEW_KEY = 'tsd-planner-view-v1'
+const DEFAULT_VIEW: View = { basemap: true, labels: true, mandalNames: true, villageNames: true, fill: 0.72, bold: false, text: 'M', scope: 'pc', figs: { sc: true, st: true, muslim: true, quota: true, villages: true } }
+const TEXT_SCALE: Record<View['text'], number> = { S: 0.9, M: 1, L: 1.2, XL: 1.4 }
+function loadView(): View {
+  try {
+    const o = JSON.parse(localStorage.getItem(VIEW_KEY) ?? '{}') as Partial<View>
+    const v = { ...DEFAULT_VIEW, ...o, figs: { ...DEFAULT_VIEW.figs, ...(o.figs ?? {}) } }
+    v.fill = Math.min(1, Math.max(0.2, Number(v.fill) || DEFAULT_VIEW.fill))
+    if (!(v.text in TEXT_SCALE)) v.text = 'M'
+    if (!['pc', 'plan', 'allpcs'].includes(v.scope)) v.scope = 'pc'
+    return v
+  } catch { return DEFAULT_VIEW }
+}
+const pbtn = 'flex items-center gap-1.5 rounded-xl px-3 py-2 text-[12.5px] font-bold shadow-lift ring-1'
+
 export default function Planner() {
   const [lib, setLib] = useState<Library>(loadLibrary)
   const plan = lib.plans.find((p) => p.id === lib.activeId) ?? lib.plans[0]
@@ -27,10 +50,31 @@ export default function Planner() {
   const [geoErr, setGeoErr] = useState('')
   const [level, setLevel] = useState<PickLevel>('mandal')
   const [activeAcId, setActiveAcId] = useState<string | null>(null)
-  const [basemap, setBasemap] = useState(true)
-  const [labels, setLabels] = useState(true)
-  const [mandalNames, setMandalNames] = useState(true)
-  const [villageNames, setVillageNames] = useState(true)
+  const [view, setView] = useState<View>(loadView)
+  const setV = (patch: Partial<View>) => setView((v) => ({ ...v, ...patch }))
+  useEffect(() => { try { localStorage.setItem(VIEW_KEY, JSON.stringify(view)) } catch { /* ignore */ } }, [view])
+  const [present, setPresent] = useState(false)
+  const [showCalc, setShowCalc] = useState(true)
+  const [showCustom, setShowCustom] = useState(false)
+  const stage = useRef<HTMLDivElement>(null)
+  const enterPresent = () => {
+    setPresent(true)
+    setShowCustom(false)
+    stage.current?.requestFullscreen?.().catch(() => { /* not allowed (e.g. in a frame): the page-filling view still works */ })
+    setTimeout(() => mapObj.current?.fitBounds(regionBounds, { padding: { top: 90, bottom: 30, left: 40, right: 400 }, duration: 600 }), 350)
+  }
+  const exitPresent = () => {
+    setPresent(false)
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {})
+    setTimeout(() => mapObj.current?.fitBounds(regionBounds, { padding: 24, duration: 400 }), 350)
+  }
+  useEffect(() => {
+    const f = () => { if (!document.fullscreenElement) setPresent(false) }
+    const k = (e: KeyboardEvent) => { if (e.key === 'Escape') setPresent(false) }
+    document.addEventListener('fullscreenchange', f)
+    window.addEventListener('keydown', k)
+    return () => { document.removeEventListener('fullscreenchange', f); window.removeEventListener('keydown', k) }
+  }, [])
   const [notice, setNotice] = useState('')
   const [pdfBusy, setPdfBusy] = useState(false)
   const mapObj = useRef<maplibregl.Map | null>(null)
@@ -238,20 +282,53 @@ export default function Planner() {
         </aside>
 
         <section className="flex min-w-0 flex-col gap-3">
-          <div className="relative h-[calc(100vh-150px)] min-h-[460px]">
+          <div ref={stage} className={cx('relative', present ? 'fixed inset-0 z-[60] bg-ink-50 p-0' : 'h-[calc(100vh-150px)] min-h-[460px]')} data-testid="planner-stage" style={{ ['--pl-scale' as string]: TEXT_SCALE[view.text] }}>
             {geo ? (
-              <PlannerMap geo={geo} plan={plan} roll={roll} level={level} activeAcId={activeAcId} basemap={basemap} showLabels={labels} showMandals={mandalNames} showVillages={villageNames}
+              <PlannerMap geo={geo} plan={plan} roll={roll} level={level} activeAcId={activeAcId} basemap={view.basemap} showLabels={view.labels} showMandals={view.mandalNames} showVillages={view.villageNames}
+                fill={view.fill} bold={view.bold}
                 onStrokeStart={onStrokeStart} onArea={onArea} onStrokeEnd={onStrokeEnd} onMap={(m) => { mapObj.current = m }} />
             ) : (
               <div className="grid h-full place-items-center rounded-2xl bg-white text-[13px] text-ink-500 ring-1 ring-ink-100">{geoErr ? `Could not load village boundaries: ${geoErr}` : 'Loading village boundaries…'}</div>
             )}
-            <div className="absolute left-3 top-3 z-10 flex flex-wrap gap-1.5" data-testid="map-toggles">
-              {([['Basemap', basemap, setBasemap, Layers], ['AC & PC names', labels, setLabels, Tag], ['Mandal names', mandalNames, setMandalNames, Tag], ['Village names', villageNames, setVillageNames, Tag]] as const).map(([l, on, set, Icon]) => (
-                <button key={l} onClick={() => set((b: boolean) => !b)} aria-pressed={on} className={cx('flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-semibold shadow ring-1', on ? 'bg-ink-900 text-white ring-ink-900' : 'bg-white text-ink-700 ring-ink-200')}><Icon className="h-3.5 w-3.5" />{l}</button>
-              ))}
-            </div>
-            <p className="pointer-events-none absolute bottom-[52px] left-3 z-10 rounded bg-white/80 px-1.5 py-0.5 text-[10px] text-ink-500">Mandal names from zoom 7.5, village names when zoomed in</p>
-            <LivePanel roll={roll} activeAcId={activeAcId} showEstimates={plan.showEstimates} />
+            {present ? (
+              <div className="absolute left-3 right-14 top-3 z-20 flex flex-wrap items-start gap-2" data-testid="present-bar">
+                <div className="rounded-xl bg-white/95 px-3 py-2 shadow-lift ring-1 ring-ink-200" style={{ zoom: TEXT_SCALE[view.text] }}>
+                  <p className="font-display text-[18px] font-extrabold leading-tight text-ink-950">{plan.name}</p>
+                  <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-rose-700">User-created proposal · not official boundaries</p>
+                </div>
+                <div className="flex flex-wrap items-center gap-1.5 rounded-xl bg-white/95 px-2 py-1.5 shadow-lift ring-1 ring-ink-200">
+                  <select value={activeAcId ?? ''} onChange={(e) => setActiveAcId(e.target.value || null)} aria-label="AC to build" className="max-w-[220px] rounded-md border border-ink-200 bg-white px-1.5 py-1 text-[12px] font-semibold">
+                    <option value="">View only (no editing)</option>
+                    {roll.pcs.map((pc) => (
+                      <optgroup key={pc.pc.id} label={`PC ${pc.no}. ${pc.pc.name}`}>
+                        {pc.acs.map((r) => <option key={r.ac.id} value={r.ac.id}>{r.no}. {r.ac.name}</option>)}
+                      </optgroup>
+                    ))}
+                  </select>
+                  <div className="flex gap-0.5 rounded-md bg-ink-100 p-0.5">
+                    {LEVELS.map(([v, l]) => <button key={v} onClick={() => setLevel(v)} className={cx('rounded px-2 py-0.5 text-[11px] font-bold', level === v ? 'bg-ink-900 text-white' : 'text-ink-600 hover:bg-white')}>{l}</button>)}
+                  </div>
+                  <button onClick={undo} disabled={!hist.past.length} title="Undo" className="rounded-md p-1 text-ink-600 hover:bg-ink-100 disabled:opacity-30"><Undo2 className="h-4 w-4" /></button>
+                  <button onClick={redo} disabled={!hist.future.length} title="Redo" className="rounded-md p-1 text-ink-600 hover:bg-ink-100 disabled:opacity-30"><Redo2 className="h-4 w-4" /></button>
+                </div>
+                <div className="ml-auto flex gap-1.5">
+                  <button onClick={() => setShowCalc((v) => !v)} aria-pressed={showCalc} className={cx(pbtn, showCalc ? 'bg-ink-900 text-white ring-ink-900' : 'bg-white text-ink-800 ring-ink-200')}><Calculator className="h-4 w-4" />Calculations</button>
+                  <button onClick={() => setShowCustom((v) => !v)} aria-pressed={showCustom} className={cx(pbtn, showCustom ? 'bg-ink-900 text-white ring-ink-900' : 'bg-white text-ink-800 ring-ink-200')}><SlidersHorizontal className="h-4 w-4" />Customize</button>
+                  <button onClick={exitPresent} className={cx(pbtn, 'bg-gold-500 text-ink-950 ring-gold-500')} data-testid="exit-present"><Minimize2 className="h-4 w-4" />Exit full screen</button>
+                </div>
+              </div>
+            ) : (
+              <div className="absolute left-3 top-3 z-10 flex flex-wrap gap-1.5" data-testid="map-toggles">
+                {([['Basemap', 'basemap', Layers], ['AC & PC names', 'labels', Tag], ['Mandal names', 'mandalNames', Tag], ['Village names', 'villageNames', Tag]] as const).map(([l, k, Icon]) => (
+                  <button key={l} onClick={() => setV({ [k]: !view[k] })} aria-pressed={view[k]} className={cx('flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-semibold shadow ring-1', view[k] ? 'bg-ink-900 text-white ring-ink-900' : 'bg-white text-ink-700 ring-ink-200')}><Icon className="h-3.5 w-3.5" />{l}</button>
+                ))}
+                <button onClick={() => setShowCustom((v) => !v)} aria-pressed={showCustom} className={cx('flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-semibold shadow ring-1', showCustom ? 'bg-ink-900 text-white ring-ink-900' : 'bg-white text-ink-700 ring-ink-200')}><SlidersHorizontal className="h-3.5 w-3.5" />Customize</button>
+                <button onClick={enterPresent} className="flex items-center gap-1 rounded-lg bg-gold-500 px-2 py-1 text-[11px] font-bold text-ink-950 shadow ring-1 ring-gold-500" data-testid="enter-present"><Maximize2 className="h-3.5 w-3.5" />Full screen</button>
+              </div>
+            )}
+            {!present ? <p className="pointer-events-none absolute bottom-[52px] left-3 z-10 rounded bg-white/80 px-1.5 py-0.5 text-[10px] text-ink-500">Mandal names from zoom 7.5, village names when zoomed in</p> : null}
+            {showCustom ? <CustomizePanel view={view} setV={setV} present={present} onClose={() => setShowCustom(false)} /> : null}
+            {showCalc || !present ? <LivePanel roll={roll} activeAcId={activeAcId} showEstimates={plan.showEstimates} view={view} setV={setV} big={present} /> : null}
           </div>
           <div className="rounded-2xl bg-white p-3 shadow-card ring-1 ring-ink-100">
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
@@ -283,64 +360,116 @@ function Stat({ label, value, pctv, badge }: { label: string; value: string; pct
     </div>
   )
 }
-function Figures({ t, est }: { t: Totals; est: boolean }) {
+function Figures({ t, est, f }: { t: Totals; est: boolean; f: View['figs'] }) {
   const m = muslimShown(t.muslim, est)
   return (
     <>
-      <Stat label="Population" value={fmt(t.population)} pctv={t.deviationPct === null ? undefined : `${signed(t.deviationPct)} vs quota`} />
-      <Stat label="SC" value={fmt(t.sc)} pctv={pct(t.scPct)} />
-      <Stat label="ST" value={fmt(t.st)} pctv={pct(t.stPct)} />
-      <Stat label="Muslim" value={m.value === null ? '—' : `${m.status === 'estimated' ? '~' : ''}${fmt(m.value)}`} pctv={pct(m.pct(t.population))} badge={<CoverageBadge c={t.population ? m.status : 'unavailable'} title={t.muslim.reason} />} />
-      <Stat label="Villages / towns" value={fmt(t.villages)} />
+      <Stat label="Population" value={fmt(t.population)} pctv={f.quota && t.deviationPct !== null ? `${signed(t.deviationPct)} vs quota` : undefined} />
+      {f.sc ? <Stat label="SC" value={fmt(t.sc)} pctv={pct(t.scPct)} /> : null}
+      {f.st ? <Stat label="ST" value={fmt(t.st)} pctv={pct(t.stPct)} /> : null}
+      {f.muslim ? <Stat label="Muslim" value={m.value === null ? '—' : `${m.status === 'estimated' ? '~' : ''}${fmt(m.value)}`} pctv={pct(m.pct(t.population))} badge={<CoverageBadge c={t.population ? m.status : 'unavailable'} title={t.muslim.reason} />} /> : null}
+      {f.villages ? <Stat label="Villages / towns" value={fmt(t.villages)} /> : null}
     </>
   )
 }
-/** Live totals for the PC being built (replaces the map legend), so figures never need a scroll. */
-function LivePanel({ roll, activeAcId, showEstimates }: { roll: Rollup; activeAcId: string | null; showEstimates: boolean }) {
+function MiniTable({ rows, f, est, activeId }: { rows: Array<{ id: string; name: string; color: string; t: Totals }>; f: View['figs']; est: boolean; activeId?: string }) {
+  return (
+    <table className="mt-2 w-full text-[10.5px] tabular-nums">
+      <thead><tr className="text-ink-400"><th className="text-left font-semibold">Name</th><th className="text-right font-semibold">Pop.</th>{f.sc ? <th className="text-right font-semibold">SC%</th> : null}{f.st ? <th className="text-right font-semibold">ST%</th> : null}{f.muslim ? <th className="text-right font-semibold">Mus%</th> : null}{f.quota ? <th className="text-right font-semibold">vs quota</th> : null}</tr></thead>
+      <tbody>
+        {rows.map((r) => {
+          const m = muslimShown(r.t.muslim, est)
+          return (
+            <tr key={r.id} className={cx('border-t border-ink-100', r.id === activeId && 'font-bold text-ink-950')}>
+              <td className="max-w-[120px] truncate py-0.5 pr-1"><span className="mr-1 inline-block h-2 w-2 rounded-sm" style={{ background: r.color }} />{r.name}</td>
+              <td className="text-right">{fmt(r.t.population)}</td>
+              {f.sc ? <td className="text-right">{pct(r.t.scPct)}</td> : null}
+              {f.st ? <td className="text-right">{pct(r.t.stPct)}</td> : null}
+              {f.muslim ? <td className="text-right" title={r.t.muslim.reason}>{pct(m.pct(r.t.population))}{m.status !== 'exact' ? '*' : ''}</td> : null}
+              {f.quota ? <td className="text-right">{r.t.deviationPct === null ? '' : signed(r.t.deviationPct)}</td> : null}
+            </tr>
+          )
+        })}
+      </tbody>
+    </table>
+  )
+}
+const scopeW = (s: View['scope'], big: boolean) => (s === 'allpcs' ? (big ? 'w-[430px]' : 'w-[380px]') : big ? 'w-[340px]' : 'w-[300px]')
+/** Live totals (replaces the map legend), so figures never need a scroll. Scope: the PC being built, the whole plan, or every PC. */
+function LivePanel({ roll, activeAcId, showEstimates, view, setV, big }: { roll: Rollup; activeAcId: string | null; showEstimates: boolean; view: View; setV: (p: Partial<View>) => void; big: boolean }) {
   const [open, setOpen] = useState(true)
+  const f = view.figs
   const ac = roll.acs.find((r) => r.ac.id === activeAcId)
   const pc = ac ? roll.pcs.find((p) => p.pc.id === ac.pc.id) : undefined
+  const scope = view.scope === 'pc' && !pc ? 'plan' : view.scope
   return (
-    <div className="absolute bottom-8 right-3 z-10 max-h-[calc(100%-110px)] w-[300px] overflow-hidden rounded-xl bg-white shadow-lift ring-1 ring-ink-200" data-testid="live-panel">
-      <button onClick={() => setOpen((o) => !o)} className="flex w-full items-center justify-between border-b border-ink-100 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-ink-600">
-        {pc ? 'Live totals · PC you are building' : 'Live totals · whole plan'} <span>{open ? '−' : '+'}</span>
-      </button>
+    <div className={cx('absolute bottom-8 right-3 z-10 overflow-hidden rounded-xl bg-white shadow-lift ring-1 ring-ink-200', big ? 'max-h-[calc(100%-120px)]' : 'max-h-[calc(100%-110px)]', scopeW(view.scope, big))} style={{ zoom: big ? TEXT_SCALE[view.text] : 1 }} data-testid="live-panel">
+      <div className="flex items-center justify-between border-b border-ink-100 px-2 py-1">
+        <div className="flex gap-0.5 rounded-md bg-ink-100 p-0.5 text-[10.5px] font-bold">
+          {([['pc', 'This PC'], ['plan', 'Whole plan'], ['allpcs', 'All PCs']] as const).map(([k, l]) => (
+            <button key={k} onClick={() => setV({ scope: k })} className={cx('rounded px-1.5 py-0.5', scope === k ? 'bg-ink-900 text-white' : 'text-ink-600 hover:bg-white')}>{l}</button>
+          ))}
+        </div>
+        <button onClick={() => setOpen((o) => !o)} className="px-1 text-[13px] font-bold text-ink-500" aria-label={open ? 'Collapse' : 'Expand'}>{open ? '−' : '+'}</button>
+      </div>
       {open ? (
         <div className="max-h-[calc(100vh-330px)] overflow-y-auto px-3 py-2 text-[11.5px]">
-          {pc && ac ? (
+          {scope === 'pc' && pc && ac ? (
             <>
               <p className="flex items-center gap-1.5 font-display text-[13.5px] font-extrabold text-ink-950"><span className="h-3 w-3 shrink-0 rounded-sm" style={{ background: pc.pc.color }} />PC {pc.no}. {pc.pc.name}</p>
               <p className="mb-1 text-[10.5px] text-ink-500">{pc.acs.length} AC{pc.acs.length === 1 ? '' : 's'} · PC quota {fmt(roll.pcQuota)}</p>
-              <Figures t={pc.t} est={showEstimates} />
+              <Figures t={pc.t} est={showEstimates} f={f} />
               <div className="mt-2 rounded-lg bg-gold-500/10 px-2 py-1.5 ring-1 ring-gold-500/40">
                 <p className="flex items-center gap-1.5 text-[12px] font-bold text-ink-950"><span className="h-2.5 w-2.5 shrink-0 rounded-sm" style={{ background: ac.ac.color }} />AC {ac.no}. {ac.ac.name} <span className="font-normal text-ink-500">(building)</span></p>
-                <Figures t={ac.t} est={showEstimates} />
+                <Figures t={ac.t} est={showEstimates} f={f} />
               </div>
-              {pc.acs.length > 1 ? (
-                <table className="mt-2 w-full text-[10.5px] tabular-nums">
-                  <thead><tr className="text-ink-400"><th className="text-left font-semibold">AC</th><th className="text-right font-semibold">Pop.</th><th className="text-right font-semibold">SC%</th><th className="text-right font-semibold">ST%</th><th className="text-right font-semibold">vs quota</th></tr></thead>
-                  <tbody>
-                    {pc.acs.map((r) => (
-                      <tr key={r.ac.id} className={cx('border-t border-ink-100', r.ac.id === ac.ac.id && 'font-bold text-ink-950')}>
-                        <td className="max-w-[110px] truncate py-0.5 pr-1"><span className="mr-1 inline-block h-2 w-2 rounded-sm" style={{ background: r.ac.color }} />{r.ac.name}</td>
-                        <td className="text-right">{fmt(r.t.population)}</td>
-                        <td className="text-right">{pct(r.t.scPct)}</td>
-                        <td className="text-right">{pct(r.t.stPct)}</td>
-                        <td className="text-right">{r.t.deviationPct === null ? '' : signed(r.t.deviationPct)}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              ) : null}
+              {pc.acs.length > 1 ? <MiniTable rows={pc.acs.map((r) => ({ id: r.ac.id, name: r.ac.name, color: r.ac.color, t: r.t }))} f={f} est={showEstimates} activeId={ac.ac.id} /> : null}
+            </>
+          ) : scope === 'allpcs' ? (
+            <>
+              <p className="text-[10.5px] text-ink-500">{roll.pcs.length} PCs · PC quota {fmt(roll.pcQuota)}</p>
+              <MiniTable rows={roll.pcs.map((r) => ({ id: r.pc.id, name: `${r.no}. ${r.pc.name}`, color: r.pc.color, t: r.t }))} f={f} est={showEstimates} activeId={pc?.pc.id} />
+              {f.muslim ? <p className="mt-1 text-[10px] text-ink-400">* Muslim figure not exact (hover for why)</p> : null}
             </>
           ) : (
             <>
-              <p className="mb-1 text-[10.5px] text-ink-500">{roll.pcs.length} PCs · {roll.acs.length} ACs. Pick an AC to see its PC here.</p>
-              <Figures t={roll.plan} est={showEstimates} />
+              <p className="mb-1 text-[10.5px] text-ink-500">{roll.pcs.length} PCs · {roll.acs.length} ACs{pc ? '' : '. Pick an AC to see its PC.'}</p>
+              <Figures t={roll.plan} est={showEstimates} f={{ ...f, quota: false }} />
+              {roll.unassigned.villages ? <p className="mt-1 text-[10.5px] text-ink-500">{fmt(roll.unassigned.population)} people not yet assigned</p> : null}
             </>
           )}
         </div>
       ) : null}
+    </div>
+  )
+}
+function CustomizePanel({ view, setV, present, onClose }: { view: View; setV: (p: Partial<View>) => void; present: boolean; onClose: () => void }) {
+  const chk = (label: string, on: boolean, set: (v: boolean) => void) => (
+    <label className="flex items-center gap-2 py-0.5"><input type="checkbox" checked={on} onChange={(e) => set(e.target.checked)} className="accent-[#d6a93b]" />{label}</label>
+  )
+  return (
+    <div className={cx('absolute right-3 z-20 w-[260px] rounded-xl bg-white p-3 text-[12px] text-ink-800 shadow-lift ring-1 ring-ink-200', present ? 'top-[84px]' : 'top-[84px]')} data-testid="customize-panel">
+      <div className="mb-1 flex items-center justify-between"><p className="font-display text-[13px] font-extrabold text-ink-950">Customize</p><button onClick={onClose} className="rounded p-0.5 text-ink-500 hover:bg-ink-100" aria-label="Close"><X className="h-4 w-4" /></button></div>
+      <p className="mt-1 text-[9.5px] font-bold uppercase tracking-[0.14em] text-ink-500">Map</p>
+      {chk('Basemap', view.basemap, (v) => setV({ basemap: v }))}
+      {chk('AC & PC names', view.labels, (v) => setV({ labels: v }))}
+      {chk('Mandal names', view.mandalNames, (v) => setV({ mandalNames: v }))}
+      {chk('Village names', view.villageNames, (v) => setV({ villageNames: v }))}
+      {chk('Bold boundaries', view.bold, (v) => setV({ bold: v }))}
+      <label className="flex items-center gap-2 py-1">Fill
+        <input type="range" min={0.2} max={1} step={0.05} value={view.fill} onChange={(e) => setV({ fill: Number(e.target.value) })} className="flex-1 accent-[#d6a93b]" />
+        <span className="w-8 text-right tabular-nums">{Math.round(view.fill * 100)}%</span>
+      </label>
+      <p className="mt-1 text-[9.5px] font-bold uppercase tracking-[0.14em] text-ink-500">Calculations show</p>
+      {chk('SC', view.figs.sc, (v) => setV({ figs: { ...view.figs, sc: v } }))}
+      {chk('ST', view.figs.st, (v) => setV({ figs: { ...view.figs, st: v } }))}
+      {chk('Muslim', view.figs.muslim, (v) => setV({ figs: { ...view.figs, muslim: v } }))}
+      {chk('Difference from quota', view.figs.quota, (v) => setV({ figs: { ...view.figs, quota: v } }))}
+      {chk('Villages / towns', view.figs.villages, (v) => setV({ figs: { ...view.figs, villages: v } }))}
+      <p className="mt-1 text-[9.5px] font-bold uppercase tracking-[0.14em] text-ink-500">Text size</p>
+      <div className="mt-1 flex gap-1 rounded-md bg-ink-100 p-0.5">
+        {(['S', 'M', 'L', 'XL'] as const).map((t) => <button key={t} onClick={() => setV({ text: t })} className={cx('flex-1 rounded py-0.5 text-[11px] font-bold', view.text === t ? 'bg-ink-900 text-white' : 'text-ink-600 hover:bg-white')}>{t}</button>)}
+      </div>
     </div>
   )
 }
