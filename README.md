@@ -40,7 +40,15 @@ constituencies from districts, mandals and villages. This is a user-made proposa
 - Undo / redo (Ctrl+Z, Ctrl+Shift+Z), several plans saved in the browser (`tsd-plans-v1`), plan files (`.plan.json`).
 - Totals roll up village → AC → PC → plan. Population, SC and ST are exact. Muslim figures exist only per 2011 tahsil:
   Exact (whole tahsils), Partial (a tahsil is split), Estimated (opt-in, tahsil share by population), Unavailable.
-- Download PDF: vector map with AC numbers and PC names, Hyderabad inset, legend, PC and AC tables, data notes.
+- Download PDF: choose the PCs to include; the map zooms to them with mandal borders and names (or shows all of
+  Telangana), one page per PC, PC and AC tables, a mandal table (whole or part of each mandal in each AC) and an
+  optional village table, plus data notes.
+- Reverse mapping (header button, or `#/planner/reverse`): upload an Excel / CSV, PDF or photo (JPG / PNG) of a list
+  of mandals or villages, or paste it. Names are matched to districts, today's mandals, 2011 mandals, towns, villages
+  and today's ACs with a spelling-tolerant key, Census village codes and "X Mandal (Part):" context. Doubtful names
+  are left for the person to pick, then the result is put on the map as an AC. Files are read in the browser:
+  SheetJS for spreadsheets, pdf.js for PDF text, Tesseract OCR (English, optional Telugu) for photos and scanned
+  pages. The OCR engine and language data are copied into `public/ocr` by `scripts/ocr-assets.mjs` before dev/build.
 
 Code: `src/planner/` (model, history, rollup, geo, pdf, UI). Tests: `npm test`.
 

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import type maplibregl from 'maplibre-gl'
-import { ArrowLeft, Calculator, Copy, FileDown, FileText, FileUp, Info, Layers, Loader2, Maximize2, Minimize2, Plus, Redo2, SlidersHorizontal, Tag, Trash2, Undo2, X } from 'lucide-react'
+import { ArrowLeft, Calculator, Copy, FileDown, FileSearch, FileText, FileUp, Info, Layers, Loader2, Maximize2, Minimize2, Plus, Redo2, SlidersHorizontal, Tag, Trash2, Undo2, X } from 'lucide-react'
 import { cx, fmt, pct, signed } from '../lib/format'
 import { regionBounds } from '../lib/data'
 import type { Geo } from './geo'
@@ -17,6 +17,11 @@ import type { Library } from './store'
 import { PlannerMap } from './PlannerMap'
 import { PlanTree } from './PlanTree'
 import { CoverageBadge, TotalsTable } from './TotalsTable'
+import { PdfDialog } from './PdfDialog'
+import { ReverseDialog } from './ReverseDialog'
+import type { ApplyTarget } from './ReverseDialog'
+import { villagesBox } from './bounds'
+import type { PdfOptions } from './pdf'
 
 const LEVELS: Array<[PickLevel, string]> = [['district', 'District'], ['mandal', 'Mandal'], ['village', 'Village']]
 
@@ -178,12 +183,35 @@ export default function Planner() {
       setNotice(`Opened "${plan2.name}".${bits.length ? ` Note: ${bits.join('; ')}.` : ''}`)
     }, (e) => setNotice(`Could not open that file: ${e instanceof Error ? e.message : e}`))
   }
-  const downloadPdf = async () => {
+  const [pdfOpen, setPdfOpen] = useState(false)
+  const [revOpen, setRevOpen] = useState(() => window.location.hash.startsWith('#/planner/reverse'))
+  const applyReverse = (ids: string[], name: string, to: ApplyTarget) => {
+    let acId = ''
+    change((p) => {
+      let q = p
+      if (to.mode === 'ac') acId = to.acId
+      else {
+        let pcId = to.mode === 'new-ac' ? to.pcId : ''
+        if (to.mode === 'new-pc') { const r = addPc(q, `${name} PC`); q = r[0]; pcId = r[1] }
+        const r = addAc(q, pcId, name); q = r[0]; acId = r[1]
+      }
+      return assignVillages(q, ids, acId)
+    })
+    setActiveAcId(acId || null)
+    setRevOpen(false)
+    if (window.location.hash.startsWith('#/planner/reverse')) history.replaceState(null, '', '#/planner')
+    setNotice(`Put ${ids.length.toLocaleString('en-IN')} villages and urban areas from the list on the map as "${name}". Undo takes it back.`)
+    const b = villagesBox(ids)
+    if (b) setTimeout(() => mapObj.current?.fitBounds([[b[0], b[1]], [b[2], b[3]]], { padding: 60, duration: 700 }), 50)
+  }
+  const downloadPdf = async (o: PdfOptions) => {
     if (!geo) return
     setPdfBusy(true)
+    await new Promise((r) => setTimeout(r, 30))
     try {
       const { exportPlanPdf } = await import('./pdf')
-      await exportPlanPdf(plan, roll, geo)
+      await exportPlanPdf(plan, roll, geo, o)
+      setPdfOpen(false)
     } catch (e) {
       setNotice(`PDF failed: ${e instanceof Error ? e.message : e}`)
     } finally { setPdfBusy(false) }
@@ -218,12 +246,15 @@ export default function Planner() {
             <button onClick={() => downloadPlan(plan)} className={lite} title="Download this plan as a file"><FileDown className="h-4 w-4" />Save plan file</button>
             <button onClick={() => file.current?.click()} className={lite} title="Open a plan file"><FileUp className="h-4 w-4" />Open plan file</button>
             <input ref={file} type="file" accept=".json,application/json" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) openFile(f); e.target.value = '' }} />
-            <button onClick={downloadPdf} disabled={!geo || pdfBusy || !roll.acs.length} className={cx(btn, 'bg-gold-500 font-bold text-ink-950 ring-gold-500 hover:bg-gold-400')} data-testid="pdf-button">
+            <button onClick={() => setRevOpen(true)} className={cx(btn, 'bg-teal-500 font-bold text-white ring-teal-500 hover:bg-teal-400')} title="Upload an Excel, PDF or photo of a list of mandals or villages and see it on the map" data-testid="reverse-button"><FileSearch className="h-4 w-4" />Reverse mapping</button>
+            <button onClick={() => setPdfOpen(true)} disabled={!geo || pdfBusy || !roll.acs.length} className={cx(btn, 'bg-gold-500 font-bold text-ink-950 ring-gold-500 hover:bg-gold-400')} data-testid="pdf-button">
               {pdfBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileText className="h-4 w-4" />}Download PDF
             </button>
           </div>
         </div>
       </header>
+      {revOpen ? <ReverseDialog plan={plan} onClose={() => { setRevOpen(false); if (window.location.hash.startsWith('#/planner/reverse')) history.replaceState(null, '', '#/planner') }} onApply={applyReverse} /> : null}
+      {pdfOpen ? <PdfDialog roll={roll} busy={pdfBusy} onClose={() => setPdfOpen(false)} onDownload={downloadPdf} /> : null}
       {notice ? (
         <div className="mx-auto mt-2 flex w-full max-w-[1760px] items-start gap-2 px-4 text-[12px] text-ink-700 sm:px-6">
           <p className="flex-1 rounded-lg bg-amber-50 px-3 py-2 ring-1 ring-amber-200">{notice}</p>
