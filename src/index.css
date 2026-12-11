@@ -199,7 +199,7 @@
 }
 
 /* scenario planner map labels */
-.planner-ac-label { max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; height: 20px; padding: 0 7px; border-radius: 10px; font: 700 11px/20px Inter, system-ui, sans-serif; text-align: center; box-shadow: 0 0 0 1.5px #fff, 0 2px 6px rgba(7,12,22,.25); pointer-events: none; }
-.planner-pc-label { padding: 2px 7px; border-radius: 6px; background: rgba(11,18,32,.82); color: #fff; font: 700 11px/1.3 Inter, system-ui, sans-serif; white-space: nowrap; pointer-events: none; }
-.planner-z-low .planner-ac-label { height: 15px; font-size: 9px; line-height: 15px; padding: 0 5px; max-width: 110px; }
-.planner-z-low .planner-pc-label { font-size: 10px; }
+.planner-ac-label { max-width: calc(150px * var(--pl-scale, 1)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; height: calc(20px * var(--pl-scale, 1)); padding: 0 7px; border-radius: 10px; font: 700 calc(11px * var(--pl-scale, 1))/calc(20px * var(--pl-scale, 1)) Inter, system-ui, sans-serif; text-align: center; box-shadow: 0 0 0 1.5px #fff, 0 2px 6px rgba(7,12,22,.25); pointer-events: none; }
+.planner-pc-label { padding: 2px 7px; border-radius: 6px; background: rgba(11,18,32,.82); color: #fff; font: 700 calc(11px * var(--pl-scale, 1))/1.3 Inter, system-ui, sans-serif; white-space: nowrap; pointer-events: none; }
+.planner-z-low .planner-ac-label { height: calc(15px * var(--pl-scale, 1)); font-size: calc(9px * var(--pl-scale, 1)); line-height: calc(15px * var(--pl-scale, 1)); padding: 0 5px; max-width: calc(110px * var(--pl-scale, 1)); }
+.planner-z-low .planner-pc-label { font-size: calc(10px * var(--pl-scale, 1)); }

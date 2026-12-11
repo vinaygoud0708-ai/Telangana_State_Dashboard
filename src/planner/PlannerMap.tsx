@@ -22,6 +22,10 @@ interface Props {
   showLabels: boolean
   showMandals: boolean
   showVillages: boolean
+  /** fill strength of assigned areas (0.2..1) */
+  fill: number
+  /** thicker AC, PC and mandal lines (presentation) */
+  bold: boolean
   /** a stroke: start (first area decides add or remove), more areas, end (one undo step) */
   onStrokeStart: () => void
   onArea: (ids: string[]) => void
@@ -243,6 +247,20 @@ export function PlannerMap(p: Props) {
     map.on('moveend', tidy)
     return () => { map.off('moveend', tidy); cancelAnimationFrame(raf) }
   }, [ready, p.roll, p.showLabels])
+
+  // ---- presentation style: fill strength and line weight
+  useEffect(() => {
+    const map = mapRef.current
+    if (!ready || !map) return
+    const k = p.bold ? 1.8 : 1
+    const zw = (a: number, b: number) => ['interpolate', ['linear'], ['zoom'], 6, a * k, 10, b * k] as unknown as maplibregl.ExpressionSpecification
+    map.setPaintProperty('village-fill', 'fill-opacity', ['case', ['boolean', ['feature-state', 'hover'], false], Math.min(1, p.fill + 0.2), ['to-boolean', ['feature-state', 'c']], p.fill, 0.12])
+    map.setPaintProperty('ac-line', 'line-width', zw(1.2, 2.6))
+    map.setPaintProperty('ac-line-core', 'line-width', zw(0.5, 1))
+    map.setPaintProperty('pc-line', 'line-width', zw(2.6, 5))
+    map.setPaintProperty('mandal-line', 'line-width', zw(0.7, 2.2))
+    map.setPaintProperty('mandal-casing', 'line-width', zw(1.6, 4.4))
+  }, [ready, p.fill, p.bold])
 
   // ---- mandal and village name layers
   useEffect(() => {
