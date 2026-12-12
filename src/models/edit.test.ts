@@ -7,7 +7,8 @@ import type { FeatureCollection, MultiPolygon } from 'geojson'
 import { buildGeo, linesWhere, polysOf, toLonLat } from './edit/geo'
 import { toPlannerPlan } from './toPlanner'
 import {
-  changes, evalDoc, exportJson, fits, fresh, loadWork, moveUnits, parseImport, pcResChoice, readStore, renameSeat, saveVersion, saveWork, seatRes, seatToPc, STORE_KEY,
+  changes, clearColors, evalDoc, exportJson, fits, fresh, loadWork, moveUnits, parseImport, pcColor, pcResChoice, readStore, renameSeat, saveVersion, saveWork, seatPalette, seatRes, seatToPc,
+  setAcColor, setPcColor, STORE_KEY,
 } from './edit/state'
 
 const dir = join(__dirname, '..', '..', 'public', 'models')
@@ -122,5 +123,26 @@ describe('Plan editor documents', () => {
     expect(r.assigned).toBeGreaterThan(10900)
     expect(r.plan.pcs).toHaveLength(26)
     expect(r.plan.pcs[1].acs).toHaveLength(8)
+  })
+  it('keeps your own colours, makes dark shades darker, and saves them', () => {
+    const P = planOf('TSFD179-01'), c = ctxOf('TSFD179-01')
+    const d0 = fresh(P, c)
+    const light = seatPalette(d0, 'light'), dark = seatPalette(d0, 'dark')
+    const lum = (h: string) => parseInt(h.slice(1, 3), 16) + parseInt(h.slice(3, 5), 16) + parseInt(h.slice(5, 7), 16)
+    expect(light).toHaveLength(P.acs.length)
+    expect(lum(dark[0])).toBeLessThan(lum(light[0]))
+    let d = setPcColor(d0, 1, '#123456')
+    expect(pcColor(d, 1, 'dark')).toBe('#123456')
+    const k = d.acs.findIndex((a) => a.pc === 2)
+    d = setAcColor(d, k, '#ff0000')
+    expect(seatPalette(d, 'medium')[k]).toBe('#ff0000')
+    expect(changes(c, d)).toHaveLength(0)
+    saveWork(d, c)
+    const back = loadWork(P, c)
+    expect(back.colors?.pc?.[1]).toBe('#123456')
+    expect(back.colors?.ac?.[k]).toBe('#ff0000')
+    expect(fits({ ...d, colors: { pc: { 1: 'red; x' } } }, P, c)).toBe(false)
+    expect(parseImport(exportJson(d, 'c'), data.plans, (p) => makeCtx(p, prepared[p.ds])).doc.colors?.ac?.[k]).toBe('#ff0000')
+    expect(clearColors(d).colors).toBeUndefined()
   })
 })

@@ -69,6 +69,7 @@ function PlanViewer() {
   const [pcShapes, setPcShapes] = useState<{ key: string; s: PcShapes } | null>(null)
   const [selected, setSelected] = useState<number | null>(null)
   const [pcFocus, setPcFocus] = useState<number | null>(null)
+  const [acZoom, setAcZoom] = useState<number | null>(null)
   const [view, setView] = useState<View>(loadView)
   const setV = (p: Partial<View>) => setView((v) => ({ ...v, ...p }))
   useEffect(() => { try { localStorage.setItem(VIEW_KEY, JSON.stringify(view)) } catch { /* ignore */ } }, [view])
@@ -87,7 +88,7 @@ function PlanViewer() {
     loadPcShapes(plan).then((s) => { if (live) setPcShapes({ key: plan.code, s }) }, (e) => setErr(String(e)))
     return () => { live = false }
   }, [plan?.geo, plan?.code])
-  useEffect(() => { setSelected(null); setPcFocus(null); setNotice(''); if (plan) history.replaceState(null, '', `#/models/plan/${encodeURIComponent(plan.code)}`) }, [plan?.code])
+  useEffect(() => { setSelected(null); setPcFocus(null); setAcZoom(null); setNotice(''); if (plan) history.replaceState(null, '', `#/models/plan/${encodeURIComponent(plan.code)}`) }, [plan?.code])
   useEffect(() => {
     const f = () => { if (!document.fullscreenElement) setPresent(false) }
     const k = (e: KeyboardEvent) => { if (e.key === 'Escape') setPresent(false) }
@@ -166,15 +167,23 @@ function PlanViewer() {
         </div>
 
         <div ref={stage} className={cx('relative', present ? 'fixed inset-0 z-[60] bg-ink-50' : 'h-[68vh] min-h-[460px]')} data-testid="model-stage">
-          {g ? <ModelMap base={base} plan={plan} geo={g} pcs={pcs!} selected={selected} onSelect={setSelected} focus={focusPc?.acs ?? null} padRight={present ? 400 : 0} {...view} /> : <div className="grid h-full place-items-center rounded-2xl bg-ink-100"><Loader2 className="h-5 w-5 animate-spin text-ink-500" /></div>}
+          {g ? <ModelMap base={base} plan={plan} geo={g} pcs={pcs!} selected={selected} onSelect={setSelected} focus={acZoom !== null ? [acZoom] : focusPc?.acs ?? null} padRight={present ? 400 : 0} {...view} /> : <div className="grid h-full place-items-center rounded-2xl bg-ink-100"><Loader2 className="h-5 w-5 animate-spin text-ink-500" /></div>}
           <div className={cx('absolute z-20 flex flex-wrap items-center gap-2', present ? 'left-3 right-14 top-3' : 'left-3 top-3')}>
             {present ? <span className="rounded-xl bg-ink-950/85 px-3 py-2 font-display text-[15px] font-extrabold text-white shadow-lift">{plan.code} · {plan.title}</span> : null}
             {plan.pcs.length ? (
-              <select value={pcFocus ?? ''} onChange={(e) => setPcFocus(e.target.value ? +e.target.value : null)} className="rounded-xl bg-white px-2 py-2 text-[12px] font-semibold shadow-lift ring-1 ring-ink-200" data-testid="pc-focus">
-                <option value="">All Lok Sabha seats</option>
-                {plan.pcs.map((p) => <option key={p.no} value={p.no}>PC {p.no}. {p.name}{p.res && p.res !== 'GEN' ? ` (${p.res})` : ''}</option>)}
-              </select>
+              <label className="flex items-center gap-1.5 rounded-xl bg-white py-1 pl-2.5 pr-1 text-[11px] font-bold uppercase tracking-wide text-ink-500 shadow-lift ring-1 ring-ink-200">Parliament (PC)
+                <select value={pcFocus ?? ''} onChange={(e) => { setPcFocus(e.target.value ? +e.target.value : null); setAcZoom(null) }} className="max-w-[220px] rounded-lg bg-white px-1.5 py-1 text-[12px] font-semibold normal-case tracking-normal text-ink-900" data-testid="pc-focus">
+                  <option value="">All {plan.pcs.length} PCs</option>
+                  {plan.pcs.map((p) => <option key={p.no} value={p.no}>PC {p.no}. {p.name}{p.res && p.res !== 'GEN' ? ` (${p.res})` : ''}</option>)}
+                </select>
+              </label>
             ) : null}
+            <label className="flex items-center gap-1.5 rounded-xl bg-white py-1 pl-2.5 pr-1 text-[11px] font-bold uppercase tracking-wide text-ink-500 shadow-lift ring-1 ring-ink-200">Assembly (AC)
+              <select value={selected ?? ''} onChange={(e) => { const no = e.target.value ? +e.target.value : null; setSelected(no); setAcZoom(no) }} className="max-w-[220px] rounded-lg bg-white px-1.5 py-1 text-[12px] font-semibold normal-case tracking-normal text-ink-900" data-testid="ac-focus">
+                <option value="">All {(focusPc ? focusPc.acs.length : plan.seats.length)} ACs{focusPc ? ' in this PC' : ''}</option>
+                {(focusPc ? plan.seats.filter((x) => focusPc.acs.includes(x.no)) : plan.seats).map((x) => <option key={x.no} value={x.no}>AC {x.no}. {x.name}{x.res && x.res !== 'GEN' ? ` (${x.res})` : ''}</option>)}
+              </select>
+            </label>
             <button onClick={() => setShowCustom((x) => !x)} className="flex items-center gap-1.5 rounded-xl bg-white px-3 py-2 text-[12px] font-bold shadow-lift ring-1 ring-ink-200"><SlidersHorizontal className="h-4 w-4" />Customize</button>
             {present
               ? <button onClick={exit} className="flex items-center gap-1.5 rounded-xl bg-gold-500 px-3 py-2 text-[12px] font-bold text-ink-950 shadow-lift" data-testid="model-exit-full"><Minimize2 className="h-4 w-4" />Exit full screen</button>

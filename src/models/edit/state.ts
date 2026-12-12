@@ -1,4 +1,4 @@
-import { acShades, PC_COLORS } from '../../planner/colors'
+import { acShades, isHex, PC_COLORS } from '../../planner/colors'
 import { lighten } from '../data'
 import type { AcEval, Ctx, PcData, PcEval, PPlan, Prepared, Res } from '../pcedit/logic'
 import { evaluate, makeCtx, pcRes, prepare } from '../pcedit/logic'
@@ -10,7 +10,12 @@ import { evaluate, makeCtx, pcRes, prepare } from '../pcedit/logic'
  */
 export interface SeatMeta { name: string; pc: number; res: Res | null }
 export interface PcMeta { no: number; name: string; res: Res | null }
-export interface Doc { code: string; own: number[]; acs: SeatMeta[]; pcs: PcMeta[] }
+/** Your own colours (keys: Lok Sabha number / seat index), on top of the default palette. */
+export interface Colors { pc?: Record<string, string>; ac?: Record<string, string> }
+export interface Doc { code: string; own: number[]; acs: SeatMeta[]; pcs: PcMeta[]; colors?: Colors }
+/** How strong the default fills are: light pastel, medium, or the full dark colour. */
+export type Shade = 'light' | 'medium' | 'dark'
+const SHADE_MIX: Record<Shade, number> = { light: 0.4, medium: 0.18, dark: 0 }
 
 export interface Loaded { data: PcData; prepared: Record<string, Prepared> }
 let loading: Promise<Loaded> | null = null
@@ -70,18 +75,39 @@ export function evalDoc(ctx: Ctx, doc: Doc): Result {
   return { E, auto, PR, unassigned, inPlan, total: totalP }
 }
 
-/** Seat colours: each Lok Sabha seat a hue, its Assembly seats shades of it (same scheme as the ready plans). */
-export function seatPalette(doc: Doc): string[] {
+/** Seat colours: each Lok Sabha seat a hue, its Assembly seats shades of it; your own colours win. */
+export function seatPalette(doc: Doc, shade: Shade = 'light'): string[] {
   const out: string[] = new Array(doc.acs.length).fill('#cbd5e1')
+  const mixK = SHADE_MIX[shade]
   doc.pcs.forEach((pc, i) => {
     const ks = doc.acs.map((a, k) => (a.pc === pc.no ? k : -1)).filter((k) => k >= 0)
-    const sh = acShades(PC_COLORS[i % PC_COLORS.length], Math.max(ks.length, 1)).map((h) => lighten(h, 0.35))
+    const base = doc.colors?.pc?.[pc.no] ?? PC_COLORS[i % PC_COLORS.length]
+    const sh = acShades(base, Math.max(ks.length, 1)).map((h) => lighten(h, mixK))
     ks.forEach((k, j) => { out[k] = sh[j] })
   })
-  if (!doc.pcs.length) doc.acs.forEach((_, k) => { out[k] = lighten(acShades(PC_COLORS[k % PC_COLORS.length], 3)[1], 0.3) })
+  if (!doc.pcs.length) doc.acs.forEach((_, k) => { out[k] = lighten(acShades(PC_COLORS[k % PC_COLORS.length], 3)[1], mixK) })
+  for (const [k, c] of Object.entries(doc.colors?.ac ?? {})) if (out[+k] !== undefined && isHex(c)) out[+k] = c
   return out
 }
-export const pcColor = (doc: Doc, pc: number) => lighten(PC_COLORS[Math.max(doc.pcs.findIndex((p) => p.no === pc), 0) % PC_COLORS.length], 0.3)
+export const pcColor = (doc: Doc, pc: number, shade: Shade = 'light') => {
+  const own = doc.colors?.pc?.[pc]
+  if (own && isHex(own)) return shade === 'dark' ? own : lighten(own, SHADE_MIX[shade])
+  return lighten(PC_COLORS[Math.max(doc.pcs.findIndex((p) => p.no === pc), 0) % PC_COLORS.length], Math.max(SHADE_MIX[shade], 0.05))
+}
+/** The plain (not lightened) colour of a Lok Sabha seat, for colour pickers. */
+export const pcBase = (doc: Doc, pc: number) => doc.colors?.pc?.[pc] ?? PC_COLORS[Math.max(doc.pcs.findIndex((p) => p.no === pc), 0) % PC_COLORS.length]
+export const setPcColor = (doc: Doc, pc: number, c: string | null): Doc => {
+  const m = { ...(doc.colors?.pc ?? {}) }
+  if (c) m[pc] = c; else delete m[pc]
+  return { ...doc, colors: { ...doc.colors, pc: m } }
+}
+export const setAcColor = (doc: Doc, k: number, c: string | null): Doc => {
+  const m = { ...(doc.colors?.ac ?? {}) }
+  if (c) m[k] = c; else delete m[k]
+  return { ...doc, colors: { ...doc.colors, ac: m } }
+}
+export const clearColors = (doc: Doc): Doc => { const { colors: _c, ...rest } = doc; return rest }
+const hasColors = (d: Doc) => !!(d.colors && (Object.keys(d.colors.pc ?? {}).length || Object.keys(d.colors.ac ?? {}).length))
 export const RES_COLOR: Record<Res, string> = { ST: '#16a34a', SC: '#2563eb', GEN: '#cbd5e1' }
 
 // ------------------------------------------------------------------ edits (all return a new document)
@@ -135,6 +161,7 @@ export function fits(doc: unknown, plan: PPlan, ctx: Ctx): doc is Doc {
   return !!d && d.code === plan.code && Array.isArray(d.own) && d.own.length === ctx.orig.length && d.own.every((k) => Number.isInteger(k) && k >= -1 && k < plan.acs.length)
     && Array.isArray(d.acs) && d.acs.length === plan.acs.length && d.acs.every((a) => a && typeof a.name === 'string' && plan.pcs.some((p) => p.no === a.pc) && (a.res === null || ['GEN', 'SC', 'ST'].includes(a.res)))
     && Array.isArray(d.pcs) && d.pcs.length === plan.pcs.length && d.pcs.every((p, i) => p && p.no === plan.pcs[i].no && typeof p.name === 'string')
+    && (d.colors === undefined || (typeof d.colors === 'object' && [d.colors.pc, d.colors.ac].every((m) => m === undefined || Object.values(m).every(isHex))))
 }
 /** The working copy of a plan: saved edits, else moves made in the earlier Lok Sabha seat editor, else the delivered plan. */
 export function loadWork(plan: PPlan, ctx: Ctx): Doc {
@@ -150,7 +177,7 @@ export function loadWork(plan: PPlan, ctx: Ctx): Doc {
 export function saveWork(doc: Doc, ctx: Ctx) {
   const s = readStore()
   const same = doc.own.every((k, i) => k === ctx.orig[i]) && doc.acs.every((a, k) => a.name === ctx.plan.acs[k].name && a.pc === ctx.plan.acs[k].pc && !a.res)
-    && doc.pcs.every((p, i) => p.name === ctx.plan.pcs[i].name && !p.res)
+    && doc.pcs.every((p, i) => p.name === ctx.plan.pcs[i].name && !p.res) && !hasColors(doc)
   if (same) delete s.work[doc.code]; else s.work[doc.code] = doc
   writeStore(s)
   // the earlier editor's moves are now part of the working copy

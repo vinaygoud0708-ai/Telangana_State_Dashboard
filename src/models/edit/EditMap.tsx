@@ -15,8 +15,10 @@ interface Props {
   units: FeatureCollection<MultiPolygon>
   acLines: MultiLineString
   pcLines: MultiLineString
-  /** outline of the picked seat */
+  /** outline of the selected Assembly seat */
   activeLines: MultiLineString
+  /** outline of the selected Lok Sabha seat */
+  pcSelLines: MultiLineString
   mandalLines: MultiLineString
   districtLines: MultiLineString
   names: FeatureCollection
@@ -81,7 +83,7 @@ export function EditMap(p: Props) {
     map.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'bottom-left')
     map.on('load', () => {
       map.addSource('units', { type: 'geojson', data: EMPTY })
-      for (const s of ['mandal-lines', 'district-lines', 'ac-lines', 'pc-lines', 'active-lines']) map.addSource(s, { type: 'geojson', data: line(NONE) })
+      for (const s of ['mandal-lines', 'district-lines', 'ac-lines', 'pc-lines', 'active-lines', 'pc-sel-lines']) map.addSource(s, { type: 'geojson', data: line(NONE) })
       map.addSource('names', { type: 'geojson', data: EMPTY })
       map.addLayer({ id: 'unit-fill', type: 'fill', source: 'units', paint: { 'fill-color': ['get', 'c'], 'fill-opacity': 0.75 } })
       map.addLayer({ id: 'unit-free', type: 'line', source: 'units', filter: ['<', ['get', 'own'], 0], paint: { 'line-color': '#e11d48', 'line-width': 1.4, 'line-dasharray': [2, 1.5] } })
@@ -89,6 +91,7 @@ export function EditMap(p: Props) {
       map.addLayer({ id: 'district-line', type: 'line', source: 'district-lines', layout: { 'line-join': 'round' }, paint: { 'line-color': '#475569', 'line-dasharray': [3, 2] } })
       map.addLayer({ id: 'ac-line', type: 'line', source: 'ac-lines', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': '#0b1220' } })
       map.addLayer({ id: 'pc-line', type: 'line', source: 'pc-lines', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': '#dc2626' } })
+      map.addLayer({ id: 'pc-on', type: 'line', source: 'pc-sel-lines', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': '#0b1220', 'line-width': 5, 'line-opacity': 0.9 } })
       map.addLayer({ id: 'seat-on', type: 'line', source: 'active-lines', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': '#f59e0b', 'line-width': 4, 'line-opacity': 0.95 } })
       map.addLayer({ id: 'unit-sel', type: 'line', source: 'units', filter: ['==', ['get', 'i'], -1], paint: { 'line-color': '#000000', 'line-width': 3.2 } })
       map.addLayer({ id: 'names', type: 'symbol', source: 'names', minzoom: 7.4, layout: {
@@ -142,7 +145,8 @@ export function EditMap(p: Props) {
     ;(map.getSource('ac-lines') as maplibregl.GeoJSONSource).setData(line(p.acLines))
     ;(map.getSource('pc-lines') as maplibregl.GeoJSONSource).setData(line(p.pcLines))
     ;(map.getSource('active-lines') as maplibregl.GeoJSONSource).setData(line(p.activeLines))
-  }, [ready, p.units, p.acLines, p.pcLines, p.activeLines])
+    ;(map.getSource('pc-sel-lines') as maplibregl.GeoJSONSource).setData(line(p.pcSelLines))
+  }, [ready, p.units, p.acLines, p.pcLines, p.activeLines, p.pcSelLines])
   useEffect(() => {
     const map = mapRef.current
     if (!ready || !map) return

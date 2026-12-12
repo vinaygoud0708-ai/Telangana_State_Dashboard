@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from 'react'
 import {
-  AlertTriangle, Check, ChevronDown, ChevronRight, Crosshair, FileDown, FileText, FileUp, FolderOpen, Loader2, Maximize2, Minimize2,
-  MousePointerClick, PenTool, Redo2, RotateCcw, Save, Search, SlidersHorizontal, Trash2, Undo2, X,
+  AlertTriangle, Check, ChevronDown, ChevronRight, Crosshair, Eye, FileDown, FileText, FileUp, FolderOpen, Loader2, Maximize2, Minimize2,
+  MousePointerClick, Palette, PenTool, Redo2, RotateCcw, Save, Search, Trash2, Undo2, X,
 } from 'lucide-react'
 import type { FeatureCollection, MultiPolygon, Polygon } from 'geojson'
 import { cx, fmt } from '../../lib/format'
@@ -9,26 +9,27 @@ import type { Ctx, PPlan, Res } from '../pcedit/logic'
 import { EditMap, type SeatLabel } from './EditMap'
 import type { UnitGeo } from './geo'
 import { boxOf, buildGeo, linesWhere, toLonLat, unitFeatures } from './geo'
-import type { Doc, Loaded, Result, Version } from './state'
+import type { Doc, Loaded, Result, Shade, Version } from './state'
 import {
-  changes, ctxFor, deleteVersion, evalDoc, exportJson, fresh, listVersions, loadEditorData, loadWork, moveUnits, parseImport, pcColor, pcResChoice,
-  RES_COLOR, renamePc, renameSeat, resWord, saveVersion, saveWork, seatPalette, seatRes, seatToPc,
+  changes, clearColors, ctxFor, deleteVersion, evalDoc, exportJson, fresh, listVersions, loadEditorData, loadWork, moveUnits, parseImport, pcBase, pcColor, pcResChoice,
+  RES_COLOR, renamePc, renameSeat, resWord, saveVersion, saveWork, seatPalette, seatRes, seatToPc, setAcColor, setPcColor,
 } from './state'
 
 /**
- * Plan editor (#/models/edit/<plan>[/<Lok Sabha no>]): every imported plan, freely editable at mandal level, in the same
- * way as the Scenario planner. Pick a Lok Sabha seat, an Assembly seat or a mandal from the lists (or on the map);
- * with an Assembly seat picked, a click adds a mandal to it, a click on one of its own mandals takes it out, and
- * Shift + drag paints. Figures and checks follow every change. Numbers are the model's own (Census 2011 on its units).
+ * Plan editor (#/models/edit/<plan>[/<PC no>]): every imported plan, freely editable at mandal level, in the same way as
+ * the Scenario planner. A bar above the map picks a Parliament seat (PC), an Assembly seat (AC) or a mandal; a click on
+ * the map selects the AC there. In Edit mode a click adds a mandal to the selected AC, a click on one of its own mandals
+ * takes it out, and Shift + drag paints. Figures and checks follow every change. Numbers are the model's own.
  */
 const f1 = (n: number) => (Math.round(n * 10) / 10).toFixed(1)
 const sg = (n: number) => `${n >= 0 ? '+' : ''}${f1(n)}`
 const RES_OPTS: Array<[Res | '', string]> = [['', 'By the rule'], ['GEN', 'General'], ['SC', 'SC'], ['ST', 'ST']]
 type ColorMode = 'seat' | 'pc' | 'res' | 'check'
-const COLOR_MODES: Array<[ColorMode, string]> = [['seat', 'Assembly seat'], ['pc', 'Lok Sabha seat'], ['res', 'Reservation'], ['check', '±10% check']]
-interface View { basemap: boolean; labels: boolean; mandalNames: boolean; districts: boolean; fill: number; bold: boolean; color: ColorMode }
+const COLOR_MODES: Array<[ColorMode, string]> = [['seat', 'Assembly (AC)'], ['pc', 'Parliament (PC)'], ['res', 'Reservation'], ['check', '±10% check']]
+const SHADES: Array<[Shade, string]> = [['light', 'Light'], ['medium', 'Medium'], ['dark', 'Dark']]
+interface View { basemap: boolean; labels: boolean; mandalNames: boolean; districts: boolean; fill: number; bold: boolean; color: ColorMode; shade: Shade }
 const VIEW_KEY = 'tsd-model-edit-view-v1'
-const DEFAULT_VIEW: View = { basemap: true, labels: true, mandalNames: true, districts: true, fill: 0.72, bold: false, color: 'seat' }
+const DEFAULT_VIEW: View = { basemap: true, labels: true, mandalNames: true, districts: true, fill: 0.72, bold: false, color: 'seat', shade: 'light' }
 const loadView = (): View => { try { return { ...DEFAULT_VIEW, ...JSON.parse(localStorage.getItem(VIEW_KEY) ?? '{}') } } catch { return DEFAULT_VIEW } }
 
 const routeArgs = () => {
@@ -93,7 +94,11 @@ function Editor({ loaded, plan, ctx, geo, initial, onPlan, onOpen }: { loaded: L
   docRef.current = doc
   const args = useRef(routeArgs())
   const [pcSel, setPcSel] = useState<number | null>(() => (args.current.code === plan.code && args.current.pc && plan.pcs.some((p) => p.no === args.current.pc) ? args.current.pc : null))
-  const [active, setActive] = useState<number | null>(null)
+  /** the selected Assembly seat (index); in Edit mode clicks add mandals to it */
+  const [sel, setSel] = useState<number | null>(null)
+  const [mode, setMode] = useState<'select' | 'edit'>('select')
+  const active = mode === 'edit' ? sel : null
+  const [show, setShow] = useState<'all' | 'pc' | 'ac'>('all')
   const [unitSel, setUnitSel] = useState<number | null>(null)
   const [tab, setTab] = useState<'seat' | 'pc' | 'plan' | 'changes'>(() => (pcSel ? 'pc' : 'plan'))
   const [view, setView] = useState<View>(loadView)
@@ -113,19 +118,19 @@ function Editor({ loaded, plan, ctx, geo, initial, onPlan, onOpen }: { loaded: L
 
   const R: Result = useMemo(() => evalDoc(ctx, doc), [ctx, doc])
   const B: Result = useMemo(() => evalDoc(ctx, fresh(plan, ctx)), [ctx, plan])
-  const palette = useMemo(() => seatPalette(doc), [doc])
+  const palette = useMemo(() => seatPalette(doc, view.shade), [doc, view.shade])
   const inPlan = R.inPlan
   const own = useMemo(() => Int32Array.from(doc.own), [doc.own])
   const pcOfSeat = (k: number) => (k < 0 ? -1 : doc.acs[k].pc)
   const seatNo = (k: number) => plan.acs[k].no
   const seatName = (k: number) => `${seatNo(k)}. ${doc.acs[k].name}`
-  const pcName = (no: number) => doc.pcs.find((p) => p.no === no)?.name ?? `Lok Sabha ${no}`
+  const pcName = (no: number) => doc.pcs.find((p) => p.no === no)?.name ?? `PC ${no}`
   const seatsOfPc = (no: number) => doc.acs.map((a, k) => (a.pc === no ? k : -1)).filter((k) => k >= 0)
   const changeList = useMemo(() => changes(ctx, doc), [ctx, doc])
 
   // URL, saving, view settings, keys, full screen
   useEffect(() => { history.replaceState(null, '', `#/models/edit/${encodeURIComponent(plan.code)}${pcSel ? `/${pcSel}` : ''}`) }, [plan.code, pcSel])
-  // opened on a Lok Sabha seat (link from a ready plan): zoom to it once
+  // opened on a Parliament seat (link from a ready plan): zoom to it once
   useEffect(() => { if (pcSel) zoomTo(seatsOfPc(pcSel).flatMap((k) => R.E[k].u), `start${pcSel}`) }, []) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { const t = setTimeout(() => saveWork(doc, ctx), 250); return () => clearTimeout(t) }, [doc, ctx])
   useEffect(() => { try { localStorage.setItem(VIEW_KEY, JSON.stringify(view)) } catch { /* ignore */ } }, [view])
@@ -135,7 +140,7 @@ function Editor({ loaded, plan, ctx, geo, initial, onPlan, onOpen }: { loaded: L
       if (el && (el.tagName === 'INPUT' || el.tagName === 'SELECT' || el.tagName === 'TEXTAREA')) return
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); dispatch({ t: e.shiftKey ? 'redo' : 'undo' }) }
       else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); dispatch({ t: 'redo' }) }
-      else if (e.key === 'Escape') setActive(null)
+      else if (e.key === 'Escape') setMode('select')
     }
     const f = () => { if (!document.fullscreenElement) setFull(false) }
     window.addEventListener('keydown', k)
@@ -146,24 +151,27 @@ function Editor({ loaded, plan, ctx, geo, initial, onPlan, onOpen }: { loaded: L
   const zoomTo = useCallback((units: number[], key: string) => { const b = boxOf(geo, units); if (b) setFocus({ box: b, key: `${key}:${Date.now()}` }) }, [geo])
   const pickPc = (no: number | null) => {
     setPcSel(no)
-    if (no === null) { setFocus({ box: geo.bbox, key: `all:${Date.now()}` }); return }
+    if (no === null) { if (show === 'pc') setShow('all'); setFocus({ box: geo.bbox, key: `all:${Date.now()}` }); return }
+    if (sel !== null && doc.acs[sel].pc !== no) { setSel(null); if (show === 'ac') setShow('pc') }
     setTab('pc')
     zoomTo(seatsOfPc(no).flatMap((k) => R.E[k].u), `pc${no}`)
   }
   const pickSeat = (k: number | null, zoom = true) => {
-    setActive(k)
-    if (k === null) return
+    setSel(k)
+    if (k === null) { if (show === 'ac') setShow(pcSel ? 'pc' : 'all'); return }
     setPcSel(doc.acs[k].pc)
     setTab('seat')
     if (zoom) zoomTo(R.E[k].u.length ? R.E[k].u : seatsOfPc(doc.acs[k].pc).flatMap((j) => R.E[j].u), `ac${k}`)
   }
+  /** look at a mandal; in Select mode this also selects its AC and PC */
   const pickUnit = (i: number | null, zoom = false) => {
     setUnitSel(i)
     if (i === null) return
     setTab('seat')
-    if (own[i] >= 0) setPcSel(doc.acs[own[i]].pc)
+    if (mode === 'select' && own[i] >= 0) { setSel(own[i]); setPcSel(doc.acs[own[i]].pc) }
     if (zoom) { const b = geo.box[i]; const pad = 0.12; setFocus({ box: [b[0] - pad, b[1] - pad, b[2] + pad, b[3] + pad], key: `u${i}:${Date.now()}` }) }
   }
+  const startEdit = (k: number | null = sel) => { if (k === null) { setNotice('First choose the Assembly seat (AC) you want to change, in the bar above the map or by clicking it on the map.'); return } setSel(k); setPcSel(doc.acs[k].pc); setMode('edit'); setTab('seat') }
 
   // ---- editing: a click or a Shift + drag stroke is one undo step; its first mandal decides add or take out
   const onStrokeStart = useCallback(() => { strokeBase.current = docRef.current; strokeAct.current = null }, [])
@@ -178,36 +186,55 @@ function Editor({ loaded, plan, ctx, geo, initial, onPlan, onOpen }: { loaded: L
   }, [ctx])
   const onStrokeEnd = useCallback(() => { if (strokeBase.current) dispatch({ t: 'commit', base: strokeBase.current }); strokeBase.current = null }, [])
   const apply = (d: Doc) => dispatch({ t: 'apply', doc: d })
+  // colour pickers fire while dragging: show at once, keep one undo step
+  const colorBase = useRef<Doc | null>(null)
+  const colorTimer = useRef(0)
+  const liveColor = (d: Doc) => {
+    if (!colorBase.current) colorBase.current = docRef.current
+    docRef.current = d
+    dispatch({ t: 'live', doc: d })
+    clearTimeout(colorTimer.current)
+    colorTimer.current = window.setTimeout(() => { if (colorBase.current) dispatch({ t: 'commit', base: colorBase.current }); colorBase.current = null }, 600)
+  }
 
   // ---- map layers
+  const shown = useCallback((i: number) => {
+    if (show === 'all') return true
+    const k = own[i]
+    if (show === 'ac') return sel !== null && k === sel
+    return pcSel !== null && k >= 0 && doc.acs[k].pc === pcSel
+  }, [show, own, sel, pcSel, doc.acs])
   const fills = useMemo(() => {
     const E = R.E
     return (i: number) => {
       const k = own[i]
       if (k < 0) return '#ffffff'
-      if (view.color === 'pc') return pcColor(doc, doc.acs[k].pc)
-      if (view.color === 'res') return RES_COLOR[E[k].res] + (E[k].res === 'GEN' ? '' : 'b0')
+      if (!shown(i)) return '#eef2f6'
+      if (view.color === 'pc') return pcColor(doc, doc.acs[k].pc, view.shade)
+      if (view.color === 'res') return RES_COLOR[E[k].res] + (E[k].res === 'GEN' ? '' : view.shade === 'dark' ? '' : 'b0')
       if (view.color === 'check') return !E[k].one ? '#fdba74' : E[k].ok ? '#86efac' : '#fca5a5'
       return palette[k]
     }
-  }, [R, own, view.color, doc, palette])
+  }, [R, own, view.color, view.shade, doc, palette, shown])
   const pairs = useMemo(() => new Set(geo.pieces.map((p) => `${p.i},${p.j}`)), [geo])
   const oneSide = useCallback((a: number, b: number) => b < 0 || a < b || !pairs.has(`${b},${a}`), [pairs])
   const unitsFc = useMemo(() => unitFeatures(geo, own, inPlan, fills), [geo, own, inPlan, fills])
   const acLines = useMemo(() => linesWhere(geo, inPlan, (a, b) => oneSide(a, b) && (b < 0 || own[a] !== own[b])), [geo, inPlan, own, oneSide])
   const pcLines = useMemo(() => linesWhere(geo, inPlan, (a, b) => oneSide(a, b) && (b < 0 || pcOfSeat(own[a]) !== pcOfSeat(own[b]))), [geo, inPlan, own, oneSide, doc.acs]) // eslint-disable-line react-hooks/exhaustive-deps
-  const activeLines = useMemo(() => (active === null ? { type: 'MultiLineString' as const, coordinates: [] } : linesWhere(geo, inPlan, (a, b) => own[a] === active && (b < 0 || own[b] !== active))), [geo, inPlan, own, active])
+  const NONE = { type: 'MultiLineString' as const, coordinates: [] }
+  const activeLines = useMemo(() => (sel === null ? NONE : linesWhere(geo, inPlan, (a, b) => own[a] === sel && (b < 0 || own[b] !== sel))), [geo, inPlan, own, sel]) // eslint-disable-line react-hooks/exhaustive-deps
+  const pcSelLines = useMemo(() => (pcSel === null ? NONE : linesWhere(geo, inPlan, (a, b) => pcOfSeat(own[a]) === pcSel && (b < 0 || pcOfSeat(own[b]) !== pcSel))), [geo, inPlan, own, pcSel, doc.acs]) // eslint-disable-line react-hooks/exhaustive-deps
   const mandalLines = useMemo(() => linesWhere(geo, inPlan, (a, b) => b >= 0 && oneSide(a, b)), [geo, inPlan, oneSide])
-  const districtLines = useMemo(() => (view.districts ? linesWhere(geo, inPlan, (a, b) => b >= 0 && oneSide(a, b) && U[a].d !== U[b].d) : { type: 'MultiLineString' as const, coordinates: [] }), [geo, inPlan, oneSide, U, view.districts])
+  const districtLines = useMemo(() => (view.districts ? linesWhere(geo, inPlan, (a, b) => b >= 0 && oneSide(a, b) && U[a].d !== U[b].d) : NONE), [geo, inPlan, oneSide, U, view.districts]) // eslint-disable-line react-hooks/exhaustive-deps
   const names = useMemo<FeatureCollection>(() => ({ type: 'FeatureCollection', features: U.map((u, i) => (inPlan[i] ? { type: 'Feature' as const, properties: { n: u.n, p: u.p }, geometry: { type: 'Point' as const, coordinates: geo.centre[i] } } : null)).filter((f): f is NonNullable<typeof f> => !!f) }), [U, inPlan, geo])
   const labels = useMemo<SeatLabel[]>(() => R.E.map((s, k) => {
-    if (!s.p) return null
+    if (!s.p || !shown(s.u[0])) return null
     let x = 0, y = 0
     for (const i of s.u) { x += U[i].cx * U[i].p; y += U[i].cy * U[i].p }
-    const many = plan.acs.length > 40
+    const many = plan.acs.length > 40 && show === 'all'
     const r = s.res !== 'GEN' ? ` (${s.res})` : ''
-    return { k, text: many ? `${seatNo(k)}${r}` : `${seatName(k)}${r}`, at: toLonLat(x / s.p, y / s.p), color: fills(s.u[0]), pop: s.p, active: k === active }
-  }).filter((x): x is SeatLabel => !!x), [R, U, plan, fills, active]) // eslint-disable-line react-hooks/exhaustive-deps
+    return { k, text: many ? `${seatNo(k)}${r}` : `${seatName(k)}${r}`, at: toLonLat(x / s.p, y / s.p), color: fills(s.u[0]), pop: s.p, active: k === sel }
+  }).filter((x): x is SeatLabel => !!x), [R, U, plan, fills, sel, shown, show]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const describe = (i: number): ReactNode => {
     const u = U[i], k = own[i]
@@ -216,8 +243,8 @@ function Editor({ loaded, plan, ctx, geo, initial, onPlan, onOpen }: { loaded: L
         <p className="font-display text-[13px] font-extrabold text-ink-950">{u.n}</p>
         <p className="text-ink-500">{u.d}{u.k === 'ward' ? ' · city ward' : ''}</p>
         <p className="mt-0.5 tabular-nums text-ink-700">Population {fmt(u.p)} · SC {f1((u.sc / Math.max(u.p, 1)) * 100)}% · ST {f1((u.st / Math.max(u.p, 1)) * 100)}%{u.mu != null ? ` · Muslim ${f1((u.mu / Math.max(u.p, 1)) * 100)}%` : ''}</p>
-        <p className="mt-0.5 text-ink-700">{k >= 0 ? <>Seat <b>{seatName(k)}</b> · Lok Sabha {doc.acs[k].pc}</> : <b className="text-rose-700">Not in any seat</b>}</p>
-        {active !== null ? <p className="mt-1 text-[10.5px] font-semibold text-amber-700">Click: {k === active ? 'take out of' : 'add to'} {seatName(active)}</p> : null}
+        <p className="mt-0.5 text-ink-700">{k >= 0 ? <>AC <b>{seatName(k)}</b> · PC {doc.acs[k].pc}. {pcName(doc.acs[k].pc)}</> : <b className="text-rose-700">Not in any seat</b>}</p>
+        <p className="mt-1 text-[10.5px] font-semibold text-amber-700">{active !== null ? `Click: ${k === active ? 'take out of' : 'add to'} AC ${seatName(active)}` : k >= 0 ? `Click: select AC ${seatName(k)}` : 'Click: look at this mandal'}</p>
       </>
     )
   }
@@ -241,7 +268,7 @@ function Editor({ loaded, plan, ctx, geo, initial, onPlan, onOpen }: { loaded: L
     } catch (e) { setNotice(e instanceof Error ? e.message : 'Could not open that file.') }
   }
   const csv = () => {
-    const head = ['Seat no', 'Seat', 'Lok Sabha', 'Population', 'Dev %', 'Within band', 'SC %', 'ST %', ...(ctx.ds.muslim ? ['Muslim % (est.)'] : []), 'Reservation', 'One piece', 'Mandals']
+    const head = ['AC no', 'AC', 'PC', 'Population', 'Dev %', 'Within band', 'SC %', 'ST %', ...(ctx.ds.muslim ? ['Muslim % (est.)'] : []), 'Reservation', 'One piece', 'Mandals']
     const rows = R.E.map((s, k) => [seatNo(k), doc.acs[k].name, doc.acs[k].pc, s.p, f1(s.dev), s.ok ? 'yes' : 'no', f1(s.scp), f1(s.stp), ...(ctx.ds.muslim ? [f1(s.mup)] : []), resWord(s.res), s.one ? 'yes' : 'no', s.u.map((i) => U[i].n).join('; ')])
     download(`${plan.code}-edited.csv`, [head, ...rows].map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n'), 'text/csv')
   }
@@ -273,13 +300,14 @@ function Editor({ loaded, plan, ctx, geo, initial, onPlan, onOpen }: { loaded: L
   const unassigned = R.unassigned
   const problems = R.E.filter((s) => !s.ok || !s.one).length
   const hdr = 'flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[12px] font-semibold ring-1 ring-ink-200 bg-white text-ink-800 hover:bg-ink-50 disabled:opacity-40'
+  const acOrder = pcSel ? [pcSel, ...doc.pcs.map((p) => p.no).filter((n) => n !== pcSel)] : doc.pcs.map((p) => p.no)
 
   return (
     <div className="space-y-2" data-testid="plan-editor">
       {/* toolbar */}
       <div className="flex flex-wrap items-center gap-1.5 rounded-2xl bg-white p-2 ring-1 ring-ink-100">
         <label className="flex items-center gap-2 pl-1 text-[12px] font-bold">Plan
-          <select value={plan.code} onChange={(e) => onPlan(e.target.value)} className="max-w-[360px] rounded-lg bg-white px-2 py-1.5 text-[12px] font-normal ring-1 ring-ink-200" data-testid="edit-plan">
+          <select value={plan.code} onChange={(e) => onPlan(e.target.value)} className="max-w-[300px] rounded-lg bg-white px-2 py-1.5 text-[12px] font-normal ring-1 ring-ink-200" data-testid="edit-plan">
             {loaded.data.plans.map((p) => <option key={p.code} value={p.code}>{p.code} · {p.title}</option>)}
           </select>
         </label>
@@ -290,7 +318,7 @@ function Editor({ loaded, plan, ctx, geo, initial, onPlan, onOpen }: { loaded: L
         <button onClick={saveFile} className={hdr} title="Download this plan as a file you can open again here"><FileDown className="h-4 w-4" />Save file</button>
         <button onClick={() => file.current?.click()} className={hdr} title="Open a plan file saved from here"><FileUp className="h-4 w-4" />Open file</button>
         <input ref={file} type="file" accept=".json,application/json" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) openFile(f); e.target.value = '' }} />
-        <button onClick={csv} className={hdr} title="Seat table as a spreadsheet (CSV)"><FileDown className="h-4 w-4" />CSV</button>
+        <button onClick={csv} className={hdr} title="AC table as a spreadsheet (CSV)"><FileDown className="h-4 w-4" />CSV</button>
         <div className="ml-auto flex flex-wrap items-center gap-1.5">
           <button onClick={toPlanner} className="flex items-center gap-1.5 rounded-lg bg-teal-500 px-2.5 py-1.5 text-[12px] font-bold text-white hover:bg-teal-400" title="Open this plan in the Scenario planner to change single villages (opens a new tab)" data-testid="edit-to-planner"><PenTool className="h-4 w-4" />Open in Scenario planner</button>
           <button onClick={() => setDialog('pdf')} className="flex items-center gap-1.5 rounded-lg bg-ink-950 px-2.5 py-1.5 text-[12px] font-bold text-white" data-testid="edit-pdf"><FileText className="h-4 w-4" />Download PDF</button>
@@ -304,9 +332,9 @@ function Editor({ loaded, plan, ctx, geo, initial, onPlan, onOpen }: { loaded: L
         </div>
       ) : null}
 
-      <div ref={stage} className={cx('grid gap-2', full ? 'fixed inset-0 z-[60] grid-rows-[auto_minmax(0,1fr)] bg-ink-50 p-2' : '')} data-testid="edit-stage">
+      <div ref={stage} className={cx(full ? 'fixed inset-0 z-[60] overflow-auto bg-ink-50 p-2' : '')} data-testid="edit-stage">
         {full ? (
-          <div className="flex flex-wrap items-center gap-2 rounded-xl bg-white px-3 py-2 ring-1 ring-ink-100">
+          <div className="mb-2 flex flex-wrap items-center gap-2 rounded-xl bg-white px-3 py-2 ring-1 ring-ink-100">
             <p className="font-display text-[17px] font-extrabold text-ink-950">{plan.code} · {plan.title}</p>
             <span className="rounded bg-rose-100 px-2 py-0.5 text-[11px] font-bold text-rose-800">Analysis model · not official boundaries</span>
             <div className="ml-auto flex items-center gap-1.5">
@@ -316,37 +344,60 @@ function Editor({ loaded, plan, ctx, geo, initial, onPlan, onOpen }: { loaded: L
             </div>
           </div>
         ) : null}
-        <div className={cx('grid min-h-0 gap-2', 'lg:grid-cols-[300px_minmax(0,1fr)_380px]', full ? 'h-full' : 'lg:h-[calc(100vh-170px)] lg:min-h-[560px]')}>
-          {/* ---------------- pickers */}
-          <aside className="flex min-h-0 flex-col overflow-hidden rounded-2xl bg-white ring-1 ring-ink-100" data-testid="edit-pickers">
-            <div className="space-y-2 border-b border-ink-100 p-3 text-[12px]">
-              <div className={cx('rounded-xl p-2.5 text-[11.5px] leading-[1.45]', active !== null ? 'bg-amber-50 text-ink-800 ring-1 ring-amber-200' : 'bg-ink-50 text-ink-700')} data-testid="edit-status">
-                {active !== null ? (
-                  <>
-                    <p><b>Editing <span className="rounded px-1" style={{ background: palette[active] }}>{seatName(active)}</span></b></p>
-                    <p className="mt-0.5">Click a mandal to add it; click one of its own mandals to take it out. Hold <b>Shift</b> and drag to paint several. Alt+click just looks.</p>
-                    <button onClick={() => setActive(null)} className="mt-1 rounded-md bg-white px-2 py-0.5 text-[11px] font-bold ring-1 ring-ink-200 hover:bg-ink-50" data-testid="edit-stop">Stop editing (Esc)</button>
-                  </>
-                ) : <p><MousePointerClick className="mr-1 inline h-3.5 w-3.5" />Pick an <b>Assembly seat</b> to edit it, then click mandals on the map. Clicking now only shows details.</p>}
-              </div>
-              <label className="block"><span className="text-[10px] font-bold uppercase tracking-[0.14em] text-ink-500">Lok Sabha seat</span>
-                <select value={pcSel ?? ''} onChange={(e) => pickPc(e.target.value ? +e.target.value : null)} className="mt-0.5 w-full rounded-lg bg-white px-2 py-1.5 ring-1 ring-ink-200" data-testid="pick-pc">
-                  <option value="">All {doc.pcs.length} Lok Sabha seats (whole plan)</option>
-                  {doc.pcs.map((p) => <option key={p.no} value={p.no}>{p.no}. {p.name}{R.PR[p.no] && R.PR[p.no].res !== 'GEN' ? ` (${R.PR[p.no].res})` : ''}</option>)}
-                </select>
-              </label>
-              <label className="block"><span className="text-[10px] font-bold uppercase tracking-[0.14em] text-ink-500">Assembly seat to edit</span>
-                <select value={active ?? ''} onChange={(e) => pickSeat(e.target.value === '' ? null : +e.target.value)} className="mt-0.5 w-full rounded-lg bg-white px-2 py-1.5 ring-1 ring-ink-200" data-testid="pick-ac">
-                  <option value="">None (look only)</option>
-                  {doc.pcs.map((p) => (
-                    <optgroup key={p.no} label={`Lok Sabha ${p.no}. ${p.name}`}>
-                      {seatsOfPc(p.no).map((k) => <option key={k} value={k}>{seatName(k)}{R.E[k].res !== 'GEN' ? ` (${R.E[k].res})` : ''}</option>)}
-                    </optgroup>
-                  ))}
-                </select>
-              </label>
+
+        {/* ---------------- selection bar: always above the map (desktop, phone, full screen) */}
+        <div className="mb-2 rounded-2xl bg-ink-950 p-2.5 text-white shadow-lift" data-testid="select-bar">
+          <div className="grid grid-cols-2 items-end gap-2 sm:flex sm:flex-wrap">
+            <label className="min-w-0 sm:min-w-[200px] sm:max-w-[300px] sm:flex-1"><span className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-gold-300">Parliament (PC)</span>
+              <select value={pcSel ?? ''} onChange={(e) => pickPc(e.target.value ? +e.target.value : null)} className="mt-0.5 w-full rounded-lg bg-white px-2 py-2 text-[13px] font-semibold text-ink-900" data-testid="pick-pc">
+                <option value="">All {doc.pcs.length} Parliament seats</option>
+                {doc.pcs.map((p) => <option key={p.no} value={p.no}>PC {p.no}. {p.name}{R.PR[p.no] && R.PR[p.no].res !== 'GEN' ? ` (${R.PR[p.no].res})` : ''}</option>)}
+              </select>
+            </label>
+            <label className="min-w-0 sm:min-w-[200px] sm:max-w-[300px] sm:flex-1"><span className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-gold-300">Assembly (AC)</span>
+              <select value={sel ?? ''} onChange={(e) => pickSeat(e.target.value === '' ? null : +e.target.value)} className="mt-0.5 w-full rounded-lg bg-white px-2 py-2 text-[13px] font-semibold text-ink-900" data-testid="pick-ac">
+                <option value="">{pcSel ? `Choose one of ${seatsOfPc(pcSel).length} ACs in PC ${pcSel}…` : `Choose one of ${doc.acs.length} ACs…`}</option>
+                {acOrder.map((no) => (
+                  <optgroup key={no} label={`PC ${no}. ${pcName(no)}`}>
+                    {seatsOfPc(no).map((k) => <option key={k} value={k}>AC {seatName(k)}{R.E[k].res !== 'GEN' ? ` (${R.E[k].res})` : ''}</option>)}
+                  </optgroup>
+                ))}
+              </select>
+            </label>
+            <div className="col-span-2 sm:min-w-[200px] sm:max-w-[260px] sm:flex-1">
               <MandalFinder ctx={ctx} own={own} inPlan={inPlan} seatName={seatName} active={active} onPick={(i) => pickUnit(i, true)} onAdd={(i) => { if (active !== null) apply(moveUnits(doc, [i], active)); pickUnit(i, true) }} />
             </div>
+            <div className="col-span-2 sm:col-span-1">
+              <span className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-gold-300">Click on map</span>
+              <div className="mt-0.5 grid grid-cols-2 rounded-lg bg-white/10 p-0.5 sm:flex" role="radiogroup" aria-label="What a click on the map does">
+                <button role="radio" aria-checked={mode === 'select'} onClick={() => setMode('select')} className={cx('flex items-center justify-center gap-1 rounded-md px-3 py-1.5 text-[12.5px] font-bold', mode === 'select' ? 'bg-white text-ink-950' : 'text-ink-200 hover:bg-white/10')} data-testid="mode-select"><MousePointerClick className="h-4 w-4" />Select</button>
+                <button role="radio" aria-checked={mode === 'edit'} onClick={() => startEdit()} className={cx('flex items-center justify-center gap-1 rounded-md px-3 py-1.5 text-[12.5px] font-bold', mode === 'edit' ? 'bg-gold-500 text-ink-950' : 'text-ink-200 hover:bg-white/10')} data-testid="mode-edit"><PenTool className="h-4 w-4" />Edit AC</button>
+              </div>
+            </div>
+            <label className="min-w-0"><span className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-gold-300">Show</span>
+              <select value={show} onChange={(e) => { const v = e.target.value as 'all' | 'pc' | 'ac'; setShow(v); if (v === 'all') setFocus({ box: geo.bbox, key: `all:${Date.now()}` }); else if (v === 'pc' && pcSel) zoomTo(seatsOfPc(pcSel).flatMap((k) => R.E[k].u), `s${pcSel}`); else if (v === 'ac' && sel !== null) zoomTo(R.E[sel].u, `s${sel}`) }} className="mt-0.5 block w-full rounded-lg bg-white px-2 py-2 text-[13px] font-semibold text-ink-900 sm:w-auto" data-testid="show-select">
+                <option value="all">Whole plan</option>
+                <option value="pc" disabled={!pcSel}>Only the selected PC</option>
+                <option value="ac" disabled={sel === null}>Only the selected AC</option>
+              </select>
+            </label>
+            <button onClick={() => setShowView(!showView)} className={cx('flex items-center justify-center gap-1.5 self-end rounded-lg px-3 py-2 text-[12.5px] font-bold', showView ? 'bg-gold-500 text-ink-950' : 'bg-white/10 text-white hover:bg-white/20')} data-testid="edit-customize"><Palette className="h-4 w-4" />Colours</button>
+          </div>
+          <p className="mt-1.5 text-[11.5px] text-ink-200" data-testid="edit-status">
+            {mode === 'edit' && sel !== null
+              ? <><b className="text-gold-300">Editing AC {seatName(sel)}</b>: click a mandal to add it, click one of its own mandals to take it out, hold Shift and drag to add many. <button onClick={() => setMode('select')} className="ml-1 rounded bg-white/15 px-1.5 font-bold text-white hover:bg-white/25" data-testid="edit-stop">Stop editing (Esc)</button></>
+              : sel !== null
+                ? <>Selected AC <b className="text-white">{seatName(sel)}</b> in PC {doc.acs[sel].pc}. {pcName(doc.acs[sel].pc)}. Press <b>Edit AC</b> to change its mandals, or click another seat on the map.</>
+                : pcSel !== null
+                  ? <>Selected PC <b className="text-white">{pcSel}. {pcName(pcSel)}</b>. Choose an AC above or click one on the map.</>
+                  : <><Eye className="mr-1 inline h-3.5 w-3.5" />Choose a Parliament (PC) or Assembly (AC) seat above, or click any seat on the map to select it.</>}
+          </p>
+        </div>
+
+        <div className={cx('grid min-h-0 gap-2 lg:grid-cols-[280px_minmax(0,1fr)_380px]', full ? 'lg:h-[calc(100vh-190px)]' : 'lg:h-[calc(100vh-250px)] lg:min-h-[540px]')}>
+          {/* ---------------- tree of PCs and ACs */}
+          <aside className="order-3 flex max-h-[70vh] min-h-0 flex-col overflow-hidden rounded-2xl bg-white ring-1 ring-ink-100 lg:order-none lg:max-h-none" data-testid="edit-pickers">
+            <p className="border-b border-ink-100 px-3 py-2 text-[10.5px] font-bold uppercase tracking-[0.14em] text-ink-500">All Parliament (PC) and Assembly (AC) seats</p>
             <div className="min-h-0 flex-1 overflow-y-auto p-2" data-testid="edit-tree">
               {doc.pcs.map((p) => {
                 const st = R.PR[p.no], open = pcSel === p.no
@@ -354,19 +405,19 @@ function Editor({ loaded, plan, ctx, geo, initial, onPlan, onOpen }: { loaded: L
                   <div key={p.no} className={cx('mb-1 rounded-xl', open ? 'bg-ink-50 ring-1 ring-ink-200' : '')}>
                     <button onClick={() => pickPc(open ? null : p.no)} className="flex w-full items-center gap-1.5 rounded-xl px-2 py-1.5 text-left text-[12px] hover:bg-ink-50" data-testid="tree-pc">
                       {open ? <ChevronDown className="h-3.5 w-3.5 shrink-0" /> : <ChevronRight className="h-3.5 w-3.5 shrink-0" />}
-                      <i className="h-3 w-3 shrink-0 rounded-sm ring-1 ring-black/10" style={{ background: pcColor(doc, p.no) }} />
-                      <span className="min-w-0 flex-1 truncate font-semibold">{p.no}. {p.name}</span>
+                      <i className="h-3 w-3 shrink-0 rounded-sm ring-1 ring-black/10" style={{ background: pcColor(doc, p.no, view.shade) }} />
+                      <span className="min-w-0 flex-1 truncate font-semibold">PC {p.no}. {p.name}</span>
                       {st && st.res !== 'GEN' ? <span className="rounded px-1 text-[10px] font-bold text-white" style={{ background: RES_COLOR[st.res] }}>{st.res}</span> : null}
-                      <span className="text-[10.5px] tabular-nums text-ink-500">{st?.acs.length ?? 0}</span>
+                      <span className="text-[10.5px] tabular-nums text-ink-500">{st?.acs.length ?? 0} ACs</span>
                     </button>
                     {open ? (
                       <div className="pb-1 pl-5 pr-1">
                         {seatsOfPc(p.no).map((k) => {
                           const s = R.E[k]
                           return (
-                            <button key={k} onClick={() => pickSeat(active === k ? null : k)} className={cx('flex w-full items-center gap-1.5 rounded-lg px-1.5 py-1 text-left text-[11.5px]', active === k ? 'bg-amber-100 ring-1 ring-amber-300' : 'hover:bg-white')} data-testid="tree-ac">
+                            <button key={k} onClick={() => pickSeat(k)} className={cx('flex w-full items-center gap-1.5 rounded-lg px-1.5 py-1 text-left text-[11.5px]', sel === k ? (mode === 'edit' ? 'bg-amber-100 ring-1 ring-amber-300' : 'bg-sky-100 ring-1 ring-sky-300') : 'hover:bg-white')} data-testid="tree-ac">
                               <i className="h-2.5 w-2.5 shrink-0 rounded-sm ring-1 ring-black/10" style={{ background: palette[k] }} />
-                              <span className="min-w-0 flex-1 truncate">{seatName(k)}</span>
+                              <span className="min-w-0 flex-1 truncate">AC {seatName(k)}</span>
                               {s.res !== 'GEN' ? <span className="text-[10px] font-bold" style={{ color: RES_COLOR[s.res] }}>{s.res}</span> : null}
                               <span className={cx('w-12 text-right text-[10.5px] tabular-nums', s.ok ? 'text-emerald-700' : 'font-bold text-rose-700')}>{sg(s.dev)}%</span>
                               {!s.one ? <AlertTriangle className="h-3 w-3 text-orange-600" /> : null}
@@ -386,8 +437,8 @@ function Editor({ loaded, plan, ctx, geo, initial, onPlan, onOpen }: { loaded: L
           </aside>
 
           {/* ---------------- map */}
-          <section className={cx('relative min-h-[420px]', !full && 'h-[70vh] lg:h-auto')}>
-            <EditMap units={unitsFc} acLines={acLines} pcLines={pcLines} activeLines={activeLines} mandalLines={mandalLines} districtLines={districtLines} names={names} labels={labels}
+          <section className={cx('relative order-1 h-[68vh] min-h-[380px] lg:order-none lg:h-auto')}>
+            <EditMap units={unitsFc} acLines={acLines} pcLines={pcLines} activeLines={activeLines} pcSelLines={pcSelLines} mandalLines={mandalLines} districtLines={districtLines} names={names} labels={labels}
               bbox={geo.bbox} focus={focus} activeSeat={active} selectedUnit={unitSel} basemap={view.basemap} showLabels={view.labels} mandalNames={view.mandalNames} fill={view.fill} bold={view.bold}
               describe={describe} onStrokeStart={onStrokeStart} onUnit={onUnit} onStrokeEnd={onStrokeEnd} onPick={(i) => pickUnit(i)} />
             <div className="absolute left-3 top-3 z-10 flex flex-wrap items-center gap-1.5">
@@ -396,35 +447,54 @@ function Editor({ loaded, plan, ctx, geo, initial, onPlan, onOpen }: { loaded: L
                   {COLOR_MODES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
                 </select>
               </label>
-              <button onClick={() => pickPc(null)} className="flex items-center gap-1 rounded-xl bg-white/95 px-2 py-1 text-[11.5px] font-semibold shadow-lift ring-1 ring-ink-200" title="Show the whole plan"><Crosshair className="h-3.5 w-3.5" />Whole plan</button>
-              <button onClick={() => setShowView(!showView)} className="flex items-center gap-1 rounded-xl bg-white/95 px-2 py-1 text-[11.5px] font-semibold shadow-lift ring-1 ring-ink-200" data-testid="edit-customize"><SlidersHorizontal className="h-3.5 w-3.5" />Customize</button>
+              <button onClick={() => { setShow('all'); pickPc(null) }} className="flex items-center gap-1 rounded-xl bg-white/95 px-2 py-1 text-[11.5px] font-semibold shadow-lift ring-1 ring-ink-200" title="Show the whole plan"><Crosshair className="h-3.5 w-3.5" />Whole plan</button>
             </div>
             {showView ? (
-              <div className="absolute left-3 top-12 z-20 w-[250px] space-y-1.5 rounded-xl bg-white p-3 text-[12px] shadow-lift ring-1 ring-ink-200">
+              <div className="absolute left-3 top-12 z-20 max-h-[calc(100%-60px)] w-[280px] space-y-2 overflow-y-auto rounded-xl bg-white p-3 text-[12px] shadow-lift ring-1 ring-ink-200" data-testid="colour-panel">
+                <div className="flex items-center justify-between"><b>Colours and view</b><button onClick={() => setShowView(false)} aria-label="Close"><X className="h-4 w-4" /></button></div>
+                <div>
+                  <p className="text-[10.5px] font-bold uppercase tracking-[0.12em] text-ink-500">Colour strength</p>
+                  <div className="mt-1 flex gap-1 rounded-lg bg-ink-100 p-0.5">
+                    {SHADES.map(([v, l]) => <button key={v} onClick={() => setView({ ...view, shade: v, fill: v === 'dark' ? Math.max(view.fill, 0.85) : view.fill })} className={cx('flex-1 rounded-md py-1 font-bold', view.shade === v ? 'bg-ink-900 text-white' : 'text-ink-600 hover:bg-white')} data-testid={`shade-${v}`}>{l}</button>)}
+                  </div>
+                </div>
+                <label className="block">Fill strength<input type="range" min={0.2} max={1} step={0.05} value={view.fill} onChange={(e) => setView({ ...view, fill: +e.target.value })} className="w-full" /></label>
+                <div>
+                  <p className="text-[10.5px] font-bold uppercase tracking-[0.12em] text-ink-500">Your colour for each PC</p>
+                  <p className="text-[10.5px] text-ink-500">Its ACs get shades of it. Pick one AC's own colour in the AC tab.</p>
+                  <div className="mt-1 max-h-[220px] space-y-0.5 overflow-y-auto pr-1">
+                    {doc.pcs.map((p) => (
+                      <label key={p.no} className="flex items-center gap-2 rounded px-1 py-0.5 hover:bg-ink-50">
+                        <input type="color" value={pcBase(doc, p.no)} onChange={(e) => liveColor(setPcColor(docRef.current, p.no, e.target.value))} className="h-6 w-8 cursor-pointer rounded border-0 bg-transparent p-0" data-testid="pc-color" />
+                        <span className="min-w-0 flex-1 truncate">PC {p.no}. {p.name}</span>
+                      </label>
+                    ))}
+                  </div>
+                  <button onClick={() => apply(clearColors(doc))} disabled={!doc.colors} className="mt-1 rounded-lg px-2 py-1 text-[11.5px] font-semibold ring-1 ring-ink-200 hover:bg-ink-50 disabled:opacity-40">Back to default colours</button>
+                </div>
                 {([['basemap', 'Background map'], ['labels', 'Seat labels'], ['mandalNames', 'Mandal names'], ['districts', 'District lines'], ['bold', 'Bold lines']] as Array<[keyof View, string]>).map(([k, l]) => (
                   <label key={k} className="flex items-center gap-2"><input type="checkbox" checked={!!view[k]} onChange={(e) => setView({ ...view, [k]: e.target.checked })} />{l}</label>
                 ))}
-                <label className="block">Fill strength<input type="range" min={0.2} max={1} step={0.05} value={view.fill} onChange={(e) => setView({ ...view, fill: +e.target.value })} className="w-full" /></label>
                 <Legend mode={view.color} />
               </div>
             ) : null}
           </section>
 
           {/* ---------------- details */}
-          <aside className="flex min-h-0 flex-col overflow-hidden rounded-2xl bg-white ring-1 ring-ink-100" data-testid="edit-details">
+          <aside className="order-2 flex h-[75vh] min-h-[420px] flex-col overflow-hidden rounded-2xl bg-white ring-1 ring-ink-100 lg:order-none lg:h-auto lg:min-h-0" data-testid="edit-details">
             <div className="flex gap-0.5 border-b border-ink-100 p-1.5">
-              {([['seat', 'Seat'], ['pc', 'Lok Sabha'], ['plan', 'Whole plan'], ['changes', `Changes${changeList.length ? ` (${changeList.length})` : ''}`]] as const).map(([v, l]) => (
-                <button key={v} onClick={() => setTab(v)} className={cx('flex-1 rounded-lg px-1.5 py-1.5 text-[11.5px] font-bold', tab === v ? 'bg-ink-950 text-white' : 'text-ink-600 hover:bg-ink-50')} data-testid={`edit-tab-${v}`}>{l}</button>
+              {([['seat', 'Assembly (AC)'], ['pc', 'Parliament (PC)'], ['plan', 'Whole plan'], ['changes', `Changes${changeList.length ? ` (${changeList.length})` : ''}`]] as const).map(([v, l]) => (
+                <button key={v} onClick={() => setTab(v)} className={cx('flex-1 rounded-lg px-1 py-1.5 text-[11px] font-bold', tab === v ? 'bg-ink-950 text-white' : 'text-ink-600 hover:bg-ink-50')} data-testid={`edit-tab-${v}`}>{l}</button>
               ))}
             </div>
             <div className="min-h-0 flex-1 overflow-y-auto p-3 text-[12px]">
               {tab === 'seat' ? (
-                <SeatTab ctx={ctx} plan={plan} doc={doc} R={R} B={B} k={active ?? (unitSel !== null && own[unitSel] >= 0 ? own[unitSel] : null)} unit={unitSel} palette={palette} active={active}
-                  seatName={seatName} pcName={pcName} onApply={apply} onEdit={(k) => pickSeat(k, false)} onZoom={(k) => zoomTo(R.E[k].u, `z${k}`)} onUnit={(i) => pickUnit(i, true)} />
+                <SeatTab ctx={ctx} plan={plan} doc={doc} R={R} B={B} k={sel ?? (unitSel !== null && own[unitSel] >= 0 ? own[unitSel] : null)} unit={unitSel} palette={palette} active={active}
+                  seatName={seatName} pcName={pcName} onApply={apply} onLiveColor={liveColor} onEdit={(k) => (k === null ? setMode('select') : startEdit(k))} onZoom={(k) => zoomTo(R.E[k].u, `z${k}`)} onUnit={(i) => pickUnit(i, true)} />
               ) : tab === 'pc' ? (
-                <PcTab doc={doc} R={R} B={B} pc={pcSel ?? (active !== null ? doc.acs[active].pc : null)} plan={plan} palette={palette} active={active} seatName={seatName} onApply={apply} onSeat={(k) => pickSeat(k)} />
+                <PcTab doc={doc} R={R} B={B} pc={pcSel ?? (sel !== null ? doc.acs[sel].pc : null)} plan={plan} palette={palette} active={sel} seatName={seatName} onApply={apply} onLiveColor={liveColor} onSeat={(k) => pickSeat(k)} />
               ) : tab === 'plan' ? (
-                <PlanTab ctx={ctx} doc={doc} R={R} plan={plan} palette={palette} seatName={seatName} problems={problems} onSeat={(k) => pickSeat(k)} onPc={(n) => pickPc(n)} onUnit={(i) => pickUnit(i, true)} />
+                <PlanTab ctx={ctx} doc={doc} R={R} plan={plan} palette={palette} shade={view.shade} seatName={seatName} problems={problems} onSeat={(k) => pickSeat(k)} onPc={(n) => pickPc(n)} onUnit={(i) => pickUnit(i, true)} />
               ) : (
                 <div data-testid="edit-changes">
                   {changeList.length ? (
@@ -440,7 +510,7 @@ function Editor({ loaded, plan, ctx, geo, initial, onPlan, onOpen }: { loaded: L
         </div>
       </div>
       <p className="px-1 text-[11px] text-ink-500">
-        Data: Census 2011 on the model's mandal units (as delivered). Muslim % is an estimate where shown. "One piece" uses mandal border contacts. Reservation "by the rule": {plan.rule.sc === 'district_quota' ? 'ST = the 16 seats with the highest ST % statewide; SC = each district\'s share to its highest-SC % seats; Lok Sabha: 2 highest ST % are ST, then 4 highest SC % are SC' : plan.rule.st ? 'ST 2 (3rd possible), SC 2 (3rd possible), SC seats should not touch; Lok Sabha 1 general, 2 possibly SC' : 'the highest-SC % seat is SC'}. Your edits are kept in this browser; save a version or a file to keep copies.
+        Data: Census 2011 on the model's mandal units (as delivered). Muslim % is an estimate where shown. "One piece" uses mandal border contacts. Reservation "by the rule": {plan.rule.sc === 'district_quota' ? 'ST = the 16 ACs with the highest ST % statewide; SC = each district\'s share to its highest-SC % ACs; Parliament: 2 highest ST % are ST, then 4 highest SC % are SC' : plan.rule.st ? 'ST 2 (3rd possible), SC 2 (3rd possible), SC ACs should not touch; PC 1 general, PC 2 possibly SC' : 'the highest-SC % AC is SC'}. Your edits are kept in this browser; save a version or a file to keep copies.
       </p>
       {dialog === 'versions' ? <VersionsDialog plans={loaded.data.plans} onClose={closeDialog} onOpen={(v) => { setDialog(null); setNotice(`Opened version "${v.name}".`); onOpen(v.doc) }} onExport={(v) => download(`${v.code}-${v.name.replace(/[^a-z0-9]+/gi, '-')}.json`, exportJson(v.doc, v.name))} /> : null}
       {dialog === 'pdf' ? <PdfDialog busy={busy} pc={pcSel} pcLabel={pcSel ? `${pcSel}. ${pcName(pcSel)}` : ''} onClose={closeDialog} onDownload={pdf} /> : null}
@@ -454,8 +524,10 @@ function Legend({ mode }: { mode: ColorMode }) {
     <div className="flex flex-wrap gap-x-3 gap-y-1 border-t border-ink-100 pt-1.5 text-[11px] text-ink-600">
       {mode === 'res' ? [item(RES_COLOR.ST, 'ST'), item(RES_COLOR.SC, 'SC'), item(RES_COLOR.GEN, 'General')] : mode === 'check' ? [item('#86efac', 'Within ±10%'), item('#fca5a5', 'Outside ±10%'), item('#fdba74', 'Not in one piece')] : null}
       {item('#ffffff', 'Not in any seat')}
-      <span className="flex items-center gap-1"><i className="h-0.5 w-4 bg-ink-950" />Seat line</span>
-      <span className="flex items-center gap-1"><i className="h-1 w-4 bg-rose-600" />Lok Sabha line</span>
+      <span className="flex items-center gap-1"><i className="h-0.5 w-4 bg-ink-950" />Assembly (AC) line</span>
+      <span className="flex items-center gap-1"><i className="h-1 w-4 bg-black" />Selected PC</span>
+      <span className="flex items-center gap-1"><i className="h-1 w-4 bg-amber-500" />Selected AC</span>
+      <span className="flex items-center gap-1"><i className="h-1 w-4 bg-rose-600" />Parliament (PC) line</span>
       <span className="flex items-center gap-1"><i className="h-px w-4 bg-blue-600" />Mandal line</span>
     </div>
   )
@@ -471,20 +543,20 @@ function MandalFinder({ ctx, own, inPlan, seatName, active, onPick, onAdd }: { c
   }, [q, U, inPlan])
   return (
     <div className="relative">
-      <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-ink-500">Find a mandal</span>
-      <div className="mt-0.5 flex items-center gap-1 rounded-lg px-2 ring-1 ring-ink-200"><Search className="h-3.5 w-3.5 text-ink-400" />
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Type a mandal or district name" className="w-full bg-transparent py-1.5 outline-none" data-testid="pick-mandal" />
+      <span className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-gold-300">Mandal</span>
+      <div className="mt-0.5 flex items-center gap-1 rounded-lg bg-white px-2 text-ink-900"><Search className="h-4 w-4 text-ink-400" />
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search a mandal or district" className="w-full bg-transparent py-2 text-[13px] outline-none" data-testid="pick-mandal" />
         {q ? <button onClick={() => setQ('')} className="text-ink-400"><X className="h-3.5 w-3.5" /></button> : null}
       </div>
       {hits.length ? (
-        <ul className="absolute left-0 right-0 z-30 mt-1 max-h-[300px] overflow-y-auto rounded-xl bg-white p-1 shadow-lift ring-1 ring-ink-200" data-testid="mandal-hits">
+        <ul className="absolute left-0 right-0 z-40 mt-1 max-h-[300px] overflow-y-auto rounded-xl bg-white p-1 text-[12px] text-ink-900 shadow-lift ring-1 ring-ink-200" data-testid="mandal-hits">
           {hits.map(({ u, i }) => (
             <li key={i} className="flex items-center gap-1 rounded-lg px-1.5 py-1 hover:bg-ink-50">
               <button onClick={() => { onPick(i); setQ('') }} className="min-w-0 flex-1 text-left">
                 <span className="block truncate font-semibold">{u.n}</span>
-                <span className="block truncate text-[10.5px] text-ink-500">{u.d} · {own[i] >= 0 ? `seat ${seatName(own[i])}` : 'not in any seat'}</span>
+                <span className="block truncate text-[10.5px] text-ink-500">{u.d} · {own[i] >= 0 ? `AC ${seatName(own[i])}` : 'not in any seat'}</span>
               </button>
-              {active !== null && own[i] !== active ? <button onClick={() => { onAdd(i); setQ('') }} className="shrink-0 rounded-md bg-amber-100 px-1.5 py-0.5 text-[10.5px] font-bold text-amber-900 hover:bg-amber-200" data-testid="mandal-add">Add to {seatName(active).split('.')[0]}</button> : null}
+              {active !== null && own[i] !== active ? <button onClick={() => { onAdd(i); setQ('') }} className="shrink-0 rounded-md bg-amber-100 px-1.5 py-0.5 text-[10.5px] font-bold text-amber-900 hover:bg-amber-200" data-testid="mandal-add">Add to AC {seatName(active).split('.')[0]}</button> : null}
             </li>
           ))}
         </ul>
@@ -504,9 +576,9 @@ function NameInput({ value, onCommit, testid }: { value: string; onCommit: (v: s
   return <input value={v} onChange={(e) => setV(e.target.value)} onBlur={done} onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur() }} className="w-full rounded-lg px-2 py-1.5 font-semibold ring-1 ring-ink-200" data-testid={testid} />
 }
 
-function SeatTab({ ctx, plan, doc, R, B, k, unit, palette, active, seatName, pcName, onApply, onEdit, onZoom, onUnit }: {
+function SeatTab({ ctx, plan, doc, R, B, k, unit, palette, active, seatName, pcName, onApply, onLiveColor, onEdit, onZoom, onUnit }: {
   ctx: Ctx; plan: PPlan; doc: Doc; R: Result; B: Result; k: number | null; unit: number | null; palette: string[]; active: number | null
-  seatName: (k: number) => string; pcName: (n: number) => string; onApply: (d: Doc) => void; onEdit: (k: number | null) => void; onZoom: (k: number) => void; onUnit: (i: number) => void
+  seatName: (k: number) => string; pcName: (n: number) => string; onApply: (d: Doc) => void; onLiveColor: (d: Doc) => void; onEdit: (k: number | null) => void; onZoom: (k: number) => void; onUnit: (i: number) => void
 }) {
   const U = ctx.ds.units
   const unitCard = unit !== null ? (() => {
@@ -519,7 +591,7 @@ function SeatTab({ ctx, plan, doc, R, B, k, unit, palette, active, seatName, pcN
         <p className="mt-0.5">Now in: <b>{cur >= 0 ? seatName(cur) : 'no seat'}</b>{cur !== ctx.orig[unit] ? <span className="text-ink-500"> (delivered: {ctx.orig[unit] >= 0 ? seatName(ctx.orig[unit]) : 'no seat'})</span> : null}</p>
         <div className="mt-1.5 flex flex-wrap items-center gap-1">
           <select value="" onChange={(e) => { if (e.target.value !== '') onApply(moveUnits(doc, [unit], +e.target.value)) }} className="max-w-[230px] rounded-lg bg-white px-1.5 py-1 ring-1 ring-ink-200" data-testid="unit-move">
-            <option value="">Move to seat…</option>
+            <option value="">Move to AC…</option>
             {others.map((j) => <option key={j} value={j}>{seatName(j)}{near.has(j) ? ' (touching)' : ''}</option>)}
           </select>
           {cur >= 0 ? <button onClick={() => onApply(moveUnits(doc, [unit], -1))} className="rounded-lg bg-white px-2 py-1 font-semibold text-rose-700 ring-1 ring-rose-200 hover:bg-rose-50">Take out</button> : null}
@@ -528,7 +600,7 @@ function SeatTab({ ctx, plan, doc, R, B, k, unit, palette, active, seatName, pcN
       </div>
     )
   })() : null
-  if (k === null) return <>{unitCard}<p className="text-ink-500">Pick an Assembly seat in the list on the left (or click a mandal on the map) to see its figures here.</p></>
+  if (k === null) return <>{unitCard}<p className="text-ink-500">Choose an Assembly (AC) seat in the bar above the map, or click a seat on the map, to see its figures here.</p></>
   const s = R.E[k], b = B.E[k], a = doc.acs[k], meta = plan.acs[k]
   const rest = 100 - s.scp - s.stp - (ctx.ds.muslim ? s.mup : 0)
   const ds = Object.entries(s.ds).sort((x, y) => y[1] - x[1])
@@ -536,17 +608,20 @@ function SeatTab({ ctx, plan, doc, R, B, k, unit, palette, active, seatName, pcN
     <div className="space-y-2.5" data-testid="seat-tab">
       {unitCard}
       <div className="flex items-center gap-2">
-        <i className="h-4 w-4 shrink-0 rounded ring-1 ring-black/10" style={{ background: palette[k] }} />
-        <div className="min-w-0"><p className="font-display text-[15px] font-extrabold leading-tight">Assembly seat {meta.no}</p><p className="truncate text-[10.5px] text-ink-500">Home district: {meta.d}</p></div>
+        <label className="relative h-7 w-7 shrink-0 cursor-pointer overflow-hidden rounded-lg ring-1 ring-black/15" style={{ background: palette[k] }} title="Choose this AC's colour">
+          <input type="color" value={palette[k].slice(0, 7)} onChange={(e) => onLiveColor(setAcColor(doc, k, e.target.value))} className="absolute inset-0 h-full w-full cursor-pointer opacity-0" data-testid="ac-color" />
+        </label>
+        <div className="min-w-0"><p className="font-display text-[15px] font-extrabold leading-tight">AC {meta.no}. {a.name}</p><p className="truncate text-[10.5px] text-ink-500">Assembly seat · PC {a.pc}. {pcName(a.pc)} · home district {meta.d}</p></div>
         <div className="ml-auto flex shrink-0 gap-1">
           <button onClick={() => onZoom(k)} className="rounded-lg px-2 py-1 font-semibold ring-1 ring-ink-200 hover:bg-ink-50">Zoom</button>
-          {active === k ? <button onClick={() => onEdit(null)} className="rounded-lg bg-amber-100 px-2 py-1 font-bold text-amber-900 ring-1 ring-amber-300">Editing</button>
-            : <button onClick={() => onEdit(k)} className="rounded-lg bg-ink-950 px-2 py-1 font-bold text-white" data-testid="seat-edit">Edit this seat</button>}
+          {active === k ? <button onClick={() => onEdit(null)} className="rounded-lg bg-amber-100 px-2 py-1 font-bold text-amber-900 ring-1 ring-amber-300" data-testid="seat-stop">Stop editing</button>
+            : <button onClick={() => onEdit(k)} className="rounded-lg bg-ink-950 px-2 py-1 font-bold text-white" data-testid="seat-edit">Edit this AC</button>}
         </div>
       </div>
+      {doc.colors?.ac?.[k] ? <p className="-mt-1 text-[11px] text-ink-500">Your own colour for this AC. <button onClick={() => onApply(setAcColor(doc, k, null))} className="font-semibold underline" data-testid="ac-color-reset">Use the PC's shade again</button></p> : <p className="-mt-1 text-[11px] text-ink-500">Tap the colour square to choose this AC's own colour.</p>}
       <label className="block"><span className="text-[10.5px] text-ink-500">Name</span><NameInput value={a.name} onCommit={(v) => onApply(renameSeat(doc, k, v))} testid="seat-name" /></label>
       <div className="grid grid-cols-2 gap-2">
-        <label className="block"><span className="text-[10.5px] text-ink-500">Lok Sabha seat</span>
+        <label className="block"><span className="text-[10.5px] text-ink-500">Parliament (PC)</span>
           <select value={a.pc} onChange={(e) => onApply(seatToPc(doc, k, +e.target.value))} className="w-full rounded-lg bg-white px-1.5 py-1.5 ring-1 ring-ink-200" data-testid="seat-pc">
             {doc.pcs.map((p) => <option key={p.no} value={p.no}>{p.no}. {pcName(p.no)}</option>)}
           </select>
@@ -580,7 +655,7 @@ function SeatTab({ ctx, plan, doc, R, B, k, unit, palette, active, seatName, pcN
               <tr key={i} className="border-b border-ink-100">
                 <td className="py-0.5"><button onClick={() => onUnit(i)} className="text-left hover:underline">{U[i].n}</button>{ctx.orig[i] !== k ? <span className="ml-1 rounded bg-orange-100 px-1 text-[10px] font-bold text-orange-800">added</span> : null}</td>
                 <td className="text-right tabular-nums">{fmt(U[i].p)}</td>
-                <td className="w-7 text-right"><button onClick={() => onApply(moveUnits(doc, [i], -1))} title="Take out of this seat" className="rounded p-0.5 text-ink-400 hover:bg-rose-50 hover:text-rose-700"><X className="h-3.5 w-3.5" /></button></td>
+                <td className="w-7 text-right"><button onClick={() => onApply(moveUnits(doc, [i], -1))} title="Take out of this AC" className="rounded p-0.5 text-ink-400 hover:bg-rose-50 hover:text-rose-700"><X className="h-3.5 w-3.5" /></button></td>
               </tr>
             ))}
           </tbody>
@@ -591,14 +666,20 @@ function SeatTab({ ctx, plan, doc, R, B, k, unit, palette, active, seatName, pcN
   )
 }
 
-function PcTab({ doc, R, B, pc, plan, palette, active, seatName, onApply, onSeat }: {
-  doc: Doc; R: Result; B: Result; pc: number | null; plan: PPlan; palette: string[]; active: number | null; seatName: (k: number) => string; onApply: (d: Doc) => void; onSeat: (k: number) => void
+function PcTab({ doc, R, B, pc, plan, palette, active, seatName, onApply, onLiveColor, onSeat }: {
+  doc: Doc; R: Result; B: Result; pc: number | null; plan: PPlan; palette: string[]; active: number | null; seatName: (k: number) => string; onApply: (d: Doc) => void; onLiveColor: (d: Doc) => void; onSeat: (k: number) => void
 }) {
-  if (pc === null) return <p className="text-ink-500">Pick a Lok Sabha seat in the list on the left to see its figures here.</p>
+  if (pc === null) return <p className="text-ink-500">Choose a Parliament (PC) seat in the bar above the map to see its figures here.</p>
   const st = R.PR[pc], b = B.PR[pc], meta = doc.pcs.find((p) => p.no === pc)!
   return (
     <div className="space-y-2.5" data-testid="pc-tab">
-      <div className="flex items-center gap-2"><span className="font-display text-[15px] font-extrabold">Lok Sabha seat {pc}</span>{st.note ? <span className="rounded bg-ink-100 px-1.5 text-[10.5px] font-semibold">{st.note}</span> : null}</div>
+      <div className="flex items-center gap-2">
+        <label className="relative h-7 w-7 shrink-0 cursor-pointer overflow-hidden rounded-lg ring-1 ring-black/15" style={{ background: pcBase(doc, pc) }} title="Choose this PC's colour">
+          <input type="color" value={pcBase(doc, pc)} onChange={(e) => onLiveColor(setPcColor(doc, pc, e.target.value))} className="absolute inset-0 h-full w-full cursor-pointer opacity-0" data-testid="pc-tab-color" />
+        </label>
+        <span className="font-display text-[15px] font-extrabold">PC {pc}. {meta.name}</span>{st.note ? <span className="rounded bg-ink-100 px-1.5 text-[10.5px] font-semibold">{st.note}</span> : null}
+      </div>
+      <p className="-mt-1 text-[11px] text-ink-500">Parliament seat. Tap the colour square to choose its colour; its ACs get shades of it.{doc.colors?.pc?.[pc] ? <> <button onClick={() => onApply(setPcColor(doc, pc, null))} className="font-semibold underline">Default colour</button></> : null}</p>
       <label className="block"><span className="text-[10.5px] text-ink-500">Name</span><NameInput value={meta.name} onCommit={(v) => onApply(renamePc(doc, pc, v))} testid="pc-name" /></label>
       <label className="block"><span className="text-[10.5px] text-ink-500">Reservation</span>
         <select value={meta.res ?? ''} onChange={(e) => onApply(pcResChoice(doc, pc, (e.target.value || null) as Res | null))} className="w-full rounded-lg bg-white px-1.5 py-1.5 ring-1 ring-ink-200" data-testid="pc-res">
@@ -607,15 +688,15 @@ function PcTab({ doc, R, B, pc, plan, palette, active, seatName, onApply, onSeat
       </label>
       <div className="grid grid-cols-3 gap-1.5">
         <Stat k="Population" v={fmt(st.p)} />
-        <Stat k="vs Lok Sabha average" v={`${sg(st.dev)}%`} />
-        <Stat k="Assembly seats" v={st.acs.length} />
+        <Stat k="vs PC average" v={`${sg(st.dev)}%`} />
+        <Stat k="Assembly (AC) seats" v={st.acs.length} />
         <Stat k="SC %" v={<>{f1(st.scp)}{st.scRank ? <span className="text-[10px] font-semibold text-ink-500"> #{st.scRank}</span> : null}</>} />
         <Stat k="ST %" v={<>{f1(st.stp)}{st.stRank ? <span className="text-[10px] font-semibold text-ink-500"> #{st.stRank}</span> : null}</>} />
         <Stat k="One piece" v={st.one ? 'Yes' : 'No'} tone={st.one ? 'good' : 'bad'} />
       </div>
       {b && (b.p !== st.p || b.res !== st.res) ? <p className="text-[11px] text-ink-500">Delivered plan: population {fmt(b.p)}, {resWord(b.res)}.</p> : null}
       <table className="w-full text-[11.5px]" data-testid="pc-seats">
-        <thead><tr className="border-b border-ink-200 text-left text-[10.5px] text-ink-500"><th className="py-1">Seat</th><th className="text-right">Population</th><th className="text-right">Dev.</th><th className="text-right">SC</th><th className="text-right">ST</th><th className="pl-1">Res.</th></tr></thead>
+        <thead><tr className="border-b border-ink-200 text-left text-[10.5px] text-ink-500"><th className="py-1">AC</th><th className="text-right">Population</th><th className="text-right">Dev.</th><th className="text-right">SC</th><th className="text-right">ST</th><th className="pl-1">Res.</th></tr></thead>
         <tbody>{st.acs.map((k) => { const s = R.E[k]; return (
           <tr key={k} onClick={() => onSeat(k)} className={cx('cursor-pointer border-b border-ink-100', active === k ? 'bg-amber-50' : 'hover:bg-ink-50')}>
             <td className="py-1"><i className="mr-1 inline-block h-2.5 w-2.5 rounded-sm align-middle ring-1 ring-black/10" style={{ background: palette[k] }} />{seatName(k)}{!s.one ? ' ⚠' : ''}</td>
@@ -625,13 +706,13 @@ function PcTab({ doc, R, B, pc, plan, palette, active, seatName, onApply, onSeat
             <td className="pl-1">{s.res === 'GEN' ? 'Gen' : s.res}</td>
           </tr>) })}</tbody>
       </table>
-      <p className="text-[11px] text-ink-500">To move a whole Assembly seat to another Lok Sabha seat, open the seat and change its "Lok Sabha seat". {plan.pcs.length > 2 ? `Lok Sabha average: ${fmt(R.total / plan.pcs.length)}.` : ''}</p>
+      <p className="text-[11px] text-ink-500">To move a whole AC to another PC, open the AC and change its "Parliament (PC)". {plan.pcs.length > 2 ? `PC average: ${fmt(R.total / plan.pcs.length)}.` : ''}</p>
     </div>
   )
 }
 
-function PlanTab({ ctx, doc, R, plan, palette, seatName, problems, onSeat, onPc, onUnit }: {
-  ctx: Ctx; doc: Doc; R: Result; plan: PPlan; palette: string[]; seatName: (k: number) => string; problems: number; onSeat: (k: number) => void; onPc: (n: number) => void; onUnit: (i: number) => void
+function PlanTab({ ctx, doc, R, plan, palette, shade, seatName, problems, onSeat, onPc, onUnit }: {
+  ctx: Ctx; doc: Doc; R: Result; plan: PPlan; palette: string[]; shade: Shade; seatName: (k: number) => string; problems: number; onSeat: (k: number) => void; onPc: (n: number) => void; onUnit: (i: number) => void
 }) {
   const [onlyBad, setOnlyBad] = useState(false)
   const E = R.E, U = ctx.ds.units
@@ -642,14 +723,14 @@ function PlanTab({ ctx, doc, R, plan, palette, seatName, problems, onSeat, onPc,
   return (
     <div className="space-y-3" data-testid="plan-tab">
       <div className="grid grid-cols-3 gap-1.5">
-        <Stat k="Assembly seats" v={E.length} />
-        <Stat k="Lok Sabha seats" v={plan.pcs.length} />
+        <Stat k="Assembly (AC)" v={E.length} />
+        <Stat k="Parliament (PC)" v={plan.pcs.length} />
         <Stat k="Population" v={fmt(R.total)} />
         <Stat k="Within ±10%" v={`${E.length - out.length} / ${E.length}`} tone={out.length ? 'bad' : 'good'} />
         <Stat k="In one piece" v={`${E.length - broken.length} / ${E.length}`} tone={broken.length ? 'bad' : 'good'} />
         <Stat k="Mandals not in a seat" v={R.unassigned.length} tone={R.unassigned.length ? 'bad' : 'good'} />
-        <Stat k="ST / SC seats" v={`${cnt('ST')} / ${cnt('SC')}`} />
-        <Stat k="ST / SC Lok Sabha" v={`${pcs.filter((p) => p.res === 'ST').length} / ${pcs.filter((p) => p.res === 'SC').length}`} />
+        <Stat k="ST / SC ACs" v={`${cnt('ST')} / ${cnt('SC')}`} />
+        <Stat k="ST / SC PCs" v={`${pcs.filter((p) => p.res === 'ST').length} / ${pcs.filter((p) => p.res === 'SC').length}`} />
         <Stat k="Seats to check" v={problems} tone={problems ? 'bad' : 'good'} />
       </div>
       {out.length || broken.length || R.unassigned.length || touch.length || basar.length ? (
@@ -664,12 +745,12 @@ function PlanTab({ ctx, doc, R, plan, palette, seatName, problems, onSeat, onPc,
       ) : <p className="rounded-xl bg-emerald-50 p-2 text-[11.5px] text-emerald-900 ring-1 ring-emerald-200">Every seat is within ±10%, in one piece, and every mandal is in a seat.</p>}
       {plan.pcs.length > 1 ? (
         <div>
-          <p className="mb-1 text-[10.5px] font-bold uppercase tracking-[0.14em] text-ink-500">Lok Sabha seats</p>
+          <p className="mb-1 text-[10.5px] font-bold uppercase tracking-[0.14em] text-ink-500">Parliament (PC) seats</p>
           <table className="w-full text-[11.5px]" data-testid="plan-pcs">
-            <thead><tr className="border-b border-ink-200 text-left text-[10.5px] text-ink-500"><th className="py-1">Lok Sabha</th><th className="text-right">ACs</th><th className="text-right">Population</th><th className="text-right">SC</th><th className="text-right">ST</th><th className="pl-1">Res.</th></tr></thead>
+            <thead><tr className="border-b border-ink-200 text-left text-[10.5px] text-ink-500"><th className="py-1">PC</th><th className="text-right">ACs</th><th className="text-right">Population</th><th className="text-right">SC</th><th className="text-right">ST</th><th className="pl-1">Res.</th></tr></thead>
             <tbody>{pcs.map((p) => (
               <tr key={p.no} onClick={() => onPc(p.no)} className="cursor-pointer border-b border-ink-100 hover:bg-ink-50">
-                <td className="py-1"><i className="mr-1 inline-block h-2.5 w-2.5 rounded-sm align-middle" style={{ background: pcColor(doc, p.no) }} />{p.no}. {doc.pcs.find((x) => x.no === p.no)?.name}{!p.one ? ' ⚠' : ''}</td>
+                <td className="py-1"><i className="mr-1 inline-block h-2.5 w-2.5 rounded-sm align-middle" style={{ background: pcColor(doc, p.no, shade) }} />{p.no}. {doc.pcs.find((x) => x.no === p.no)?.name}{!p.one ? ' ⚠' : ''}</td>
                 <td className="text-right tabular-nums">{p.acs.length}</td><td className="text-right tabular-nums">{fmt(p.p)}</td>
                 <td className="text-right tabular-nums">{f1(p.scp)}</td><td className="text-right tabular-nums">{f1(p.stp)}</td>
                 <td className="pl-1">{p.res === 'GEN' ? 'Gen' : p.res}</td>
@@ -678,10 +759,10 @@ function PlanTab({ ctx, doc, R, plan, palette, seatName, problems, onSeat, onPc,
         </div>
       ) : null}
       <div>
-        <div className="mb-1 flex items-center gap-2"><p className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-ink-500">Assembly seats</p>
+        <div className="mb-1 flex items-center gap-2"><p className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-ink-500">Assembly (AC) seats</p>
           <label className="ml-auto flex items-center gap-1 text-[11px]"><input type="checkbox" checked={onlyBad} onChange={(e) => setOnlyBad(e.target.checked)} />only seats to check</label></div>
         <table className="w-full text-[11.5px]" data-testid="plan-acs">
-          <thead><tr className="border-b border-ink-200 text-left text-[10.5px] text-ink-500"><th className="py-1">Seat</th><th className="text-right">LS</th><th className="text-right">Population</th><th className="text-right">Dev.</th><th className="text-right">SC</th><th className="text-right">ST</th><th className="pl-1">Res.</th></tr></thead>
+          <thead><tr className="border-b border-ink-200 text-left text-[10.5px] text-ink-500"><th className="py-1">AC</th><th className="text-right">PC</th><th className="text-right">Population</th><th className="text-right">Dev.</th><th className="text-right">SC</th><th className="text-right">ST</th><th className="pl-1">Res.</th></tr></thead>
           <tbody>{rows.map(({ s, k }) => (
             <tr key={k} onClick={() => onSeat(k)} className="cursor-pointer border-b border-ink-100 hover:bg-ink-50">
               <td className="py-0.5"><i className="mr-1 inline-block h-2.5 w-2.5 rounded-sm align-middle ring-1 ring-black/10" style={{ background: palette[k] }} />{seatName(k)}{!s.one ? ' ⚠' : ''}</td>
@@ -739,10 +820,10 @@ function PdfDialog({ busy, pc, pcLabel, onClose, onDownload }: { busy: boolean; 
       <div className="w-full max-w-[440px] rounded-2xl bg-white p-4 text-[12.5px] shadow-lift" onClick={(e) => e.stopPropagation()} data-testid="edit-pdf-dialog">
         <div className="mb-2 flex items-center"><h3 className="font-display text-[16px] font-extrabold">Download PDF</h3><button onClick={onClose} className="ml-auto rounded p-1 hover:bg-ink-100"><X className="h-4 w-4" /></button></div>
         <label className="flex items-center gap-2"><input type="radio" checked={scope === 'plan'} onChange={() => setScope('plan')} />Whole plan</label>
-        <label className={cx('flex items-center gap-2', !pc && 'opacity-40')}><input type="radio" disabled={!pc} checked={scope === 'pc'} onChange={() => setScope('pc')} />Only Lok Sabha seat {pcLabel || '(pick one first)'}</label>
+        <label className={cx('flex items-center gap-2', !pc && 'opacity-40')}><input type="radio" disabled={!pc} checked={scope === 'pc'} onChange={() => setScope('pc')} />Only Parliament seat PC {pcLabel || '(choose one first)'}</label>
         <label className="mt-2 flex items-center gap-2"><input type="checkbox" checked={names} onChange={(e) => setNames(e.target.checked)} />Mandal names on the map</label>
         <label className="flex items-center gap-2"><input type="checkbox" checked={mandals} onChange={(e) => setMandals(e.target.checked)} />List the mandals of each seat</label>
-        <p className="mt-2 text-[11px] text-ink-500">A4 landscape: the map as coloured now, then the Lok Sabha and Assembly seat tables and your changes. Marked "Analysis model - not official boundaries".</p>
+        <p className="mt-2 text-[11px] text-ink-500">A4 landscape: the map as coloured now, then the Parliament (PC) and Assembly (AC) tables and your changes. Marked "Analysis model - not official boundaries".</p>
         <button onClick={() => onDownload({ scope, mandals, names })} disabled={busy} className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-xl bg-ink-950 py-2 font-bold text-white disabled:opacity-50" data-testid="edit-pdf-go">{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileText className="h-4 w-4" />}Download</button>
       </div>
     </div>
