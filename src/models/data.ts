@@ -88,7 +88,7 @@ export function seatColors(plan: ModelPlan): Map<number, string> {
   for (const s of plan.seats) if (!out.has(s.no)) out.set(s.no, '#cbd5e1')
   return out
 }
-function lighten(hex: string, t: number) {
+export function lighten(hex: string, t: number) {
   const v = parseInt(hex.slice(1), 16)
   const ch = (s: number) => Math.round(((v >> s) & 255) + (255 - ((v >> s) & 255)) * t).toString(16).padStart(2, '0')
   return `#${ch(16)}${ch(8)}${ch(0)}`

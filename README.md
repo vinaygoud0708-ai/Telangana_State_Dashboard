@@ -68,11 +68,15 @@ Finished plans and the seat-drawing tool from the separate delimitation analysis
 - **Adilabad seat-drawing tool** (`#/models/draw`): TypeScript port of `adilabad-dashboard/core.js` + app.js
   rules (tap mandals, lock seats, exhaustive search for the rest, reservation by rank, Lok Sabha groupings,
   coded presets, PDF, full screen). Saved plans in localStorage `tsd-adb-draw-saved-v1`.
-- **Lok Sabha seat editor** (`#/models/pc/<plan>/<PC>`): port of `pc-editor/` (16 plans, all but TS179-01).
-  Pick a Lok Sabha seat, tap a mandal and move it to another Assembly seat of that Lok Sabha seat; population
-  deviation, SC/ST/Muslim %, reservation (now vs before), one-piece, district and Basar-with-Mudhole checks
-  update at once. Overview of ST/SC/general Lok Sabha seats, undo, reset, copy, full screen, PDF.
-  Moves are kept per plan in localStorage `tsd-pc-editor-moves-v1`. "Edit this Lok Sabha seat" on each ready plan.
+- **Plan editor** (`#/models/edit/<plan>[/<Lok Sabha no>]`): every plan except TS179-01, freely editable at mandal level,
+  in the same way as the Scenario planner. Pickers for Lok Sabha seat, Assembly seat and mandal (search); with a seat
+  picked, a click adds a mandal and a click on one of its own takes it out, Shift + drag paints. Seats can move to another
+  Lok Sabha seat, be renamed, and have their reservation set by hand (else by the plan's rule). Live figures and checks
+  (±10%, one piece, districts, SC/ST/Muslim %, reservation) for the seat, the Lok Sabha seat and the whole plan; undo/redo,
+  saved versions and files (localStorage `tsd-model-edit-v1`), CSV, PDF, full screen, and "Open in Scenario planner"
+  for village-level work. Seat lines are redrawn from border pieces (`public/models/edges-<dataset>.json`), because the
+  mandal shapes were simplified one by one and do not share edges. `#/models/pc/...` (the earlier Lok Sabha seat editor)
+  opens here, and its saved moves are picked up.
 - Numbers are the model's own (Census 2011 V1 village file on mandal units), shown as delivered.
   Telugu helper words in unit names are translated to English; the documented Naspur/Mancherial fix is applied.
 
@@ -82,4 +86,5 @@ Rebuild the files in `public/models/` from a checkout of the hand-over:
 git worktree add ../mm origin/mapping-models
 node scripts/models.mjs ../mm/imported-models        # catalog, base layers, AC shapes, seat-drawing + Lok Sabha editor data
 python3 scripts/models_pcs.py ../mm/imported-models  # Lok Sabha outlines (needs shapely)
+python3 scripts/models_edges.py                      # border pieces for the Plan editor (needs shapely)
 ```

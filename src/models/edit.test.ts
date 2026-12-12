@@ -1,0 +1,126 @@
+import { readFileSync } from 'fs'
+import { join } from 'path'
+import { beforeEach, describe, expect, it } from 'vitest'
+import type { PcData, Prepared } from './pcedit/logic'
+import { makeCtx, prepare } from './pcedit/logic'
+import type { FeatureCollection, MultiPolygon } from 'geojson'
+import { buildGeo, linesWhere, polysOf, toLonLat } from './edit/geo'
+import { toPlannerPlan } from './toPlanner'
+import {
+  changes, evalDoc, exportJson, fits, fresh, loadWork, moveUnits, parseImport, pcResChoice, readStore, renameSeat, saveVersion, saveWork, seatRes, seatToPc, STORE_KEY,
+} from './edit/state'
+
+const dir = join(__dirname, '..', '..', 'public', 'models')
+const data: PcData = JSON.parse(readFileSync(join(dir, 'pc-editor.json'), 'utf8'))
+const prepared = Object.fromEntries(Object.entries(data.datasets).map(([k, d]) => [k, prepare(d)])) as Record<string, Prepared>
+const planOf = (code: string) => data.plans.find((p) => p.code === code)!
+const ctxOf = (code: string) => { const p = planOf(code); return makeCtx(p, prepared[p.ds]) }
+const edges = (ds: string) => JSON.parse(readFileSync(join(dir, `edges-${ds}.json`), 'utf8'))
+
+// a small in-memory localStorage for the saving tests
+const mem = new Map<string, string>()
+;(globalThis as { localStorage?: unknown }).localStorage = {
+  getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => { mem.set(k, v) }, removeItem: (k: string) => { mem.delete(k) },
+}
+beforeEach(() => mem.clear())
+
+describe('Plan editor map geometry', () => {
+  it('puts the units in the right place (Khairatabad in Hyderabad)', () => {
+    const i = data.datasets.state.units.findIndex((u) => u.n === 'Khairatabad')
+    const [lon, lat] = toLonLat(data.datasets.state.units[i].cx, data.datasets.state.units[i].cy)
+    expect(lon).toBeGreaterThan(78.4); expect(lon).toBeLessThan(78.55)
+    expect(lat).toBeGreaterThan(17.35); expect(lat).toBeLessThan(17.5)
+  })
+  it('reads holes as holes', () => {
+    const p = polysOf('M0,0L10,0L10,10L0,10ZM2,2L4,2L4,4L2,4ZM20,0L30,0L30,10L20,10Z')
+    expect(p).toHaveLength(2)
+    expect(p[0]).toHaveLength(2)
+  })
+  it('has border pieces for every unit, and seat lines only where seats differ', () => {
+    for (const ds of ['state', 'adb', 'nir']) {
+      const g = buildGeo(data.datasets[ds], edges(ds))
+      const has = new Set(g.pieces.map((p) => p.i))
+      data.datasets[ds].units.forEach((_, i) => expect(has.has(i)).toBe(true))
+    }
+    const c = ctxOf('D33-04'), g = buildGeo(data.datasets.nir, edges('nir')), inPlan = Array.from(c.orig, (k) => k >= 0)
+    const all = linesWhere(g, inPlan, () => true).coordinates.length
+    const seat = linesWhere(g, inPlan, (a, b) => b < 0 || c.orig[a] !== c.orig[b]).coordinates.length
+    expect(seat).toBeGreaterThan(0); expect(seat).toBeLessThan(all)
+  })
+})
+
+describe('Plan editor documents', () => {
+  it('a fresh document gives the delivered figures', () => {
+    const c = ctxOf('TSFD179-01'), d = fresh(planOf('TSFD179-01'), c), R = evalDoc(c, d)
+    expect(R.E).toHaveLength(179)
+    expect(Object.keys(R.PR)).toHaveLength(26)
+    expect(R.unassigned).toHaveLength(0)
+    expect(R.E.filter((e) => e.res === 'ST')).toHaveLength(16)
+    expect(changes(c, d)).toEqual([])
+  })
+  it('moves a mandal to a seat in another Lok Sabha seat and updates both', () => {
+    const c = ctxOf('TSFD179-01'), P = planOf('TSFD179-01'), d0 = fresh(P, c), R0 = evalDoc(c, d0)
+    // a unit whose neighbour is in another Lok Sabha seat
+    let pick: [number, number] | null = null
+    for (let i = 0; i < c.orig.length && !pick; i++) {
+      const j = c.ds.nb[i].find((x) => P.acs[c.orig[x]].pc !== P.acs[c.orig[i]].pc)
+      if (j !== undefined && R0.E[c.orig[i]].u.length > 1) pick = [i, c.orig[j]]
+    }
+    const [i, to] = pick!, from = c.orig[i]
+    const d1 = moveUnits(d0, [i], to), R1 = evalDoc(c, d1)
+    expect(R1.E[to].p - R0.E[to].p).toBe(c.ds.units[i].p)
+    expect(R1.PR[P.acs[to].pc].p - R0.PR[P.acs[to].pc].p).toBe(c.ds.units[i].p)
+    expect(R0.PR[P.acs[from].pc].p - R1.PR[P.acs[from].pc].p).toBe(c.ds.units[i].p)
+    expect(changes(c, d1)).toHaveLength(1)
+    // taking it out leaves it in no seat
+    const R2 = evalDoc(c, moveUnits(d1, [i], -1))
+    expect(R2.unassigned).toEqual([i])
+  })
+  it('moves a whole seat to another Lok Sabha seat, renames, and keeps reservation choices', () => {
+    const c = ctxOf('TSFD179-01'), P = planOf('TSFD179-01'), d0 = fresh(P, c)
+    const k = 0, other = P.pcs.find((p) => p.no !== P.acs[0].pc)!.no
+    let d = seatToPc(d0, k, other)
+    let R = evalDoc(c, d)
+    expect(R.PR[other].acs).toContain(k)
+    expect(R.PR[P.acs[0].pc].acs).not.toContain(k)
+    d = seatRes(renameSeat(d, k, 'My seat'), k, 'SC')
+    d = pcResChoice(d, other, 'ST')
+    R = evalDoc(c, d)
+    expect(R.E[k].res).toBe('SC')
+    expect(R.PR[other].res).toBe('ST')
+    expect(R.PR[other].note).toBe('set by you')
+    expect(changes(c, d).join(' ')).toMatch(/renamed "My seat"/)
+  })
+  it('saves the working copy, versions and files, and refuses a file for another shape', () => {
+    const P = planOf('ADB179-08'), c = ctxOf('ADB179-08')
+    const d = moveUnits(fresh(P, c), [c.ds.units.findIndex((u, i) => c.orig[i] >= 0)], 3)
+    saveWork(d, c)
+    expect(loadWork(P, c).own).toEqual(d.own)
+    saveWork(fresh(P, c), c)
+    expect(readStore().work[P.code]).toBeUndefined()
+    saveVersion(d, 'Try 1')
+    expect(readStore().versions[0].name).toBe('Try 1')
+    const back = parseImport(exportJson(d, 'Try 1'), data.plans, (p) => makeCtx(p, prepared[p.ds]))
+    expect(back.doc.own).toEqual(d.own)
+    expect(() => parseImport(JSON.stringify({ ...d, own: d.own.slice(1) }), data.plans, (p) => makeCtx(p, prepared[p.ds]))).toThrow()
+    expect(fits({ ...d, code: 'D33-04' }, planOf('D33-04'), ctxOf('D33-04'))).toBe(false)
+    expect(mem.has(STORE_KEY)).toBe(true)
+  })
+  it('picks up moves made in the earlier Lok Sabha seat editor', () => {
+    const P = planOf('ADB179-08'), c = ctxOf('ADB179-08')
+    const i = c.orig.findIndex((k) => k === 0)
+    mem.set('tsd-pc-editor-moves-v1', JSON.stringify({ [P.code]: [[i, 1]] }))
+    expect(loadWork(P, c).own[i]).toBe(1)
+  })
+  it('opens an edited state plan in the Scenario planner with every village placed', () => {
+    const P = planOf('TSFD179-01'), c = ctxOf('TSFD179-01'), g = buildGeo(data.datasets.state, edges('state'))
+    const d = seatToPc(fresh(P, c), 0, 2)
+    const features = P.acs.map((a, k) => ({ type: 'Feature' as const, properties: { no: a.no }, geometry: { type: 'MultiPolygon' as const, coordinates: d.own.flatMap((o, i) => (o === k ? g.polys[i] : [])) } as MultiPolygon }))
+    const m = { code: P.code, seats: P.acs.map((a) => ({ no: a.no, name: a.name })), pcs: d.pcs.map((p) => ({ no: p.no, name: p.name, acs: d.acs.map((a, k) => (a.pc === p.no ? P.acs[k].no : -1)).filter((x) => x > 0) })) }
+    const r = toPlannerPlan(m, { acs: { type: 'FeatureCollection', features } as FeatureCollection<MultiPolygon, { no: number }>, bbox: g.bbox }, 'x')
+    expect(r.missed).toBe(0)
+    expect(r.assigned).toBeGreaterThan(10900)
+    expect(r.plan.pcs).toHaveLength(26)
+    expect(r.plan.pcs[1].acs).toHaveLength(8)
+  })
+})
