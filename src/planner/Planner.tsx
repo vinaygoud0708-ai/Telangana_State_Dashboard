@@ -1,7 +1,7 @@
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import type maplibregl from 'maplibre-gl'
-import { ArrowLeft, Calculator, Columns3, Compass, Copy, FileDown, FileSearch, FileText, FileUp, Info, Layers, Loader2, Maximize2, Minimize2, Plus, Redo2, SlidersHorizontal, Tag, Trash2, Undo2, X } from 'lucide-react'
+import { ArrowLeft, Calculator, Columns3, Compass, ListOrdered, Copy, FileDown, FileSearch, FileText, FileUp, Info, Layers, Loader2, Maximize2, Minimize2, Plus, Redo2, SlidersHorizontal, Tag, Trash2, Undo2, X } from 'lucide-react'
 import { cx, fmt, pct, signed } from '../lib/format'
 import { regionBounds } from '../lib/data'
 import type { Geo } from './geo'
@@ -26,6 +26,7 @@ import { PdfDialog } from './PdfDialog'
 import { ReverseDialog } from './ReverseDialog'
 import { CompareDialog } from './CompareDialog'
 import { SimulateDialog } from './SimulateDialog'
+import { NumberDialog } from './NumberDialog'
 import type { ApplyTarget } from './ReverseDialog'
 import { villagesBox } from './bounds'
 import type { PdfOptions } from './pdf'
@@ -209,6 +210,7 @@ export default function Planner() {
   const [revOpen, setRevOpen] = useState(() => window.location.hash.startsWith('#/planner/reverse'))
   const [cmpOpen, setCmpOpen] = useState(false)
   const [simOpen, setSimOpen] = useState(false)
+  const [numOpen, setNumOpen] = useState(false)
   const addPlans = (ps: Plan[]) => {
     if (!ps.length) return
     // a fresh empty default plan is replaced rather than kept beside the new ones
@@ -292,6 +294,7 @@ export default function Planner() {
       </header>
       {revOpen ? <ReverseDialog plan={plan} onClose={() => { setRevOpen(false); if (window.location.hash.startsWith('#/planner/reverse')) history.replaceState(null, '', '#/planner') }} onApply={applyReverse} /> : null}
       {simOpen && geo ? <SimulateDialog geo={geo} target={plan.targets.acs} onClose={() => setSimOpen(false)} onOpen={addPlans} /> : null}
+      {numOpen ? <NumberDialog plan={plan} roll={roll} onClose={() => setNumOpen(false)} onApply={(p) => { change(() => p); setNumOpen(false) }} /> : null}
       {cmpOpen ? <CompareDialog plans={lib.plans} activeId={plan.id} onClose={() => setCmpOpen(false)} /> : null}
       {pdfOpen ? <PdfDialog roll={roll} busy={pdfBusy} onClose={() => setPdfOpen(false)} onDownload={downloadPdf} /> : null}
       {notice ? (
@@ -354,6 +357,7 @@ export default function Planner() {
             </div>
             <p className="text-[10.5px] text-ink-500">Quota: {fmt(roll.pcQuota)} people per PC, {fmt(roll.acQuota)} per AC (Census 2011 state total ÷ seats).</p>
             <ResSummary roll={roll} />
+            {roll.acs.length ? <button onClick={() => setNumOpen(true)} className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-white py-1.5 text-[11.5px] font-semibold text-ink-700 ring-1 ring-ink-200 hover:bg-ink-50" data-testid="number-button"><ListOrdered className="h-3.5 w-3.5" />Number seats the Commission way</button> : null}
             <p className="text-[10.5px] text-ink-500">{fmt(roll.plan.villages)} of {fmt(roll.plan.villages + roll.unassigned.villages)} villages assigned · {fmt(roll.unassigned.population)} people not yet in any AC.</p>
           </div>
         </aside>

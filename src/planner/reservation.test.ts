@@ -102,3 +102,19 @@ describe('reference layers', () => {
     expect(seatSplits.find((s) => s.name.startsWith('Mancherial'))!.split).toBe(false)
   })
 })
+
+import { applyNumbers, commissionNumbers } from './numbering'
+describe('commission numbering', () => {
+  it("numbers today's seats district by district from the north-east", () => {
+    const p = seedFromCurrent(emptyPlan())
+    const r = rollup(p)
+    const n = commissionNumbers(p, r, 'NE')
+    expect(n.ac.size).toBe(r.acs.filter((a) => a.ids.length).length)
+    const first = n.order.slice(0, 4).map((o) => r.acs.find((a) => a.ac.id === o.acId)!.ac.name)
+    console.log('first', first.join(', '), '| first PCs', [...n.pc].sort((a, b) => a[1] - b[1]).map(([id]) => p.pcs.find((x) => x.id === id)!.name).join(', '))
+    expect(n.order[0].district).toBe('Adilabad')
+    const q = applyNumbers(p, n, true)
+    expect(q.pcs[0].name.startsWith('1. ')).toBe(true)
+    expect(Object.keys(q.assign).length).toBe(Object.keys(p.assign).length)
+  })
+})
