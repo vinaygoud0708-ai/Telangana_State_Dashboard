@@ -7,7 +7,7 @@ import { cx } from '../../lib/format'
 import { inkOn } from '../../planner/colors'
 import type { Level, Look, Steps } from '../lod'
 import { LEVEL_NAME, levelOf, shows, stepsFor } from '../lod'
-import { declutter } from '../ModelMap'
+import { declutter, pinFor, roomOf } from '../ModelMap'
 import type { Shape } from '../villages'
 import { loadVillages } from '../villages'
 
@@ -298,7 +298,7 @@ export function EditMap(p: Props) {
       el.style.borderColor = s.line
       el.style.color = inkOn(s.fill)
       pcMarkers.current.push(el)
-      markers.current.push(new maplibregl.Marker({ element: el }).setLngLat(s.at).addTo(map))
+      markers.current.push(new maplibregl.Marker({ element: el }).setLngLat(s.at).addTo(map), pinFor(map, el, s.at))
     }
   }, [ready, p.labels, p.pcLabels])
   useEffect(() => {
@@ -315,7 +315,7 @@ export function EditMap(p: Props) {
       cancelAnimationFrame(raf)
       raf = requestAnimationFrame(() => {
         box.current?.classList.toggle('planner-z-low', map.getZoom() < 7.4)
-        declutter(acMarkers.current, declutter(pcMarkers.current))
+        declutter(acMarkers.current, declutter(pcMarkers.current, [], box.current ? roomOf(box.current) : undefined))
       })
     }
     tidy()
@@ -330,13 +330,13 @@ export function EditMap(p: Props) {
       <div ref={box} className="absolute inset-0" data-testid="edit-map" />
       {!ready ? <div className="absolute inset-0 grid place-items-center text-[13px] text-ink-500">Loading map…</div> : null}
       {ready ? (
-        <div className="pointer-events-none absolute bottom-8 left-3 z-10 flex flex-wrap items-center gap-1.5">
+        <div className="pointer-events-none absolute bottom-8 left-3 z-10 flex flex-wrap items-center gap-1.5" data-map-overlay>
           <span className="flex items-center gap-1.5 rounded-lg bg-ink-950/85 px-2.5 py-1 text-[11.5px] font-bold text-white shadow-lift" data-testid="map-level"><Layers className="h-3.5 w-3.5" />Showing: {look.byZoom ? LEVEL_NAME[lv] : 'All lines'}</span>
           {look.byZoom && next ? <span className="hidden rounded-lg bg-white/90 px-2 py-1 text-[11px] font-semibold text-ink-700 shadow-lift sm:inline">{next}</span> : null}
         </div>
       ) : null}
       {ready ? (
-        <button onClick={() => p.onLook({ ...look, d3: !look.d3 })} className={cx('absolute right-[10px] top-[108px] z-10 flex h-[29px] w-[29px] items-center justify-center rounded-md text-[11px] font-extrabold shadow-lift ring-1 ring-black/10', look.d3 ? 'bg-gold-500 text-ink-950' : 'bg-white text-ink-800')} title={look.d3 ? 'Back to a flat map' : '3D view: tilt the map and raise the seats (drag with the right mouse button or two fingers to turn and tilt)'} data-testid="map-3d">
+        <button onClick={() => p.onLook({ ...look, d3: !look.d3 })} className={cx('absolute right-[10px] top-[108px] z-10 flex h-[29px] w-[29px] items-center justify-center rounded-md text-[11px] font-extrabold shadow-lift ring-1 ring-black/10', look.d3 ? 'bg-gold-500 text-ink-950' : 'bg-white text-ink-800')} title={look.d3 ? 'Back to a flat map' : '3D view: tilt the map and raise the seats (drag with the right mouse button or two fingers to turn and tilt)'} data-testid="map-3d" data-map-overlay>
           {look.d3 ? '2D' : <Box className="h-3.5 w-3.5" />}
         </button>
       ) : null}

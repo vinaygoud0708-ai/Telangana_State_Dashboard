@@ -46,14 +46,67 @@ function style(): StyleSpecification {
     layers: [{ id: 'bg', type: 'background', paint: { 'background-color': '#eef2f6' } }, { id: 'light', type: 'raster', source: 'light', paint: { 'raster-opacity': 0.9 } }],
   }
 }
-const NUDGE: Array<[number, number]> = [[0, 0], [0, -20], [0, 20], [-26, 0], [26, 0], [-22, -16], [22, -16], [-22, 16], [22, 16], [0, -34], [0, 34]]
-/** show labels that do not overlap; a label with a short form (data-short) falls back to it before it is hidden */
-export function declutter(els: HTMLElement[], shown: DOMRect[] = []) {
-  const hit = (r: DOMRect) => shown.some((o) => r.left < o.right + 2 && r.right > o.left - 2 && r.top < o.bottom + 1 && r.bottom > o.top - 1)
+/** a box on screen (a DOMRect fits) */
+type Rect = { left: number; top: number; right: number; bottom: number }
+/** where a moved number badge may go: inside the map and off the buttons and panels that sit on it */
+export interface Room { bounds: Rect; avoid: Rect[] }
+export function roomOf(box: HTMLElement): Room {
+  const b = box.getBoundingClientRect()
+  const stage = box.parentElement?.parentElement ?? box
+  const avoid = [...box.querySelectorAll('.maplibregl-ctrl'), ...stage.querySelectorAll('[data-map-overlay]')].map((e) => e.getBoundingClientRect()).filter((r) => r.width > 0)
+  return { bounds: { left: b.left + 6, top: b.top + 6, right: b.right - 6, bottom: b.bottom - 6 }, avoid }
+}
+const overlaps = (r: Rect, o: Rect) => r.left < o.right + 2 && r.right > o.left - 2 && r.top < o.bottom + 1 && r.bottom > o.top - 1
+/** small moves first (no line), then rings further out (with a line back to the place) */
+const NUDGE: Array<[number, number]> = [[0, -20], [0, 20], [-26, 0], [26, 0], [-22, -16], [22, -16], [-22, 16], [22, 16], [0, -34], [0, 34]]
+const RINGS = [44, 56, 70, 86, 104, 124, 146]
+/** does the line from (x0, y0) to (x1, y1) touch the box? */
+function segHits(x0: number, y0: number, x1: number, y1: number, o: Rect) {
+  let t0 = 0, t1 = 1
+  const p = [x0 - x1, x1 - x0, y0 - y1, y1 - y0], q = [x0 - o.left, o.right - x0, y0 - o.top, o.bottom - y0]
+  for (let i = 0; i < 4; i++) {
+    if (p[i] === 0) { if (q[i] < 0) return false; continue }
+    const t = q[i] / p[i]
+    if (p[i] < 0) { if (t > t1) return false; if (t > t0) t0 = t } else { if (t < t0) return false; if (t < t1) t1 = t }
+  }
+  return true
+}
+/** a thin line from a moved badge back to its place on the map, with a dot at the place */
+function lead(el: HTMLElement, r: Rect, dx: number, dy: number) {
+  const d = Math.hypot(dx, dy)
+  const ux = -dx / d, uy = -dy / d
+  const w = r.right - r.left, h = r.bottom - r.top
+  const e = Math.min(ux ? w / 2 / Math.abs(ux) : Infinity, uy ? h / 2 / Math.abs(uy) : Infinity) + 1.5
+  if (d - e < 6) return
+  const i = document.createElement('i')
+  i.className = 'models-lead'
+  i.style.width = `${d - e}px`
+  i.style.transform = `rotate(${Math.atan2(uy, ux)}rad) translateX(${e}px)`
+  i.style.background = el.style.borderColor || '#0b1220'
+  const pin = (el as Badge).pin
+  if (pin) { i.style.left = `${dx}px`; i.style.top = `${dy}px`; pin.replaceChildren(i) } else { el.style.overflow = 'visible'; el.appendChild(i) }
+}
+/** a label that can show as a number badge; its pin sits at the same place under all names and holds its line */
+type Badge = HTMLElement & { pin?: HTMLElement }
+/** add the pin for a PC name (see Badge); remove the returned marker with the name's marker */
+export function pinFor(map: maplibregl.Map, el: HTMLElement, at: [number, number]) {
+  const pin = document.createElement('div')
+  pin.className = 'models-lead-pin'
+  ;(el as Badge).pin = pin
+  return new maplibregl.Marker({ element: pin }).setLngLat(at).addTo(map)
+}
+/**
+ * show labels that do not overlap; a label with a short form (data-short) falls back to it before it is hidden.
+ * Labels with a number form (data-tiny: all PC names) always show: as a badge, moved to the nearest free spot
+ * when their place is taken (away from the crowd), with a line back to the place when moved far.
+ */
+export function declutter(els: HTMLElement[], shown: Rect[] = [], room?: Room) {
+  const hit = (r: Rect) => shown.some((o) => overlaps(r, o))
   for (const el of els) {
     el.style.visibility = 'hidden'
     if (el.dataset.full && el.innerHTML !== el.dataset.full) el.innerHTML = el.dataset.full
-    el.style.zIndex = ''; el.style.marginLeft = ''; el.style.marginTop = ''
+    el.style.zIndex = ''; el.style.marginLeft = ''; el.style.marginTop = ''; el.style.overflow = ''
+    ;(el as Badge).pin?.replaceChildren()
   }
   const later: HTMLElement[] = []
   for (const el of els) {
@@ -68,18 +121,54 @@ export function declutter(els: HTMLElement[], shown: DOMRect[] = []) {
     const r = el.getBoundingClientRect()
     if (!hit(r)) { el.style.visibility = 'visible'; shown.push(r) } else if (el.dataset.tiny) last.push(el)
   }
-  // labels that must always show (all PC names): a small number badge, moved a little to a free spot if it can be
-  for (const el of last) {
+  const badges = last.map((el) => {
     el.innerHTML = el.dataset.tiny!
     el.style.zIndex = '2'
-    let placed = false
-    for (const [dx, dy] of NUDGE) {
-      el.style.marginLeft = `${dx}px`; el.style.marginTop = `${dy}px`
-      const r = el.getBoundingClientRect()
-      if (!hit(r)) { shown.push(r); placed = true; break }
-    }
-    if (!placed) { el.style.marginLeft = ''; el.style.marginTop = ''; shown.push(el.getBoundingClientRect()) }
     el.style.visibility = 'visible'
+    const r = el.getBoundingClientRect()
+    return { el, r, x: (r.left + r.right) / 2, y: (r.top + r.bottom) / 2 }
+  })
+  if (!badges.length) return shown
+  // the middle of the crowd: badges move away from it, so they fan out around it
+  const mx = badges.reduce((a, b) => a + b.x, 0) / badges.length
+  const my = badges.reduce((a, b) => a + b.y, 0) / badges.length
+  const fits = (q: Rect) => !hit(q) && (!room || (q.left >= room.bounds.left && q.top >= room.bounds.top && q.right <= room.bounds.right && q.bottom <= room.bounds.bottom && !room.avoid.some((o) => overlaps(q, o))))
+  // lines already drawn: a badge should not sit on one, and a new line should not run across a name
+  const lines: Array<[number, number, number, number]> = []
+  const crossings = (x: number, y: number, dx: number, dy: number, q: Rect) => {
+    let k = 2 * lines.filter(([a, b, c, d]) => segHits(a, b, c, d, q)).length
+    if (Math.hypot(dx, dy) > 30) {
+      const s = Math.min(14, Math.hypot(dx, dy) / 3) / Math.hypot(dx, dy)
+      k += shown.filter((o) => segHits(x + dx * s, y + dy * s, x + dx, y + dy, { left: o.left + 1, top: o.top + 1, right: o.right - 1, bottom: o.bottom - 1 })).length
+    }
+    return k
+  }
+  for (const { el, r, x, y } of badges) {
+    if (!hit(r)) { shown.push(r); continue }
+    const out = Math.atan2(y - my, x - mx)
+    const ring: Array<{ dx: number; dy: number; c: number }> = []
+    for (const rad of RINGS) for (let k = 0; k < 16; k++) {
+      const a = (k / 16) * 2 * Math.PI - Math.PI
+      let da = Math.abs(a - out) % (2 * Math.PI)
+      if (da > Math.PI) da = 2 * Math.PI - da
+      ring.push({ dx: Math.round(rad * Math.cos(a)), dy: Math.round(rad * Math.sin(a)), c: rad + 28 * da })
+    }
+    ring.sort((a, b) => a.c - b.c)
+    const tries = [...NUDGE.map(([dx, dy]) => ({ dx, dy })), ...ring]
+    // the nearest free spot whose line crosses no name (or, failing that, the fewest)
+    let to: { dx: number; dy: number; q: Rect } | null = null
+    let least = Infinity
+    for (const { dx, dy } of tries) {
+      const q = { left: r.left + dx, top: r.top + dy, right: r.right + dx, bottom: r.bottom + dy }
+      if (!fits(q)) continue
+      const k = crossings(x, y, dx, dy, q)
+      if (k < least) { to = { dx, dy, q }; least = k }
+      if (!k) break
+    }
+    if (!to) { shown.push(r); continue }
+    el.style.marginLeft = `${to.dx}px`; el.style.marginTop = `${to.dy}px`
+    shown.push(to.q)
+    if (Math.hypot(to.dx, to.dy) > 30) { lead(el, r, to.dx, to.dy); lines.push([x, y, x + to.dx, y + to.dy]) }
   }
   return shown
 }
@@ -106,7 +195,7 @@ export function ModelMap(p: Props) {
   const [fitZoom, setFitZoom] = useState(7)
   const steps = useRef<Steps>(stepsFor('plan', 7))
   const acMarkers = useRef<Array<{ m: maplibregl.Marker; no: number; el: HTMLElement }>>([])
-  const pcMarkers = useRef<Array<{ m: maplibregl.Marker; el: HTMLElement; area: number }>>([])
+  const pcMarkers = useRef<Array<{ m: maplibregl.Marker; pin: maplibregl.Marker; el: HTMLElement; area: number }>>([])
   const villagesAsked = useRef(false)
   const live = useRef(p)
   live.current = p
@@ -291,7 +380,7 @@ export function ModelMap(p: Props) {
     const map = mapRef.current
     if (!ready || !map) return
     for (const m of acMarkers.current) m.m.remove()
-    for (const m of pcMarkers.current) m.m.remove()
+    for (const m of pcMarkers.current) { m.m.remove(); m.pin.remove() }
     acMarkers.current = []
     pcMarkers.current = []
     for (const s of [...p.plan.seats].sort((a, b) => b.pop - a.pop)) {
@@ -322,7 +411,7 @@ export function ModelMap(p: Props) {
       el.dataset.tiny = `<b>${pc.no}</b>`
       const shape = p.pcs.features.find((f) => f.properties.no === pc.no)
       const area = shape ? areaOf(polysOf(shape.geometry) as number[][][][]) : 0
-      pcMarkers.current.push({ m: new maplibregl.Marker({ element: el }).setLngLat(at).addTo(map), el, area })
+      pcMarkers.current.push({ m: new maplibregl.Marker({ element: el }).setLngLat(at).addTo(map), pin: pinFor(map, el, at as [number, number]), el, area })
     })
     // names of the biggest PCs first, so as many full names as possible fit
     pcMarkers.current.sort((a, b) => b.area - a.area)
@@ -344,7 +433,7 @@ export function ModelMap(p: Props) {
       cancelAnimationFrame(raf)
       raf = requestAnimationFrame(() => {
         box.current?.classList.toggle('planner-z-low', map.getZoom() < 7.4)
-        const taken = declutter(pcMarkers.current.map((m) => m.el))
+        const taken = declutter(pcMarkers.current.map((m) => m.el), [], box.current ? roomOf(box.current) : undefined)
         declutter(acMarkers.current.map((m) => m.el), taken)
       })
     }
@@ -363,13 +452,13 @@ export function ModelMap(p: Props) {
       <div ref={box} className="absolute inset-0" data-testid="model-map" />
       {!ready ? <div className="absolute inset-0 grid place-items-center text-[13px] text-ink-500">Loading map…</div> : null}
       {ready ? (
-        <div className="pointer-events-none absolute bottom-8 left-3 z-10 flex flex-wrap items-center gap-1.5">
+        <div className="pointer-events-none absolute bottom-8 left-3 z-10 flex flex-wrap items-center gap-1.5" data-map-overlay>
           <span className="flex items-center gap-1.5 rounded-lg bg-ink-950/85 px-2.5 py-1 text-[11.5px] font-bold text-white shadow-lift" data-testid="map-level"><Layers className="h-3.5 w-3.5" />Showing: {look.byZoom ? LEVEL_NAME[lv] : 'All lines'}</span>
           {look.byZoom && next ? <span className="hidden rounded-lg bg-white/90 px-2 py-1 text-[11px] font-semibold text-ink-700 shadow-lift sm:inline">{next}</span> : null}
         </div>
       ) : null}
       {ready ? (
-        <button onClick={() => p.onLook({ ...look, d3: !look.d3 })} className={cx('absolute right-[10px] top-[108px] z-10 flex h-[29px] w-[29px] items-center justify-center rounded-md text-[11px] font-extrabold shadow-lift ring-1 ring-black/10', look.d3 ? 'bg-gold-500 text-ink-950' : 'bg-white text-ink-800')} title={look.d3 ? 'Back to a flat map' : '3D view: tilt the map and raise the seats (drag with the right mouse button or two fingers to turn and tilt)'} data-testid="map-3d">
+        <button onClick={() => p.onLook({ ...look, d3: !look.d3 })} className={cx('absolute right-[10px] top-[108px] z-10 flex h-[29px] w-[29px] items-center justify-center rounded-md text-[11px] font-extrabold shadow-lift ring-1 ring-black/10', look.d3 ? 'bg-gold-500 text-ink-950' : 'bg-white text-ink-800')} title={look.d3 ? 'Back to a flat map' : '3D view: tilt the map and raise the seats (drag with the right mouse button or two fingers to turn and tilt)'} data-testid="map-3d" data-map-overlay>
           {look.d3 ? '2D' : <span className="flex items-center"><Box className="h-3.5 w-3.5" /></span>}
         </button>
       ) : null}
