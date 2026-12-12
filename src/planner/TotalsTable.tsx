@@ -61,7 +61,7 @@ export function TotalsTable({ roll, showEstimates, check }: { roll: Rollup; show
   const head = 'px-2 py-1.5 text-right text-[10px] font-bold uppercase tracking-wider text-ink-500'
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[1040px] text-[12px] text-ink-800" data-testid="totals-table">
+      <table className="w-full min-w-[1140px] text-[12px] text-ink-800" data-testid="totals-table">
         <thead className="sticky top-0 bg-white">
           <tr className="border-b border-ink-200">
             <th className={cx(head, 'text-left')}>Constituency</th>
