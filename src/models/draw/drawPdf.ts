@@ -14,7 +14,9 @@ export async function svgToPng(svg: SVGSVGElement, w: number): Promise<{ url: st
   const clone = svg.cloneNode(true) as SVGSVGElement
   clone.setAttribute('width', String(vb.width)); clone.setAttribute('height', String(vb.height))
   clone.removeAttribute('style')
-  const src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(clone))
+  // the dark look draws light lines on navy; print the light version on paper
+  const xml = new XMLSerializer().serializeToString(clone).replace(/#1b2a4a/gi, '#ffffff').replace(/#e6ecf7/gi, '#111111').replace(/#0a1324/gi, '#ffffff')
+  const src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(xml)
   const img = new Image()
   await new Promise<void>((ok, bad) => { img.onload = () => ok(); img.onerror = () => bad(new Error('map image')); img.src = src })
   const c = document.createElement('canvas')

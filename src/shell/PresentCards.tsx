@@ -12,11 +12,11 @@ export function PresentCards({ cards, className }: { cards: BigCard[]; className
   return (
     <div className={cx('pointer-events-auto grid grid-cols-2 gap-2 sm:flex sm:flex-wrap', className)} data-testid="present-cards">
       {cards.map((c) => (
-        <div key={c.label} className="relative min-w-[150px] overflow-hidden rounded-2xl bg-[#071022]/90 px-4 py-2.5 text-white shadow-2xl ring-1 ring-glass/15 backdrop-blur-md">
+        <div key={c.label} className="relative min-w-0 overflow-hidden rounded-2xl bg-[#071022]/90 px-3 py-2 sm:min-w-[150px] sm:px-4 sm:py-2.5 text-white shadow-2xl ring-1 ring-glass/15 backdrop-blur-md">
           <span className="absolute inset-x-0 top-0 h-1" style={{ background: c.accent }} />
           <p className="text-[11.5px] font-semibold text-[#b3bfd6]">{c.label}</p>
-          <p className="flex items-center gap-2 font-display text-[26px] font-extrabold leading-8 tabular-nums sm:text-[30px]">{c.value}{c.level ? <StatusBadge level={c.level} size="md" /> : null}</p>
-          {c.sub ? <p className="text-[11px] text-[#9babc8]">{c.sub}</p> : null}
+          <p className="flex items-center gap-2 font-display text-[19px] font-extrabold leading-7 tabular-nums sm:text-[30px] sm:leading-8">{c.value}{c.level ? <StatusBadge level={c.level} size="md" /> : null}</p>
+          {c.sub ? <p className="hidden text-[11px] text-[#9babc8] sm:block">{c.sub}</p> : null}
         </div>
       ))}
     </div>

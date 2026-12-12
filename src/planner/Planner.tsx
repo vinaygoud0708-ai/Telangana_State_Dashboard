@@ -101,6 +101,7 @@ export default function Planner() {
   const enterPresent = () => {
     setPresent(true)
     setShowCustom(false)
+    if (window.innerWidth < 640) setShowCalc(false)
     stage.current?.requestFullscreen?.().catch(() => { /* not allowed (e.g. in a frame): the page-filling view still works */ })
     setTimeout(() => mapObj.current?.fitBounds(regionBounds, { padding: { top: 90, bottom: 30, left: 40, right: 400 }, duration: 600 }), 350)
   }
@@ -418,10 +419,10 @@ export default function Planner() {
                 <div className="flex flex-wrap items-start gap-2">
                   <PresentTitle title={plan.name} sub={`${roll.pcs.length} Parliament · ${roll.acs.length} Assembly seats · Census 2011`} warn={t('User-created proposal, not official boundaries')} style={{ zoom: TEXT_SCALE[view.text] }} />
                   <div className="pointer-events-auto ml-auto flex flex-wrap justify-end gap-1.5">
-                    <button onClick={() => setTourOn((v) => !v)} aria-pressed={tourOn} disabled={!roll.pcs.length} className={cx(pbtn, tourOn ? 'bg-[#3d67e6] text-white ring-[#3d67e6]' : 'bg-white text-ink-800 ring-ink-200', 'disabled:opacity-40')} data-testid="present-tour"><Footprints className="h-4 w-4" />{t('Walkthrough')}</button>
-                    <button onClick={() => setShowTools((v) => !v)} aria-pressed={showTools} className={cx(pbtn, showTools ? 'bg-ink-900 text-white ring-ink-900' : 'bg-white text-ink-800 ring-ink-200')} data-testid="present-tools"><PenTool className="h-4 w-4" />{t(showTools ? 'Hide tools' : 'Show tools')}</button>
-                    <button onClick={() => setShowCalc((v) => !v)} aria-pressed={showCalc} className={cx(pbtn, showCalc ? 'bg-ink-900 text-white ring-ink-900' : 'bg-white text-ink-800 ring-ink-200')}><Calculator className="h-4 w-4" />Calculations</button>
-                    <button onClick={() => setShowCustom((v) => !v)} aria-pressed={showCustom} className={cx(pbtn, showCustom ? 'bg-ink-900 text-white ring-ink-900' : 'bg-white text-ink-800 ring-ink-200')}><SlidersHorizontal className="h-4 w-4" />Customize</button>
+                    <button onClick={() => setTourOn((v) => !v)} aria-pressed={tourOn} disabled={!roll.pcs.length} className={cx(pbtn, tourOn ? 'bg-[#3d67e6] text-white ring-[#3d67e6]' : 'bg-white text-ink-800 ring-ink-200', 'disabled:opacity-40')} data-testid="present-tour"><Footprints className="h-4 w-4" /><span className="max-sm:hidden">{t('Walkthrough')}</span></button>
+                    <button onClick={() => setShowTools((v) => !v)} aria-pressed={showTools} className={cx(pbtn, showTools ? 'bg-ink-900 text-white ring-ink-900' : 'bg-white text-ink-800 ring-ink-200')} data-testid="present-tools"><PenTool className="h-4 w-4" /><span className="max-sm:hidden">{t(showTools ? 'Hide tools' : 'Show tools')}</span></button>
+                    <button onClick={() => setShowCalc((v) => !v)} aria-pressed={showCalc} className={cx(pbtn, showCalc ? 'bg-ink-900 text-white ring-ink-900' : 'bg-white text-ink-800 ring-ink-200')}><Calculator className="h-4 w-4" /><span className="max-sm:hidden">Calculations</span></button>
+                    <button onClick={() => setShowCustom((v) => !v)} aria-pressed={showCustom} className={cx(pbtn, showCustom ? 'bg-ink-900 text-white ring-ink-900' : 'bg-white text-ink-800 ring-ink-200')}><SlidersHorizontal className="h-4 w-4" /><span className="max-sm:hidden">Customize</span></button>
                     <button onClick={exitPresent} className={cx(pbtn, 'bg-gold-500 text-ink-950 ring-gold-500')} data-testid="exit-present"><Minimize2 className="h-4 w-4" />{t('Exit presentation')}</button>
                   </div>
                 </div>

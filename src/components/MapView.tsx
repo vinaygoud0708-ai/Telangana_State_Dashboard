@@ -626,7 +626,7 @@ export function MapView(p: Props) {
     const lit = sat || mapLook().dark
     // plain background while painting: tints go transparent but stay clickable
     const plain = p.paint.style.plainBase && (p.paintOn || Object.keys(p.paint.paints).length > 0)
-    map.setPaintProperty('mandal-fill', 'fill-opacity', plain ? 0 : ['case', ['boolean', ['feature-state', 'sel'], false], sat ? 0.04 : 0.12, ['boolean', ['feature-state', 'hl'], false], sat ? 0.3 : 0.5, sat ? 0.1 : 0.32])
+    map.setPaintProperty('mandal-fill', 'fill-opacity', plain ? 0 : ['case', ['boolean', ['feature-state', 'sel'], false], sat ? 0.04 : 0.12, ['boolean', ['feature-state', 'hl'], false], sat ? 0.3 : lit ? 0.75 : 0.5, sat ? 0.1 : lit ? 0.55 : 0.32])
     map.setPaintProperty('mandal-line', 'line-color', lit ? '#ffffff' : '#1e293b')
     map.setPaintProperty('mandal-line', 'line-opacity', sat ? 0.8 : lit ? 0.5 : 0.55)
     map.setPaintProperty('village-line', 'line-color', lit ? '#f8fafc' : '#334155')
@@ -691,7 +691,7 @@ export function MapView(p: Props) {
   return (
     <div ref={shell} className={cx('overflow-hidden border border-ink-100 bg-white shadow-card', full ? 'fixed inset-0 z-[60] h-screen w-screen rounded-none' : 'relative h-[560px] rounded-2xl xl:sticky xl:top-4 xl:h-[calc(100vh-2rem)] xl:max-h-[920px]')}>
       <div ref={box} className="absolute inset-0" />
-      <div className="pointer-events-none absolute left-3 top-3 flex max-w-[70%] flex-col gap-2">
+      <div className={cx('pointer-events-none absolute left-3 flex max-w-[70%] flex-col gap-2', full ? 'top-3' : 'top-14')}>
         <div className="pointer-events-auto rounded-xl bg-white/95 px-3 py-2 shadow-lift ring-1 ring-ink-100 backdrop-blur">
           <p className="text-[9.5px] font-bold uppercase tracking-[0.16em] text-ink-400">{p.scopeKicker}</p>
           <p className="font-display text-[14px] font-extrabold text-ink-950">{p.scopeName}</p>

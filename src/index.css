@@ -259,3 +259,8 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
+/* Telugu needs its own font and no extra letter spacing (spacing breaks joined letters) */
+:root[lang='te'] *, :root[lang='te'] *::before, :root[lang='te'] *::after { letter-spacing: 0 !important; }
+:root[lang='te'] .planner-ac-label, :root[lang='te'] .planner-pc-label, :root[lang='te'] .models-pc-label, :root[lang='te'] .map-label {
+  font-family: 'Inter Variable', 'Noto Sans Telugu Variable', system-ui, sans-serif;
+}
