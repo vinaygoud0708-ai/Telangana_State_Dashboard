@@ -1,7 +1,7 @@
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import type maplibregl from 'maplibre-gl'
-import { ArrowLeft, Calculator, Columns3, Compass, ListOrdered, Copy, FileDown, FileSearch, FileText, FileUp, Info, Layers, Loader2, Maximize2, Minimize2, Plus, Redo2, SlidersHorizontal, Tag, Trash2, Undo2, X } from 'lucide-react'
+import { Calculator, ClipboardCheck, Footprints, PenTool, Presentation, Columns3, Compass, ListOrdered, Copy, FileDown, FileSearch, FileText, FileUp, Info, Layers, Loader2, Maximize2, Minimize2, Plus, Redo2, SlidersHorizontal, Tag, Trash2, Undo2, X } from 'lucide-react'
 import { cx, fmt, pct, signed } from '../lib/format'
 import { regionBounds } from '../lib/data'
 import type { Geo } from './geo'
@@ -30,6 +30,15 @@ import { NumberDialog } from './NumberDialog'
 import type { ApplyTarget } from './ReverseDialog'
 import { villagesBox } from './bounds'
 import type { PdfOptions } from './pdf'
+import { ToolButton, ToolTabs } from '../shell/ToolGroups'
+import { Tour } from '../shell/Tour'
+import { PresentCards, PresentTitle } from '../shell/PresentCards'
+import type { BigCard } from '../shell/PresentCards'
+import { CheckTile, devLevel, StatusKey } from '../shell/Status'
+import { useName, useT } from '../theme/i18n'
+import { useLang } from '../theme/prefs'
+import { plannerTour } from './tour'
+import type { Group } from '../shell/ToolGroups'
 
 const LEVELS: Array<[PickLevel, string]> = [['district', 'District'], ['mandal', 'Mandal'], ['village', 'Village']]
 
@@ -79,12 +88,20 @@ export default function Planner() {
   const setV = (patch: Partial<View>) => setView((v) => ({ ...v, ...patch }))
   useEffect(() => { try { localStorage.setItem(VIEW_KEY, JSON.stringify(view)) } catch { /* ignore */ } }, [view])
   const [present, setPresent] = useState(false)
+  const [group, setGroup] = useState<Group>('build')
+  const [tourOn, setTourOn] = useState(false)
+  const [tourPc, setTourPc] = useState<string | null>(null)
+  const [showTools, setShowTools] = useState(false)
+  const t = useT()
+  const name = useName()
+  const lang = useLang()
   const [showCalc, setShowCalc] = useState(true)
   const [showCustom, setShowCustom] = useState(false)
   const stage = useRef<HTMLDivElement>(null)
   const enterPresent = () => {
     setPresent(true)
     setShowCustom(false)
+    if (window.innerWidth < 640) setShowCalc(false)
     stage.current?.requestFullscreen?.().catch(() => { /* not allowed (e.g. in a frame): the page-filling view still works */ })
     setTimeout(() => mapObj.current?.fitBounds(regionBounds, { padding: { top: 90, bottom: 30, left: 40, right: 400 }, duration: 600 }), 350)
   }
@@ -170,9 +187,24 @@ export default function Planner() {
 
   const roll = useMemo(() => rollup(plan), [plan])
   const check = useMemo(() => districtCheck(roll, plan.targets.acs), [roll, plan.targets.acs])
+  const acs = useMemo(() => acList(plan), [plan])
+  const tourPcId = tourPc && roll.pcs.some((p) => p.pc.id === tourPc) ? tourPc : (acs.find((r) => r.ac.id === activeAcId)?.pc.id ?? roll.pcs[0]?.pc.id ?? null)
+  const tourSteps = useMemo(() => (tourOn ? plannerTour(roll, check, tourPcId, lang, {
+    showNames: () => setView((v) => (v.labels ? v : { ...v, labels: true })),
+    showMandals: () => setView((v) => (v.mandalNames ? v : { ...v, mandalNames: true })),
+  }) : []), [tourOn, roll, check, tourPcId, lang])
+  const bigCards = useMemo<BigCard[]>(() => {
+    const withPeople = roll.acs.filter((a) => a.t.population)
+    const ok = withPeople.filter((a) => devLevel(check.devOf.get(a.ac.id) ?? a.t.deviationPct) !== 'bad').length
+    return [
+      { label: t('Population'), value: fmt(roll.plan.population), sub: `${roll.acs.length} ACs · ${t('Census 2011')}`, accent: '#3d67e6' },
+      { label: t('SC share'), value: pct(roll.plan.scPct), sub: `${fmt(roll.plan.sc)} people`, accent: '#7aa2ff' },
+      { label: t('ST share'), value: pct(roll.plan.stPct), sub: `${fmt(roll.plan.st)} people`, accent: '#10b981' },
+      { label: t('Seats within ±10%'), value: `${ok} / ${withPeople.length}`, sub: check.crossing.length ? `${check.crossing.length} cross a district line` : t('Inside one district'), accent: '#f2b632', level: ok === withPeople.length ? (check.crossing.length ? 'warn' : 'ok') : 'bad' },
+    ]
+  }, [roll, check, t])
   const voterColors = useMemo(() => (view.colorBy === 'voters' ? voterVillageColors() : null), [view.colorBy])
   const resColors = useMemo(() => (view.colorBy === 'res' ? new Map(roll.acs.map((r) => [r.ac.id, resColor(roll.acRes.seats.get(r.ac.id))])) : null), [roll, view.colorBy])
-  const acs = useMemo(() => acList(plan), [plan])
   useEffect(() => { if (activeAcId && !acs.some((r) => r.ac.id === activeAcId)) setActiveAcId(acs[0]?.ac.id ?? null) }, [acs, activeAcId])
 
   const switchPlan = (id: string) => { setLib((l) => ({ ...l, activeId: id })); setHist(emptyHistory()); setActiveAcId(null) }
@@ -252,44 +284,55 @@ export default function Planner() {
       setNotice(`PDF failed: ${e instanceof Error ? e.message : e}`)
     } finally { setPdfBusy(false) }
   }
+  const startTour = () => { if (!present) enterPresent(); setTourOn(true) }
   const addPcAndAc = () => change((p) => { const [q, pcId] = addPc(p); const [r, acId] = addAc(q, pcId); setTimeout(() => setActiveAcId(acId)); return r })
   const addAcTo = (pcId: string) => change((p) => { const [q, acId] = addAc(p, pcId); setTimeout(() => setActiveAcId(acId)); return q })
 
   const active = acs.find((r) => r.ac.id === activeAcId)
-  const btn = 'flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[12px] font-semibold ring-1 transition disabled:opacity-40'
-  const lite = cx(btn, 'bg-white/5 text-ink-100 ring-white/15 hover:bg-white/10')
 
   return (
     <div className="flex min-h-screen flex-col bg-ink-50">
       <header className="bg-ink-950 text-white">
         <div className="mx-auto flex max-w-[1760px] flex-wrap items-center gap-2 px-4 py-2.5 sm:px-6">
-          <a href="#/" className="flex items-center gap-1 rounded-lg px-2 py-1.5 text-[12px] font-semibold text-ink-200 hover:bg-white/10"><ArrowLeft className="h-4 w-4" />Dashboard</a>
-          <div className="mr-2">
+          <div className="mr-2 min-w-0">
             <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-gold-300">Delimitation scenario planner · user-created proposal, not official boundaries</p>
             <div className="flex items-center gap-2">
-              <input value={plan.name} onChange={(e) => put({ ...plan, name: e.target.value })} aria-label="Plan name" className="w-[220px] rounded-md bg-transparent px-1 font-display text-[18px] font-extrabold tracking-tight hover:bg-white/10 focus:bg-white/10 focus:outline-none" />
-              <select value={plan.id} onChange={(e) => (e.target.value === '__new' ? newPlan() : switchPlan(e.target.value))} aria-label="Switch plan" className="max-w-[170px] rounded-md bg-white/10 px-1.5 py-1 text-[12px] text-white ring-1 ring-white/15">
+              <input value={plan.name} onChange={(e) => put({ ...plan, name: e.target.value })} aria-label="Plan name" className="w-[200px] min-w-0 rounded-md bg-transparent px-1 font-display text-[18px] font-extrabold tracking-tight hover:bg-glass/10 focus:bg-glass/10 focus:outline-none sm:w-[220px]" />
+              <select value={plan.id} onChange={(e) => (e.target.value === '__new' ? newPlan() : switchPlan(e.target.value))} aria-label="Switch plan" className="max-w-[150px] rounded-md bg-glass/10 px-1.5 py-1 text-[12px] text-white ring-1 ring-glass/15">
                 {lib.plans.map((p) => <option key={p.id} value={p.id} className="text-ink-900">{p.name || 'Untitled'}</option>)}
                 <option value="__new" className="text-ink-900">+ New empty plan</option>
               </select>
-              <button onClick={duplicate} title="Duplicate this plan" className="rounded-md p-1 text-ink-300 hover:bg-white/10 hover:text-white"><Copy className="h-4 w-4" /></button>
-              <button onClick={removePlan} title="Delete this plan from the browser" className="rounded-md p-1 text-ink-300 hover:bg-white/10 hover:text-rose-300"><Trash2 className="h-4 w-4" /></button>
+              <button onClick={duplicate} title="Duplicate this plan" className="rounded-md p-1 text-ink-300 hover:bg-glass/10 hover:text-white"><Copy className="h-4 w-4" /></button>
+              <button onClick={removePlan} title="Delete this plan from the browser" className="rounded-md p-1 text-ink-300 hover:bg-glass/10 hover:text-rose-300"><Trash2 className="h-4 w-4" /></button>
             </div>
           </div>
-          <div className="ml-auto flex flex-wrap items-center gap-1.5">
-            <button onClick={undo} disabled={!hist.past.length} className={lite} title="Undo (Ctrl+Z)"><Undo2 className="h-4 w-4" />Undo</button>
-            <button onClick={redo} disabled={!hist.future.length} className={lite} title="Redo (Ctrl+Shift+Z)"><Redo2 className="h-4 w-4" />Redo</button>
-            <button onClick={() => downloadPlan(plan)} className={lite} title="Download this plan as a file"><FileDown className="h-4 w-4" />Save plan file</button>
-            <button onClick={() => file.current?.click()} className={lite} title="Open a plan file"><FileUp className="h-4 w-4" />Open plan file</button>
+          <ToolTabs value={group} onChange={setGroup} className="w-full xl:ml-auto xl:w-auto">
+            {group === 'build' ? (
+              <>
+                <ToolButton icon={<Undo2 />} label="Undo" hint="Take back the last change (Ctrl+Z)" onClick={undo} disabled={!hist.past.length} />
+                <ToolButton icon={<Redo2 />} label="Redo" hint="Put it back (Ctrl+Shift+Z)" onClick={redo} disabled={!hist.future.length} />
+                <ToolButton icon={<FileDown />} label="Save plan file" hint="Download this plan to keep or share" onClick={() => downloadPlan(plan)} />
+                <ToolButton icon={<FileUp />} label="Open plan file" hint="Load a plan file saved earlier" onClick={() => file.current?.click()} />
+                <ToolButton icon={<FileSearch />} label="Reverse mapping" hint="Upload an Excel, PDF or photo of a list and see it on the map" onClick={() => setRevOpen(true)} tone="teal" testid="reverse-button" />
+              </>
+            ) : group === 'check' ? (
+              <>
+                <ToolButton icon={<ClipboardCheck />} label="Seat checks" hint="Status of every seat: ±10%, district line, reservation" onClick={() => document.getElementById('seat-checks')?.scrollIntoView({ behavior: 'smooth' })} tone="green" disabled={!roll.acs.length} testid="seat-checks-button" />
+                <ToolButton icon={<Layers />} label="SC / ST colours" hint="Colour seats General, SC or ST by the rule" onClick={() => setV({ colorBy: view.colorBy === 'res' ? 'plan' : 'res' })} pressed={view.colorBy === 'res'} />
+                <ToolButton icon={<Layers />} label="Study layers" hint="Old 10 districts, today's 119 seats, split seats" onClick={() => { const on = view.refs.oldDistricts || view.refs.seats2008 || view.refs.split; setV({ refs: { oldDistricts: !on, seats2008: !on, split: !on } }) }} pressed={view.refs.oldDistricts || view.refs.seats2008 || view.refs.split} />
+                <ToolButton icon={<Compass />} label="Direction simulator" hint="Build seats the Commission way from each corner" onClick={() => setSimOpen(true)} disabled={!geo} testid="simulate-button" />
+                <ToolButton icon={<Columns3 />} label="Compare plans" hint="Plans side by side: reservation, districts, places" onClick={() => setCmpOpen(true)} testid="compare-button" />
+              </>
+            ) : (
+              <>
+                <ToolButton icon={<Presentation />} label="Presentation mode" hint="Full-screen map with big figures for clients" onClick={enterPresent} tone="gold" disabled={!geo} testid="present-button" />
+                <ToolButton icon={<Footprints />} label="Walkthrough" hint="Step from the state to a PC, its ACs and mandals" onClick={startTour} tone="blue" disabled={!geo || !roll.pcs.length} testid="tour-button" />
+                <ToolButton icon={pdfBusy ? <Loader2 className="animate-spin" /> : <FileText />} label="Download PDF" hint="Branded report: cover, summary, maps and tables" onClick={() => setPdfOpen(true)} disabled={!geo || pdfBusy || !roll.acs.length} testid="pdf-button" />
+                <ToolButton icon={<Layers />} label="Mapping models" hint="Finished plans from the imported analysis" href="#/models" newTab testid="planner-models-link" />
+              </>
+            )}
             <input ref={file} type="file" accept=".json,application/json" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) openFile(f); e.target.value = '' }} />
-            <a href="#/models" target="_blank" rel="noopener" className={lite} title="Finished plans from the imported analysis and the Adilabad seat-drawing tool (opens in a new tab)" data-testid="planner-models-link"><Layers className="h-4 w-4" />Mapping models</a>
-            <button onClick={() => setSimOpen(true)} disabled={!geo} className={lite} title="Build seats from whole mandals the Commission way, starting from different corners, and see which seats become SC / ST" data-testid="simulate-button"><Compass className="h-4 w-4" />Direction simulator</button>
-            <button onClick={() => setCmpOpen(true)} className={lite} title="Compare plans side by side: reservation, district checks and where chosen places land" data-testid="compare-button"><Columns3 className="h-4 w-4" />Compare plans</button>
-            <button onClick={() => setRevOpen(true)} className={cx(btn, 'bg-teal-500 font-bold text-white ring-teal-500 hover:bg-teal-400')} title="Upload an Excel, PDF or photo of a list of mandals or villages and see it on the map" data-testid="reverse-button"><FileSearch className="h-4 w-4" />Reverse mapping</button>
-            <button onClick={() => setPdfOpen(true)} disabled={!geo || pdfBusy || !roll.acs.length} className={cx(btn, 'bg-gold-500 font-bold text-ink-950 ring-gold-500 hover:bg-gold-400')} data-testid="pdf-button">
-              {pdfBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileText className="h-4 w-4" />}Download PDF
-            </button>
-          </div>
+          </ToolTabs>
         </div>
       </header>
       {revOpen ? <ReverseDialog plan={plan} onClose={() => { setRevOpen(false); if (window.location.hash.startsWith('#/planner/reverse')) history.replaceState(null, '', '#/planner') }} onApply={applyReverse} /> : null}
@@ -305,7 +348,7 @@ export default function Planner() {
       ) : null}
 
       <main className="mx-auto grid w-full max-w-[1760px] flex-1 gap-3 px-4 py-3 sm:px-6 lg:grid-cols-[360px_minmax(0,1fr)]">
-        <aside className="flex max-h-[calc(100vh-96px)] flex-col overflow-hidden rounded-2xl bg-white shadow-card ring-1 ring-ink-100">
+        <aside className="order-2 flex max-h-[calc(100vh-96px)] flex-col overflow-hidden rounded-2xl bg-white shadow-card ring-1 ring-ink-100 lg:order-none">
           <div className="space-y-2 border-b border-ink-100 p-3">
             <div className="rounded-xl bg-ink-50 p-2.5 text-[11.5px] leading-[1.45] text-ink-700">
               {active ? (
@@ -362,8 +405,8 @@ export default function Planner() {
           </div>
         </aside>
 
-        <section className="flex min-w-0 flex-col gap-3">
-          <div ref={stage} className={cx('relative', present ? 'fixed inset-0 z-[60] bg-ink-50 p-0' : 'h-[calc(100vh-150px)] min-h-[460px]')} data-testid="planner-stage" style={{ ['--pl-scale' as string]: TEXT_SCALE[view.text] }}>
+        <section className="order-1 flex min-w-0 flex-col gap-3 lg:order-none">
+          <div ref={stage} className={cx('relative', present ? 'fixed inset-0 z-[60] bg-ink-50 p-0' : 'h-[62vh] min-h-[380px] lg:h-[calc(100vh-150px)] lg:min-h-[460px]')} data-testid="planner-stage" style={{ ['--pl-scale' as string]: TEXT_SCALE[view.text] }}>
             {geo ? (
               <PlannerMap geo={geo} plan={plan} roll={roll} level={level} activeAcId={activeAcId} basemap={view.basemap} showLabels={view.labels} showMandals={view.mandalNames} showVillages={view.villageNames}
                 fill={view.fill} bold={view.bold} acColor={resColors} villageColor={voterColors} refs={view.refs}
@@ -372,31 +415,35 @@ export default function Planner() {
               <div className="grid h-full place-items-center rounded-2xl bg-white text-[13px] text-ink-500 ring-1 ring-ink-100">{geoErr ? `Could not load village boundaries: ${geoErr}` : 'Loading village boundaries…'}</div>
             )}
             {present ? (
-              <div className="absolute left-3 right-14 top-3 z-20 flex flex-wrap items-start gap-2" data-testid="present-bar">
-                <div className="rounded-xl bg-white/95 px-3 py-2 shadow-lift ring-1 ring-ink-200" style={{ zoom: TEXT_SCALE[view.text] }}>
-                  <p className="font-display text-[18px] font-extrabold leading-tight text-ink-950">{plan.name}</p>
-                  <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-rose-700">User-created proposal · not official boundaries</p>
-                </div>
-                <div className="flex flex-wrap items-center gap-1.5 rounded-xl bg-white/95 px-2 py-1.5 shadow-lift ring-1 ring-ink-200">
-                  <select value={activeAcId ?? ''} onChange={(e) => setActiveAcId(e.target.value || null)} aria-label="AC to build" className="max-w-[220px] rounded-md border border-ink-200 bg-white px-1.5 py-1 text-[12px] font-semibold">
-                    <option value="">View only (no editing)</option>
-                    {roll.pcs.map((pc) => (
-                      <optgroup key={pc.pc.id} label={`PC ${pc.no}. ${pc.pc.name}`}>
-                        {pc.acs.map((r) => <option key={r.ac.id} value={r.ac.id}>{r.no}. {r.ac.name}</option>)}
-                      </optgroup>
-                    ))}
-                  </select>
-                  <div className="flex gap-0.5 rounded-md bg-ink-100 p-0.5">
-                    {LEVELS.map(([v, l]) => <button key={v} onClick={() => setLevel(v)} className={cx('rounded px-2 py-0.5 text-[11px] font-bold', level === v ? 'bg-ink-900 text-white' : 'text-ink-600 hover:bg-white')}>{l}</button>)}
+              <div className="pointer-events-none absolute left-3 right-14 top-3 z-20 flex flex-col gap-2" data-testid="present-bar">
+                <div className="flex flex-wrap items-start gap-2">
+                  <PresentTitle title={plan.name} sub={`${roll.pcs.length} Parliament · ${roll.acs.length} Assembly seats · Census 2011`} warn={t('User-created proposal, not official boundaries')} style={{ zoom: TEXT_SCALE[view.text] }} />
+                  <div className="pointer-events-auto ml-auto flex flex-wrap justify-end gap-1.5">
+                    <button onClick={() => setTourOn((v) => !v)} aria-pressed={tourOn} disabled={!roll.pcs.length} className={cx(pbtn, tourOn ? 'bg-[#3d67e6] text-white ring-[#3d67e6]' : 'bg-white text-ink-800 ring-ink-200', 'disabled:opacity-40')} data-testid="present-tour"><Footprints className="h-4 w-4" /><span className="max-sm:hidden">{t('Walkthrough')}</span></button>
+                    <button onClick={() => setShowTools((v) => !v)} aria-pressed={showTools} className={cx(pbtn, showTools ? 'bg-ink-900 text-white ring-ink-900' : 'bg-white text-ink-800 ring-ink-200')} data-testid="present-tools"><PenTool className="h-4 w-4" /><span className="max-sm:hidden">{t(showTools ? 'Hide tools' : 'Show tools')}</span></button>
+                    <button onClick={() => setShowCalc((v) => !v)} aria-pressed={showCalc} className={cx(pbtn, showCalc ? 'bg-ink-900 text-white ring-ink-900' : 'bg-white text-ink-800 ring-ink-200')}><Calculator className="h-4 w-4" /><span className="max-sm:hidden">Calculations</span></button>
+                    <button onClick={() => setShowCustom((v) => !v)} aria-pressed={showCustom} className={cx(pbtn, showCustom ? 'bg-ink-900 text-white ring-ink-900' : 'bg-white text-ink-800 ring-ink-200')}><SlidersHorizontal className="h-4 w-4" /><span className="max-sm:hidden">Customize</span></button>
+                    <button onClick={exitPresent} className={cx(pbtn, 'bg-gold-500 text-ink-950 ring-gold-500')} data-testid="exit-present"><Minimize2 className="h-4 w-4" />{t('Exit presentation')}</button>
                   </div>
-                  <button onClick={undo} disabled={!hist.past.length} title="Undo" className="rounded-md p-1 text-ink-600 hover:bg-ink-100 disabled:opacity-30"><Undo2 className="h-4 w-4" /></button>
-                  <button onClick={redo} disabled={!hist.future.length} title="Redo" className="rounded-md p-1 text-ink-600 hover:bg-ink-100 disabled:opacity-30"><Redo2 className="h-4 w-4" /></button>
                 </div>
-                <div className="ml-auto flex gap-1.5">
-                  <button onClick={() => setShowCalc((v) => !v)} aria-pressed={showCalc} className={cx(pbtn, showCalc ? 'bg-ink-900 text-white ring-ink-900' : 'bg-white text-ink-800 ring-ink-200')}><Calculator className="h-4 w-4" />Calculations</button>
-                  <button onClick={() => setShowCustom((v) => !v)} aria-pressed={showCustom} className={cx(pbtn, showCustom ? 'bg-ink-900 text-white ring-ink-900' : 'bg-white text-ink-800 ring-ink-200')}><SlidersHorizontal className="h-4 w-4" />Customize</button>
-                  <button onClick={exitPresent} className={cx(pbtn, 'bg-gold-500 text-ink-950 ring-gold-500')} data-testid="exit-present"><Minimize2 className="h-4 w-4" />Exit full screen</button>
-                </div>
+                {!tourOn && roll.acs.length ? <PresentCards cards={bigCards} className={showCalc ? 'sm:max-w-[calc(100%-380px)]' : ''} /> : null}
+                {showTools ? (
+                  <div className="pointer-events-auto flex w-fit flex-wrap items-center gap-1.5 rounded-xl bg-white/95 px-2 py-1.5 shadow-lift ring-1 ring-ink-200">
+                    <select value={activeAcId ?? ''} onChange={(e) => setActiveAcId(e.target.value || null)} aria-label="AC to build" className="max-w-[220px] rounded-md border border-ink-200 bg-white px-1.5 py-1 text-[12px] font-semibold">
+                      <option value="">View only (no editing)</option>
+                      {roll.pcs.map((pc) => (
+                        <optgroup key={pc.pc.id} label={`PC ${pc.no}. ${pc.pc.name}`}>
+                          {pc.acs.map((r) => <option key={r.ac.id} value={r.ac.id}>{r.no}. {r.ac.name}</option>)}
+                        </optgroup>
+                      ))}
+                    </select>
+                    <div className="flex gap-0.5 rounded-md bg-ink-100 p-0.5">
+                      {LEVELS.map(([v, l]) => <button key={v} onClick={() => setLevel(v)} className={cx('rounded px-2 py-0.5 text-[11px] font-bold', level === v ? 'bg-ink-900 text-white' : 'text-ink-600 hover:bg-white')}>{l}</button>)}
+                    </div>
+                    <button onClick={undo} disabled={!hist.past.length} title="Undo" className="rounded-md p-1 text-ink-600 hover:bg-ink-100 disabled:opacity-30"><Undo2 className="h-4 w-4" /></button>
+                    <button onClick={redo} disabled={!hist.future.length} title="Redo" className="rounded-md p-1 text-ink-600 hover:bg-ink-100 disabled:opacity-30"><Redo2 className="h-4 w-4" /></button>
+                  </div>
+                ) : null}
               </div>
             ) : (
               <div className="absolute left-3 top-3 z-10 flex flex-wrap gap-1.5" data-testid="map-toggles">
@@ -413,8 +460,16 @@ export default function Planner() {
             {view.colorBy === 'res' ? <ResLegend present={present} /> : null}
             {view.colorBy === 'voters' || view.refs.oldDistricts || view.refs.seats2008 || view.refs.split ? <RefLegend view={view} present={present} /> : null}
             {showCustom ? <CustomizePanel view={view} setV={setV} present={present} onClose={() => setShowCustom(false)} /> : null}
+            {tourOn && roll.pcs.length ? (
+              <Tour steps={tourSteps} map={mapObj.current} onClose={() => setTourOn(false)} className={showCalc && present ? 'sm:right-[380px]' : ''}
+                padding={present ? { top: 140, bottom: 260, left: 40, right: showCalc ? 400 : 40 } : { top: 60, bottom: 250, left: 30, right: 30 }}
+                picker={<select value={tourPcId ?? ''} onChange={(e) => setTourPc(e.target.value)} aria-label="Parliament seat to walk through" className="max-w-[170px] rounded-md bg-glass/10 px-1.5 py-1 text-[11.5px] font-semibold text-white ring-1 ring-glass/15" data-testid="tour-pc">
+                  {roll.pcs.map((p) => <option key={p.pc.id} value={p.pc.id}>PC {p.no}. {name(p.pc.name)}</option>)}
+                </select>} />
+            ) : null}
             {showCalc || !present ? <LivePanel roll={roll} activeAcId={activeAcId} showEstimates={plan.showEstimates} view={view} setV={setV} big={present} /> : null}
           </div>
+          {roll.acs.length ? <SeatChecks roll={roll} check={check} /> : null}
           <div className="rounded-2xl bg-white p-3 shadow-card ring-1 ring-ink-100">
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
               <p className="font-display text-[15px] font-extrabold text-ink-950">Totals by constituency</p>
@@ -663,6 +718,28 @@ function RefLegend({ view, present }: { view: View; present: boolean }) {
           {VOTER_STEPS.map(([, c, l]) => <span key={l} className="flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-sm ring-1 ring-black/10" style={{ background: c }} />{l}</span>)}
         </div>
       ) : null}
+    </div>
+  )
+}
+
+/** At-a-glance status of the whole plan: population limits, district lines, reservation margins. */
+function SeatChecks({ roll, check }: { roll: Rollup; check: DistrictCheck }) {
+  const t = useT()
+  const acs = roll.acs.filter((a) => a.t.population)
+  const lv = acs.map((a) => devLevel(check.devOf.get(a.ac.id) ?? a.t.deviationPct))
+  const bad = lv.filter((l) => l === 'bad').length, warn = lv.filter((l) => l === 'warn').length
+  const edge = acs.filter((a) => roll.acRes.seats.get(a.ac.id)?.edge).length
+  return (
+    <div id="seat-checks" className="scroll-mt-4 rounded-2xl bg-white p-3 shadow-card ring-1 ring-ink-100" data-testid="seat-checks">
+      <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
+        <p className="font-display text-[15px] font-extrabold text-ink-950">{t('Seat checks')}</p>
+        <StatusKey />
+      </div>
+      <div className="grid gap-2 sm:grid-cols-3">
+        <CheckTile level={bad ? 'bad' : warn ? 'warn' : 'ok'} value={`${acs.length - bad} / ${acs.length}`} label={t('Seats within ±10%')} sub={bad ? `${bad} outside, ${warn} close to the limit` : warn ? `${warn} close to the limit (8–10%)` : 'every seat is inside the band'} />
+        <CheckTile level={check.crossing.length ? 'bad' : 'ok'} value={`${acs.length - check.crossing.length} / ${acs.length}`} label={t('Inside one district')} sub={check.crossing.length ? `${check.crossing.length} cross a district line` : 'no seat crosses a district line'} />
+        <CheckTile level={edge ? 'warn' : 'ok'} value={`${acs.length - edge} / ${acs.length}`} label="Reservation settled" sub={edge ? `${edge} within 1 point of changing SC / ST / General` : 'no seat is close to changing'} />
+      </div>
     </div>
   )
 }

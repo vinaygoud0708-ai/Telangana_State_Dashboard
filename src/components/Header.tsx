@@ -19,23 +19,23 @@ export function Header({ onExport, issueCount, onAudit }: { onExport: () => void
             </p>
           </div>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="-mx-4 flex w-[calc(100%+2rem)] items-center gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:w-auto sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0 [&>*]:shrink-0 [&>*]:whitespace-nowrap">
           <a href="#/planner" target="_blank" rel="noopener" title="Opens the Delimitation Scenario Planner in a new tab" className="flex items-center gap-2 rounded-xl bg-teal-500 px-3 py-2 text-[12px] font-bold text-white shadow-lift transition hover:bg-teal-400" data-testid="open-planner">
             <PenTool className="h-4 w-4" />
             Delimitation Scenario Planner
             <ExternalLink className="h-3.5 w-3.5 opacity-80" />
           </a>
-          <a href="#/models" target="_blank" rel="noopener" title="Finished plans from the imported analysis and the Adilabad seat-drawing tool (opens in a new tab)" className="flex items-center gap-2 rounded-xl bg-white/10 px-3 py-2 text-[12px] font-bold text-white ring-1 ring-gold-400/60 transition hover:bg-white/15" data-testid="open-models">
+          <a href="#/models" target="_blank" rel="noopener" title="Finished plans from the imported analysis and the Adilabad seat-drawing tool (opens in a new tab)" className="flex items-center gap-2 rounded-xl bg-glass/10 px-3 py-2 text-[12px] font-bold text-white ring-1 ring-gold-400/60 transition hover:bg-glass/15" data-testid="open-models">
             <Layers className="h-4 w-4 text-gold-300" />
             Mapping models
             <ExternalLink className="h-3.5 w-3.5 opacity-80" />
           </a>
-          <a href="#/planner/reverse" target="_blank" rel="noopener" title="Upload an Excel, PDF or photo of a list of mandals or villages and see it on the map (opens in a new tab)" className="flex items-center gap-2 rounded-xl bg-white/10 px-3 py-2 text-[12px] font-bold text-white ring-1 ring-teal-400/60 transition hover:bg-white/15" data-testid="open-reverse">
+          <a href="#/planner/reverse" target="_blank" rel="noopener" title="Upload an Excel, PDF or photo of a list of mandals or villages and see it on the map (opens in a new tab)" className="flex items-center gap-2 rounded-xl bg-glass/10 px-3 py-2 text-[12px] font-bold text-white ring-1 ring-teal-400/60 transition hover:bg-glass/15" data-testid="open-reverse">
             <FileSearch className="h-4 w-4 text-teal-300" />
             Reverse mapping
             <ExternalLink className="h-3.5 w-3.5 opacity-80" />
           </a>
-          <button onClick={onAudit} className="flex items-center gap-2 rounded-xl bg-white/5 px-3 py-2 text-[12px] font-semibold text-ink-100 ring-1 ring-white/15 transition hover:bg-white/10">
+          <button onClick={onAudit} className="flex items-center gap-2 rounded-xl bg-glass/5 px-3 py-2 text-[12px] font-semibold text-ink-100 ring-1 ring-glass/15 transition hover:bg-glass/10">
             <ShieldCheck className="h-4 w-4 text-emerald-300" />
             Verified data · {issueCount} audit notes
           </button>

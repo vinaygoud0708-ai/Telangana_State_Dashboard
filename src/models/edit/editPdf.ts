@@ -1,3 +1,4 @@
+import { addCover } from '../../shell/pdfCover'
 import { jsPDF } from 'jspdf'
 import autoTable from 'jspdf-autotable'
 import type { Position } from 'geojson'
@@ -241,6 +242,23 @@ export async function downloadEditPdf(o: EditPdfInput) {
     pdf.setPage(i); pdf.setFont('helvetica', 'normal'); pdf.setFontSize(7); pdf.setTextColor(100, 116, 139)
     pdf.text(t(`${plan.code} edited in the Plan editor · Census 2011 · Muslim % is an estimate · ${BANNER}`), 8, H - 5)
     pdf.text(`Page ${i} of ${n}`, W - 8, H - 5, { align: 'right' })
+  }
+  {
+    const ss = seats.map((k) => R.E[k])
+    const pop = ss.reduce((a, s) => a + s.p, 0)
+    const w = (k: 'scp' | 'stp') => (pop ? `${(ss.reduce((a, s) => a + s[k] * s.p, 0) / pop).toFixed(1)}%` : '-')
+    const ok = ss.filter((s) => s.ok).length, one = ss.filter((s) => s.one).length
+    addCover(pdf, {
+      kind: 'Analysis model, edited', title: `${plan.code} (edited)`, scope: o.scope === null ? 'Whole plan' : `PC ${o.scope}`,
+      subtitle: `${seats.length} Assembly seats${o.changes.length ? `, ${o.changes.length} change(s) from the delivered plan` : ''}`,
+      figures: [['Population', pop.toLocaleString('en-IN')], ['SC share', w('scp')], ['ST share', w('stp')], ['Seats within +/-10%', `${ok} / ${ss.length}`]],
+      checks: [
+        { label: 'Within +/-10%', value: `${ok} of ${ss.length}`, level: ok === ss.length ? 'ok' : 'bad' },
+        { label: 'In one piece', value: `${one} of ${ss.length}`, level: one === ss.length ? 'ok' : 'bad' },
+        { label: 'ST / SC seats', value: `${ss.filter((s) => s.res === 'ST').length} / ${ss.filter((s) => s.res === 'SC').length}`, level: 'ok' },
+      ],
+      note: `${BANNER}. Census 2011 on the model's mandal units; Muslim % is an estimate.`,
+    })
   }
   pdf.save(`${plan.code}-edited${o.scope !== null ? `-ls${o.scope}` : ''}.pdf`)
 }

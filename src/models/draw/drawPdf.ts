@@ -1,3 +1,4 @@
+import { addCover } from '../../shell/pdfCover'
 import { jsPDF } from 'jspdf'
 import autoTable from 'jspdf-autotable'
 import type { Core, Region, Stat } from './core'
@@ -13,7 +14,9 @@ export async function svgToPng(svg: SVGSVGElement, w: number): Promise<{ url: st
   const clone = svg.cloneNode(true) as SVGSVGElement
   clone.setAttribute('width', String(vb.width)); clone.setAttribute('height', String(vb.height))
   clone.removeAttribute('style')
-  const src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(clone))
+  // the dark look draws light lines on navy; print the light version on paper
+  const xml = new XMLSerializer().serializeToString(clone).replace(/#1b2a4a/gi, '#ffffff').replace(/#e6ecf7/gi, '#111111').replace(/#0a1324/gi, '#ffffff')
+  const src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(xml)
   const img = new Image()
   await new Promise<void>((ok, bad) => { img.onload = () => ok(); img.onerror = () => bad(new Error('map image')); img.src = src })
   const c = document.createElement('canvas')
@@ -72,6 +75,16 @@ export async function downloadDrawPdf(svg: SVGSVGElement, plan: { seats: Stat[];
     doc.setPage(i); doc.setFont('helvetica', 'normal'); doc.setFontSize(7); doc.setTextColor(100, 116, 139)
     doc.text('Adilabad seat-drawing tool · Census 2011 · party leads are approximate outside Nirmal · Muslim % is an estimate', 8, H - 5)
     doc.text(`Page ${i} of ${n}`, W - 8, H - 5, { align: 'right' })
+  }
+  {
+    const pop = plan.seats.reduce((a, s) => a + s.p, 0)
+    const ok = plan.seats.filter((s, k) => Math.abs((s.p / plan.regs[k].avg - 1) * 100) <= tol).length
+    addCover(doc, {
+      kind: 'Adilabad seat-drawing tool', title: `Plan ${plan.code} - erstwhile Adilabad`, scope: pc ? 'One PC' : 'Whole plan', subtitle: basisLabel,
+      figures: [['Population', pop.toLocaleString('en-IN')], ['Seats', String(plan.seats.length)], ['Within the band', `${ok} / ${plan.seats.length}`], ['Band', `+/-${tol}%`]],
+      checks: [{ label: `Within +/-${tol}%`, value: `${ok} of ${plan.seats.length}`, level: ok === plan.seats.length ? 'ok' : 'bad' }],
+      note: 'Analysis model - not official boundaries. Census 2011; party leads are approximate outside Nirmal.',
+    })
   }
   doc.save(`adilabad-plan-${plan.code}.pdf`)
 }

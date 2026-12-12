@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import maplibregl from 'maplibre-gl'
+import { mapLook } from '../theme/mapLook'
 import type { ExpressionSpecification, StyleSpecification } from 'maplibre-gl'
 import { BarChart3, Brush, Crosshair, Maximize2, Minimize2 } from 'lucide-react'
 import type { PaintState, PaintTool } from '../lib/paint'
@@ -61,10 +62,11 @@ const HIGHWAY = ['motorway', 'trunk', 'primary']
 const ROAD = ['secondary', 'tertiary', 'minor']
 
 function baseStyle(): StyleSpecification {
+  const L = mapLook()
   const sources: StyleSpecification['sources'] = {
     light: {
       type: 'raster',
-      tiles: ['a', 'b', 'c'].map((s) => `https://${s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}@2x.png`),
+      tiles: L.tilesNamed,
       tileSize: 256,
       maxzoom: 19,
       attribution: '© OpenStreetMap contributors © CARTO',
@@ -85,7 +87,7 @@ function baseStyle(): StyleSpecification {
   const inList = (prop: string, list: string[]) => ['in', ['get', prop], ['literal', list]] as unknown as ExpressionSpecification
   const hidden = { visibility: 'none' as const }
   const layers: StyleSpecification['layers'] = [
-    { id: 'bg', type: 'background', paint: { 'background-color': '#e6edf4' } },
+    { id: 'bg', type: 'background', paint: { 'background-color': L.bg } },
     { id: 'light', type: 'raster', source: 'light' },
     { id: 'satellite', type: 'raster', source: 'satellite', layout: hidden, paint: { 'raster-contrast': 0.08, 'raster-saturation': 0.12, 'raster-resampling': 'linear' } },
     // OpenStreetMap overlays (OpenMapTiles schema)
@@ -110,12 +112,12 @@ function baseStyle(): StyleSpecification {
     {
       id: 'osm-waterway-label', type: 'symbol', source: 'osm', 'source-layer': 'waterway', minzoom: 9, filter: ['==', ['get', 'class'], 'river'],
       layout: { ...hidden, 'symbol-placement': 'line', 'text-field': ['coalesce', ['get', 'name:en'], ['get', 'name_en'], ['get', 'name']] as unknown as ExpressionSpecification, 'text-font': ['Noto Sans Italic'], 'text-size': 12, 'symbol-spacing': 400 },
-      paint: { 'text-color': '#1e3a8a', 'text-halo-color': '#ffffff', 'text-halo-width': 1.5 },
+      paint: { 'text-color': L.textBlue, 'text-halo-color': L.halo, 'text-halo-width': 1.5 },
     },
     {
       id: 'osm-road-label', type: 'symbol', source: 'osm', 'source-layer': 'transportation_name', minzoom: 12.5, filter: inList('class', ROAD),
       layout: { ...hidden, 'symbol-placement': 'line', 'text-field': ['coalesce', ['get', 'name:en'], ['get', 'name_en'], ['get', 'name']] as unknown as ExpressionSpecification, 'text-font': ['Noto Sans Regular'], 'text-size': 11 },
-      paint: { 'text-color': '#1f2937', 'text-halo-color': '#ffffff', 'text-halo-width': 1.4 },
+      paint: { 'text-color': L.text, 'text-halo-color': L.halo, 'text-halo-width': 1.4 },
     },
     {
       id: 'osm-highway-ref', type: 'symbol', source: 'osm', 'source-layer': 'transportation_name', minzoom: 7, filter: ['all', inList('class', HIGHWAY), ['has', 'ref']] as unknown as ExpressionSpecification,
@@ -281,16 +283,17 @@ export function MapView(p: Props) {
       map.addSource('district-labels', { type: 'geojson', data: districtLabels, promoteId: 'id' })
       map.addSource('ac-labels', { type: 'geojson', data: acLabels, promoteId: 'id' })
       map.addSource('mandal-labels', { type: 'geojson', data: mandalLabels, promoteId: 'id' })
-      const halo = { 'text-halo-color': '#ffffff', 'text-halo-width': 1.6 }
+      const L = mapLook()
+      const halo = { 'text-halo-color': L.halo, 'text-halo-width': 1.6 }
       map.addLayer({ id: 'label-district', type: 'symbol', source: 'district-labels', maxzoom: 7.6,
         layout: { 'text-field': ['upcase', ['get', 'name']], 'text-font': ['Noto Sans Bold'], 'text-size': 11.5, 'text-letter-spacing': 0.06, 'text-max-width': 8 },
-        paint: { 'text-color': '#0b1220', ...halo } })
+        paint: { 'text-color': L.textStrong, ...halo } })
       map.addLayer({ id: 'label-ac', type: 'symbol', source: 'ac-labels', minzoom: 7.6, maxzoom: 9.4,
         layout: { 'text-field': ['get', 'name'], 'text-font': ['Noto Sans Bold'], 'text-size': 12, 'text-max-width': 9 },
-        paint: { 'text-color': ['get', 'color'] as unknown as ExpressionSpecification, ...halo, 'text-halo-width': 2 } })
+        paint: { 'text-color': ['get', 'color'] as unknown as ExpressionSpecification, ...halo, 'text-halo-color': '#ffffff', 'text-halo-width': 2 } })
       map.addLayer({ id: 'label-mandal', type: 'symbol', source: 'mandal-labels', minzoom: 9.0,
         layout: { 'text-field': ['get', 'name'], 'text-font': ['Noto Sans Bold'], 'text-size': ['interpolate', ['linear'], ['zoom'], 9, 10.5, 12, 13] as unknown as ExpressionSpecification, 'text-max-width': 8 },
-        paint: { 'text-color': ['case', ['boolean', ['feature-state', 'sel'], false], '#8a6415', '#1e293b'] as unknown as ExpressionSpecification, ...halo } })
+        paint: { 'text-color': ['case', ['boolean', ['feature-state', 'sel'], false], L.dark ? '#f2d27a' : '#8a6415', L.text] as unknown as ExpressionSpecification, ...halo } })
 
       // village polygons are fetched per district once the map is zoomed in
       const loadVisible = () => {
@@ -620,13 +623,14 @@ export function MapView(p: Props) {
     if (map.getLayer('google')) map.setLayoutProperty('google', 'visibility', p.basemap === 'google' ? 'visible' : 'none')
     // keep imagery clear: lighter tints and white boundary lines over satellite
     const sat = p.basemap !== 'light'
+    const lit = sat || mapLook().dark
     // plain background while painting: tints go transparent but stay clickable
     const plain = p.paint.style.plainBase && (p.paintOn || Object.keys(p.paint.paints).length > 0)
-    map.setPaintProperty('mandal-fill', 'fill-opacity', plain ? 0 : ['case', ['boolean', ['feature-state', 'sel'], false], sat ? 0.04 : 0.12, ['boolean', ['feature-state', 'hl'], false], sat ? 0.3 : 0.5, sat ? 0.1 : 0.32])
-    map.setPaintProperty('mandal-line', 'line-color', sat ? '#ffffff' : '#1e293b')
-    map.setPaintProperty('mandal-line', 'line-opacity', sat ? 0.8 : 0.55)
-    map.setPaintProperty('village-line', 'line-color', sat ? '#f8fafc' : '#334155')
-    map.setPaintProperty('district-line', 'line-color', sat ? '#fde047' : '#0b1220')
+    map.setPaintProperty('mandal-fill', 'fill-opacity', plain ? 0 : ['case', ['boolean', ['feature-state', 'sel'], false], sat ? 0.04 : 0.12, ['boolean', ['feature-state', 'hl'], false], sat ? 0.3 : lit ? 0.75 : 0.5, sat ? 0.1 : lit ? 0.55 : 0.32])
+    map.setPaintProperty('mandal-line', 'line-color', lit ? '#ffffff' : '#1e293b')
+    map.setPaintProperty('mandal-line', 'line-opacity', sat ? 0.8 : lit ? 0.5 : 0.55)
+    map.setPaintProperty('village-line', 'line-color', lit ? '#f8fafc' : '#334155')
+    map.setPaintProperty('district-line', 'line-color', sat ? '#fde047' : lit ? '#ffffff' : '#0b1220')
   }, [p.basemap, ready, googleOk, p.paint.style.plainBase, p.paintOn, p.paint.paints])
 
   // focus on filter change
@@ -687,7 +691,7 @@ export function MapView(p: Props) {
   return (
     <div ref={shell} className={cx('overflow-hidden border border-ink-100 bg-white shadow-card', full ? 'fixed inset-0 z-[60] h-screen w-screen rounded-none' : 'relative h-[560px] rounded-2xl xl:sticky xl:top-4 xl:h-[calc(100vh-2rem)] xl:max-h-[920px]')}>
       <div ref={box} className="absolute inset-0" />
-      <div className="pointer-events-none absolute left-3 top-3 flex max-w-[70%] flex-col gap-2">
+      <div className={cx('pointer-events-none absolute left-3 flex max-w-[70%] flex-col gap-2', full ? 'top-3' : 'top-14')}>
         <div className="pointer-events-auto rounded-xl bg-white/95 px-3 py-2 shadow-lift ring-1 ring-ink-100 backdrop-blur">
           <p className="text-[9.5px] font-bold uppercase tracking-[0.16em] text-ink-400">{p.scopeKicker}</p>
           <p className="font-display text-[14px] font-extrabold text-ink-950">{p.scopeName}</p>
@@ -696,7 +700,7 @@ export function MapView(p: Props) {
         <div className="pointer-events-auto flex gap-1 rounded-xl bg-white/95 p-1 shadow-lift ring-1 ring-ink-100">
           {(['light', 'satellite', ...(googleOk ? ['google'] : [])] as BasemapMode[]).map((b) => (
             <button key={b} onClick={() => p.onBasemap(b)} className={cx(btn, p.basemap === b ? 'bg-ink-900 text-white' : 'text-ink-600 hover:bg-ink-100')}>
-              {b === 'light' ? 'Light' : b === 'satellite' ? 'Satellite' : 'Google Satellite'}
+              {b === 'light' ? 'Map' : b === 'satellite' ? 'Satellite' : 'Google Satellite'}
             </button>
           ))}
         </div>
@@ -740,7 +744,7 @@ export function MapView(p: Props) {
           </button>
         ) : null}
         <button onClick={toggleFull} className={cx(btn, 'bg-ink-900 text-white shadow-lift hover:bg-ink-800')}>
-          {full ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />} {full ? 'Exit full screen' : 'Full screen'}
+          {full ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />} {full ? 'Exit presentation' : 'Presentation mode'}
         </button>
       </div>
       {p.paintLegend}
@@ -753,7 +757,7 @@ export function MapView(p: Props) {
           {hover.html.lines.map((l) => (
             <p key={l} className="mt-0.5 text-[11px] leading-4 text-ink-200">{l}</p>
           ))}
-          {hover.html.status ? <p className="mt-1.5 border-t border-white/10 pt-1.5 text-[11px] font-semibold text-gold-300">{hover.html.status}</p> : null}
+          {hover.html.status ? <p className="mt-1.5 border-t border-glass/10 pt-1.5 text-[11px] font-semibold text-gold-300">{hover.html.status}</p> : null}
         </div>
       ) : null}
     </div>
@@ -774,17 +778,17 @@ function StatsOverlay({ a, kicker, name }: { a: Aggregate; kicker: string; name:
   )
   return (
     <div className="pointer-events-none absolute bottom-8 right-3 top-16 z-10 flex w-[min(380px,42vw)] flex-col justify-center">
-      <div className="pointer-events-auto rounded-2xl bg-ink-950/60 p-5 text-white shadow-2xl ring-1 ring-white/15 backdrop-blur-md">
+      <div className="pointer-events-auto rounded-2xl bg-ink-950/60 p-5 text-white shadow-2xl ring-1 ring-glass/15 backdrop-blur-md">
         <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-gold-300">{kicker}</p>
         <p className="mt-0.5 font-display text-[22px] font-extrabold leading-tight [text-shadow:0_1px_3px_rgba(0,0,0,.6)]">{name}</p>
         <p className="mt-1 text-[12px] text-white/70">{fmt(a.ids.length)} villages · {a.mandalIds.length} mandal{a.mandalIds.length === 1 ? '' : 's'} · Census 2011</p>
-        <div className="mt-4 border-t border-white/15 pt-4">
+        <div className="mt-4 border-t border-glass/15 pt-4">
           <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-white/70">Total population</p>
           <p className="font-display text-[40px] font-extrabold leading-none tabular-nums [text-shadow:0_2px_6px_rgba(0,0,0,.55)]">{fmt(a.population)}</p>
         </div>
         <div className="mt-4 space-y-3">
           {rows.map((r) => (
-            <div key={r.label} className="border-t border-white/10 pt-3">
+            <div key={r.label} className="border-t border-glass/10 pt-3">
               <div className="flex items-baseline justify-between gap-3">
                 <span className="flex items-center gap-2 text-[14px] font-semibold text-white/90"><span className="h-3 w-3 rounded-sm" style={{ backgroundColor: r.color }} />{r.label}</span>
                 {r.pct ? <span className="font-display text-[22px] font-extrabold tabular-nums" style={{ color: r.color }}>{r.pct}</span> : null}

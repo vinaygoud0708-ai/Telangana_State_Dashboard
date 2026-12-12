@@ -1,5 +1,7 @@
+import { labelIn } from '../theme/i18n'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import maplibregl from 'maplibre-gl'
+import { mapLook } from '../theme/mapLook'
 import type { ExpressionSpecification, StyleSpecification } from 'maplibre-gl'
 import type { Feature, FeatureCollection, MultiPolygon, Polygon, Position } from 'geojson'
 import { Box, Layers } from 'lucide-react'
@@ -39,11 +41,12 @@ interface Props {
 }
 const EMPTY: FeatureCollection = { type: 'FeatureCollection', features: [] }
 function style(): StyleSpecification {
+  const L = mapLook()
   return {
     version: 8,
     glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
-    sources: { light: { type: 'raster', tiles: ['a', 'b', 'c'].map((s) => `https://${s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}@2x.png`), tileSize: 256, maxzoom: 19, attribution: '© OpenStreetMap contributors © CARTO' } },
-    layers: [{ id: 'bg', type: 'background', paint: { 'background-color': '#eef2f6' } }, { id: 'light', type: 'raster', source: 'light', paint: { 'raster-opacity': 0.9 } }],
+    sources: { light: { type: 'raster', tiles: L.tiles, tileSize: 256, maxzoom: 19, attribution: '© OpenStreetMap contributors © CARTO' } },
+    layers: [{ id: 'bg', type: 'background', paint: { 'background-color': L.bg } }, { id: 'light', type: 'raster', source: 'light', paint: { 'raster-opacity': 0.9 } }],
   }
 }
 /** a box on screen (a DOMRect fits) */
@@ -187,6 +190,7 @@ function maskFor(fc: PcShapes, no: number | null): Feature<Polygon> | null {
 }
 
 export function ModelMap(p: Props) {
+  const L = mapLook()
   const box = useRef<HTMLDivElement>(null)
   const mapRef = useRef<maplibregl.Map | null>(null)
   const [ready, setReady] = useState(false)
@@ -225,16 +229,16 @@ export function ModelMap(p: Props) {
       map.addSource('village-names', { type: 'geojson', data: EMPTY })
       map.addSource('mask', { type: 'geojson', data: EMPTY })
       map.addLayer({ id: 'ac-fill', type: 'fill', source: 'acs', paint: { 'fill-color': ['get', 'c'], 'fill-opacity': 0.75 } })
-      line('village-line', 'villages', { 'line-color': '#64748b', 'line-opacity': 0.7, 'line-width': ['interpolate', ['linear'], ['zoom'], 9, 0.4, 13, 1.1] })
-      line('mandal-line', 'mandal-lines', { 'line-color': '#2563eb', 'line-opacity': 0.85, 'line-width': ['interpolate', ['linear'], ['zoom'], 7, 0.6, 10, 1.4, 13, 2.4] })
-      line('district-line', 'district-lines', { 'line-color': '#475569', 'line-dasharray': [3, 2], 'line-width': ['interpolate', ['linear'], ['zoom'], 6, 1, 10, 2.2] })
+      line('village-line', 'villages', { 'line-color': L.lineSoft, 'line-opacity': 0.7, 'line-width': ['interpolate', ['linear'], ['zoom'], 9, 0.4, 13, 1.1] })
+      line('mandal-line', 'mandal-lines', { 'line-color': L.lineMandal, 'line-opacity': 0.85, 'line-width': ['interpolate', ['linear'], ['zoom'], 7, 0.6, 10, 1.4, 13, 2.4] })
+      line('district-line', 'district-lines', { 'line-color': L.dark ? '#c3cee2' : '#475569', 'line-dasharray': [3, 2], 'line-width': ['interpolate', ['linear'], ['zoom'], 6, 1, 10, 2.2] })
       map.addLayer({ id: 'village-names', type: 'symbol', source: 'village-names', layout: {
         'text-field': ['get', 'n'], 'text-font': ['Noto Sans Regular'], 'text-size': ['interpolate', ['linear'], ['zoom'], 9, 9, 13, 12.5], 'text-padding': 2, 'text-max-width': 7,
-      }, paint: { 'text-color': '#334155', 'text-halo-color': '#ffffff', 'text-halo-width': 1.3 } })
+      }, paint: { 'text-color': L.textMuted, 'text-halo-color': L.halo, 'text-halo-width': 1.3 } })
       map.addLayer({ id: 'mandal-names', type: 'symbol', source: 'mandal-names', layout: {
         'text-field': ['get', 'n'], 'text-font': ['Noto Sans Regular'], 'text-size': ['interpolate', ['linear'], ['zoom'], 7.5, 10, 11, 14], 'text-padding': 3, 'text-max-width': 8,
-      }, paint: { 'text-color': '#1e3a8a', 'text-halo-color': '#ffffff', 'text-halo-width': 1.6 } })
-      map.addLayer({ id: 'mask', type: 'fill', source: 'mask', paint: { 'fill-color': '#f8fafc', 'fill-opacity': 0.94 } })
+      }, paint: { 'text-color': L.textBlue, 'text-halo-color': L.halo, 'text-halo-width': 1.6 } })
+      map.addLayer({ id: 'mask', type: 'fill', source: 'mask', paint: { 'fill-color': L.mask, 'fill-opacity': 0.94 } })
       line('ac-line', 'acs', { 'line-color': '#0b1220', 'line-width': 1.4 })
       line('pc-line', 'pcs', { 'line-color': ['get', 'lc'], 'line-width': 3 })
       line('ac-sel', 'acs', { 'line-color': '#d6a93b', 'line-width': 5 }, { filter: ['==', ['get', 'no'], -1] })
@@ -388,7 +392,7 @@ export function ModelMap(p: Props) {
       const el = document.createElement('div')
       el.className = 'planner-ac-label'
       const r = s.res && s.res !== 'GEN' ? ` (${s.res})` : ''
-      el.textContent = look.acNameStyle === 'num' ? `${s.no}${r}` : look.acNameStyle === 'name' ? `${s.name}${r}` : `${s.no}. ${s.name}${r}`
+      el.textContent = look.acNameStyle === 'num' ? `${s.no}${r}` : look.acNameStyle === 'name' ? `${labelIn(s.name)}${r}` : `${s.no}. ${labelIn(s.name)}${r}`
       const c = look.acColors === 'pc' ? pcFill(pcIdx.get(s.no) ?? 0, p.order) : colors.get(s.no) ?? '#e2e8f0'
       el.style.background = c
       el.style.color = inkOn(c)
@@ -402,7 +406,7 @@ export function ModelMap(p: Props) {
       const at = seats.reduce((a, s) => ((s.lp![0] - sx / w) ** 2 + (s.lp![1] - sy / w) ** 2 < (a.lp![0] - sx / w) ** 2 + (a.lp![1] - sy / w) ** 2 ? s : a)).lp!
       const el = document.createElement('div')
       el.className = 'models-pc-label'
-      el.innerHTML = `<b>PC ${pc.no}</b> ${pc.name.replace(/[<>&]/g, '')}${pc.res && pc.res !== 'GEN' ? ` (${pc.res})` : ''}`
+      el.innerHTML = `<b>PC ${pc.no}</b> ${labelIn(pc.name).replace(/[<>&]/g, '')}${pc.res && pc.res !== 'GEN' ? ` (${pc.res})` : ''}`
       el.style.borderColor = pcBorderColor(look, i, p.order)
       el.style.background = pcFill(i, p.order)
       el.style.color = inkOn(pcFill(i, p.order))

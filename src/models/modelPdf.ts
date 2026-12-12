@@ -1,3 +1,4 @@
+import { addCover } from '../shell/pdfCover'
 import { jsPDF } from 'jspdf'
 import autoTable from 'jspdf-autotable'
 import type { MultiLineString, MultiPolygon, Polygon, Position } from 'geojson'
@@ -202,6 +203,21 @@ export function buildModelPdf(plan: ModelPlan, geo: PlanGeo, pcShapes: PcShapes,
     doc.setFont('helvetica', 'normal'); doc.setFontSize(7); doc.setTextColor(100, 116, 139)
     doc.text(t(`${plan.code} · ${BANNER} · Census 2011 (model data from the imported analysis)`), 10, H - 6)
     doc.text(`Page ${i} of ${n}`, W - 10, H - 6, { align: 'right' })
+  }
+  {
+    const pop = seats.reduce((a, s) => a + s.pop, 0)
+    const w = (k: 'sc' | 'st') => { let a = 0, b = 0; for (const s of seats) if (s[k] !== null) { a += s[k]! * s.pop; b += s.pop } return b ? `${(a / b).toFixed(1)}%` : '-' }
+    const ok = seats.filter((s) => s.dev === null || Math.abs(s.dev) <= 10).length
+    const resN = (r: string) => seats.filter((s) => s.res === r).length
+    addCover(doc, {
+      kind: 'Analysis model', title: `${plan.code} - ${plan.title}`, scope: pc ? `PC ${pc.no}. ${pc.name}` : 'Whole plan', subtitle: plan.basis,
+      figures: [['Population', pop.toLocaleString('en-IN')], ['SC share', w('sc')], ['ST share', w('st')], ['Seats within +/-10%', `${ok} / ${seats.length}`]],
+      checks: [
+        { label: `Within +/-10% (vs ${plan.devBasis})`, value: `${ok} of ${seats.length}`, level: ok === seats.length ? 'ok' : 'bad' },
+        ...(seats.some((s) => s.res) ? [{ label: 'SC / ST / General seats', value: `${resN('SC')} / ${resN('ST')} / ${resN('GEN')}`, level: 'ok' as const }] : []),
+      ],
+      note: `${BANNER}. Numbers are the model's own (Census 2011 summed to mandal units).`,
+    })
   }
   return doc
 }

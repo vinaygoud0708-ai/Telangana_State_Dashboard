@@ -1,3 +1,4 @@
+import { useDark } from '../../theme/prefs'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Copy, FileText, Loader2, Lock, Maximize2, Minimize2, Minus, Play, Plus, RotateCcw, Save, Square, Trash2, X } from 'lucide-react'
 import { cx } from '../../lib/format'
@@ -28,6 +29,7 @@ export default function DrawTool() {
 }
 
 function Tool({ D }: { D: DrawData }) {
+  const dk = useDark()
   const C = useMemo<Core>(() => makeCore(D), [D])
   const U = C.U
   const [basis, setBasis] = useState<Basis>('E179')
@@ -202,10 +204,10 @@ function Tool({ D }: { D: DrawData }) {
         {(Object.keys(BASES) as Basis[]).map((b) => (
           <button key={b} onClick={() => chooseBasis(b)} aria-pressed={basis === b} className={cx('rounded-xl px-3 py-2 text-[12px] font-bold ring-1', basis === b ? 'bg-ink-950 text-white ring-ink-950' : 'bg-white text-ink-800 ring-ink-200 hover:bg-ink-50')}>{BASES[b]}</button>
         ))}
-        <select value={tol} onChange={(e) => { setTol(+e.target.value); reset() }} className="rounded-xl bg-white px-2 py-2 text-[12px] font-semibold ring-1 ring-ink-200" aria-label="Population band">
+        <select value={tol} onChange={(e) => { setTol(+e.target.value); reset() }} className="max-w-full rounded-xl bg-white px-2 py-2 text-[12px] font-semibold ring-1 ring-ink-200" aria-label="Population band">
           {[0.05, 0.1, 0.15, 0.2].map((t) => <option key={t} value={t}>Population band ±{Math.round(t * 100)}%</option>)}
         </select>
-        <select value="" onChange={(e) => applyPreset(+e.target.value)} className="rounded-xl bg-white px-2 py-2 text-[12px] font-semibold ring-1 ring-ink-200" aria-label="Load a coded plan" data-testid="draw-preset">
+        <select value="" onChange={(e) => applyPreset(+e.target.value)} className="max-w-full rounded-xl bg-white px-2 py-2 text-[12px] font-semibold ring-1 ring-ink-200" aria-label="Load a coded plan" data-testid="draw-preset">
           <option value="">Load a coded plan…</option>
           {PRESETS.map((p, k) => <option key={p[0]} value={k}>{p[0]} ({BASES[p[1]]})</option>)}
         </select>
@@ -224,18 +226,18 @@ function Tool({ D }: { D: DrawData }) {
               ? <button onClick={exitFull} className="flex items-center gap-1 rounded-lg bg-gold-500 px-2 py-1 font-bold text-ink-950"><Minimize2 className="h-3.5 w-3.5" />Exit full screen</button>
               : <button onClick={enterFull} className="flex items-center gap-1 rounded-lg bg-gold-500 px-2 py-1 font-bold text-ink-950" data-testid="draw-full"><Maximize2 className="h-3.5 w-3.5" />Full screen</button>}
           </div>
-          <div className={cx('overflow-auto rounded-xl bg-[#f8f7f4]', full ? 'min-h-0 flex-1' : 'max-h-[72vh]')}>
+          <div className={cx('overflow-auto rounded-xl', dk ? 'bg-[#0b1528]' : 'bg-[#f8f7f4]', full ? 'min-h-0 flex-1' : 'max-h-[72vh]')}>
             <svg ref={svgRef} viewBox={`0 0 ${D.W} ${D.H}`} style={{ width: `${zoom * 100}%`, height: 'auto', display: 'block' }} data-testid="draw-map">
               {U.map((u, i) => {
                 const k = seatOf.get(i)
-                const fill = !showPlan && cur.includes(i) ? '#f97316' : k !== undefined ? SCOL[k % SCOL.length] : '#ffffff'
+                const fill = !showPlan && cur.includes(i) ? '#f97316' : k !== undefined ? SCOL[k % SCOL.length] : dk ? '#1b2a4a' : '#ffffff'
                 return <path key={i} d={u.path} fill={fill} stroke="#3b82f6" strokeWidth={0.7} vectorEffect="non-scaling-stroke" onClick={() => clickUnit(i)} className="cursor-pointer hover:opacity-80"><title>{NM(u.n)} ({u.d}) · {f0(u.p)}</title></path>
               })}
               {DIST.map((d) => <path key={d} d={D.dist[d]} fill="none" stroke={DCOL[d]} strokeWidth={5} strokeOpacity={0.55} strokeDasharray="10 6" vectorEffect="non-scaling-stroke" pointerEvents="none" />)}
               {pcOf ? D.adj.map((e, n) => (pcOf.get(e[0]) !== pcOf.get(e[1]) && e[6] ? <path key={`p${n}`} d={e[6]} fill="none" stroke="#dc2626" strokeWidth={7} strokeLinecap="round" vectorEffect="non-scaling-stroke" pointerEvents="none" /> : null)) : null}
-              {D.adj.map((e, n) => { const a = seatOf.get(e[0]), b = seatOf.get(e[1]); return (a !== undefined || b !== undefined) && a !== b && e[6] ? <path key={`a${n}`} d={e[6]} fill="none" stroke="#111" strokeWidth={2.4} strokeLinecap="round" vectorEffect="non-scaling-stroke" pointerEvents="none" /> : null })}
-              <path d={D.outline} fill="none" stroke="#111" strokeWidth={2.4} vectorEffect="non-scaling-stroke" pointerEvents="none" />
-              {names ? U.map((u, i) => <text key={`t${i}`} x={u.cx} y={u.cy} fontSize={Math.min(fs * (full ? 1.3 : 1), 22)} textAnchor="middle" fill="#1e293b" stroke="#fff" strokeWidth={2.5} paintOrder="stroke" pointerEvents="none" fontFamily="Inter, system-ui">{NM(u.n).replace(' (west)', ' W').replace(' (east)', ' E')}</text>) : null}
+              {D.adj.map((e, n) => { const a = seatOf.get(e[0]), b = seatOf.get(e[1]); return (a !== undefined || b !== undefined) && a !== b && e[6] ? <path key={`a${n}`} d={e[6]} fill="none" stroke={dk ? '#e6ecf7' : '#111'} strokeWidth={2.4} strokeLinecap="round" vectorEffect="non-scaling-stroke" pointerEvents="none" /> : null })}
+              <path d={D.outline} fill="none" stroke={dk ? '#e6ecf7' : '#111'} strokeWidth={2.4} vectorEffect="non-scaling-stroke" pointerEvents="none" />
+              {names ? U.map((u, i) => <text key={`t${i}`} x={u.cx} y={u.cy} fontSize={Math.min(fs * (full ? 1.3 : 1), 22)} textAnchor="middle" fill={dk ? '#e6ecf7' : '#1e293b'} stroke={dk ? '#0a1324' : '#fff'} strokeWidth={2.5} paintOrder="stroke" pointerEvents="none" fontFamily="Inter, system-ui">{NM(u.n).replace(' (west)', ' W').replace(' (east)', ' E')}</text>) : null}
               {showPlan ? plan!.seats.map((s, k) => {
                 const big = s.u.slice().sort((a, b) => U[b].area - U[a].area)[0], u = U[big], r = plan!.res[k].r, z = fs * 1.2
                 return <g key={`s${k}`} pointerEvents="none"><circle cx={u.cx} cy={u.cy - z * 1.4} r={z * 1.15} fill="#111" /><text x={u.cx} y={u.cy - z * 1.4 + z * 0.4} fontSize={z * 1.1} textAnchor="middle" fill="#fff" fontWeight={800} fontFamily="Inter, system-ui">{k + 1}</text>{r ? <text x={u.cx} y={u.cy - z * 2.9} fontSize={z} textAnchor="middle" fill="#b91c1c" stroke="#fff" strokeWidth={3} paintOrder="stroke" fontWeight={800} fontFamily="Inter, system-ui">{r}</text> : null}</g>

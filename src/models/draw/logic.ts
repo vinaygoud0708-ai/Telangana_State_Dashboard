@@ -7,7 +7,7 @@ import { DIST } from './core'
  */
 export const BASES: Record<Basis, string> = { E179: '179 seats · old Adilabad as one unit (14 seats)', D179: '179 seats · inside the 33 districts (15)', D182: '182 seats · inside the 33 districts (15)' }
 export const DCOL: Record<string, string> = { Adilabad: '#7c3aed', Asifabad: '#0e7490', Mancherial: '#c2410c', Nirmal: '#be123c' }
-export const SCOL = ['#fde68a', '#bfdbfe', '#bbf7d0', '#fecaca', '#ddd6fe', '#fed7aa', '#a5f3fc', '#f5d0fe', '#d9f99d', '#fbcfe8', '#c7d2fe', '#99f6e4', '#fef08a', '#e9d5ff', '#fecdd3', '#bae6fd']
+export const SCOL = ['#f59e0b', '#3b82f6', '#22c55e', '#ef4444', '#8b5cf6', '#f97316', '#06b6d4', '#d946ef', '#84cc16', '#ec4899', '#6366f1', '#14b8a6', '#eab308', '#a855f7', '#f43f5e', '#0ea5e9']
 export const NM = (n: string) => ({ Nirmal: 'Nirmal Town', 'Nirmal Rural W': 'Nirmal Rural (west)', 'Nirmal Rural E': 'Nirmal Rural (east)' } as Record<string, string>)[n] ?? n
 export const regionName = (id: string) => (id === 'E' ? 'Erstwhile Adilabad' : id)
 // reservation quotas [sure, possible]

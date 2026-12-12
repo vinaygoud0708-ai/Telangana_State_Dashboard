@@ -100,7 +100,7 @@ export function Inspector({ kind, eyebrow, title, agg, ac, mandal, officialAcs, 
 
       {kind === 'workspace' && probable ? (
         <div className="rounded-xl border border-gold-500/30 bg-gradient-to-br from-gold-500/10 to-transparent p-3">
-          <SectionLabel className="text-[#8a6415]">{agg.acShare.length > 2 ? 'Largest constituency in the selection' : 'Probable constituency'}</SectionLabel>
+          <SectionLabel className="text-gold-700">{agg.acShare.length > 2 ? 'Largest constituency in the selection' : 'Probable constituency'}</SectionLabel>
           <p className="mt-1 font-display text-[16px] font-extrabold text-ink-950">{acName(probable.acId === 'shared' ? null : probable.acId)}</p>
           <p className="text-[11.5px] text-ink-600">
             {pct((probable.population / pop) * 100)} of the selection's population · {acById.get(probable.acId)?.parliamentConstituency ?? 'several'} PC
@@ -273,7 +273,7 @@ export function Inspector({ kind, eyebrow, title, agg, ac, mandal, officialAcs, 
               <p className="mb-1 text-[11px] font-semibold text-ink-500">Hindu BC groups (G.O.Ms.No.3, 2014)</p>
               <div className="flex flex-wrap gap-1.5">
                 {(['A', 'B', 'C', 'D', 'E', 'unclassified'] as const).map((g) => (
-                  <span key={g} className={cx('rounded-lg px-2 py-1 text-[11px] font-semibold ring-1', g === 'unclassified' ? 'bg-ink-50 text-ink-500 ring-ink-200' : 'bg-gold-500/10 text-[#8a6415] ring-gold-500/30')}>
+                  <span key={g} className={cx('rounded-lg px-2 py-1 text-[11px] font-semibold ring-1', g === 'unclassified' ? 'bg-ink-50 text-ink-500 ring-ink-200' : 'bg-gold-500/10 text-gold-700 ring-gold-500/30')}>
                     {bcGroupLabels[g]} · {fmt(c.bcGroups[g])} <span className="font-normal opacity-70">{pct((c.bcGroups[g] / (c.social.bcHindu || 1)) * 100, 0)}</span>
                   </span>
                 ))}

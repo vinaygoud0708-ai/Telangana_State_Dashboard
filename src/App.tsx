@@ -323,7 +323,7 @@ export default function App() {
             urban: agg.urban,
           }}
         />
-        <div className="grid gap-4 xl:grid-cols-[330px_minmax(0,1fr)_400px]">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-4 xl:grid-cols-[330px_minmax(0,1fr)_400px]">
           <FilterPanel
             district={district} acId={acId} mandalId={mandalId}
             onDistrict={onDistrict} onAc={onAc} onMandal={setMandalId}

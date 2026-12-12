@@ -1,5 +1,10 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowLeft, Crosshair, ExternalLink, FileText, Layers, Loader2, Maximize2, Minimize2, PenTool, Shapes, SlidersHorizontal, Split, X } from 'lucide-react'
+import { Footprints, Presentation, Crosshair, ExternalLink, FileText, Layers, Loader2, Maximize2, Minimize2, PenTool, Shapes, SlidersHorizontal, Split, X } from 'lucide-react'
+import { PresentCards, PresentTitle } from '../shell/PresentCards'
+import { Tour } from '../shell/Tour'
+import type { TourStep } from '../shell/Tour'
+import { devLevel, StatusBadge } from '../shell/Status'
+import { useName, useT } from '../theme/i18n'
 import { cx, fmt } from '../lib/format'
 import type { Base, Catalog, ModelPlan, PcShapes, PlanGeo } from './data'
 import { loadBase, loadCatalog, loadPcShapes, loadPlanGeo, planOrder, resLabel, seatColors } from './data'
@@ -33,15 +38,14 @@ export default function ModelsPage() {
     <div className="min-h-screen bg-ink-50 text-ink-900">
       <header className="bg-ink-950 text-white">
         <div className="mx-auto flex max-w-[1760px] flex-wrap items-center gap-3 px-4 py-3">
-          <a href="#/" className="flex items-center gap-1.5 rounded-lg px-2 py-1 text-[12px] font-semibold text-ink-200 ring-1 ring-white/15 hover:bg-white/10"><ArrowLeft className="h-3.5 w-3.5" />Dashboard</a>
           <div className="mr-auto">
             <p className="text-[10.5px] font-bold uppercase tracking-[0.22em] text-gold-300">Delimitation · imported analysis</p>
             <h1 className="font-display text-[19px] font-extrabold leading-tight">Mapping models</h1>
           </div>
-          <nav className="flex gap-1 rounded-xl bg-white/5 p-1 ring-1 ring-white/10">
-            <a href="#/models" className={cx('flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[12px] font-bold', tab === 'plans' ? 'bg-gold-500 text-ink-950' : 'text-ink-200 hover:bg-white/10')} data-testid="tab-plans"><Layers className="h-4 w-4" />Ready plans</a>
-            <a href="#/models/edit" className={cx('flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[12px] font-bold', tab === 'edit' ? 'bg-gold-500 text-ink-950' : 'text-ink-200 hover:bg-white/10')} data-testid="tab-edit"><Split className="h-4 w-4" />Plan editor</a>
-            <a href="#/models/draw" className={cx('flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[12px] font-bold', tab === 'draw' ? 'bg-gold-500 text-ink-950' : 'text-ink-200 hover:bg-white/10')} data-testid="tab-draw"><Shapes className="h-4 w-4" />Adilabad seat-drawing tool</a>
+          <nav className="flex gap-1 rounded-xl bg-glass/5 p-1 ring-1 ring-glass/10">
+            <a href="#/models" className={cx('flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[12px] font-bold', tab === 'plans' ? 'bg-gold-500 text-ink-950' : 'text-ink-200 hover:bg-glass/10')} data-testid="tab-plans"><Layers className="h-4 w-4" />Ready plans</a>
+            <a href="#/models/edit" className={cx('flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[12px] font-bold', tab === 'edit' ? 'bg-gold-500 text-ink-950' : 'text-ink-200 hover:bg-glass/10')} data-testid="tab-edit"><Split className="h-4 w-4" />Plan editor</a>
+            <a href="#/models/draw" className={cx('flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[12px] font-bold', tab === 'draw' ? 'bg-gold-500 text-ink-950' : 'text-ink-200 hover:bg-glass/10')} data-testid="tab-draw"><Shapes className="h-4 w-4" />Adilabad seat-drawing tool</a>
           </nav>
           <a href="#/planner" target="_blank" rel="noopener" className="flex items-center gap-2 rounded-xl bg-teal-500 px-3 py-2 text-[12px] font-bold text-white hover:bg-teal-400"><PenTool className="h-4 w-4" />Scenario planner<ExternalLink className="h-3.5 w-3.5 opacity-80" /></a>
         </div>
@@ -75,7 +79,11 @@ function PlanViewer() {
   const [showCustom, setShowCustom] = useState(false)
   const [showPdf, setShowPdf] = useState(false)
   const [notice, setNotice] = useState('')
+  const [tourOn, setTourOn] = useState(false)
+  const [tourPc, setTourPc] = useState<number | null>(null)
   const stage = useRef<HTMLDivElement>(null)
+  const t = useT()
+  const name = useName()
 
   useEffect(() => { Promise.all([loadCatalog(), loadBase()]).then(([c, b]) => { setCat(c); setBase(b) }, (e) => setErr(String(e))) }, [])
   const plan = cat?.plans.find((p) => p.code === code) ?? cat?.plans[0] ?? null
@@ -94,7 +102,7 @@ function PlanViewer() {
     return () => { document.removeEventListener('fullscreenchange', f); window.removeEventListener('keydown', k) }
   }, [])
   const enter = () => { setPresent(true); setShowCustom(false); stage.current?.requestFullscreen?.().catch(() => {}) }
-  const exit = () => { setPresent(false); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}) }
+  const exit = () => { setPresent(false); setTourOn(false); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}) }
 
   const groups = useMemo(() => {
     const m = new Map<string, ModelPlan[]>()
@@ -127,9 +135,51 @@ function PlanViewer() {
     setNotice(`Opened in the Scenario planner as "${c.plan.name}": ${fmt(c.assigned)} villages placed in their seats${c.missed ? `; ${fmt(c.missed)} border villages (${fmt(c.missedPop)} people) were left unassigned because the model's lines do not cover them` : ''}. The planner recomputes totals from its own village data, so they can differ slightly from this model.`)
   }
 
+  const wpct = (k: 'sc' | 'st') => { let a = 0, b = 0; for (const x of rows) if (x[k] !== null) { a += (x[k]! / 100) * x.pop; b += x.pop } return b ? (a / b) * 100 : null }
+  const devOk = rows.filter((x) => devLevel(x.dev) !== 'bad').length
+  const cards = [
+    { label: t('Population'), value: fmt(pop), sub: `${rows.length} ${t('Assembly seats').toLowerCase()} · ${t('Census 2011')}`, accent: '#3d67e6' },
+    { label: t('SC share'), value: pctf(wpct('sc')), sub: hasRes ? `${cnt('SC')} SC seats` : undefined, accent: '#7aa2ff' },
+    { label: t('ST share'), value: pctf(wpct('st')), sub: hasRes ? `${cnt('ST')} ST seats` : undefined, accent: '#10b981' },
+    { label: t('Seats within ±10%'), value: `${devOk} / ${rows.length}`, sub: `vs ${plan.devBasis}`, accent: '#f2b632', level: (devOk === rows.length ? 'ok' : 'bad') as 'ok' | 'bad' },
+  ]
+  const tPc = plan.pcs.find((x) => x.no === (tourPc ?? pcFocus)) ?? plan.pcs[0] ?? null
+  const tourSteps: TourStep[] = [{
+    kicker: t('Whole state'), title: plan.group === 'state' ? name('Telangana State') : plan.code,
+    caption: <>{plan.title}. {plan.seats.length} Assembly seats{plan.pcs.length ? ` in ${plan.pcs.length} Parliament seats` : ''}.</>,
+    bounds: null, onEnter: () => { setPcFocus(null); setAcZoom(null); setSelected(null) },
+    figures: [{ label: t('Population'), value: fmt(plan.seats.reduce((a, x) => a + x.pop, 0)) }, { label: t('Assembly (AC)'), value: String(plan.seats.length) }, { label: t('Parliament (PC)'), value: String(plan.pcs.length || '—') }, { label: t('Within ±10%'), value: `${plan.seats.filter((x) => devLevel(x.dev) !== 'bad').length} / ${plan.seats.length}` }],
+  }]
+  if (tPc) {
+    const acs = plan.seats.filter((x) => tPc.acs.includes(x.no))
+    tourSteps.push({
+      kicker: t('Parliament (PC)'), title: `PC ${tPc.no}. ${name(tPc.name)}`, color: undefined,
+      caption: <>{acs.length} Assembly seats{tPc.res ? <>; reserved: <b className="text-white">{resLabel(tPc.res)}</b></> : null}.</>,
+      bounds: null, onEnter: () => { setPcFocus(tPc.no); setAcZoom(null); setSelected(null) },
+      figures: [{ label: t('Population'), value: tPc.pop === null ? '—' : fmt(tPc.pop) }, { label: t('SC'), value: pctf(tPc.sc) }, { label: t('ST'), value: pctf(tPc.st) }, { label: t('Assembly (AC)'), value: String(acs.length) }],
+    })
+    for (const x of acs) tourSteps.push({
+      kicker: t('Assembly (AC)'), title: `${x.no}. ${name(x.name)}`, color: colors.get(x.no),
+      caption: <>In {name(x.district)}. {x.res ? <>Reserved: <b className="text-white">{resLabel(x.res)}</b>.</> : null}</>,
+      bounds: null, onEnter: () => { setPcFocus(tPc.no); setSelected(x.no); setAcZoom(x.no) },
+      figures: [{ label: t('Population'), value: fmt(x.pop) }, { label: t('vs average'), value: sgn(x.dev), level: devLevel(x.dev) }, { label: t('SC'), value: pctf(x.sc) }, { label: t('ST'), value: pctf(x.st) }],
+    })
+    if (acs[0]) tourSteps.push({
+      kicker: t('Mandals inside'), title: `${acs[0].no}. ${name(acs[0].name)}: ${acs[0].units.length} ${t('Mandals').toLowerCase()}`, color: colors.get(acs[0].no),
+      caption: <span className="flex flex-wrap gap-1">{acs[0].units.map((u) => <span key={u} className="rounded-md bg-glass/10 px-1.5 py-0.5 text-[12px]">{u}</span>)}</span>,
+      bounds: null, onEnter: () => { setPcFocus(tPc.no); setSelected(acs[0].no); setAcZoom(acs[0].no) },
+    })
+  }
+  const startTour = () => { if (!present) enter(); setTourOn(true) }
+
   return (
     <div className="grid gap-4 lg:grid-cols-[290px_minmax(0,1fr)]">
-      <aside className="space-y-3" data-testid="plan-list">
+      <label className="block rounded-2xl bg-white p-3 ring-1 ring-ink-100 lg:hidden"><span className="text-[11px] font-bold text-ink-500">Plan</span>
+        <select value={plan.code} onChange={(e) => setCode(e.target.value)} className="mt-1 block w-full rounded-lg bg-ink-50 px-2 py-2 text-[13px] font-semibold text-ink-900 ring-1 ring-ink-200" data-testid="plan-pick-phone">
+          {groups.map(([label, ps]) => <optgroup key={label} label={label}>{ps.map((p) => <option key={p.code} value={p.code}>{p.code}{p.status !== 'Reference' ? ` (${p.status})` : ''} · {p.seats.length} seats</option>)}</optgroup>)}
+        </select>
+      </label>
+      <aside className="hidden space-y-3 lg:block" data-testid="plan-list">
         {groups.map(([label, ps]) => (
           <div key={label} className="rounded-2xl bg-white p-2 ring-1 ring-ink-100">
             <p className="px-2 pb-1 pt-1 text-[10px] font-bold uppercase tracking-[0.14em] text-ink-500">{label}</p>
@@ -155,7 +205,9 @@ function PlanViewer() {
             <div className="flex flex-wrap gap-2">
               <button onClick={edit} disabled={!g} className="flex items-center gap-1.5 rounded-xl bg-teal-500 px-3 py-2 text-[12px] font-bold text-white hover:bg-teal-400 disabled:opacity-50" data-testid="edit-in-planner"><PenTool className="h-4 w-4" />Edit in Scenario planner</button>
               {editable(plan.code) ? <a href={`#/models/edit/${encodeURIComponent(plan.code)}${pcFocus ? `/${pcFocus}` : ''}`} className="flex items-center gap-1.5 rounded-xl bg-gold-500 px-3 py-2 text-[12px] font-bold text-ink-950 hover:bg-gold-400" data-testid="edit-plan-button"><Split className="h-4 w-4" />Edit this plan</a> : null}
-              <button onClick={() => setShowPdf(true)} disabled={!g} className="flex items-center gap-1.5 rounded-xl bg-ink-950 px-3 py-2 text-[12px] font-bold text-white disabled:opacity-50" data-testid="model-pdf"><FileText className="h-4 w-4" />Download PDF</button>
+              <button onClick={() => setShowPdf(true)} disabled={!g} className="flex items-center gap-1.5 rounded-xl bg-ink-900 px-3 py-2 text-[12px] font-bold text-white disabled:opacity-50" data-testid="model-pdf"><FileText className="h-4 w-4" />Download PDF</button>
+              <button onClick={enter} disabled={!g} className="flex items-center gap-1.5 rounded-xl bg-[#f2b632] px-3 py-2 text-[12px] font-bold text-[#1a1204] disabled:opacity-50" data-testid="model-present"><Presentation className="h-4 w-4" />{t('Presentation mode')}</button>
+              <button onClick={startTour} disabled={!g} className="flex items-center gap-1.5 rounded-xl bg-[#3d67e6] px-3 py-2 text-[12px] font-bold text-white disabled:opacity-50" data-testid="model-tour"><Footprints className="h-4 w-4" />{t('Walkthrough')}</button>
             </div>
           </div>
           <div className="mt-3 grid grid-cols-2 gap-2 text-[12px] sm:grid-cols-5">
@@ -169,7 +221,7 @@ function PlanViewer() {
         <div ref={stage} className={cx('relative', present ? 'fixed inset-0 z-[60] bg-ink-50' : 'h-[68vh] min-h-[460px]')} data-testid="model-stage">
           {g ? <ModelMap base={base} plan={plan} geo={g} pcs={pcs!} selected={selected} onSelect={setSelected} pcPick={pcFocus} onPickPc={(n) => { setPcFocus(n); setAcZoom(null); setSelected(null) }} acZoom={acZoom} look={look} onLook={setLook} order={order} padRight={present ? 400 : 0} /> : <div className="grid h-full place-items-center rounded-2xl bg-ink-100"><Loader2 className="h-5 w-5 animate-spin text-ink-500" /></div>}
           <div className="absolute left-3 right-14 top-3 z-20 flex flex-wrap items-center gap-2" data-map-overlay>
-            {present ? <span className="rounded-xl bg-ink-950/85 px-3 py-2 font-display text-[15px] font-extrabold text-white shadow-lift">{plan.code} · {plan.title}</span> : null}
+            {present ? <PresentTitle title={`${plan.code} · ${plan.title}`} sub={plan.basis} warn="Analysis model, not official boundaries" /> : null}
             {plan.pcs.length ? (
               <label className="flex items-center gap-1.5 rounded-xl bg-white py-1 pl-2.5 pr-1 text-[11px] font-bold uppercase tracking-wide text-ink-500 shadow-lift ring-1 ring-ink-200">Parliament (PC)
                 <select value={pcFocus ?? ''} onChange={(e) => { setPcFocus(e.target.value ? +e.target.value : null); setAcZoom(null) }} className="max-w-[220px] rounded-lg bg-white px-1.5 py-1 text-[12px] font-semibold normal-case tracking-normal text-ink-900" data-testid="pc-focus">
@@ -187,13 +239,23 @@ function PlanViewer() {
             {pcFocus !== null || acZoom !== null ? <button onClick={() => { setPcFocus(null); setAcZoom(null); setSelected(null) }} className="flex items-center gap-1.5 rounded-xl bg-white px-3 py-2 text-[12px] font-bold shadow-lift ring-1 ring-ink-200" data-testid="model-whole"><Crosshair className="h-4 w-4" />{plan.group === 'state' ? 'Whole Telangana' : 'Whole plan'}</button> : null}
             <button onClick={() => setShowCustom((x) => !x)} className={cx('flex items-center gap-1.5 rounded-xl px-3 py-2 text-[12px] font-bold shadow-lift ring-1 ring-ink-200', showCustom ? 'bg-ink-950 text-white' : 'bg-white')} data-testid="model-customize"><SlidersHorizontal className="h-4 w-4" />Customize</button>
             {present
-              ? <button onClick={exit} className="flex items-center gap-1.5 rounded-xl bg-gold-500 px-3 py-2 text-[12px] font-bold text-ink-950 shadow-lift" data-testid="model-exit-full"><Minimize2 className="h-4 w-4" />Exit full screen</button>
+              ? <>
+                  <button onClick={() => setTourOn((v) => !v)} aria-pressed={tourOn} className={cx('flex items-center gap-1.5 rounded-xl px-3 py-2 text-[12px] font-bold shadow-lift ring-1', tourOn ? 'bg-[#3d67e6] text-white ring-[#3d67e6]' : 'bg-white ring-ink-200')} data-testid="model-present-tour"><Footprints className="h-4 w-4" />{t('Walkthrough')}</button>
+                  <button onClick={exit} className="flex items-center gap-1.5 rounded-xl bg-gold-500 px-3 py-2 text-[12px] font-bold text-ink-950 shadow-lift" data-testid="model-exit-full"><Minimize2 className="h-4 w-4" />{t('Exit presentation')}</button>
+                </>
               : <button onClick={enter} className="flex items-center gap-1.5 rounded-xl bg-gold-500 px-3 py-2 text-[12px] font-bold text-ink-950 shadow-lift" data-testid="model-full"><Maximize2 className="h-4 w-4" />Full screen</button>}
           </div>
           {showCustom ? (
             <div className={cx('absolute left-3 z-20', present ? 'bottom-4 top-[60px]' : 'bottom-3 top-[60px]')} data-map-overlay>
               <LookPanel look={look} onChange={setLook} onClose={() => setShowCustom(false)} />
             </div>
+          ) : null}
+          {present && !tourOn ? <div className="pointer-events-none absolute bottom-12 left-3 z-10 max-w-[calc(100%-420px)] max-sm:max-w-[calc(100%-24px)]" data-map-overlay><PresentCards cards={cards} /></div> : null}
+          {tourOn && g ? (
+            <div data-map-overlay><Tour steps={tourSteps} map={null} onClose={() => setTourOn(false)} className={present ? 'sm:right-[400px]' : ''}
+              picker={plan.pcs.length ? <select value={tPc?.no ?? ''} onChange={(e) => setTourPc(+e.target.value)} aria-label="Parliament seat to walk through" className="max-w-[170px] rounded-md bg-glass/10 px-1.5 py-1 text-[11.5px] font-semibold text-white ring-1 ring-glass/15">
+                {plan.pcs.map((x) => <option key={x.no} value={x.no}>PC {x.no}. {name(x.name)}</option>)}
+              </select> : null} /></div>
           ) : null}
           {present ? (
             <div className="absolute bottom-4 right-4 top-16 z-10 w-[380px] overflow-y-auto rounded-xl bg-white/95 p-3 text-[12px] shadow-lift ring-1 ring-ink-200" data-testid="model-present-panel" data-map-overlay>
@@ -209,12 +271,14 @@ function PlanViewer() {
           </div>
           <div className="max-h-[520px] overflow-auto">
             <table className="w-full min-w-[980px] text-[12px]" data-testid="seat-table">
-              <thead className="sticky top-0 bg-ink-950 text-white"><tr>{['No', 'Seat', 'District', 'PC', 'Reserved', 'Population', 'Dev.', ...(plan.seats.some((s) => s.devState !== null) ? ['Dev. (state)'] : []), 'SC', 'ST', 'Muslim (est.)', 'OBC/OC (rest)', 'Mandals / units'].map((h) => <th key={h} className="px-2 py-1.5 text-left font-bold">{h}</th>)}</tr></thead>
+              <thead className="sticky top-0 bg-ink-950 text-white"><tr>{['No', 'Seat', 'Status', 'District', 'PC', 'Reserved', 'Population', 'Dev.', ...(plan.seats.some((s) => s.devState !== null) ? ['Dev. (state)'] : []), 'SC', 'ST', 'Muslim (est.)', 'OBC/OC (rest)', 'Mandals / units'].map((h) => <th key={h} className="px-2 py-1.5 text-left font-bold">{h}</th>)}</tr></thead>
               <tbody>
                 {rows.map((s) => (
                   <tr key={s.no} onClick={() => setSelected(s.no === selected ? null : s.no)} className={cx('cursor-pointer border-b border-ink-100 align-top', s.no === selected ? 'bg-gold-500/15' : 'hover:bg-ink-50')}>
                     <td className="px-2 py-1 tabular-nums"><i className="mr-1 inline-block h-3 w-3 rounded-sm align-middle ring-1 ring-ink-300" style={{ background: colors.get(s.no) }} />{s.no}</td>
-                    <td className="px-2 py-1 font-semibold">{s.name}</td><td className="px-2 py-1">{s.district}</td><td className="px-2 py-1">{s.pc ?? '—'}</td>
+                    <td className="px-2 py-1 font-semibold">{s.name}</td>
+                    <td className="px-2 py-1">{devLevel(s.dev) ? <StatusBadge level={devLevel(s.dev)!} title={`${sgn(s.dev)} vs ${plan.devBasis}`}>±10%</StatusBadge> : null}</td>
+                    <td className="px-2 py-1">{s.district}</td><td className="px-2 py-1">{s.pc ?? '—'}</td>
                     <td className={cx('px-2 py-1 font-bold', s.res === 'SC' ? 'text-violet-700' : s.res === 'ST' ? 'text-emerald-700' : '')}>{resLabel(s.res)}</td>
                     <td className="px-2 py-1 text-right tabular-nums">{fmt(s.pop)}</td>
                     <td className={cx('px-2 py-1 text-right tabular-nums', s.dev !== null && Math.abs(s.dev) > 10 ? 'font-bold text-rose-700' : '')}>{sgn(s.dev)}</td>
@@ -268,7 +332,7 @@ function SeatList({ plan, rows, colors, selected, onSelect }: { plan: ModelPlan;
           <tr key={s.no} onClick={() => onSelect(s.no === selected ? null : s.no)} className={cx('cursor-pointer border-b border-ink-100 align-top', s.no === selected ? 'bg-gold-500/15' : '')}>
             <td className="py-0.5 pr-1 tabular-nums"><i className="inline-block h-3 w-3 rounded-sm ring-1 ring-ink-300" style={{ background: colors.get(s.no) }} /> {s.no}</td>
             <td className="py-0.5"><b>{s.name}</b> <span className="text-ink-500">{[s.res ? resLabel(s.res) : '', plan.pcs.length ? `PC ${s.pc}` : ''].filter(Boolean).join(' · ')}</span></td>
-            <td className="py-0.5 text-right tabular-nums">{fmt(s.pop)}<br /><span className="text-[10.5px] text-ink-500">{sgn(s.dev)}</span></td>
+            <td className="py-0.5 text-right tabular-nums">{fmt(s.pop)}<br /><span className="inline-flex items-center gap-1 text-[10.5px] text-ink-500">{sgn(s.dev)}{devLevel(s.dev) ? <StatusBadge level={devLevel(s.dev)!} /> : null}</span></td>
           </tr>
         ))}</tbody>
       </table>

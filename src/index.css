@@ -6,6 +6,9 @@
   :root {
     color-scheme: light;
   }
+  :root[data-theme='dark'] {
+    color-scheme: dark;
+  }
 
   html {
     -webkit-text-size-adjust: 100%;
@@ -27,6 +30,26 @@
   :focus-visible {
     outline: 2px solid rgba(15, 23, 42, 0.65);
     outline-offset: 2px;
+  }
+  [data-theme='dark'] :focus-visible {
+    outline-color: #f2b632;
+  }
+  [data-theme='dark'] body {
+    background-image:
+      radial-gradient(ellipse at 10% -20%, rgba(61, 103, 230, 0.16), transparent 45%),
+      radial-gradient(ellipse at 95% 0%, rgba(214, 169, 59, 0.08), transparent 40%);
+  }
+  /* gold buttons keep dark lettering in both looks */
+  [data-theme='dark'] [class*='bg-gold-'][class*='text-ink-9'] {
+    color: #1a1204;
+  }
+  [data-theme='dark'] select option {
+    background: #111d36;
+    color: #eef2fa;
+  }
+  [data-theme='dark'] input[type='checkbox'],
+  [data-theme='dark'] input[type='radio'] {
+    accent-color: #f2b632;
   }
 
   input[type='search']::-webkit-search-cancel-button {
@@ -211,3 +234,33 @@
 .models-pc-label { z-index: 1; }
 .models-lead { position: absolute; left: 50%; top: 50%; height: 1.6px; margin-top: -0.8px; transform-origin: 0 50%; border-radius: 1px; box-shadow: 0 0 0 1px rgba(255,255,255,.85); pointer-events: none; }
 .models-lead::after { content: ''; position: absolute; right: -3px; top: -2px; width: 5.6px; height: 5.6px; border-radius: 50%; background: inherit; box-shadow: 0 0 0 1px #fff; }
+
+
+/* ---------- Dark look: map chrome and labels ---------- */
+[data-theme='dark'] .maplibregl-map { background: #0a1324; }
+[data-theme='dark'] .maplibregl-ctrl-group { background: rgba(17, 29, 54, 0.95); border-color: rgba(120, 150, 210, 0.3); }
+[data-theme='dark'] .maplibregl-ctrl-group button + button { border-top-color: rgba(120, 150, 210, 0.25); }
+[data-theme='dark'] .maplibregl-ctrl-group button .maplibregl-ctrl-icon { filter: invert(1) brightness(1.4); }
+[data-theme='dark'] .maplibregl-ctrl-attrib { background: rgba(10, 19, 36, 0.8); color: #8697b8; }
+[data-theme='dark'] .maplibregl-ctrl-attrib a { color: #b3bfd6; }
+[data-theme='dark'] .maplibregl-ctrl-attrib-button { filter: invert(1); }
+[data-theme='dark'] .maplibregl-ctrl-scale { background: rgba(10, 19, 36, 0.75); color: #dfe6f3; border-color: #8697b8; }
+[data-theme='dark'] .map-label { background: rgba(10, 19, 36, 0.9); color: #f7f9fe; border-color: rgba(255, 255, 255, 0.22); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5); }
+[data-theme='dark'] .map-label--mandal { color: #dfe6f3; background: rgba(10, 19, 36, 0.82); }
+[data-theme='dark'] .map-label--selected { background: #f2b632; color: #1a1204; border-color: #fff; }
+[data-theme='dark'] .planner-ac-label { box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.9), 0 2px 8px rgba(0, 0, 0, 0.6); }
+[data-theme='dark'] .planner-pc-label { background: rgba(5, 10, 23, 0.92); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35); }
+[data-theme='dark'] * { scrollbar-color: rgba(120, 150, 210, 0.4) transparent; }
+[data-theme='dark'] ::-webkit-scrollbar-thumb { background: rgba(120, 150, 210, 0.38); background-clip: content-box; }
+
+/* ---------- Telugu ---------- */
+:root[lang='te'] body { font-family: 'Noto Sans Telugu Variable', 'Inter Variable', system-ui, sans-serif; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+/* Telugu needs its own font and no extra letter spacing (spacing breaks joined letters) */
+:root[lang='te'] *, :root[lang='te'] *::before, :root[lang='te'] *::after { letter-spacing: 0 !important; }
+:root[lang='te'] .planner-ac-label, :root[lang='te'] .planner-pc-label, :root[lang='te'] .models-pc-label, :root[lang='te'] .map-label {
+  font-family: 'Inter Variable', 'Noto Sans Telugu Variable', system-ui, sans-serif;
+}
