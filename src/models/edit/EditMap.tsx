@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import maplibregl from 'maplibre-gl'
+import { mapLook } from '../../theme/mapLook'
 import type { ExpressionSpecification, StyleSpecification } from 'maplibre-gl'
 import type { FeatureCollection, MultiLineString, MultiPolygon } from 'geojson'
 import { Box, Layers } from 'lucide-react'
@@ -65,16 +66,18 @@ interface Props {
 const EMPTY: FeatureCollection = { type: 'FeatureCollection', features: [] }
 const NONE: MultiLineString = { type: 'MultiLineString', coordinates: [] }
 function style(): StyleSpecification {
+  const L = mapLook()
   return {
     version: 8,
     glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
-    sources: { light: { type: 'raster', tiles: ['a', 'b', 'c'].map((s) => `https://${s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}@2x.png`), tileSize: 256, maxzoom: 19, attribution: '© OpenStreetMap contributors © CARTO' } },
-    layers: [{ id: 'bg', type: 'background', paint: { 'background-color': '#eef2f6' } }, { id: 'light', type: 'raster', source: 'light', paint: { 'raster-opacity': 0.9 } }],
+    sources: { light: { type: 'raster', tiles: L.tiles, tileSize: 256, maxzoom: 19, attribution: '© OpenStreetMap contributors © CARTO' } },
+    layers: [{ id: 'bg', type: 'background', paint: { 'background-color': L.bg } }, { id: 'light', type: 'raster', source: 'light', paint: { 'raster-opacity': 0.9 } }],
   }
 }
 const line = (g: MultiLineString) => ({ type: 'Feature' as const, properties: {}, geometry: g })
 
 export function EditMap(p: Props) {
+  const L = mapLook()
   const box = useRef<HTMLDivElement>(null)
   const mapRef = useRef<maplibregl.Map | null>(null)
   const [ready, setReady] = useState(false)
@@ -110,9 +113,9 @@ export function EditMap(p: Props) {
       map.addSource('village-names', { type: 'geojson', data: EMPTY })
       map.addLayer({ id: 'unit-fill', type: 'fill', source: 'units', paint: { 'fill-color': ['get', 'c'], 'fill-opacity': 0.75 } })
       ln('unit-free', 'units', { 'line-color': '#e11d48', 'line-width': 1.4, 'line-dasharray': [2, 1.5] }, { filter: ['<', ['get', 'own'], 0] })
-      ln('village-line', 'villages', { 'line-color': '#64748b', 'line-opacity': 0.7, 'line-width': ['interpolate', ['linear'], ['zoom'], 9, 0.4, 13, 1.1] })
-      ln('mandal-line', 'mandal-lines', { 'line-color': '#2563eb', 'line-opacity': 0.8, 'line-width': ['interpolate', ['linear'], ['zoom'], 7, 0.6, 10, 1.4, 13, 2.4] })
-      ln('district-line', 'district-lines', { 'line-color': '#475569', 'line-dasharray': [3, 2], 'line-width': ['interpolate', ['linear'], ['zoom'], 6, 0.8, 10, 1.8] })
+      ln('village-line', 'villages', { 'line-color': L.lineSoft, 'line-opacity': 0.7, 'line-width': ['interpolate', ['linear'], ['zoom'], 9, 0.4, 13, 1.1] })
+      ln('mandal-line', 'mandal-lines', { 'line-color': L.lineMandal, 'line-opacity': 0.8, 'line-width': ['interpolate', ['linear'], ['zoom'], 7, 0.6, 10, 1.4, 13, 2.4] })
+      ln('district-line', 'district-lines', { 'line-color': L.dark ? '#c3cee2' : '#475569', 'line-dasharray': [3, 2], 'line-width': ['interpolate', ['linear'], ['zoom'], 6, 0.8, 10, 1.8] })
       ln('ac-line', 'ac-lines', { 'line-color': '#0b1220', 'line-width': 1.4 })
       ln('pc-line', 'pc-lines', { 'line-color': ['get', 'lc'], 'line-width': 3 })
       ln('pc-on', 'pc-sel-lines', { 'line-color': '#0b1220', 'line-width': 5, 'line-opacity': 0.9 })
@@ -120,11 +123,11 @@ export function EditMap(p: Props) {
       ln('unit-sel', 'units', { 'line-color': '#000000', 'line-width': 3.2 }, { filter: ['==', ['get', 'i'], -1] })
       map.addLayer({ id: 'village-names', type: 'symbol', source: 'village-names', layout: {
         'text-field': ['get', 'n'], 'text-font': ['Noto Sans Regular'], 'text-size': ['interpolate', ['linear'], ['zoom'], 9, 9, 13, 12.5], 'text-padding': 2, 'text-max-width': 7,
-      }, paint: { 'text-color': '#334155', 'text-halo-color': '#ffffff', 'text-halo-width': 1.3 } })
+      }, paint: { 'text-color': L.textMuted, 'text-halo-color': L.halo, 'text-halo-width': 1.3 } })
       map.addLayer({ id: 'names', type: 'symbol', source: 'names', layout: {
         'text-field': ['get', 'n'], 'text-font': ['Noto Sans Regular'], 'text-size': ['interpolate', ['linear'], ['zoom'], 7.4, 10, 11, 14], 'text-padding': 3, 'text-max-width': 8,
         'symbol-sort-key': ['-', 0, ['get', 'p']],
-      }, paint: { 'text-color': '#1e3a8a', 'text-halo-color': '#ffffff', 'text-halo-width': 1.6 } })
+      }, paint: { 'text-color': L.textBlue, 'text-halo-color': L.halo, 'text-halo-width': 1.6 } })
       map.addLayer({ id: 'unit-3d', type: 'fill-extrusion', source: 'units', layout: { visibility: 'none' }, paint: { 'fill-extrusion-color': ['get', 'c'], 'fill-extrusion-height': 0, 'fill-extrusion-opacity': 0.92, 'fill-extrusion-vertical-gradient': true } })
       setReady(true)
     })
@@ -224,7 +227,7 @@ export function EditMap(p: Props) {
     const inside: ExpressionSpecification = ['==', ['get', 'in'], 1]
     const hide = p.isolating && look.others === 'hide', fade = p.isolating && look.others === 'fade'
     const base: ExpressionSpecification = vis.acLines ? ['get', 'c'] : ['get', 'pcc']
-    map.setPaintProperty('unit-fill', 'fill-color', hide ? ['case', inside, base, '#f8fafc'] : base)
+    map.setPaintProperty('unit-fill', 'fill-color', hide ? ['case', inside, base, mapLook().mask] : base)
     map.setPaintProperty('unit-fill', 'fill-opacity', hide ? ['case', inside, look.fill, 0.94] : fade ? ['case', inside, look.fill, 0.22] : look.fill)
     on('light', look.basemap)
     on('ac-line', vis.acLines)

@@ -1,3 +1,4 @@
+import { mapLook as themeLook } from '../../theme/mapLook'
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from 'react'
 import {
   AlertTriangle, Check, ChevronDown, ChevronRight, Crosshair, Eye, FileDown, FileText, FileUp, FolderOpen, Loader2, Maximize2, Minimize2,
@@ -232,7 +233,7 @@ function Editor({ loaded, plan, ctx, geo, initial, onPlan, onOpen }: { loaded: L
     const E = R.E
     return (i: number) => {
       const k = own[i]
-      if (k < 0) return '#ffffff'
+      if (k < 0) return themeLook().empty
       if (view.color === 'pc') return pcColor(doc, doc.acs[k].pc, look.shade, order)
       if (view.color === 'res') return RES_COLOR[E[k].res] + (E[k].res === 'GEN' ? '' : look.shade === 'dark' ? '' : 'b0')
       if (view.color === 'check') return !E[k].one ? '#fdba74' : E[k].ok ? '#86efac' : '#fca5a5'
@@ -240,7 +241,7 @@ function Editor({ loaded, plan, ctx, geo, initial, onPlan, onOpen }: { loaded: L
     }
   }, [R, own, view.color, look.shade, doc, palette, order])
   // whole-state view: one colour per PC (seat colouring), else the same as the seat colour
-  const pcFillOf = useCallback((i: number) => (own[i] < 0 ? '#ffffff' : view.color === 'seat' || view.color === 'pc' ? pcColor(doc, doc.acs[own[i]].pc, look.shade, order) : fills(i)), [own, view.color, doc, look.shade, order, fills])
+  const pcFillOf = useCallback((i: number) => (own[i] < 0 ? themeLook().empty : view.color === 'seat' || view.color === 'pc' ? pcColor(doc, doc.acs[own[i]].pc, look.shade, order) : fills(i)), [own, view.color, doc, look.shade, order, fills])
   const pairs = useMemo(() => new Set(geo.pieces.map((p) => `${p.i},${p.j}`)), [geo])
   const oneSide = useCallback((a: number, b: number) => b < 0 || a < b || !pairs.has(`${b},${a}`), [pairs])
   /** draw a piece once; when one PC/AC is shown alone, only pieces on its side */
@@ -422,9 +423,9 @@ function Editor({ loaded, plan, ctx, geo, initial, onPlan, onOpen }: { loaded: L
             </div>
             <div className="col-span-2 sm:col-span-1">
               <span className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-gold-300">Click on map</span>
-              <div className="mt-0.5 grid grid-cols-2 rounded-lg bg-white/10 p-0.5 sm:flex" role="radiogroup" aria-label="What a click on the map does">
-                <button role="radio" aria-checked={mode === 'select'} onClick={() => setMode('select')} className={cx('flex items-center justify-center gap-1 rounded-md px-3 py-1.5 text-[12.5px] font-bold', mode === 'select' ? 'bg-white text-ink-950' : 'text-ink-200 hover:bg-white/10')} data-testid="mode-select"><MousePointerClick className="h-4 w-4" />Select</button>
-                <button role="radio" aria-checked={mode === 'edit'} onClick={() => startEdit()} className={cx('flex items-center justify-center gap-1 rounded-md px-3 py-1.5 text-[12.5px] font-bold', mode === 'edit' ? 'bg-gold-500 text-ink-950' : 'text-ink-200 hover:bg-white/10')} data-testid="mode-edit"><PenTool className="h-4 w-4" />Edit AC</button>
+              <div className="mt-0.5 grid grid-cols-2 rounded-lg bg-glass/10 p-0.5 sm:flex" role="radiogroup" aria-label="What a click on the map does">
+                <button role="radio" aria-checked={mode === 'select'} onClick={() => setMode('select')} className={cx('flex items-center justify-center gap-1 rounded-md px-3 py-1.5 text-[12.5px] font-bold', mode === 'select' ? 'bg-white text-ink-950' : 'text-ink-200 hover:bg-glass/10')} data-testid="mode-select"><MousePointerClick className="h-4 w-4" />Select</button>
+                <button role="radio" aria-checked={mode === 'edit'} onClick={() => startEdit()} className={cx('flex items-center justify-center gap-1 rounded-md px-3 py-1.5 text-[12.5px] font-bold', mode === 'edit' ? 'bg-gold-500 text-ink-950' : 'text-ink-200 hover:bg-glass/10')} data-testid="mode-edit"><PenTool className="h-4 w-4" />Edit AC</button>
               </div>
             </div>
             <label className="min-w-0"><span className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-gold-300">Show</span>
@@ -434,11 +435,11 @@ function Editor({ loaded, plan, ctx, geo, initial, onPlan, onOpen }: { loaded: L
                 <option value="ac" disabled={sel === null}>Only the selected AC</option>
               </select>
             </label>
-            <button onClick={() => setShowView(!showView)} className={cx('flex items-center justify-center gap-1.5 self-end rounded-lg px-3 py-2 text-[12.5px] font-bold', showView ? 'bg-gold-500 text-ink-950' : 'bg-white/10 text-white hover:bg-white/20')} data-testid="edit-customize"><Palette className="h-4 w-4" />Colours</button>
+            <button onClick={() => setShowView(!showView)} className={cx('flex items-center justify-center gap-1.5 self-end rounded-lg px-3 py-2 text-[12.5px] font-bold', showView ? 'bg-gold-500 text-ink-950' : 'bg-glass/10 text-white hover:bg-glass/20')} data-testid="edit-customize"><Palette className="h-4 w-4" />Colours</button>
           </div>
           <p className="mt-1.5 text-[11.5px] text-ink-200" data-testid="edit-status">
             {mode === 'edit' && sel !== null
-              ? <><b className="text-gold-300">Editing AC {seatName(sel)}</b>: click a mandal to add it, click one of its own mandals to take it out, hold Shift and drag to add many. <button onClick={() => setMode('select')} className="ml-1 rounded bg-white/15 px-1.5 font-bold text-white hover:bg-white/25" data-testid="edit-stop">Stop editing (Esc)</button></>
+              ? <><b className="text-gold-300">Editing AC {seatName(sel)}</b>: click a mandal to add it, click one of its own mandals to take it out, hold Shift and drag to add many. <button onClick={() => setMode('select')} className="ml-1 rounded bg-glass/15 px-1.5 font-bold text-white hover:bg-glass/25" data-testid="edit-stop">Stop editing (Esc)</button></>
               : sel !== null
                 ? <>Selected AC <b className="text-white">{seatName(sel)}</b> in PC {doc.acs[sel].pc}. {pcName(doc.acs[sel].pc)}. Press <b>Edit AC</b> to change its mandals, or click another seat on the map.</>
                 : pcSel !== null

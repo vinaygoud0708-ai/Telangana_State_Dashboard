@@ -16,7 +16,8 @@ function hsl(h: number, s: number, l: number): string {
 }
 /** hue steps of 7/26 of the circle, so PCs with nearby numbers (often neighbours) get far-apart hues */
 const HUES = Array.from({ length: 26 }, (_, i) => ((i * 7) % 26) * (360 / 26) + 6)
-const TONE: Array<[number, number]> = [[72, 50], [62, 40], [78, 60]]
+// rich, deep tones (no pale pastels): clear on the dark look and in print
+const TONE: Array<[number, number]> = [[78, 46], [70, 37], [84, 54]]
 export const PC26 = HUES.map((h, i) => hsl(h, TONE[i % 3][0], TONE[i % 3][1]))
 /** border colour of each PC: a deep tone of its own hue */
 export const PC26_LINE = HUES.map((h) => hsl(h, 85, 24))
@@ -105,13 +106,15 @@ export interface Look {
   d3: boolean
   /** height of raised seats in 3D, 0 = flat */
   raise: number
+  /** set once the bold-colour default has been applied to a saved look */
+  bold2: boolean
 }
 export const DEFAULT_LOOK: Look = {
-  basemap: true, fill: 0.78, shade: 'light', byZoom: true,
+  basemap: true, fill: 0.85, shade: 'dark', byZoom: true,
   pcNames: true, pcNameSize: 1, pcBorder: 'own', pcWidth: 3,
   acNames: true, acNameSize: 1, acNameStyle: 'both', acBorder: '#0b1220', acWidth: 1.4, acColors: 'shades',
   mandalLines: true, mandalNames: true, villageLines: true, villageNames: true, districts: false,
-  others: 'hide', d3: false, raise: 1,
+  others: 'hide', d3: false, raise: 1, bold2: true,
 }
 export const LOOK_KEY = 'tsd-models-look-v1'
 export function loadLook(): Look {
@@ -119,6 +122,8 @@ export function loadLook(): Look {
     const v = JSON.parse(localStorage.getItem(LOOK_KEY) ?? '{}') as Partial<Look>
     const out = { ...DEFAULT_LOOK }
     for (const k of Object.keys(DEFAULT_LOOK) as Array<keyof Look>) if (v[k] !== undefined && typeof v[k] === typeof DEFAULT_LOOK[k]) (out as Record<string, unknown>)[k] = v[k]
+    // looks saved before the bold colours: move them to the deep colours once
+    if (!v.bold2) { out.shade = 'dark'; out.fill = Math.max(out.fill, 0.85); out.bold2 = true }
     return out
   } catch { return { ...DEFAULT_LOOK } }
 }

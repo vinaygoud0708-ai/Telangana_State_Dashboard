@@ -2,9 +2,13 @@ import { lazy, StrictMode, Suspense, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import '@fontsource-variable/inter'
 import '@fontsource-variable/manrope'
+import '@fontsource-variable/noto-sans-telugu'
+import './theme/prefs'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import './index.css'
 import App from './App'
+import { SiteBar } from './shell/SiteBar'
+import { usePrefs } from './theme/prefs'
 
 const Planner = lazy(() => import('./planner/Planner'))
 const Models = lazy(() => import('./models/ModelsPage'))
@@ -18,11 +22,19 @@ function Root() {
     window.addEventListener('hashchange', f)
     return () => window.removeEventListener('hashchange', f)
   }, [])
-  if (route === 'app') return <App />
+  // maps read the colours when they are built, so a switch of dark / light rebuilds the page
+  const { theme } = usePrefs()
   return (
-    <Suspense fallback={<div className="grid min-h-screen place-items-center text-sm text-ink-500">{route === 'planner' ? 'Loading scenario planner…' : 'Loading mapping models…'}</div>}>
-      {route === 'planner' ? <Planner /> : <Models />}
-    </Suspense>
+    <>
+      <SiteBar page={route} />
+      <div key={theme}>
+        {route === 'app' ? <App /> : (
+          <Suspense fallback={<div className="grid min-h-screen place-items-center text-sm text-ink-500">{route === 'planner' ? 'Loading scenario planner…' : 'Loading mapping models…'}</div>}>
+            {route === 'planner' ? <Planner /> : <Models />}
+          </Suspense>
+        )}
+      </div>
+    </>
   )
 }
 

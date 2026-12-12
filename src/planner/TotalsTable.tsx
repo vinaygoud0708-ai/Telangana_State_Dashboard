@@ -7,6 +7,7 @@ import { marginText, resWord } from './reservation'
 import type { DistrictCheck } from './districts'
 import { BAND, crosses } from './districts'
 import type { AcRow } from './rollup'
+import { SeatStatus } from '../shell/Status'
 
 const resBadge = { ST: 'bg-emerald-700 text-white ring-emerald-700', SC: 'bg-blue-700 text-white ring-blue-700', GEN: 'bg-ink-100 text-ink-600 ring-ink-200' }
 /** SC / ST / General badge with its margin in points; amber ring when the seat is within 1 point of changing. */
@@ -64,6 +65,7 @@ export function TotalsTable({ roll, showEstimates, check }: { roll: Rollup; show
         <thead className="sticky top-0 bg-white">
           <tr className="border-b border-ink-200">
             <th className={cx(head, 'text-left')}>Constituency</th>
+            <th className={cx(head, 'text-left')} title="± population within 10% of the average · D inside one district · R reservation settled (green fine, amber watch, red fix)">Status</th>
             <th className={head}>Population</th>
             <th className={head}>SC</th>
             <th className={head}>SC %</th>
@@ -82,11 +84,14 @@ export function TotalsTable({ roll, showEstimates, check }: { roll: Rollup; show
             <Fragment key={pc.pc.id}>
               <tr className="border-t border-ink-200 bg-ink-50/80">
                 <td className="px-2 py-1.5 font-bold text-ink-950"><span className="mr-1.5 inline-block h-2.5 w-2.5 rounded-sm align-middle" style={{ background: pc.pc.color }} />PC {pc.no}. {pc.pc.name} <span className="font-normal text-ink-400">· {pc.acs.length} ACs</span></td>
+                <td className="px-2 py-1">{pc.t.population ? <SeatStatus dev={pc.t.deviationPct} crosses={null} resEdge={roll.pcRes.seats.get(pc.pc.id)?.edge ?? null} devTitle={pc.t.deviationPct == null ? undefined : `${signed(pc.t.deviationPct)} vs the average Parliament seat`} /> : null}</td>
                 <Cells t={pc.t} est={showEstimates} strong res={roll.pcRes.seats.get(pc.pc.id)} />
               </tr>
               {pc.acs.map((r) => (
                 <tr key={r.ac.id} className="border-t border-ink-100">
                   <td className="py-1 pl-6 pr-2"><span className="mr-1.5 inline-block h-2.5 w-2.5 rounded-sm align-middle" style={{ background: r.ac.color }} />{r.no}. {r.ac.name}{r.t.population ? <span className="ml-1 text-[10px] text-ink-400">{r.district}</span> : null}<CrossChip r={r} /></td>
+                  <td className="px-2 py-1">{r.t.population ? <SeatStatus dev={check?.devOf.get(r.ac.id) ?? r.t.deviationPct} crosses={crosses(r)} resEdge={roll.acRes.seats.get(r.ac.id)?.edge ?? null}
+                    crossTitle={crosses(r) ? `Crosses district lines: ${r.districts.map(([d, p]) => `${d} ${Math.round((p / r.t.population) * 100)}%`).join(', ')}` : `Inside ${r.district}`} /> : null}</td>
                   <Cells t={r.t} est={showEstimates} res={roll.acRes.seats.get(r.ac.id)} dist={check?.devOf.get(r.ac.id) ?? null} />
                 </tr>
               ))}
@@ -94,10 +99,12 @@ export function TotalsTable({ roll, showEstimates, check }: { roll: Rollup; show
           ))}
           <tr className="border-t-2 border-ink-300 bg-gold-500/10">
             <td className="px-2 py-1.5 font-extrabold text-ink-950">Whole plan · {roll.acs.length} ACs in {roll.pcs.length} PCs</td>
+            <td />
             <Cells t={roll.plan} est={showEstimates} strong res={null} />
           </tr>
           <tr className="border-t border-ink-100 text-ink-500">
             <td className="px-2 py-1.5 italic">Not yet assigned · {fmt(roll.unassigned.villages)} villages</td>
+            <td />
             <Cells t={roll.unassigned} est={showEstimates} res={null} />
           </tr>
         </tbody>

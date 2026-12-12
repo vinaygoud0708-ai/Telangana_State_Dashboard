@@ -4,7 +4,7 @@ import { cx } from '../lib/format'
 export type Tone = 'slate' | 'gold' | 'green' | 'amber' | 'red' | 'blue' | 'teal' | 'violet' | 'outline'
 const toneClasses: Record<Tone, string> = {
   slate: 'bg-ink-100 text-ink-600 ring-ink-200',
-  gold: 'bg-gold-500/10 text-[#8a6415] ring-gold-500/30',
+  gold: 'bg-gold-500/10 text-gold-700 ring-gold-500/30',
   green: 'bg-emerald-50 text-emerald-700 ring-emerald-200',
   amber: 'bg-amber-50 text-amber-700 ring-amber-200',
   red: 'bg-rose-50 text-rose-700 ring-rose-200',

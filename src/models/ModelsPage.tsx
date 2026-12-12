@@ -33,15 +33,15 @@ export default function ModelsPage() {
     <div className="min-h-screen bg-ink-50 text-ink-900">
       <header className="bg-ink-950 text-white">
         <div className="mx-auto flex max-w-[1760px] flex-wrap items-center gap-3 px-4 py-3">
-          <a href="#/" className="flex items-center gap-1.5 rounded-lg px-2 py-1 text-[12px] font-semibold text-ink-200 ring-1 ring-white/15 hover:bg-white/10"><ArrowLeft className="h-3.5 w-3.5" />Dashboard</a>
+          <a href="#/" className="flex items-center gap-1.5 rounded-lg px-2 py-1 text-[12px] font-semibold text-ink-200 ring-1 ring-glass/15 hover:bg-glass/10"><ArrowLeft className="h-3.5 w-3.5" />Dashboard</a>
           <div className="mr-auto">
             <p className="text-[10.5px] font-bold uppercase tracking-[0.22em] text-gold-300">Delimitation · imported analysis</p>
             <h1 className="font-display text-[19px] font-extrabold leading-tight">Mapping models</h1>
           </div>
-          <nav className="flex gap-1 rounded-xl bg-white/5 p-1 ring-1 ring-white/10">
-            <a href="#/models" className={cx('flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[12px] font-bold', tab === 'plans' ? 'bg-gold-500 text-ink-950' : 'text-ink-200 hover:bg-white/10')} data-testid="tab-plans"><Layers className="h-4 w-4" />Ready plans</a>
-            <a href="#/models/edit" className={cx('flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[12px] font-bold', tab === 'edit' ? 'bg-gold-500 text-ink-950' : 'text-ink-200 hover:bg-white/10')} data-testid="tab-edit"><Split className="h-4 w-4" />Plan editor</a>
-            <a href="#/models/draw" className={cx('flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[12px] font-bold', tab === 'draw' ? 'bg-gold-500 text-ink-950' : 'text-ink-200 hover:bg-white/10')} data-testid="tab-draw"><Shapes className="h-4 w-4" />Adilabad seat-drawing tool</a>
+          <nav className="flex gap-1 rounded-xl bg-glass/5 p-1 ring-1 ring-glass/10">
+            <a href="#/models" className={cx('flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[12px] font-bold', tab === 'plans' ? 'bg-gold-500 text-ink-950' : 'text-ink-200 hover:bg-glass/10')} data-testid="tab-plans"><Layers className="h-4 w-4" />Ready plans</a>
+            <a href="#/models/edit" className={cx('flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[12px] font-bold', tab === 'edit' ? 'bg-gold-500 text-ink-950' : 'text-ink-200 hover:bg-glass/10')} data-testid="tab-edit"><Split className="h-4 w-4" />Plan editor</a>
+            <a href="#/models/draw" className={cx('flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[12px] font-bold', tab === 'draw' ? 'bg-gold-500 text-ink-950' : 'text-ink-200 hover:bg-glass/10')} data-testid="tab-draw"><Shapes className="h-4 w-4" />Adilabad seat-drawing tool</a>
           </nav>
           <a href="#/planner" target="_blank" rel="noopener" className="flex items-center gap-2 rounded-xl bg-teal-500 px-3 py-2 text-[12px] font-bold text-white hover:bg-teal-400"><PenTool className="h-4 w-4" />Scenario planner<ExternalLink className="h-3.5 w-3.5 opacity-80" /></a>
         </div>

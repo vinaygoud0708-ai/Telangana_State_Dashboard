@@ -25,17 +25,17 @@ export function Header({ onExport, issueCount, onAudit }: { onExport: () => void
             Delimitation Scenario Planner
             <ExternalLink className="h-3.5 w-3.5 opacity-80" />
           </a>
-          <a href="#/models" target="_blank" rel="noopener" title="Finished plans from the imported analysis and the Adilabad seat-drawing tool (opens in a new tab)" className="flex items-center gap-2 rounded-xl bg-white/10 px-3 py-2 text-[12px] font-bold text-white ring-1 ring-gold-400/60 transition hover:bg-white/15" data-testid="open-models">
+          <a href="#/models" target="_blank" rel="noopener" title="Finished plans from the imported analysis and the Adilabad seat-drawing tool (opens in a new tab)" className="flex items-center gap-2 rounded-xl bg-glass/10 px-3 py-2 text-[12px] font-bold text-white ring-1 ring-gold-400/60 transition hover:bg-glass/15" data-testid="open-models">
             <Layers className="h-4 w-4 text-gold-300" />
             Mapping models
             <ExternalLink className="h-3.5 w-3.5 opacity-80" />
           </a>
-          <a href="#/planner/reverse" target="_blank" rel="noopener" title="Upload an Excel, PDF or photo of a list of mandals or villages and see it on the map (opens in a new tab)" className="flex items-center gap-2 rounded-xl bg-white/10 px-3 py-2 text-[12px] font-bold text-white ring-1 ring-teal-400/60 transition hover:bg-white/15" data-testid="open-reverse">
+          <a href="#/planner/reverse" target="_blank" rel="noopener" title="Upload an Excel, PDF or photo of a list of mandals or villages and see it on the map (opens in a new tab)" className="flex items-center gap-2 rounded-xl bg-glass/10 px-3 py-2 text-[12px] font-bold text-white ring-1 ring-teal-400/60 transition hover:bg-glass/15" data-testid="open-reverse">
             <FileSearch className="h-4 w-4 text-teal-300" />
             Reverse mapping
             <ExternalLink className="h-3.5 w-3.5 opacity-80" />
           </a>
-          <button onClick={onAudit} className="flex items-center gap-2 rounded-xl bg-white/5 px-3 py-2 text-[12px] font-semibold text-ink-100 ring-1 ring-white/15 transition hover:bg-white/10">
+          <button onClick={onAudit} className="flex items-center gap-2 rounded-xl bg-glass/5 px-3 py-2 text-[12px] font-semibold text-ink-100 ring-1 ring-glass/15 transition hover:bg-glass/10">
             <ShieldCheck className="h-4 w-4 text-emerald-300" />
             Verified data · {issueCount} audit notes
           </button>

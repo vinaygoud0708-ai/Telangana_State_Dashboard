@@ -230,7 +230,7 @@ export function FilterPanel(p: Props) {
 
       <div className="rounded-xl border border-gold-500/30 bg-gold-500/[0.06] p-3">
         <div className="flex items-center justify-between">
-          <SectionLabel className="text-[#8a6415]">Workspace</SectionLabel>
+          <SectionLabel className="text-gold-700">Workspace</SectionLabel>
           <button onClick={p.onClear} disabled={!p.wsIds.size && !p.ws.mandals.length && !p.ws.units.length} className="flex items-center gap-1 text-[11px] font-semibold text-ink-500 hover:text-rose-600 disabled:opacity-40">
             <Eraser className="h-3.5 w-3.5" /> Clear
           </button>
