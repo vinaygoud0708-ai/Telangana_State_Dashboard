@@ -1,7 +1,8 @@
 import { feature, mesh } from 'topojson-client'
 import type { GeometryCollection, Topology } from 'topojson-specification'
 import type { FeatureCollection, MultiLineString, MultiPolygon, Polygon } from 'geojson'
-import { acShades, PC_COLORS } from '../planner/colors'
+import { acShades } from '../planner/colors'
+import { colourOrder, pcFill, touchingPcs, type Order } from './lod'
 
 /**
  * Finished plans imported from the separate analysis work (branch `mapping-models`, folder imported-models/).
@@ -74,15 +75,15 @@ export function outline(fc: PcShapes): MultiLineString {
   return { type: 'MultiLineString', coordinates }
 }
 
-/** Colours: each PC its own hue, its ACs distinct light shades of it (user style: light AC fills). */
-export function seatColors(plan: ModelPlan): Map<number, string> {
+/** Colours: each PC its own hue (26 clearly different ones), its ACs distinct shades of it; mix = how much lighter. */
+export function seatColors(plan: ModelPlan, mix = 0.35, order?: Order): Map<number, string> {
   const out = new Map<number, string>()
   if (!plan.pcs.length) {
-    plan.seats.forEach((s, i) => out.set(s.no, acShades(PC_COLORS[i % PC_COLORS.length], 3)[2]))
+    plan.seats.forEach((s, i) => out.set(s.no, lighten(acShades(pcFill(i), 3)[1], mix)))
     return out
   }
   plan.pcs.forEach((pc, i) => {
-    const shades = acShades(PC_COLORS[i % PC_COLORS.length], Math.max(pc.acs.length, 1)).map((h) => lighten(h, 0.35))
+    const shades = acShades(pcFill(i, order), Math.max(pc.acs.length, 1)).map((h) => lighten(h, mix))
     pc.acs.forEach((n, k) => out.set(n, shades[k]))
   })
   for (const s of plan.seats) if (!out.has(s.no)) out.set(s.no, '#cbd5e1')
@@ -92,5 +93,22 @@ export function lighten(hex: string, t: number) {
   const v = parseInt(hex.slice(1), 16)
   const ch = (s: number) => Math.round(((v >> s) & 255) + (255 - ((v >> s) & 255)) * t).toString(16).padStart(2, '0')
   return `#${ch(16)}${ch(8)}${ch(0)}`
+}
+/** index of the PC of each AC (-1 when the plan has no PCs) */
+export function pcIndexOf(plan: ModelPlan): Map<number, number> {
+  const m = new Map<number, number>()
+  plan.pcs.forEach((pc, i) => pc.acs.forEach((n) => m.set(n, i)))
+  return m
+}
+/** palette order for a plan's PCs from their outlines: touching PCs get clearly different colours */
+export function planOrder(plan: ModelPlan, pcs: PcShapes): number[] | null {
+  if (!plan.pcs.length || !pcs.features.length) return null
+  const outlines = plan.pcs.map((pc) => {
+    const f = pcs.features.find((x) => x.properties.no === pc.no)
+    if (!f) return []
+    const polys = f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates
+    return polys.flatMap((p) => p[0]) as Array<[number, number]>
+  })
+  return colourOrder(plan.pcs.length, touchingPcs(outlines))
 }
 export const resLabel = (r: string | null) => (r === null ? '—' : r === 'GEN' ? 'General' : r)

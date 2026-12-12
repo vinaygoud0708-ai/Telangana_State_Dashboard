@@ -1,5 +1,6 @@
-import { acShades, isHex, PC_COLORS } from '../../planner/colors'
+import { acShades, isHex } from '../../planner/colors'
 import { lighten } from '../data'
+import { pcFill, pcLine, type Order } from '../lod'
 import type { AcEval, Ctx, PcData, PcEval, PPlan, Prepared, Res } from '../pcedit/logic'
 import { evaluate, makeCtx, pcRes, prepare } from '../pcedit/logic'
 
@@ -76,26 +77,36 @@ export function evalDoc(ctx: Ctx, doc: Doc): Result {
 }
 
 /** Seat colours: each Lok Sabha seat a hue, its Assembly seats shades of it; your own colours win. */
-export function seatPalette(doc: Doc, shade: Shade = 'light'): string[] {
+export function seatPalette(doc: Doc, shade: Shade = 'light', order?: Order): string[] {
   const out: string[] = new Array(doc.acs.length).fill('#cbd5e1')
   const mixK = SHADE_MIX[shade]
   doc.pcs.forEach((pc, i) => {
     const ks = doc.acs.map((a, k) => (a.pc === pc.no ? k : -1)).filter((k) => k >= 0)
-    const base = doc.colors?.pc?.[pc.no] ?? PC_COLORS[i % PC_COLORS.length]
+    const base = doc.colors?.pc?.[pc.no] ?? pcFill(i, order)
     const sh = acShades(base, Math.max(ks.length, 1)).map((h) => lighten(h, mixK))
     ks.forEach((k, j) => { out[k] = sh[j] })
   })
-  if (!doc.pcs.length) doc.acs.forEach((_, k) => { out[k] = lighten(acShades(PC_COLORS[k % PC_COLORS.length], 3)[1], mixK) })
+  if (!doc.pcs.length) doc.acs.forEach((_, k) => { out[k] = lighten(acShades(pcFill(k, order), 3)[1], mixK) })
   for (const [k, c] of Object.entries(doc.colors?.ac ?? {})) if (out[+k] !== undefined && isHex(c)) out[+k] = c
   return out
 }
-export const pcColor = (doc: Doc, pc: number, shade: Shade = 'light') => {
+export const pcColor = (doc: Doc, pc: number, shade: Shade = 'light', order?: Order) => {
   const own = doc.colors?.pc?.[pc]
   if (own && isHex(own)) return shade === 'dark' ? own : lighten(own, SHADE_MIX[shade])
-  return lighten(PC_COLORS[Math.max(doc.pcs.findIndex((p) => p.no === pc), 0) % PC_COLORS.length], Math.max(SHADE_MIX[shade], 0.05))
+  return lighten(pcFill(Math.max(doc.pcs.findIndex((p) => p.no === pc), 0), order), SHADE_MIX[shade])
 }
-/** The plain (not lightened) colour of a Lok Sabha seat, for colour pickers. */
-export const pcBase = (doc: Doc, pc: number) => doc.colors?.pc?.[pc] ?? PC_COLORS[Math.max(doc.pcs.findIndex((p) => p.no === pc), 0) % PC_COLORS.length]
+/** The plain (not lightened) colour of a Parliament seat, for colour pickers. */
+export const pcBase = (doc: Doc, pc: number, order?: Order) => doc.colors?.pc?.[pc] ?? pcFill(Math.max(doc.pcs.findIndex((p) => p.no === pc), 0), order)
+/** border colour of a Parliament seat: a deep tone of its own colour */
+export const pcEdge = (doc: Doc, pc: number, order?: Order) => {
+  const own = doc.colors?.pc?.[pc]
+  return own && isHex(own) ? darken(own, 0.45) : pcLine(Math.max(doc.pcs.findIndex((p) => p.no === pc), 0), order)
+}
+const darken = (hex: string, t: number) => {
+  const v = parseInt(hex.slice(1), 16)
+  const ch = (k: number) => Math.round(((v >> k) & 255) * (1 - t)).toString(16).padStart(2, '0')
+  return `#${ch(16)}${ch(8)}${ch(0)}`
+}
 export const setPcColor = (doc: Doc, pc: number, c: string | null): Doc => {
   const m = { ...(doc.colors?.pc ?? {}) }
   if (c) m[pc] = c; else delete m[pc]
