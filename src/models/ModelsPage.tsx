@@ -7,13 +7,14 @@ import { ModelMap } from './ModelMap'
 import { downloadModelPdf } from './modelPdf'
 
 const DrawTool = lazy(() => import('./draw/DrawTool'))
-const PcEditor = lazy(() => import('./pcedit/PcEditor'))
+const PlanEditor = lazy(() => import('./edit/PlanEditor'))
 
-/** "Mapping models": finished plans from the imported analysis, the Adilabad seat-drawing tool and the Lok Sabha seat editor. Route #/models. */
-type Tab = 'plans' | 'draw' | 'pc'
-const tabOf = (): Tab => { const h = window.location.hash; return h.startsWith('#/models/draw') ? 'draw' : h.startsWith('#/models/pc') ? 'pc' : 'plans' }
-/** Plans the Lok Sabha seat editor has (all except TS179-01, whose seats split villages). */
-const pcEditable = (code: string) => code !== 'TS179-01'
+/** "Mapping models": finished plans from the imported analysis, the Plan editor and the Adilabad seat-drawing tool. Route #/models. */
+type Tab = 'plans' | 'draw' | 'edit'
+// #/models/pc/... was the Lok Sabha seat editor; it now opens the Plan editor
+const tabOf = (): Tab => { const h = window.location.hash; return h.startsWith('#/models/draw') ? 'draw' : h.startsWith('#/models/edit') || h.startsWith('#/models/pc') ? 'edit' : 'plans' }
+/** Plans the Plan editor has (all except TS179-01, whose seats split villages that the mandal units cannot show). */
+const editable = (code: string) => code !== 'TS179-01'
 const spin = <div className="grid h-[60vh] place-items-center"><Loader2 className="h-5 w-5 animate-spin text-ink-500" /></div>
 const codeOf = () => decodeURIComponent(window.location.hash.match(/^#\/models\/plan\/([^/?]+)/)?.[1] ?? '')
 
@@ -24,7 +25,7 @@ export default function ModelsPage() {
     window.addEventListener('hashchange', f)
     return () => window.removeEventListener('hashchange', f)
   }, [])
-  useEffect(() => { document.title = tab === 'draw' ? 'Adilabad seat-drawing tool · Mapping models' : tab === 'pc' ? 'Lok Sabha seat editor · Mapping models' : 'Mapping models · Telangana' }, [tab])
+  useEffect(() => { document.title = tab === 'draw' ? 'Adilabad seat-drawing tool · Mapping models' : tab === 'edit' ? 'Plan editor · Mapping models' : 'Mapping models · Telangana' }, [tab])
   return (
     <div className="min-h-screen bg-ink-50 text-ink-900">
       <header className="bg-ink-950 text-white">
@@ -36,8 +37,8 @@ export default function ModelsPage() {
           </div>
           <nav className="flex gap-1 rounded-xl bg-white/5 p-1 ring-1 ring-white/10">
             <a href="#/models" className={cx('flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[12px] font-bold', tab === 'plans' ? 'bg-gold-500 text-ink-950' : 'text-ink-200 hover:bg-white/10')} data-testid="tab-plans"><Layers className="h-4 w-4" />Ready plans</a>
+            <a href="#/models/edit" className={cx('flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[12px] font-bold', tab === 'edit' ? 'bg-gold-500 text-ink-950' : 'text-ink-200 hover:bg-white/10')} data-testid="tab-edit"><Split className="h-4 w-4" />Plan editor</a>
             <a href="#/models/draw" className={cx('flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[12px] font-bold', tab === 'draw' ? 'bg-gold-500 text-ink-950' : 'text-ink-200 hover:bg-white/10')} data-testid="tab-draw"><Shapes className="h-4 w-4" />Adilabad seat-drawing tool</a>
-            <a href="#/models/pc" className={cx('flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[12px] font-bold', tab === 'pc' ? 'bg-gold-500 text-ink-950' : 'text-ink-200 hover:bg-white/10')} data-testid="tab-pc"><Split className="h-4 w-4" />Lok Sabha seat editor</a>
           </nav>
           <a href="#/planner" target="_blank" rel="noopener" className="flex items-center gap-2 rounded-xl bg-teal-500 px-3 py-2 text-[12px] font-bold text-white hover:bg-teal-400"><PenTool className="h-4 w-4" />Scenario planner<ExternalLink className="h-3.5 w-3.5 opacity-80" /></a>
         </div>
@@ -45,7 +46,7 @@ export default function ModelsPage() {
       <main className="mx-auto max-w-[1760px] px-4 py-4">
         {tab === 'draw'
           ? <Suspense fallback={spin}><DrawTool /></Suspense>
-          : tab === 'pc' ? <Suspense fallback={spin}><PcEditor /></Suspense>
+          : tab === 'edit' ? <Suspense fallback={spin}><PlanEditor /></Suspense>
           : <PlanViewer />}
       </main>
     </div>
@@ -152,7 +153,7 @@ function PlanViewer() {
             </div>
             <div className="flex flex-wrap gap-2">
               <button onClick={edit} disabled={!g} className="flex items-center gap-1.5 rounded-xl bg-teal-500 px-3 py-2 text-[12px] font-bold text-white hover:bg-teal-400 disabled:opacity-50" data-testid="edit-in-planner"><PenTool className="h-4 w-4" />Edit in Scenario planner</button>
-              {pcEditable(plan.code) ? <a href={`#/models/pc/${encodeURIComponent(plan.code)}${pcFocus ? `/${pcFocus}` : ''}`} className="flex items-center gap-1.5 rounded-xl bg-white px-3 py-2 text-[12px] font-bold text-ink-900 ring-1 ring-ink-200 hover:bg-ink-50" data-testid="edit-pc"><Split className="h-4 w-4" />Edit this Lok Sabha seat</a> : null}
+              {editable(plan.code) ? <a href={`#/models/edit/${encodeURIComponent(plan.code)}${pcFocus ? `/${pcFocus}` : ''}`} className="flex items-center gap-1.5 rounded-xl bg-gold-500 px-3 py-2 text-[12px] font-bold text-ink-950 hover:bg-gold-400" data-testid="edit-plan-button"><Split className="h-4 w-4" />Edit this plan</a> : null}
               <button onClick={() => setShowPdf(true)} disabled={!g} className="flex items-center gap-1.5 rounded-xl bg-ink-950 px-3 py-2 text-[12px] font-bold text-white disabled:opacity-50" data-testid="model-pdf"><FileText className="h-4 w-4" />Download PDF</button>
             </div>
           </div>

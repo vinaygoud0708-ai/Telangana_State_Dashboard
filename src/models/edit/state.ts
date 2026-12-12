@@ -1,0 +1,183 @@
+import { acShades, PC_COLORS } from '../../planner/colors'
+import { lighten } from '../data'
+import type { AcEval, Ctx, PcData, PcEval, PPlan, Prepared, Res } from '../pcedit/logic'
+import { evaluate, makeCtx, pcRes, prepare } from '../pcedit/logic'
+
+/**
+ * Plan editor state. A document is one editable copy of an imported plan: which seat each mandal unit is in
+ * (`own`, -1 = not in a seat), and each seat's and Lok Sabha seat's name, Lok Sabha seat and reservation choice
+ * (null = by the plan's rule). Seat indexes follow the delivered plan, so the delivered plan is always the baseline.
+ */
+export interface SeatMeta { name: string; pc: number; res: Res | null }
+export interface PcMeta { no: number; name: string; res: Res | null }
+export interface Doc { code: string; own: number[]; acs: SeatMeta[]; pcs: PcMeta[] }
+
+export interface Loaded { data: PcData; prepared: Record<string, Prepared> }
+let loading: Promise<Loaded> | null = null
+export function loadEditorData(): Promise<Loaded> {
+  return (loading ??= fetch(`${import.meta.env.BASE_URL}models/pc-editor.json`)
+    .then((r) => { if (!r.ok) throw new Error(`pc-editor.json ${r.status}`); return r.json() as Promise<PcData> })
+    .then((data) => ({ data, prepared: Object.fromEntries(Object.entries(data.datasets).map(([k, d]) => [k, prepare(d)])) as Record<string, Prepared> }))
+    .catch((e) => { loading = null; throw e }))
+}
+
+export function fresh(plan: PPlan, ctx: Ctx): Doc {
+  return {
+    code: plan.code,
+    own: Array.from(ctx.orig),
+    acs: plan.acs.map((a) => ({ name: a.name, pc: a.pc, res: null })),
+    pcs: plan.pcs.map((p) => ({ no: p.no, name: p.name, res: null })),
+  }
+}
+/** The plan as edited: names and Lok Sabha seats from the document (units are read from `own`, not from here). */
+export function planNow(plan: PPlan, doc: Doc): PPlan {
+  return { ...plan, acs: plan.acs.map((a, k) => ({ ...a, name: doc.acs[k].name, pc: doc.acs[k].pc })), pcs: doc.pcs.map((p) => ({ no: p.no, name: p.name })) }
+}
+
+export interface PcStat extends PcEval { auto: Res; acs: number[]; one: boolean; dev: number }
+export interface Result {
+  E: AcEval[]
+  /** reservation by the plan's rule, before any choice of yours */
+  auto: Res[]
+  PR: Record<number, PcStat>
+  unassigned: number[]
+  inPlan: boolean[]
+  total: number
+}
+export function connected(ds: Prepared, units: number[]) {
+  if (!units.length) return false
+  const set = new Set(units), seen = new Set([units[0]]), q = [units[0]]
+  while (q.length) { const x = q.pop()!; for (const y of ds.nb[x]) if (set.has(y) && !seen.has(y)) { seen.add(y); q.push(y) } }
+  return seen.size === set.size
+}
+export function evalDoc(ctx: Ctx, doc: Doc): Result {
+  const P = planNow(ctx.plan, doc), c: Ctx = { ...ctx, plan: P }
+  const own = Int32Array.from(doc.own)
+  const E = evaluate(c, own)
+  const auto = E.map((e) => e.res)
+  E.forEach((e, k) => { const r = doc.acs[k].res; if (r) { e.res = r; e.maybe = '' } })
+  const raw = pcRes(c, E)
+  const PR: Record<number, PcStat> = {}
+  const totalP = E.reduce((s, e) => s + e.p, 0), avgPc = totalP / Math.max(P.pcs.length, 1)
+  for (const pc of P.pcs) {
+    const r = raw[pc.no], acs = P.acs.map((a, k) => (a.pc === pc.no ? k : -1)).filter((k) => k >= 0)
+    const units = acs.flatMap((k) => E[k].u)
+    const choice = doc.pcs.find((x) => x.no === pc.no)?.res ?? null
+    PR[pc.no] = { ...r, auto: r.res, res: choice ?? r.res, note: choice ? 'set by you' : r.note, acs, one: connected(ctx.ds, units), dev: avgPc ? (r.p / avgPc - 1) * 100 : 0 }
+  }
+  const inPlan = Array.from(ctx.orig, (k) => k >= 0)
+  const unassigned = doc.own.map((k, i) => (inPlan[i] && k < 0 ? i : -1)).filter((i) => i >= 0)
+  return { E, auto, PR, unassigned, inPlan, total: totalP }
+}
+
+/** Seat colours: each Lok Sabha seat a hue, its Assembly seats shades of it (same scheme as the ready plans). */
+export function seatPalette(doc: Doc): string[] {
+  const out: string[] = new Array(doc.acs.length).fill('#cbd5e1')
+  doc.pcs.forEach((pc, i) => {
+    const ks = doc.acs.map((a, k) => (a.pc === pc.no ? k : -1)).filter((k) => k >= 0)
+    const sh = acShades(PC_COLORS[i % PC_COLORS.length], Math.max(ks.length, 1)).map((h) => lighten(h, 0.35))
+    ks.forEach((k, j) => { out[k] = sh[j] })
+  })
+  if (!doc.pcs.length) doc.acs.forEach((_, k) => { out[k] = lighten(acShades(PC_COLORS[k % PC_COLORS.length], 3)[1], 0.3) })
+  return out
+}
+export const pcColor = (doc: Doc, pc: number) => lighten(PC_COLORS[Math.max(doc.pcs.findIndex((p) => p.no === pc), 0) % PC_COLORS.length], 0.3)
+export const RES_COLOR: Record<Res, string> = { ST: '#16a34a', SC: '#2563eb', GEN: '#cbd5e1' }
+
+// ------------------------------------------------------------------ edits (all return a new document)
+export function moveUnits(doc: Doc, units: number[], k: number): Doc {
+  const own = doc.own.slice()
+  for (const i of units) own[i] = k
+  return { ...doc, own }
+}
+export const renameSeat = (doc: Doc, k: number, name: string): Doc => ({ ...doc, acs: doc.acs.map((a, j) => (j === k ? { ...a, name } : a)) })
+export const seatToPc = (doc: Doc, k: number, pc: number): Doc => ({ ...doc, acs: doc.acs.map((a, j) => (j === k ? { ...a, pc } : a)) })
+export const seatRes = (doc: Doc, k: number, res: Res | null): Doc => ({ ...doc, acs: doc.acs.map((a, j) => (j === k ? { ...a, res } : a)) })
+export const renamePc = (doc: Doc, no: number, name: string): Doc => ({ ...doc, pcs: doc.pcs.map((p) => (p.no === no ? { ...p, name } : p)) })
+export const pcResChoice = (doc: Doc, no: number, res: Res | null): Doc => ({ ...doc, pcs: doc.pcs.map((p) => (p.no === no ? { ...p, res } : p)) })
+
+/** What differs from the delivered plan, in words. */
+export function changes(ctx: Ctx, doc: Doc): string[] {
+  const P = ctx.plan, U = ctx.ds.units, out: string[] = []
+  const nm = (k: number) => (k < 0 ? 'no seat' : `${P.acs[k].no}`)
+  doc.own.forEach((k, i) => { if (k !== ctx.orig[i]) out.push(`${U[i].n}: ${nm(ctx.orig[i])} → ${nm(k)}`) })
+  doc.acs.forEach((a, k) => {
+    const o = P.acs[k]
+    if (a.pc !== o.pc) out.push(`Seat ${o.no} to Lok Sabha ${a.pc} (was ${o.pc})`)
+    if (a.name !== o.name) out.push(`Seat ${o.no} renamed "${a.name}"`)
+    if (a.res) out.push(`Seat ${o.no} reservation set to ${a.res === 'GEN' ? 'General' : a.res}`)
+  })
+  doc.pcs.forEach((p) => {
+    const o = P.pcs.find((x) => x.no === p.no)
+    if (o && p.name !== o.name) out.push(`Lok Sabha ${p.no} renamed "${p.name}"`)
+    if (p.res) out.push(`Lok Sabha ${p.no} reservation set to ${p.res === 'GEN' ? 'General' : p.res}`)
+  })
+  return out
+}
+
+// ------------------------------------------------------------------ saving
+export const STORE_KEY = 'tsd-model-edit-v1'
+const OLD_MOVES_KEY = 'tsd-pc-editor-moves-v1'
+export interface Version { id: string; name: string; code: string; saved: string; doc: Doc }
+interface Store { work: Record<string, Doc>; versions: Version[] }
+export function readStore(): Store {
+  try {
+    const s = JSON.parse(localStorage.getItem(STORE_KEY) ?? 'null') as Store | null
+    if (s && typeof s === 'object' && s.work && Array.isArray(s.versions)) return s
+  } catch { /* ignore */ }
+  return { work: {}, versions: [] }
+}
+function writeStore(s: Store) { try { localStorage.setItem(STORE_KEY, JSON.stringify(s)) } catch { /* full or blocked */ } }
+
+/** A stored document is used only if it fits this plan (same number of units, seats and Lok Sabha seats). */
+export function fits(doc: unknown, plan: PPlan, ctx: Ctx): doc is Doc {
+  const d = doc as Doc
+  return !!d && d.code === plan.code && Array.isArray(d.own) && d.own.length === ctx.orig.length && d.own.every((k) => Number.isInteger(k) && k >= -1 && k < plan.acs.length)
+    && Array.isArray(d.acs) && d.acs.length === plan.acs.length && d.acs.every((a) => a && typeof a.name === 'string' && plan.pcs.some((p) => p.no === a.pc) && (a.res === null || ['GEN', 'SC', 'ST'].includes(a.res)))
+    && Array.isArray(d.pcs) && d.pcs.length === plan.pcs.length && d.pcs.every((p, i) => p && p.no === plan.pcs[i].no && typeof p.name === 'string')
+}
+/** The working copy of a plan: saved edits, else moves made in the earlier Lok Sabha seat editor, else the delivered plan. */
+export function loadWork(plan: PPlan, ctx: Ctx): Doc {
+  const s = readStore()
+  if (fits(s.work[plan.code], plan, ctx)) return s.work[plan.code]
+  const d = fresh(plan, ctx)
+  try {
+    const old = JSON.parse(localStorage.getItem(OLD_MOVES_KEY) ?? '{}') as Record<string, Array<[number, number]>>
+    for (const [i, k] of old[plan.code] ?? []) if (i >= 0 && i < d.own.length && ctx.orig[i] >= 0 && k >= 0 && k < plan.acs.length) d.own[i] = k
+  } catch { /* ignore */ }
+  return d
+}
+export function saveWork(doc: Doc, ctx: Ctx) {
+  const s = readStore()
+  const same = doc.own.every((k, i) => k === ctx.orig[i]) && doc.acs.every((a, k) => a.name === ctx.plan.acs[k].name && a.pc === ctx.plan.acs[k].pc && !a.res)
+    && doc.pcs.every((p, i) => p.name === ctx.plan.pcs[i].name && !p.res)
+  if (same) delete s.work[doc.code]; else s.work[doc.code] = doc
+  writeStore(s)
+  // the earlier editor's moves are now part of the working copy
+  try { const o = JSON.parse(localStorage.getItem(OLD_MOVES_KEY) ?? '{}'); if (o[doc.code]) { delete o[doc.code]; localStorage.setItem(OLD_MOVES_KEY, JSON.stringify(o)) } } catch { /* ignore */ }
+}
+export function saveVersion(doc: Doc, name: string): Version {
+  const s = readStore()
+  const v: Version = { id: `v${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, name: name.trim().slice(0, 80) || 'My version', code: doc.code, saved: new Date().toISOString(), doc }
+  s.versions.unshift(v)
+  writeStore(s)
+  return v
+}
+export function deleteVersion(id: string) { const s = readStore(); s.versions = s.versions.filter((v) => v.id !== id); writeStore(s) }
+export const listVersions = () => readStore().versions
+
+/** File export / import: one document, or a version, as JSON. */
+export function exportJson(doc: Doc, name: string) {
+  return JSON.stringify({ kind: 'tsd-model-plan', v: 1, name, doc }, null, 1)
+}
+export function parseImport(text: string, plans: PPlan[], ctxOf: (p: PPlan) => Ctx): { doc: Doc; name: string } {
+  const j = JSON.parse(text)
+  const doc = (j?.kind === 'tsd-model-plan' ? j.doc : j) as Doc
+  const plan = plans.find((p) => p.code === doc?.code)
+  if (!plan) throw new Error('This file is not a plan from the Plan editor.')
+  if (!fits(doc, plan, ctxOf(plan))) throw new Error(`This file does not match plan ${plan.code}.`)
+  return { doc, name: typeof j?.name === 'string' ? j.name : plan.code }
+}
+
+export function ctxFor(loaded: Loaded, plan: PPlan) { return makeCtx(plan, loaded.prepared[plan.ds]) }
+export const resWord = (r: Res | '' | null | undefined) => (r === 'GEN' ? 'General' : r || 'General')
