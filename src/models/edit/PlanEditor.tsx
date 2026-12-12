@@ -680,7 +680,7 @@ function SeatTab({ ctx, plan, doc, R, B, k, unit, palette, active, seatName, pcN
       <div className="grid grid-cols-3 gap-1.5">
         <Stat k="Population" v={fmt(s.p)} />
         <Stat k="vs average" v={<>{sg(s.dev)}% {s.ok ? <Check className="inline h-3.5 w-3.5" /> : '✗'}</>} tone={s.ok ? 'good' : 'bad'} />
-        <Stat k="Reservation" v={<>{resWord(s.res)}{s.maybe ? <span className="text-[10.5px] font-semibold text-ink-500"> ({s.maybe}?)</span> : null}</>} />
+        <Stat k="Reservation" v={<>{resWord(s.res)}{s.maybe ? <span className="text-[10.5px] font-semibold text-ink-500"> ({s.maybe}?)</span> : null}{!a.res && s.margin !== null ? <Margin m={s.margin} res={s.res} /> : null}</>} />
         <Stat k="SC %" v={<>{f1(s.scp)}<span className="text-[10px] font-semibold text-ink-500"> #{s.scRank}</span></>} />
         <Stat k="ST %" v={<>{f1(s.stp)}<span className="text-[10px] font-semibold text-ink-500"> #{s.stRank}</span></>} />
         {ctx.ds.muslim ? <Stat k="Muslim % (est.)" v={f1(s.mup)} /> : <Stat k="Mandal units" v={s.u.length} />}
@@ -734,7 +734,7 @@ function PcTab({ doc, R, B, pc, plan, palette, order, active, seatName, onApply,
       <div className="grid grid-cols-3 gap-1.5">
         <Stat k="Population" v={fmt(st.p)} />
         <Stat k="vs PC average" v={`${sg(st.dev)}%`} />
-        <Stat k="Assembly (AC) seats" v={st.acs.length} />
+        <Stat k="Reservation" v={<>{resWord(st.res)}{!meta.res && st.margin != null ? <Margin m={st.margin} res={st.res} /> : null}</>} />
         <Stat k="SC %" v={<>{f1(st.scp)}{st.scRank ? <span className="text-[10px] font-semibold text-ink-500"> #{st.scRank}</span> : null}</>} />
         <Stat k="ST %" v={<>{f1(st.stp)}{st.stRank ? <span className="text-[10px] font-semibold text-ink-500"> #{st.stRank}</span> : null}</>} />
         <Stat k="One piece" v={st.one ? 'Yes' : 'No'} tone={st.one ? 'good' : 'bad'} />
@@ -873,4 +873,9 @@ function PdfDialog({ busy, pc, pcLabel, onClose, onDownload }: { busy: boolean; 
       </div>
     </div>
   )
+}
+
+/** Points from changing reservation, amber when under 1 point. */
+function Margin({ m, res }: { m: number; res: Res }) {
+  return <span title={res === 'GEN' ? 'Points below the last reserved seat' : 'Points above the first seat that misses out'} className={m < 1 ? 'ml-1 rounded bg-amber-100 px-0.5 text-[10.5px] font-bold text-amber-800' : 'ml-1 text-[10.5px] font-semibold text-ink-500'}>{res === 'GEN' ? '' : '+'}{m.toFixed(1)} pts</span>
 }

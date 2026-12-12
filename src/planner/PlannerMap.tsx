@@ -26,6 +26,8 @@ interface Props {
   fill: number
   /** thicker AC, PC and mandal lines (presentation) */
   bold: boolean
+  /** colour per AC id that replaces the plan colours (e.g. colour by reservation) */
+  acColor?: Map<string, string> | null
   /** a stroke: start (first area decides add or remove), more areas, end (one undo step) */
   onStrokeStart: () => void
   onArea: (ids: string[]) => void
@@ -190,7 +192,7 @@ export function PlannerMap(p: Props) {
     const next = new Map<string, string>()
     for (const [vid, a] of Object.entries(p.plan.assign)) {
       const r = idx.get(a)
-      if (r && !r.ac.hidden && !r.pc.hidden) next.set(vid, r.ac.color)
+      if (r && !r.ac.hidden && !r.pc.hidden) next.set(vid, p.acColor?.get(a) ?? r.ac.color)
     }
     const prev = prevColors.current
     for (const [vid] of prev) if (!next.has(vid)) map.setFeatureState({ source: 'villages', id: vid }, { c: null })
@@ -200,7 +202,7 @@ export function PlannerMap(p: Props) {
     const pcOf = (v: string) => { const a = p.plan.assign[v]; return a ? idx.get(a)?.pc.id : undefined }
     ;(map.getSource('ac-lines') as maplibregl.GeoJSONSource).setData({ type: 'Feature', properties: {}, geometry: boundaryLines(p.geo, acOf) })
     ;(map.getSource('pc-lines') as maplibregl.GeoJSONSource).setData({ type: 'Feature', properties: {}, geometry: boundaryLines(p.geo, pcOf) })
-  }, [ready, p.plan, p.geo])
+  }, [ready, p.plan, p.geo, p.acColor])
 
   // ---- labels: the AC and PC names the person typed (HTML markers, decluttered so they never overlap)
   useEffect(() => {
@@ -229,8 +231,9 @@ export function PlannerMap(p: Props) {
       el.className = 'planner-ac-label'
       el.textContent = r.ac.name || `AC ${r.no}`
       el.title = `${r.no}. ${r.ac.name} (${r.pc.name})`
-      el.style.background = r.ac.color
-      el.style.color = inkOn(r.ac.color)
+      const bg = p.acColor?.get(r.ac.id) ?? r.ac.color
+      el.style.background = bg
+      el.style.color = inkOn(bg)
       els.push(el)
       markers.current.push(new maplibregl.Marker({ element: el }).setLngLat(pt).addTo(map))
     }
@@ -246,7 +249,7 @@ export function PlannerMap(p: Props) {
     tidy()
     map.on('moveend', tidy)
     return () => { map.off('moveend', tidy); cancelAnimationFrame(raf) }
-  }, [ready, p.roll, p.showLabels])
+  }, [ready, p.roll, p.showLabels, p.acColor])
 
   // ---- presentation style: fill strength and line weight
   useEffect(() => {

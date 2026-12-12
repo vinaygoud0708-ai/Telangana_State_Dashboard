@@ -2,6 +2,8 @@ import type { Village } from '../types'
 import { data, villageById } from '../lib/data'
 import { acList } from './model'
 import type { AcRef, Plan, PlanPc } from './model'
+import { reserveAcs, reservePcs } from './reservation'
+import type { ResResult } from './reservation'
 
 /**
  * Totals roll up from villages: AC = its villages, PC = the union of its ACs' villages, plan = every assigned village.
@@ -113,9 +115,23 @@ export function muslimShown(m: MuslimFigure, showEstimates: boolean): { value: n
   return { value: null, pct: () => null, status: m.status }
 }
 
-export interface AcRow extends AcRef { t: Totals; ids: string[] }
+export interface AcRow extends AcRef {
+  t: Totals
+  ids: string[]
+  /** the district holding most of the AC's people, and that district's share of them (1 = wholly inside) */
+  district: string
+  districtShare: number
+  /** every district the AC touches, by people, largest first */
+  districts: Array<[string, number]>
+}
 export interface PcRow { pc: PlanPc; no: number; acs: AcRow[]; t: Totals }
-export interface Rollup { acs: AcRow[]; pcs: PcRow[]; plan: Totals; unassigned: Totals; acQuota: number; pcQuota: number }
+export interface Rollup { acs: AcRow[]; pcs: PcRow[]; plan: Totals; unassigned: Totals; acQuota: number; pcQuota: number; acRes: ResResult; pcRes: ResResult }
+
+function districtsOf(vs: Village[]): Array<[string, number]> {
+  const m = new Map<string, number>()
+  for (const v of vs) m.set(v.district, (m.get(v.district) ?? 0) + v.population)
+  return [...m].sort((a, b) => b[1] - a[1])
+}
 
 export function rollup(plan: Plan): Rollup {
   const total = data.region.population
@@ -131,7 +147,8 @@ export function rollup(plan: Plan): Rollup {
   }
   const acs: AcRow[] = acList(plan).map((r) => {
     const vs = byAc.get(r.ac.id) ?? []
-    return { ...r, t: totals(vs, acQuota), ids: vs.map((v) => v.id) }
+    const ds = districtsOf(vs), t = totals(vs, acQuota)
+    return { ...r, t, ids: vs.map((v) => v.id), district: ds[0]?.[0] ?? '', districtShare: t.population && ds.length ? ds[0][1] / t.population : 1, districts: ds }
   })
   const pcs: PcRow[] = plan.pcs.map((pc, i) => {
     const rows = acs.filter((r) => r.pc.id === pc.id)
@@ -141,7 +158,9 @@ export function rollup(plan: Plan): Rollup {
   const assigned = acs.flatMap((r) => byAc.get(r.ac.id) ?? [])
   const inPlan = new Set(assigned.map((v) => v.id))
   const rest = data.villages.filter((v) => !inPlan.has(v.id))
-  return { acs, pcs, plan: totals(assigned, null), unassigned: totals(rest, null), acQuota, pcQuota }
+  const acRes = reserveAcs(acs.map((r) => ({ id: r.ac.id, district: r.district, pop: r.t.population, sc: r.t.sc, st: r.t.st })), plan.targets.acs)
+  const pcRes = reservePcs(pcs.map((r) => ({ id: r.pc.id, district: '', pop: r.t.population, sc: r.t.sc, st: r.t.st })), plan.targets.pcs)
+  return { acs, pcs, plan: totals(assigned, null), unassigned: totals(rest, null), acQuota, pcQuota, acRes, pcRes }
 }
 
 export const coverageLabel: Record<Coverage, string> = { exact: 'Exact', partial: 'Partial', estimated: 'Estimated', unavailable: 'Unavailable' }

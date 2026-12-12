@@ -16,7 +16,9 @@ import { downloadPlan, HANDOFF_KEY, loadLibrary, readPlanFile, saveLibrary, take
 import type { Library } from './store'
 import { PlannerMap } from './PlannerMap'
 import { PlanTree } from './PlanTree'
-import { CoverageBadge, TotalsTable } from './TotalsTable'
+import { CoverageBadge, ResBadge, TotalsTable } from './TotalsTable'
+import type { ResInfo } from './reservation'
+import { RES_EDGE, RES_FILL, resColor } from './reservation'
 import { PdfDialog } from './PdfDialog'
 import { ReverseDialog } from './ReverseDialog'
 import type { ApplyTarget } from './ReverseDialog'
@@ -30,10 +32,12 @@ interface View {
   basemap: boolean; labels: boolean; mandalNames: boolean; villageNames: boolean
   fill: number; bold: boolean; text: 'S' | 'M' | 'L' | 'XL'
   scope: 'pc' | 'plan' | 'allpcs'
-  figs: { sc: boolean; st: boolean; muslim: boolean; quota: boolean; villages: boolean }
+  figs: { sc: boolean; st: boolean; muslim: boolean; quota: boolean; villages: boolean; res: boolean }
+  /** map fill: the plan's own colours, or SC / ST / General by rule */
+  colorBy: 'plan' | 'res'
 }
 const VIEW_KEY = 'tsd-planner-view-v1'
-const DEFAULT_VIEW: View = { basemap: true, labels: true, mandalNames: true, villageNames: true, fill: 0.72, bold: false, text: 'M', scope: 'pc', figs: { sc: true, st: true, muslim: true, quota: true, villages: true } }
+const DEFAULT_VIEW: View = { basemap: true, labels: true, mandalNames: true, villageNames: true, fill: 0.72, bold: false, text: 'M', scope: 'pc', figs: { sc: true, st: true, muslim: true, quota: true, villages: true, res: true }, colorBy: 'plan' }
 const TEXT_SCALE: Record<View['text'], number> = { S: 0.9, M: 1, L: 1.2, XL: 1.4 }
 function loadView(): View {
   try {
@@ -42,6 +46,7 @@ function loadView(): View {
     v.fill = Math.min(1, Math.max(0.2, Number(v.fill) || DEFAULT_VIEW.fill))
     if (!(v.text in TEXT_SCALE)) v.text = 'M'
     if (!['pc', 'plan', 'allpcs'].includes(v.scope)) v.scope = 'pc'
+    if (v.colorBy !== 'res') v.colorBy = 'plan'
     return v
   } catch { return DEFAULT_VIEW }
 }
@@ -155,6 +160,7 @@ export default function Planner() {
   activeRef.current = activeAcId
 
   const roll = useMemo(() => rollup(plan), [plan])
+  const resColors = useMemo(() => (view.colorBy === 'res' ? new Map(roll.acs.map((r) => [r.ac.id, resColor(roll.acRes.seats.get(r.ac.id))])) : null), [roll, view.colorBy])
   const acs = useMemo(() => acList(plan), [plan])
   useEffect(() => { if (activeAcId && !acs.some((r) => r.ac.id === activeAcId)) setActiveAcId(acs[0]?.ac.id ?? null) }, [acs, activeAcId])
 
@@ -315,6 +321,7 @@ export default function Planner() {
               <label className="flex items-center gap-1">ACs<input type="number" min={1} max={999} value={plan.targets.acs} onChange={(e) => change((p) => ({ ...p, targets: { ...p.targets, acs: Math.max(1, Math.min(999, Number(e.target.value) || 1)) } }))} className="w-14 rounded border border-ink-200 px-1 py-0.5 tabular-nums" /></label>
             </div>
             <p className="text-[10.5px] text-ink-500">Quota: {fmt(roll.pcQuota)} people per PC, {fmt(roll.acQuota)} per AC (Census 2011 state total ÷ seats).</p>
+            <ResSummary roll={roll} />
             <p className="text-[10.5px] text-ink-500">{fmt(roll.plan.villages)} of {fmt(roll.plan.villages + roll.unassigned.villages)} villages assigned · {fmt(roll.unassigned.population)} people not yet in any AC.</p>
           </div>
         </aside>
@@ -323,7 +330,7 @@ export default function Planner() {
           <div ref={stage} className={cx('relative', present ? 'fixed inset-0 z-[60] bg-ink-50 p-0' : 'h-[calc(100vh-150px)] min-h-[460px]')} data-testid="planner-stage" style={{ ['--pl-scale' as string]: TEXT_SCALE[view.text] }}>
             {geo ? (
               <PlannerMap geo={geo} plan={plan} roll={roll} level={level} activeAcId={activeAcId} basemap={view.basemap} showLabels={view.labels} showMandals={view.mandalNames} showVillages={view.villageNames}
-                fill={view.fill} bold={view.bold}
+                fill={view.fill} bold={view.bold} acColor={resColors}
                 onStrokeStart={onStrokeStart} onArea={onArea} onStrokeEnd={onStrokeEnd} onMap={(m) => { mapObj.current = m }} />
             ) : (
               <div className="grid h-full place-items-center rounded-2xl bg-white text-[13px] text-ink-500 ring-1 ring-ink-100">{geoErr ? `Could not load village boundaries: ${geoErr}` : 'Loading village boundaries…'}</div>
@@ -360,11 +367,13 @@ export default function Planner() {
                 {([['Basemap', 'basemap', Layers], ['AC & PC names', 'labels', Tag], ['Mandal names', 'mandalNames', Tag], ['Village names', 'villageNames', Tag]] as const).map(([l, k, Icon]) => (
                   <button key={l} onClick={() => setV({ [k]: !view[k] })} aria-pressed={view[k]} className={cx('flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-semibold shadow ring-1', view[k] ? 'bg-ink-900 text-white ring-ink-900' : 'bg-white text-ink-700 ring-ink-200')}><Icon className="h-3.5 w-3.5" />{l}</button>
                 ))}
+                <button onClick={() => setV({ colorBy: view.colorBy === 'res' ? 'plan' : 'res' })} aria-pressed={view.colorBy === 'res'} className={cx('flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-semibold shadow ring-1', view.colorBy === 'res' ? 'bg-ink-900 text-white ring-ink-900' : 'bg-white text-ink-700 ring-ink-200')} data-testid="color-by-res"><Layers className="h-3.5 w-3.5" />SC / ST colours</button>
                 <button onClick={() => setShowCustom((v) => !v)} aria-pressed={showCustom} className={cx('flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-semibold shadow ring-1', showCustom ? 'bg-ink-900 text-white ring-ink-900' : 'bg-white text-ink-700 ring-ink-200')}><SlidersHorizontal className="h-3.5 w-3.5" />Customize</button>
                 <button onClick={enterPresent} className="flex items-center gap-1 rounded-lg bg-gold-500 px-2 py-1 text-[11px] font-bold text-ink-950 shadow ring-1 ring-gold-500" data-testid="enter-present"><Maximize2 className="h-3.5 w-3.5" />Full screen</button>
               </div>
             )}
             {!present ? <p className="pointer-events-none absolute bottom-[52px] left-3 z-10 rounded bg-white/80 px-1.5 py-0.5 text-[10px] text-ink-500">Mandal names from zoom 7.5, village names when zoomed in</p> : null}
+            {view.colorBy === 'res' ? <ResLegend present={present} /> : null}
             {showCustom ? <CustomizePanel view={view} setV={setV} present={present} onClose={() => setShowCustom(false)} /> : null}
             {showCalc || !present ? <LivePanel roll={roll} activeAcId={activeAcId} showEstimates={plan.showEstimates} view={view} setV={setV} big={present} /> : null}
           </div>
@@ -398,10 +407,11 @@ function Stat({ label, value, pctv, badge }: { label: string; value: string; pct
     </div>
   )
 }
-function Figures({ t, est, f }: { t: Totals; est: boolean; f: View['figs'] }) {
+function Figures({ t, est, f, res }: { t: Totals; est: boolean; f: View['figs']; res?: ResInfo }) {
   const m = muslimShown(t.muslim, est)
   return (
     <>
+      {f.res && res ? <div className="flex items-baseline justify-between gap-2 py-[3px]"><span className="text-ink-500">Reserved (rule)</span><ResBadge r={res} /></div> : null}
       <Stat label="Population" value={fmt(t.population)} pctv={f.quota && t.deviationPct !== null ? `${signed(t.deviationPct)} vs quota` : undefined} />
       {f.sc ? <Stat label="SC" value={fmt(t.sc)} pctv={pct(t.scPct)} /> : null}
       {f.st ? <Stat label="ST" value={fmt(t.st)} pctv={pct(t.stPct)} /> : null}
@@ -410,10 +420,10 @@ function Figures({ t, est, f }: { t: Totals; est: boolean; f: View['figs'] }) {
     </>
   )
 }
-function MiniTable({ rows, f, est, activeId }: { rows: Array<{ id: string; name: string; color: string; t: Totals }>; f: View['figs']; est: boolean; activeId?: string }) {
+function MiniTable({ rows, f, est, activeId }: { rows: Array<{ id: string; name: string; color: string; t: Totals; res?: ResInfo }>; f: View['figs']; est: boolean; activeId?: string }) {
   return (
     <table className="mt-2 w-full text-[10.5px] tabular-nums">
-      <thead><tr className="text-ink-400"><th className="text-left font-semibold">Name</th><th className="text-right font-semibold">Pop.</th>{f.sc ? <th className="text-right font-semibold">SC%</th> : null}{f.st ? <th className="text-right font-semibold">ST%</th> : null}{f.muslim ? <th className="text-right font-semibold">Mus%</th> : null}{f.quota ? <th className="text-right font-semibold">vs quota</th> : null}</tr></thead>
+      <thead><tr className="text-ink-400"><th className="text-left font-semibold">Name</th><th className="text-right font-semibold">Pop.</th>{f.sc ? <th className="text-right font-semibold">SC%</th> : null}{f.st ? <th className="text-right font-semibold">ST%</th> : null}{f.muslim ? <th className="text-right font-semibold">Mus%</th> : null}{f.quota ? <th className="text-right font-semibold">vs quota</th> : null}{f.res ? <th className="pl-1 text-left font-semibold">Res.</th> : null}</tr></thead>
       <tbody>
         {rows.map((r) => {
           const m = muslimShown(r.t.muslim, est)
@@ -425,6 +435,7 @@ function MiniTable({ rows, f, est, activeId }: { rows: Array<{ id: string; name:
               {f.st ? <td className="text-right">{pct(r.t.stPct)}</td> : null}
               {f.muslim ? <td className="text-right" title={r.t.muslim.reason}>{pct(m.pct(r.t.population))}{m.status !== 'exact' ? '*' : ''}</td> : null}
               {f.quota ? <td className="text-right">{r.t.deviationPct === null ? '' : signed(r.t.deviationPct)}</td> : null}
+              {f.res ? <td className="pl-1"><ResBadge r={r.res} small /></td> : null}
             </tr>
           )
         })}
@@ -432,7 +443,7 @@ function MiniTable({ rows, f, est, activeId }: { rows: Array<{ id: string; name:
     </table>
   )
 }
-const scopeW = (s: View['scope'], big: boolean) => (s === 'allpcs' ? (big ? 'w-[430px]' : 'w-[380px]') : big ? 'w-[340px]' : 'w-[300px]')
+const scopeW = (s: View['scope'], big: boolean) => (s === 'allpcs' ? (big ? 'w-[500px]' : 'w-[450px]') : big ? 'w-[340px]' : 'w-[300px]')
 /** Live totals (replaces the map legend), so figures never need a scroll. Scope: the PC being built, the whole plan, or every PC. */
 function LivePanel({ roll, activeAcId, showEstimates, view, setV, big }: { roll: Rollup; activeAcId: string | null; showEstimates: boolean; view: View; setV: (p: Partial<View>) => void; big: boolean }) {
   const [open, setOpen] = useState(true)
@@ -456,17 +467,17 @@ function LivePanel({ roll, activeAcId, showEstimates, view, setV, big }: { roll:
             <>
               <p className="flex items-center gap-1.5 font-display text-[13.5px] font-extrabold text-ink-950"><span className="h-3 w-3 shrink-0 rounded-sm" style={{ background: pc.pc.color }} />PC {pc.no}. {pc.pc.name}</p>
               <p className="mb-1 text-[10.5px] text-ink-500">{pc.acs.length} AC{pc.acs.length === 1 ? '' : 's'} · PC quota {fmt(roll.pcQuota)}</p>
-              <Figures t={pc.t} est={showEstimates} f={f} />
+              <Figures t={pc.t} est={showEstimates} f={f} res={roll.pcRes.seats.get(pc.pc.id)} />
               <div className="mt-2 rounded-lg bg-gold-500/10 px-2 py-1.5 ring-1 ring-gold-500/40">
                 <p className="flex items-center gap-1.5 text-[12px] font-bold text-ink-950"><span className="h-2.5 w-2.5 shrink-0 rounded-sm" style={{ background: ac.ac.color }} />AC {ac.no}. {ac.ac.name} <span className="font-normal text-ink-500">(building)</span></p>
-                <Figures t={ac.t} est={showEstimates} f={f} />
+                <Figures t={ac.t} est={showEstimates} f={f} res={roll.acRes.seats.get(ac.ac.id)} />
               </div>
-              {pc.acs.length > 1 ? <MiniTable rows={pc.acs.map((r) => ({ id: r.ac.id, name: r.ac.name, color: r.ac.color, t: r.t }))} f={f} est={showEstimates} activeId={ac.ac.id} /> : null}
+              {pc.acs.length > 1 ? <MiniTable rows={pc.acs.map((r) => ({ id: r.ac.id, name: r.ac.name, color: r.ac.color, t: r.t, res: roll.acRes.seats.get(r.ac.id) }))} f={f} est={showEstimates} activeId={ac.ac.id} /> : null}
             </>
           ) : scope === 'allpcs' ? (
             <>
               <p className="text-[10.5px] text-ink-500">{roll.pcs.length} PCs · PC quota {fmt(roll.pcQuota)}</p>
-              <MiniTable rows={roll.pcs.map((r) => ({ id: r.pc.id, name: `${r.no}. ${r.pc.name}`, color: r.pc.color, t: r.t }))} f={f} est={showEstimates} activeId={pc?.pc.id} />
+              <MiniTable rows={roll.pcs.map((r) => ({ id: r.pc.id, name: `${r.no}. ${r.pc.name}`, color: r.pc.color, t: r.t, res: roll.pcRes.seats.get(r.pc.id) }))} f={f} est={showEstimates} activeId={pc?.pc.id} />
               {f.muslim ? <p className="mt-1 text-[10px] text-ink-400">* Muslim figure not exact (hover for why)</p> : null}
             </>
           ) : (
@@ -494,6 +505,7 @@ function CustomizePanel({ view, setV, present, onClose }: { view: View; setV: (p
       {chk('Mandal names', view.mandalNames, (v) => setV({ mandalNames: v }))}
       {chk('Village names', view.villageNames, (v) => setV({ villageNames: v }))}
       {chk('Bold boundaries', view.bold, (v) => setV({ bold: v }))}
+      {chk('Colour seats by SC / ST / General', view.colorBy === 'res', (v) => setV({ colorBy: v ? 'res' : 'plan' }))}
       <label className="flex items-center gap-2 py-1">Fill
         <input type="range" min={0.2} max={1} step={0.05} value={view.fill} onChange={(e) => setV({ fill: Number(e.target.value) })} className="flex-1 accent-[#d6a93b]" />
         <span className="w-8 text-right tabular-nums">{Math.round(view.fill * 100)}%</span>
@@ -504,10 +516,32 @@ function CustomizePanel({ view, setV, present, onClose }: { view: View; setV: (p
       {chk('Muslim', view.figs.muslim, (v) => setV({ figs: { ...view.figs, muslim: v } }))}
       {chk('Difference from quota', view.figs.quota, (v) => setV({ figs: { ...view.figs, quota: v } }))}
       {chk('Villages / towns', view.figs.villages, (v) => setV({ figs: { ...view.figs, villages: v } }))}
+      {chk('Reservation (SC / ST / General)', view.figs.res, (v) => setV({ figs: { ...view.figs, res: v } }))}
       <p className="mt-1 text-[9.5px] font-bold uppercase tracking-[0.14em] text-ink-500">Text size</p>
       <div className="mt-1 flex gap-1 rounded-md bg-ink-100 p-0.5">
         {(['S', 'M', 'L', 'XL'] as const).map((t) => <button key={t} onClick={() => setV({ text: t })} className={cx('flex-1 rounded py-0.5 text-[11px] font-bold', view.text === t ? 'bg-ink-900 text-white' : 'text-ink-600 hover:bg-white')}>{t}</button>)}
       </div>
+    </div>
+  )
+}
+
+/** Reservation counts and the rule, under the seat targets. */
+function ResSummary({ roll }: { roll: Rollup }) {
+  if (!roll.acs.length) return null
+  const count = (m: Map<string, ResInfo>, r: string) => [...m.values()].filter((x) => x.res === r).length
+  const edge = [...roll.acRes.seats.values(), ...roll.pcRes.seats.values()].filter((x) => x.edge).length
+  return (
+    <div className="rounded-lg bg-ink-50 px-2 py-1.5 text-[10.5px] leading-4 text-ink-600 ring-1 ring-ink-100" data-testid="res-summary">
+      <p><b className="text-ink-900">Reserved by rule:</b> ACs {count(roll.acRes.seats, 'ST')} ST, {count(roll.acRes.seats, 'SC')} SC · PCs {count(roll.pcRes.seats, 'ST')} ST, {count(roll.pcRes.seats, 'SC')} SC{edge ? <> · <span className="font-bold text-amber-700">{edge} on the edge (under 1 point)</span></> : null}{roll.acRes.estimate ? <> · <span className="font-bold text-amber-700">estimate</span></> : null}</p>
+      <p className="mt-0.5 text-ink-500">{roll.acRes.rule} {roll.pcRes.rule}</p>
+    </div>
+  )
+}
+function ResLegend({ present }: { present: boolean }) {
+  const item = (c: string, l: string) => <span className="flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-sm ring-1 ring-black/10" style={{ background: c }} />{l}</span>
+  return (
+    <div className={cx('absolute left-3 z-10 flex flex-wrap gap-x-2.5 gap-y-1 rounded-lg bg-white/95 px-2 py-1 text-[10.5px] font-semibold text-ink-700 shadow ring-1 ring-ink-200', present ? 'bottom-8' : 'bottom-[74px]')} data-testid="res-legend">
+      {item(RES_FILL.ST, 'ST')}{item(RES_EDGE.ST, 'ST, on the edge')}{item(RES_FILL.SC, 'SC')}{item(RES_EDGE.SC, 'SC, on the edge')}{item(RES_FILL.GEN, 'General')}{item(RES_EDGE.GEN, 'General, close to reserved')}
     </div>
   )
 }
