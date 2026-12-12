@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="te"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>పార్లమెంటు – అసెంబ్లీ కూర్పు మార్పు</title>
+<meta name="claude:search" content="Interactive Telangana delimitation editor in Telugu. Pick a seat plan, see on a state map which Lok Sabha seats are ST, SC or general, then pick one Lok Sabha seat and tap mandals to move them between its Assembly seats; population deviation, SC/ST share, reservation and one-piece checks update at once.">
+<style>:root{color-scheme:light}</style>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Telugu:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1f2937;--mut:#6b7280;--line:#e5e7eb;--bg:#fafaf7;--acc:#c2410c}
+*{box-sizing:border-box}body{margin:0;font-family:"Noto Sans Telugu",system-ui,sans-serif;color:var(--ink);background:var(--bg);font-size:15px;line-height:1.5}
+header{padding:14px 16px 6px;max-width:1200px;margin:auto}h1{font-size:1.35rem;margin:0 0 4px}h2{font-size:1.05rem;margin:0 0 8px}
+.wrap{max-width:1200px;margin:auto;padding:0 12px 40px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}
+select,button{font:inherit}select{padding:8px;border-radius:8px;border:1px solid #cbd5e1;max-width:100%;background:#fff}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.grid{display:grid;grid-template-columns:1fr;gap:10px}@media(min-width:980px){.grid{grid-template-columns:1.1fr 1fr}}
+svg{width:100%;height:auto;display:block;background:#f3f4f6;border-radius:10px;touch-action:manipulation}
+#ov{max-height:70vh}#map{max-height:75vh}
+path.ov{stroke:#fff;stroke-width:calc(var(--sw)*0.6px);cursor:pointer}path.ov.on{stroke:#111;stroke-width:calc(var(--sw)*2.2px)}
+path.u{stroke:#2563eb;stroke-width:calc(var(--sw)*1px);cursor:pointer}path.u.mv{stroke:#c2410c;stroke-width:calc(var(--sw)*2.5px);stroke-dasharray:calc(var(--sw)*6px)}
+path.u.sel{stroke:#000;stroke-width:calc(var(--sw)*3.5px)}path.ctx{fill:#fff;stroke:#cbd5e1;stroke-width:calc(var(--sw)*0.8px)}
+text.acl{font-weight:700;text-anchor:middle;fill:#111;paint-order:stroke;stroke:#fff;stroke-width:.3em;pointer-events:none}
+text.ul{text-anchor:middle;fill:#374151;paint-order:stroke;stroke:#fff;stroke-width:.25em;pointer-events:none}
+text.pcl{font-weight:700;text-anchor:middle;fill:#111;paint-order:stroke;stroke:#fff;stroke-width:.25em;pointer-events:none}
+.tag{display:inline-block;color:#fff;border-radius:6px;padding:1px 8px;font-weight:600;margin:4px 4px 4px 0}.tag.gen{background:#9ca3af}
+.pcb{border:1px solid #cbd5e1;background:#fff;border-radius:8px;padding:4px 8px;margin:3px;cursor:pointer}.pcb.on{border-color:#111;box-shadow:0 0 0 2px #111 inset}.pcb small{color:var(--mut)}
+#ovlist>div{margin:4px 0}
+.chip{display:inline-block;border-radius:8px;padding:2px 8px;margin:3px;font-size:.9rem;border:1px solid #0001}
+table{width:100%;border-collapse:collapse;font-size:.88rem}th,td{border-bottom:1px solid var(--line);padding:6px 4px;vertical-align:top;text-align:left}
+th{font-weight:600;color:var(--mut);font-size:.8rem}td.n{text-align:right;font-variant-numeric:tabular-nums}
+.ok{color:#15803d}.bad{color:#b91c1c}.chg{background:#fff7ed;font-weight:600}.mut{color:var(--mut);font-size:.88rem}
+.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;border:1px solid #0002}
+.tbl{overflow-x:auto}
+.mvbtns{margin-top:6px}.mvbtns button{border:1px solid #0002;border-radius:8px;padding:6px 10px;margin:3px;cursor:pointer}.mvbtns button.far{opacity:.6}
+.btn{border:1px solid #cbd5e1;background:#fff;border-radius:8px;padding:7px 12px;cursor:pointer}.btn:disabled{opacity:.4}
+#panel{min-height:3em}
+</style></head><body>
+<header><h1>పార్లమెంటు ఎంచుకుని, అసెంబ్లీ మండలాల కూర్పు మార్చి చూడండి</h1>
+<div class="mut">ప్లాన్ ఎంచుకోండి → రాష్ట్ర మ్యాప్‌లో ఏ పార్లమెంటు ST / SC / జనరల్ అనేది కనిపిస్తుంది → ఒక పార్లమెంటు తాకండి → మండలాన్ని తాకి వేరే అసెంబ్లీకి మార్చండి. జనాభా ±10%, SC/ST శాతం, రిజర్వేషన్ వెంటనే మారుతాయి.</div></header>
+<div class="wrap">
+<div class="card row"><label>ప్లాన్: <select id="plan"></select></label></div>
+<div class="card" id="ovwrap"><h2>ఈ ప్లాన్‌లో పార్లమెంటు రిజర్వేషన్లు</h2>
+<div class="grid"><svg id="ov" xmlns="http://www.w3.org/2000/svg"></svg><div id="ovlist"></div></div></div>
+<div class="card" id="edit"><div class="row"><label>పార్లమెంటు: <select id="pc"></select></label>
+<label><input type="checkbox" id="names" checked> మండలాల పేర్లు</label>
+<button class="btn" id="undo">వెనక్కి</button><button class="btn" id="reset">ఈ పార్లమెంటు మొదటికి</button><button class="btn" id="copy">ఫలితం కాపీ</button></div>
+<div id="chips"></div>
+<div class="grid"><div><svg id="map" xmlns="http://www.w3.org/2000/svg"></svg><div class="card" id="panel"></div></div>
+<div><div class="tbl" id="table"></div><div id="changes" class="card"></div></div></div></div>
+<div class="card mut">డేటా: Census 2011 (యూజర్ ఇచ్చిన గ్రామ ఫైల్). ముస్లిం % అంచనా (2011 తహసీల్ ముస్లిం సంఖ్యను SC/ST కాని జనాభాపై పంచాం). మండలం "ఒకే ముక్క" చెక్ మండలాల సరిహద్దు కలయికపై ఆధారం. సీటు రిజర్వేషన్ నియమం: రాష్ట్ర ప్లాన్‌లో ST = రాష్ట్రంలో ST% ఎక్కువ ఉన్న 16 సీట్లు, SC = ప్రతి జిల్లా వాటా మేరకు ఆ జిల్లాలో SC% ఎక్కువ ఉన్న సీట్లు; ఉమ్మడి ఆదిలాబాద్ ప్లాన్‌లో 14 సీట్లలో ST 2 (3వది అవకాశం), SC 2 (3వది అవకాశం), SC సీట్లు పక్కపక్కన ఉండకూడదు; నిర్మల్ D33-04లో SC% ఎక్కువ ఉన్న 1 సీటు SC. మార్పులు ఈ ఫోన్/బ్రౌజర్‌లోనే దాచబడతాయి.</div>
+</div>
+<script>const DATA=/*DATA*/;</script><script>/*APP*/</script>
+</body></html>

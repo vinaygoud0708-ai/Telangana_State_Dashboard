@@ -186,6 +186,9 @@ Bhainsa–Mudhole 1,91,108 SC 16.35; Nirmal Town 1,63,900; **Khanapur SC** 1,61,
 * **Known data issue:** V1 census has Naspur 3,024 / Mancherial 1,60,528 (old file 73,617 / 89,935); use the old split (see CONTEXT).
 * **Port to React:** keep `core.js` as a TS module (no DOM), make `data.json` a typed import, rebuild the UI in React; the SVG paths can be replaced by `_web-exports/adilabad_units_2011.geojson`.
 
+### 2.12b `pc-editor/` – pick a Lok Sabha seat and re-draw its Assembly seats (12 Dec) · NEW TOOL
+* Single page `pc-editor/index.html`: choose any of 16 plans, see which PCs are ST/SC/general on a state map, pick one PC, tap mandals to move them between its ACs; population ±10 %, SC/ST %, reservation and one-piece checks update live. See `pc-editor/README.md`. Good template for the React version.
+
 ### 2.13 `telangana-179-erstwhile/` – TS179-01 statewide 179 AC / 26 PC on the 10 erstwhile districts (7 Dec) · REF
 * **Inputs:** V1 census, mandal shapefile, GHMC ward 2011 populations (`ghmc_ward_2011.txt`) + OSM ward shapes (`ghmc_wards_osm.geojson`).
 * **Pipeline (`scripts/`):** `units.py` (780 units incl. wards, urban splits) → `split.py` → `engine.py`/`grow.py` (region-grow + recombination search per erstwhile district) → `assemble.py` → `stage2.py` (SC/ST allocation) → `repair.py` (SC non-adjacency repair, args: district seed iters) → `stage3.py` → `pcs.py` (PC tree partition) → `final.py` → `final.json`, `acs.gpkg` → `maps.py` → `build.py`+`pdf.js`. `cpsat.py` = OR-Tools CP-SAT experiment; `amr4/` = AMR-seat exercises.
