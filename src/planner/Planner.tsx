@@ -12,7 +12,7 @@ import type { History } from './history'
 import { emptyHistory, makeStep, record, redoStep, undoStep } from './history'
 import { muslimShown, rollup } from './rollup'
 import type { Rollup, Totals } from './rollup'
-import { downloadPlan, loadLibrary, readPlanFile, saveLibrary } from './store'
+import { downloadPlan, HANDOFF_KEY, loadLibrary, readPlanFile, saveLibrary, takeHandoff } from './store'
 import type { Library } from './store'
 import { PlannerMap } from './PlannerMap'
 import { PlanTree } from './PlanTree'
@@ -48,7 +48,13 @@ function loadView(): View {
 const pbtn = 'flex items-center gap-1.5 rounded-xl px-3 py-2 text-[12.5px] font-bold shadow-lift ring-1'
 
 export default function Planner() {
-  const [lib, setLib] = useState<Library>(loadLibrary)
+  const [lib, setLib] = useState<Library>(() => takeHandoff(loadLibrary()))
+  // a plan sent from the Mapping models page while this tab is already open
+  useEffect(() => {
+    const f = (e: StorageEvent) => { if (e.key === HANDOFF_KEY && e.newValue) { setLib((l) => takeHandoff(l)); setHist(emptyHistory()) } }
+    window.addEventListener('storage', f)
+    return () => window.removeEventListener('storage', f)
+  }, [])
   const plan = lib.plans.find((p) => p.id === lib.activeId) ?? lib.plans[0]
   const [hist, setHist] = useState<History>(emptyHistory)
   const [geo, setGeo] = useState<Geo | null>(null)
@@ -246,6 +252,7 @@ export default function Planner() {
             <button onClick={() => downloadPlan(plan)} className={lite} title="Download this plan as a file"><FileDown className="h-4 w-4" />Save plan file</button>
             <button onClick={() => file.current?.click()} className={lite} title="Open a plan file"><FileUp className="h-4 w-4" />Open plan file</button>
             <input ref={file} type="file" accept=".json,application/json" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) openFile(f); e.target.value = '' }} />
+            <a href="#/models" target="_blank" rel="noopener" className={lite} title="Finished plans from the imported analysis and the Adilabad seat-drawing tool (opens in a new tab)" data-testid="planner-models-link"><Layers className="h-4 w-4" />Mapping models</a>
             <button onClick={() => setRevOpen(true)} className={cx(btn, 'bg-teal-500 font-bold text-white ring-teal-500 hover:bg-teal-400')} title="Upload an Excel, PDF or photo of a list of mandals or villages and see it on the map" data-testid="reverse-button"><FileSearch className="h-4 w-4" />Reverse mapping</button>
             <button onClick={() => setPdfOpen(true)} disabled={!geo || pdfBusy || !roll.acs.length} className={cx(btn, 'bg-gold-500 font-bold text-ink-950 ring-gold-500 hover:bg-gold-400')} data-testid="pdf-button">
               {pdfBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileText className="h-4 w-4" />}Download PDF

@@ -55,3 +55,26 @@ Code: `src/planner/` (model, history, rollup, geo, pdf, UI). Tests: `npm test`.
 Boundaries come from `public/planner/villages.topo.json`, a shared-edge TopoJSON rebuilt with `npm run geometry`
 (`scripts/coverage.py` turns the per-district village files into a gap-free, overlap-free partition, then
 `scripts/topo.mjs` writes the TopoJSON). Re-run it after `build.py` changes the village files.
+
+## Mapping models (`#/models`)
+
+Finished plans and the seat-drawing tool from the separate delimitation analysis, handed over on the
+`mapping-models` branch (`imported-models/`, see its README.md and CONTEXT.md). Code in `src/models/`.
+
+- **Ready plans**: 17 plans with map files (TSFD179-01, TS179-01, ADBNST-01/02, ADB179-01…08/07b/07c,
+  ADBN-01…03, D33-04). Map (AC fills, black AC lines, red PC lines, blue mandal lines), seat and Lok Sabha
+  tables, Lok Sabha zoom, full screen, PDF, and "Edit in Scenario planner" (each village goes to the AC
+  whose polygon holds its label point; the planner then recomputes totals from its own data).
+- **Adilabad seat-drawing tool** (`#/models/draw`): TypeScript port of `adilabad-dashboard/core.js` + app.js
+  rules (tap mandals, lock seats, exhaustive search for the rest, reservation by rank, Lok Sabha groupings,
+  coded presets, PDF, full screen). Saved plans in localStorage `tsd-adb-draw-saved-v1`.
+- Numbers are the model's own (Census 2011 V1 village file on mandal units), shown as delivered.
+  Telugu helper words in unit names are translated to English; the documented Naspur/Mancherial fix is applied.
+
+Rebuild the files in `public/models/` from a checkout of the hand-over:
+
+```bash
+git worktree add ../mm origin/mapping-models
+node scripts/models.mjs ../mm/imported-models        # catalog, base layers, AC shapes, seat-drawing data
+python3 scripts/models_pcs.py ../mm/imported-models  # Lok Sabha outlines (needs shapely)
+```

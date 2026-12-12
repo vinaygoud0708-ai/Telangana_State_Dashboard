@@ -1,0 +1,96 @@
+import { feature, mesh } from 'topojson-client'
+import type { GeometryCollection, Topology } from 'topojson-specification'
+import type { FeatureCollection, MultiLineString, MultiPolygon, Polygon } from 'geojson'
+import { acShades, PC_COLORS } from '../planner/colors'
+
+/**
+ * Finished plans imported from the separate analysis work (branch `mapping-models`, folder imported-models/).
+ * Built into public/models/ by scripts/models.mjs. Numbers are the model's own (Census 2011, V1 village file on
+ * mandal units); they are shown as delivered, not recomputed on this dashboard's village polygons.
+ */
+export interface Seat {
+  no: number; name: string; code?: string; district: string; pc: number | null; res: string | null
+  pop: number; dev: number | null; devState: number | null; sc: number | null; st: number | null; mu: number | null; rest: number | null
+  units: string[]; lp: [number, number] | null
+}
+export interface ModelPc { no: number; name: string; res: string | null; pop: number | null; sc: number | null; st: number | null; acs: number[] }
+export interface ModelPlan {
+  code: string; group: 'state' | 'erst' | 'nirmal'; groupLabel: string; title: string; status: string
+  basis: string; level: string; devBasis: string; geo: string; notes: string[]; seats: Seat[]; pcs: ModelPc[]
+}
+export interface Catalog { generatedFrom: string; plans: ModelPlan[] }
+
+const url = (p: string) => `${import.meta.env.BASE_URL}models/${p}`
+const getJson = <T,>(p: string): Promise<T> => fetch(url(p)).then((r) => { if (!r.ok) throw new Error(`${p}: ${r.status}`); return r.json() as Promise<T> })
+const memo = new Map<string, Promise<unknown>>()
+function once<T>(k: string, f: () => Promise<T>): Promise<T> {
+  if (!memo.has(k)) { const p = f(); memo.set(k, p); p.catch(() => memo.delete(k)) }
+  return memo.get(k) as Promise<T>
+}
+
+export const loadCatalog = () => once('cat', () => getJson<Catalog>('catalog.json'))
+
+export interface Base {
+  districts: FeatureCollection<Polygon | MultiPolygon, { d: string }>
+  mandals: FeatureCollection<Polygon | MultiPolygon, { d: string; n: string }>
+  mandalLines: MultiLineString
+  districtLines: MultiLineString
+  mandalLabels: Array<[string, number, number]>
+}
+export const loadBase = () => once('base', async (): Promise<Base> => {
+  const [t, labels] = await Promise.all([getJson<Topology>('base.topo.json'), getJson<Array<[string, number, number]>>('mandal-labels.json')])
+  const m = t.objects.mandals as GeometryCollection, d = t.objects.districts as GeometryCollection
+  return {
+    districts: feature(t, d) as never, mandals: feature(t, m) as never,
+    mandalLines: mesh(t, m, (a, b) => a !== b), districtLines: mesh(t, d), mandalLabels: labels,
+  }
+})
+
+export interface PlanGeo {
+  acs: FeatureCollection<Polygon | MultiPolygon, { no: number }>
+  /** every AC outline (ACs were simplified one by one, so neighbours draw two near-identical lines) */
+  acLines: MultiLineString
+  bbox: [number, number, number, number]
+}
+export const loadPlanGeo = (geo: string) => once(`g:${geo}`, async (): Promise<PlanGeo> => {
+  const t = await getJson<Topology>(`plans/${geo}.topo.json`)
+  const o = t.objects.acs as GeometryCollection<{ no: number }>
+  const acs = feature(t, o) as unknown as PlanGeo['acs']
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity
+  const walk = (c: unknown): void => {
+    if (typeof (c as number[])[0] === 'number') { const [x, y] = c as number[]; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); return }
+    for (const k of c as unknown[]) walk(k)
+  }
+  for (const f of acs.features) walk(f.geometry.coordinates)
+  return { acs, bbox: [x0, y0, x1, y1], acLines: mesh(t, o) }
+})
+/** Lok Sabha outlines of a plan (built by scripts/models_pcs.py); empty for plans without PCs. */
+export type PcShapes = FeatureCollection<Polygon | MultiPolygon, { no: number }>
+const NO_PCS: PcShapes = { type: 'FeatureCollection', features: [] }
+export const loadPcShapes = (plan: ModelPlan) => (plan.pcs.length ? once(`p:${plan.code}`, () => getJson<PcShapes>(`plans/${plan.code}.pcs.json`)) : Promise.resolve(NO_PCS))
+export function outline(fc: PcShapes): MultiLineString {
+  const coordinates: MultiLineString['coordinates'] = []
+  for (const f of fc.features) for (const poly of f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates) for (const r of poly) coordinates.push(r)
+  return { type: 'MultiLineString', coordinates }
+}
+
+/** Colours: each PC its own hue, its ACs distinct light shades of it (user style: light AC fills). */
+export function seatColors(plan: ModelPlan): Map<number, string> {
+  const out = new Map<number, string>()
+  if (!plan.pcs.length) {
+    plan.seats.forEach((s, i) => out.set(s.no, acShades(PC_COLORS[i % PC_COLORS.length], 3)[2]))
+    return out
+  }
+  plan.pcs.forEach((pc, i) => {
+    const shades = acShades(PC_COLORS[i % PC_COLORS.length], Math.max(pc.acs.length, 1)).map((h) => lighten(h, 0.35))
+    pc.acs.forEach((n, k) => out.set(n, shades[k]))
+  })
+  for (const s of plan.seats) if (!out.has(s.no)) out.set(s.no, '#cbd5e1')
+  return out
+}
+function lighten(hex: string, t: number) {
+  const v = parseInt(hex.slice(1), 16)
+  const ch = (s: number) => Math.round(((v >> s) & 255) + (255 - ((v >> s) & 255)) * t).toString(16).padStart(2, '0')
+  return `#${ch(16)}${ch(8)}${ch(0)}`
+}
+export const resLabel = (r: string | null) => (r === null ? '—' : r === 'GEN' ? 'General' : r)

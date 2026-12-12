@@ -1,4 +1,4 @@
-import { Download, ExternalLink, Landmark, PenTool, ShieldCheck, FileSearch } from 'lucide-react'
+import { Download, ExternalLink, Landmark, Layers, PenTool, ShieldCheck, FileSearch } from 'lucide-react'
 import { data } from '../lib/data'
 import { fmt } from '../lib/format'
 
@@ -23,6 +23,11 @@ export function Header({ onExport, issueCount, onAudit }: { onExport: () => void
           <a href="#/planner" target="_blank" rel="noopener" title="Opens the Delimitation Scenario Planner in a new tab" className="flex items-center gap-2 rounded-xl bg-teal-500 px-3 py-2 text-[12px] font-bold text-white shadow-lift transition hover:bg-teal-400" data-testid="open-planner">
             <PenTool className="h-4 w-4" />
             Delimitation Scenario Planner
+            <ExternalLink className="h-3.5 w-3.5 opacity-80" />
+          </a>
+          <a href="#/models" target="_blank" rel="noopener" title="Finished plans from the imported analysis and the Adilabad seat-drawing tool (opens in a new tab)" className="flex items-center gap-2 rounded-xl bg-white/10 px-3 py-2 text-[12px] font-bold text-white ring-1 ring-gold-400/60 transition hover:bg-white/15" data-testid="open-models">
+            <Layers className="h-4 w-4 text-gold-300" />
+            Mapping models
             <ExternalLink className="h-3.5 w-3.5 opacity-80" />
           </a>
           <a href="#/planner/reverse" target="_blank" rel="noopener" title="Upload an Excel, PDF or photo of a list of mandals or villages and see it on the map (opens in a new tab)" className="flex items-center gap-2 rounded-xl bg-white/10 px-3 py-2 text-[12px] font-bold text-white ring-1 ring-teal-400/60 transition hover:bg-white/15" data-testid="open-reverse">

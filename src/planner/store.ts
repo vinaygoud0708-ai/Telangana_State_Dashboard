@@ -35,3 +35,18 @@ export async function readPlanFile(f: File): Promise<[Plan, ImportReport]> {
   if (!o || (o.format !== 'tsd-plan' && !o.assign)) throw new Error('This file is not a scenario plan.')
   return sanitizePlan(o)
 }
+
+/** A plan sent from the Mapping models page ("Edit in Scenario planner"): added to the library and made active. */
+export const HANDOFF_KEY = 'tsd-plan-handoff'
+export function takeHandoff(lib: Library): Library {
+  try {
+    const raw = localStorage.getItem(HANDOFF_KEY)
+    if (!raw) return lib
+    localStorage.removeItem(HANDOFF_KEY)
+    const [p] = sanitizePlan(JSON.parse(raw))
+    if (lib.plans.some((x) => x.id === p.id)) return { ...lib, activeId: p.id }
+    // a fresh empty default plan is replaced rather than kept beside the imported one
+    const plans = lib.plans.length === 1 && !lib.plans[0].pcs.length && !Object.keys(lib.plans[0].assign).length ? [] : lib.plans
+    return { activeId: p.id, plans: [...plans, p] }
+  } catch { return lib }
+}
