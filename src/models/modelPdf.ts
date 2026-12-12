@@ -16,7 +16,7 @@ const p1 = (n: number | null) => (n === null ? '-' : `${n.toFixed(1)}%`)
 const sg = (n: number | null) => (n === null ? '-' : `${n > 0 ? '+' : ''}${n.toFixed(1)}%`)
 const rgb = (hex: string): [number, number, number] => { const v = parseInt(hex.slice(1), 16); return [(v >> 16) & 255, (v >> 8) & 255, v & 255] }
 /** Helvetica has no Indian scripts and no en dash: keep the PDF readable. */
-const t = (s: string) => s.replace(/[–—]/g, '-').replace(/−/g, '-').replace(/±/g, '+/-').replace(/[^\x20-\x7e]/g, '')
+const t = (s: string) => s.replace(/ ?· ?/g, ' | ').replace(/[–—]/g, '-').replace(/−/g, '-').replace(/±/g, '+/-').replace(/[^\x20-\x7e]/g, '')
 type BBox = [number, number, number, number]
 interface Frame { x: number; y: number; w: number; h: number }
 
