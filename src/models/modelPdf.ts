@@ -2,7 +2,7 @@ import { jsPDF } from 'jspdf'
 import autoTable from 'jspdf-autotable'
 import type { MultiLineString, MultiPolygon, Polygon, Position } from 'geojson'
 import type { Base, ModelPlan, PcShapes, PlanGeo } from './data'
-import { outline, resLabel, seatColors } from './data'
+import { outline, planOrder, resLabel, seatColors } from './data'
 
 /**
  * Print-ready PDF of an imported plan: vector map (AC fills, black AC lines, red PC lines, blue mandal lines,
@@ -66,7 +66,7 @@ export function buildModelPdf(plan: ModelPlan, geo: PlanGeo, pcShapes: PcShapes,
   const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4', compress: true })
   doc.setProperties({ title: `${plan.code} - ${BANNER}`, subject: 'Telangana delimitation analysis model', creator: 'Telangana State Dashboard - Mapping models' })
   const W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight()
-  const colors = seatColors(plan)
+  const colors = seatColors(plan, 0.35, planOrder(plan, pcShapes))
   const pc = o.pc !== null ? plan.pcs.find((p) => p.no === o.pc) ?? null : null
   const focus = new Set(pc ? pc.acs : plan.seats.map((s) => s.no))
   const seats = plan.seats.filter((s) => focus.has(s.no))

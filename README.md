@@ -62,8 +62,8 @@ Finished plans and the seat-drawing tool from the separate delimitation analysis
 `mapping-models` branch (`imported-models/`, see its README.md and CONTEXT.md). Code in `src/models/`.
 
 - **Ready plans**: 17 plans with map files (TSFD179-01, TS179-01, ADBNST-01/02, ADB179-01…08/07b/07c,
-  ADBN-01…03, D33-04). Map (AC fills, black AC lines, red PC lines, blue mandal lines), seat and Lok Sabha
-  tables, Lok Sabha zoom, full screen, PDF, and "Edit in Scenario planner" (each village goes to the AC
+  ADBN-01…03, D33-04). Map with levels (below), Parliament (PC) and Assembly (AC) pickers, AC and PC
+  tables, full screen, PDF, and "Edit in Scenario planner" (each village goes to the AC
   whose polygon holds its label point; the planner then recomputes totals from its own data).
 - **Adilabad seat-drawing tool** (`#/models/draw`): TypeScript port of `adilabad-dashboard/core.js` + app.js
   rules (tap mandals, lock seats, exhaustive search for the rest, reservation by rank, Lok Sabha groupings,
@@ -80,6 +80,14 @@ Finished plans and the seat-drawing tool from the separate delimitation analysis
   for village-level work. Seat lines are redrawn from border pieces (`public/models/edges-<dataset>.json`), because the
   mandal shapes were simplified one by one and do not share edges. `#/models/pc/...` (the earlier Lok Sabha seat editor)
   opens here, and its saved moves are picked up.
+- **Map levels (Ready plans and Plan editor, `src/models/lod.ts`)**: the whole state shows the PCs only, each with its own
+  fill and border colour (26 different colours; touching PCs get colours far apart, `colourOrder`) and all 26 names (a
+  name that does not fit falls back to "PC n", then to a number badge). Tap or pick a PC: it is shown alone (other PCs
+  hidden, faded or shown) with its ACs and AC names. Zoom in: mandal lines and names; zoom in more: village lines and names
+  from `public/planner/villages.topo.json` (loaded on first use; village lines can sit slightly off the model's simplified
+  mandal lines). Each level shows only its own lines and names; "Clean map" off shows everything at once. 3D view tilts
+  the map and raises the seats (MapLibre fill-extrusion). Customize: PC and AC names, sizes, name style, border colours and
+  thickness, fill strength, Light/Medium/Dark colours, other PCs; kept in localStorage `tsd-models-look-v1` for both maps.
 - Numbers are the model's own (Census 2011 V1 village file on mandal units), shown as delivered.
   Telugu helper words in unit names are translated to English; the documented Naspur/Mancherial fix is applied.
 

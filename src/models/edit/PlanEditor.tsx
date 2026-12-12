@@ -3,15 +3,18 @@ import {
   AlertTriangle, Check, ChevronDown, ChevronRight, Crosshair, Eye, FileDown, FileText, FileUp, FolderOpen, Loader2, Maximize2, Minimize2,
   MousePointerClick, Palette, PenTool, Redo2, RotateCcw, Save, Search, Trash2, Undo2, X,
 } from 'lucide-react'
-import type { FeatureCollection, MultiPolygon, Polygon } from 'geojson'
+import type { FeatureCollection, MultiLineString, MultiPolygon, Polygon, Position } from 'geojson'
 import { cx, fmt } from '../../lib/format'
 import type { Ctx, PPlan, Res } from '../pcedit/logic'
-import { EditMap, type SeatLabel } from './EditMap'
+import { EditMap, type FocusKind, type PcLabel, type SeatLabel } from './EditMap'
+import { LookPanel } from '../LookPanel'
+import type { Level, Look } from '../lod'
+import { areaOf, colourOrder, loadLook, saveLook } from '../lod'
 import type { UnitGeo } from './geo'
 import { boxOf, buildGeo, linesWhere, toLonLat, unitFeatures } from './geo'
 import type { Doc, Loaded, Result, Shade, Version } from './state'
 import {
-  changes, clearColors, ctxFor, deleteVersion, evalDoc, exportJson, fresh, listVersions, loadEditorData, loadWork, moveUnits, parseImport, pcBase, pcColor, pcResChoice,
+  changes, clearColors, ctxFor, deleteVersion, evalDoc, exportJson, fresh, listVersions, loadEditorData, loadWork, moveUnits, parseImport, pcBase, pcColor, pcEdge, pcResChoice,
   RES_COLOR, renamePc, renameSeat, resWord, saveVersion, saveWork, seatPalette, seatRes, seatToPc, setAcColor, setPcColor,
 } from './state'
 
@@ -26,11 +29,10 @@ const sg = (n: number) => `${n >= 0 ? '+' : ''}${f1(n)}`
 const RES_OPTS: Array<[Res | '', string]> = [['', 'By the rule'], ['GEN', 'General'], ['SC', 'SC'], ['ST', 'ST']]
 type ColorMode = 'seat' | 'pc' | 'res' | 'check'
 const COLOR_MODES: Array<[ColorMode, string]> = [['seat', 'Assembly (AC)'], ['pc', 'Parliament (PC)'], ['res', 'Reservation'], ['check', '±10% check']]
-const SHADES: Array<[Shade, string]> = [['light', 'Light'], ['medium', 'Medium'], ['dark', 'Dark']]
-interface View { basemap: boolean; labels: boolean; mandalNames: boolean; districts: boolean; fill: number; bold: boolean; color: ColorMode; shade: Shade }
+interface View { color: ColorMode }
 const VIEW_KEY = 'tsd-model-edit-view-v1'
-const DEFAULT_VIEW: View = { basemap: true, labels: true, mandalNames: true, districts: true, fill: 0.72, bold: false, color: 'seat', shade: 'light' }
-const loadView = (): View => { try { return { ...DEFAULT_VIEW, ...JSON.parse(localStorage.getItem(VIEW_KEY) ?? '{}') } } catch { return DEFAULT_VIEW } }
+const DEFAULT_VIEW: View = { color: 'seat' }
+const loadView = (): View => { try { const v = JSON.parse(localStorage.getItem(VIEW_KEY) ?? '{}'); return { color: COLOR_MODES.some(([m]) => m === v.color) ? v.color : 'seat' } } catch { return DEFAULT_VIEW } }
 
 const routeArgs = () => {
   const m = window.location.hash.match(/^#\/models\/(?:edit|pc)\/([^/?]+)(?:\/(\d+))?/)
@@ -102,9 +104,12 @@ function Editor({ loaded, plan, ctx, geo, initial, onPlan, onOpen }: { loaded: L
   const [unitSel, setUnitSel] = useState<number | null>(null)
   const [tab, setTab] = useState<'seat' | 'pc' | 'plan' | 'changes'>(() => (pcSel ? 'pc' : 'plan'))
   const [view, setView] = useState<View>(loadView)
+  const [look, setLook] = useState<Look>(loadLook)
+  useEffect(() => saveLook(look), [look])
+  const [level, setLevel] = useState<Level>('state')
   const [showView, setShowView] = useState(false)
   const [full, setFull] = useState(false)
-  const [focus, setFocus] = useState<{ box: [number, number, number, number]; key: string } | null>(null)
+  const [focus, setFocus] = useState<{ box: [number, number, number, number]; key: string; kind: FocusKind } | null>(null)
   const [dialog, setDialog] = useState<'versions' | 'pdf' | null>(null)
   const closeDialog = useCallback(() => setDialog(null), [])
   const [notice, setNotice] = useState('')
@@ -118,7 +123,16 @@ function Editor({ loaded, plan, ctx, geo, initial, onPlan, onOpen }: { loaded: L
 
   const R: Result = useMemo(() => evalDoc(ctx, doc), [ctx, doc])
   const B: Result = useMemo(() => evalDoc(ctx, fresh(plan, ctx)), [ctx, plan])
-  const palette = useMemo(() => seatPalette(doc, view.shade), [doc, view.shade])
+  // touching PCs of the delivered plan get clearly different colours (fixed per plan, so colours do not jump while editing)
+  const order = useMemo(() => {
+    if (plan.pcs.length < 2) return null
+    const idx = new Map(plan.pcs.map((p, i) => [p.no, i]))
+    const pcOfUnit = (i: number) => (ctx.orig[i] >= 0 ? idx.get(plan.acs[ctx.orig[i]].pc) ?? -1 : -1)
+    const pairs: Array<[number, number]> = []
+    for (const pc of geo.pieces) { if (pc.j < 0) continue; const a = pcOfUnit(pc.i), b = pcOfUnit(pc.j); if (a >= 0 && b >= 0 && a !== b) pairs.push([a, b]) }
+    return colourOrder(plan.pcs.length, pairs)
+  }, [plan, ctx, geo])
+  const palette = useMemo(() => seatPalette(doc, look.shade, order), [doc, look.shade, order])
   const inPlan = R.inPlan
   const own = useMemo(() => Int32Array.from(doc.own), [doc.own])
   const pcOfSeat = (k: number) => (k < 0 ? -1 : doc.acs[k].pc)
@@ -131,7 +145,7 @@ function Editor({ loaded, plan, ctx, geo, initial, onPlan, onOpen }: { loaded: L
   // URL, saving, view settings, keys, full screen
   useEffect(() => { history.replaceState(null, '', `#/models/edit/${encodeURIComponent(plan.code)}${pcSel ? `/${pcSel}` : ''}`) }, [plan.code, pcSel])
   // opened on a Parliament seat (link from a ready plan): zoom to it once
-  useEffect(() => { if (pcSel) zoomTo(seatsOfPc(pcSel).flatMap((k) => R.E[k].u), `start${pcSel}`) }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (pcSel) { setShow(look.others === 'show' ? 'all' : 'pc'); zoomTo(seatsOfPc(pcSel).flatMap((k) => R.E[k].u), `start${pcSel}`, 'pc') } }, []) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { const t = setTimeout(() => saveWork(doc, ctx), 250); return () => clearTimeout(t) }, [doc, ctx])
   useEffect(() => { try { localStorage.setItem(VIEW_KEY, JSON.stringify(view)) } catch { /* ignore */ } }, [view])
   useEffect(() => {
@@ -148,28 +162,33 @@ function Editor({ loaded, plan, ctx, geo, initial, onPlan, onOpen }: { loaded: L
     return () => { window.removeEventListener('keydown', k); document.removeEventListener('fullscreenchange', f) }
   }, [])
 
-  const zoomTo = useCallback((units: number[], key: string) => { const b = boxOf(geo, units); if (b) setFocus({ box: b, key: `${key}:${Date.now()}` }) }, [geo])
+  const zoomTo = useCallback((units: number[], key: string, kind: FocusKind = 'ac') => { const b = boxOf(geo, units); if (b) setFocus({ box: b, key: `${key}:${Date.now()}`, kind }) }, [geo])
+  const wholePlan = () => { setShow('all'); setPcSel(null); setSel(null); setMode('select'); setFocus({ box: geo.bbox, key: `all:${Date.now()}`, kind: 'plan' }) }
+  /** pick a PC: it is shown alone (other PCs hidden or faded, as set in Customize) */
   const pickPc = (no: number | null) => {
+    if (no === null) { wholePlan(); return }
     setPcSel(no)
-    if (no === null) { if (show === 'pc') setShow('all'); setFocus({ box: geo.bbox, key: `all:${Date.now()}` }); return }
-    if (sel !== null && doc.acs[sel].pc !== no) { setSel(null); if (show === 'ac') setShow('pc') }
+    if (sel !== null && doc.acs[sel].pc !== no) setSel(null)
+    setShow(look.others === 'show' ? 'all' : 'pc')
     setTab('pc')
-    zoomTo(seatsOfPc(no).flatMap((k) => R.E[k].u), `pc${no}`)
+    zoomTo(seatsOfPc(no).flatMap((k) => R.E[k].u), `pc${no}`, 'pc')
   }
   const pickSeat = (k: number | null, zoom = true) => {
     setSel(k)
     if (k === null) { if (show === 'ac') setShow(pcSel ? 'pc' : 'all'); return }
     setPcSel(doc.acs[k].pc)
+    if (show === 'all' && zoom && look.others !== 'show' && doc.pcs.length > 1) setShow('pc')
     setTab('seat')
     if (zoom) zoomTo(R.E[k].u.length ? R.E[k].u : seatsOfPc(doc.acs[k].pc).flatMap((j) => R.E[j].u), `ac${k}`)
   }
   /** look at a mandal; in Select mode this also selects its AC and PC */
   const pickUnit = (i: number | null, zoom = false) => {
+    if (i !== null && !zoom && mode === 'select' && own[i] >= 0 && pcSel === null && level === 'state' && look.byZoom && doc.pcs.length > 1) { pickPc(doc.acs[own[i]].pc); return }
     setUnitSel(i)
     if (i === null) return
     setTab('seat')
     if (mode === 'select' && own[i] >= 0) { setSel(own[i]); setPcSel(doc.acs[own[i]].pc) }
-    if (zoom) { const b = geo.box[i]; const pad = 0.12; setFocus({ box: [b[0] - pad, b[1] - pad, b[2] + pad, b[3] + pad], key: `u${i}:${Date.now()}` }) }
+    if (zoom) { const b = geo.box[i]; const pad = 0.12; setFocus({ box: [b[0] - pad, b[1] - pad, b[2] + pad, b[3] + pad], key: `u${i}:${Date.now()}`, kind: 'ac' }) }
   }
   const startEdit = (k: number | null = sel) => { if (k === null) { setNotice('First choose the Assembly seat (AC) you want to change, in the bar above the map or by clicking it on the map.'); return } setSel(k); setPcSel(doc.acs[k].pc); setMode('edit'); setTab('seat') }
 
@@ -204,37 +223,71 @@ function Editor({ loaded, plan, ctx, geo, initial, onPlan, onOpen }: { loaded: L
     if (show === 'ac') return sel !== null && k === sel
     return pcSel !== null && k >= 0 && doc.acs[k].pc === pcSel
   }, [show, own, sel, pcSel, doc.acs])
+  const isolating = show !== 'all' && (show === 'ac' ? sel !== null : pcSel !== null)
+  /** while editing, other PCs are faded rather than hidden, so the mandals next door stay visible */
+  const mapLook = useMemo<Look>(() => (mode === 'edit' && look.others === 'hide' ? { ...look, others: 'fade' } : look), [look, mode])
+  const isoLines = isolating && mapLook.others === 'hide'
+  const inF = useMemo(() => U.map((_, i) => shown(i)), [U, shown])
   const fills = useMemo(() => {
     const E = R.E
     return (i: number) => {
       const k = own[i]
       if (k < 0) return '#ffffff'
-      if (!shown(i)) return '#eef2f6'
-      if (view.color === 'pc') return pcColor(doc, doc.acs[k].pc, view.shade)
-      if (view.color === 'res') return RES_COLOR[E[k].res] + (E[k].res === 'GEN' ? '' : view.shade === 'dark' ? '' : 'b0')
+      if (view.color === 'pc') return pcColor(doc, doc.acs[k].pc, look.shade, order)
+      if (view.color === 'res') return RES_COLOR[E[k].res] + (E[k].res === 'GEN' ? '' : look.shade === 'dark' ? '' : 'b0')
       if (view.color === 'check') return !E[k].one ? '#fdba74' : E[k].ok ? '#86efac' : '#fca5a5'
       return palette[k]
     }
-  }, [R, own, view.color, view.shade, doc, palette, shown])
+  }, [R, own, view.color, look.shade, doc, palette, order])
+  // whole-state view: one colour per PC (seat colouring), else the same as the seat colour
+  const pcFillOf = useCallback((i: number) => (own[i] < 0 ? '#ffffff' : view.color === 'seat' || view.color === 'pc' ? pcColor(doc, doc.acs[own[i]].pc, look.shade, order) : fills(i)), [own, view.color, doc, look.shade, order, fills])
   const pairs = useMemo(() => new Set(geo.pieces.map((p) => `${p.i},${p.j}`)), [geo])
   const oneSide = useCallback((a: number, b: number) => b < 0 || a < b || !pairs.has(`${b},${a}`), [pairs])
-  const unitsFc = useMemo(() => unitFeatures(geo, own, inPlan, fills), [geo, own, inPlan, fills])
-  const acLines = useMemo(() => linesWhere(geo, inPlan, (a, b) => oneSide(a, b) && (b < 0 || own[a] !== own[b])), [geo, inPlan, own, oneSide])
-  const pcLines = useMemo(() => linesWhere(geo, inPlan, (a, b) => oneSide(a, b) && (b < 0 || pcOfSeat(own[a]) !== pcOfSeat(own[b]))), [geo, inPlan, own, oneSide, doc.acs]) // eslint-disable-line react-hooks/exhaustive-deps
+  /** draw a piece once; when one PC/AC is shown alone, only pieces on its side */
+  const draw = useCallback((a: number, b: number) => (isoLines ? inF[a] && (b < 0 || oneSide(a, b) || !inF[b]) : oneSide(a, b)), [isoLines, inF, oneSide])
+  const unitsFc = useMemo(() => unitFeatures(geo, own, inPlan, fills, (i) => ({ pcc: pcFillOf(i), in: inF[i] ? 1 : 0 })), [geo, own, inPlan, fills, pcFillOf, inF])
+  const acLines = useMemo(() => linesWhere(geo, inPlan, (a, b) => draw(a, b) && (b < 0 || own[a] !== own[b])), [geo, inPlan, own, draw])
+  const pcLines = useMemo<FeatureCollection<MultiLineString>>(() => {
+    const by = new Map<number, Position[][]>()
+    for (const pc of geo.pieces) {
+      const a = pc.i, b = pc.j
+      if (!inPlan[a] || (b >= 0 && !inPlan[b]) || (isoLines && !inF[a])) continue
+      const pa = pcOfSeat(own[a])
+      if (pa < 0 || (b >= 0 && pcOfSeat(own[b]) === pa)) continue
+      if (!by.has(pa)) by.set(pa, [])
+      by.get(pa)!.push(pc.line)
+    }
+    const lc = (no: number) => (look.pcBorder === 'own' ? pcEdge(doc, no, order) : look.pcBorder === 'red' ? '#dc2626' : '#0b1220')
+    return { type: 'FeatureCollection', features: [...by].map(([no, coordinates]) => ({ type: 'Feature', properties: { no, lc: lc(no) }, geometry: { type: 'MultiLineString', coordinates } })) }
+  }, [geo, inPlan, own, isoLines, inF, doc, look.pcBorder, order]) // eslint-disable-line react-hooks/exhaustive-deps
   const NONE = { type: 'MultiLineString' as const, coordinates: [] }
   const activeLines = useMemo(() => (sel === null ? NONE : linesWhere(geo, inPlan, (a, b) => own[a] === sel && (b < 0 || own[b] !== sel))), [geo, inPlan, own, sel]) // eslint-disable-line react-hooks/exhaustive-deps
-  const pcSelLines = useMemo(() => (pcSel === null ? NONE : linesWhere(geo, inPlan, (a, b) => pcOfSeat(own[a]) === pcSel && (b < 0 || pcOfSeat(own[b]) !== pcSel))), [geo, inPlan, own, pcSel, doc.acs]) // eslint-disable-line react-hooks/exhaustive-deps
-  const mandalLines = useMemo(() => linesWhere(geo, inPlan, (a, b) => b >= 0 && oneSide(a, b)), [geo, inPlan, oneSide])
-  const districtLines = useMemo(() => (view.districts ? linesWhere(geo, inPlan, (a, b) => b >= 0 && oneSide(a, b) && U[a].d !== U[b].d) : NONE), [geo, inPlan, oneSide, U, view.districts]) // eslint-disable-line react-hooks/exhaustive-deps
-  const names = useMemo<FeatureCollection>(() => ({ type: 'FeatureCollection', features: U.map((u, i) => (inPlan[i] ? { type: 'Feature' as const, properties: { n: u.n, p: u.p }, geometry: { type: 'Point' as const, coordinates: geo.centre[i] } } : null)).filter((f): f is NonNullable<typeof f> => !!f) }), [U, inPlan, geo])
+  const pcSelLines = useMemo(() => (pcSel === null || isolating ? NONE : linesWhere(geo, inPlan, (a, b) => pcOfSeat(own[a]) === pcSel && (b < 0 || pcOfSeat(own[b]) !== pcSel))), [geo, inPlan, own, pcSel, doc.acs, isolating]) // eslint-disable-line react-hooks/exhaustive-deps
+  const mandalLines = useMemo(() => linesWhere(geo, inPlan, (a, b) => b >= 0 && draw(a, b)), [geo, inPlan, draw])
+  const districtLines = useMemo(() => (look.districts ? linesWhere(geo, inPlan, (a, b) => b >= 0 && draw(a, b) && U[a].d !== U[b].d) : NONE), [geo, inPlan, draw, U, look.districts]) // eslint-disable-line react-hooks/exhaustive-deps
+  const names = useMemo<FeatureCollection>(() => ({ type: 'FeatureCollection', features: U.map((u, i) => (inPlan[i] && (inF[i] || !isoLines) ? { type: 'Feature' as const, properties: { n: u.n, p: u.p }, geometry: { type: 'Point' as const, coordinates: geo.centre[i] } } : null)).filter((f): f is NonNullable<typeof f> => !!f) }), [U, inPlan, inF, geo, isoLines])
   const labels = useMemo<SeatLabel[]>(() => R.E.map((s, k) => {
-    if (!s.p || !shown(s.u[0])) return null
+    if (!s.p || !inF[s.u[0]]) return null
     let x = 0, y = 0
     for (const i of s.u) { x += U[i].cx * U[i].p; y += U[i].cy * U[i].p }
-    const many = plan.acs.length > 40 && show === 'all'
     const r = s.res !== 'GEN' ? ` (${s.res})` : ''
-    return { k, text: many ? `${seatNo(k)}${r}` : `${seatName(k)}${r}`, at: toLonLat(x / s.p, y / s.p), color: fills(s.u[0]), pop: s.p, active: k === sel }
-  }).filter((x): x is SeatLabel => !!x), [R, U, plan, fills, sel, shown, show]) // eslint-disable-line react-hooks/exhaustive-deps
+    const text = look.acNameStyle === 'num' ? `${seatNo(k)}${r}` : look.acNameStyle === 'name' ? `${doc.acs[k].name}${r}` : `${seatName(k)}${r}`
+    return { k, text, at: toLonLat(x / s.p, y / s.p), color: fills(s.u[0]), pop: s.p, active: k === sel }
+  }).filter((x): x is SeatLabel => !!x), [R, U, plan, fills, sel, inF, look.acNameStyle]) // eslint-disable-line react-hooks/exhaustive-deps
+  const unitArea = useMemo(() => geo.polys.map((p) => areaOf(p as number[][][][])), [geo])
+  const pcLabels = useMemo<PcLabel[]>(() => (doc.pcs.length < 2 ? [] : doc.pcs.map((pc) => {
+    const units = seatsOfPc(pc.no).flatMap((k) => R.E[k].u)
+    if (!units.length) return null
+    let x = 0, y = 0, w = 0
+    for (const i of units) { x += U[i].cx * U[i].p; y += U[i].cy * U[i].p; w += U[i].p }
+    const at = units.reduce((a, i) => ((U[i].cx - x / w) ** 2 + (U[i].cy - y / w) ** 2 < (U[a].cx - x / w) ** 2 + (U[a].cy - y / w) ** 2 ? i : a))
+    const st = R.PR[pc.no]
+    const full = `<b>PC ${pc.no}</b> ${pc.name.replace(/[<>&]/g, '')}${st && st.res !== 'GEN' ? ` (${st.res})` : ''}`
+    const area = units.reduce((a, i) => a + unitArea[i], 0)
+    return { no: pc.no, full, at: geo.centre[at] as [number, number], fill: pcColor(doc, pc.no, look.shade, order), line: look.pcBorder === 'own' ? pcEdge(doc, pc.no, order) : look.pcBorder === 'red' ? '#dc2626' : '#0b1220', area }
+  }).filter((x): x is PcLabel => !!x)), [doc, R, U, geo, unitArea, look.shade, look.pcBorder, order]) // eslint-disable-line react-hooks/exhaustive-deps
+  const focusUnits = useMemo(() => (isolating ? U.map((_, i) => i).filter((i) => inF[i]) : null), [isolating, U, inF])
+  const villageShapes = useCallback(() => geo.polys.map((polys, i) => ({ key: i, polys, box: geo.box[i] })), [geo])
 
   const describe = (i: number): ReactNode => {
     const u = U[i], k = own[i]
@@ -375,7 +428,7 @@ function Editor({ loaded, plan, ctx, geo, initial, onPlan, onOpen }: { loaded: L
               </div>
             </div>
             <label className="min-w-0"><span className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-gold-300">Show</span>
-              <select value={show} onChange={(e) => { const v = e.target.value as 'all' | 'pc' | 'ac'; setShow(v); if (v === 'all') setFocus({ box: geo.bbox, key: `all:${Date.now()}` }); else if (v === 'pc' && pcSel) zoomTo(seatsOfPc(pcSel).flatMap((k) => R.E[k].u), `s${pcSel}`); else if (v === 'ac' && sel !== null) zoomTo(R.E[sel].u, `s${sel}`) }} className="mt-0.5 block w-full rounded-lg bg-white px-2 py-2 text-[13px] font-semibold text-ink-900 sm:w-auto" data-testid="show-select">
+              <select value={show} onChange={(e) => { const v = e.target.value as 'all' | 'pc' | 'ac'; setShow(v); if (v === 'all') setFocus({ box: geo.bbox, key: `all:${Date.now()}`, kind: 'plan' }); else if (v === 'pc' && pcSel) zoomTo(seatsOfPc(pcSel).flatMap((k) => R.E[k].u), `s${pcSel}`, 'pc'); else if (v === 'ac' && sel !== null) zoomTo(R.E[sel].u, `s${sel}`) }} className="mt-0.5 block w-full rounded-lg bg-white px-2 py-2 text-[13px] font-semibold text-ink-900 sm:w-auto" data-testid="show-select">
                 <option value="all">Whole plan</option>
                 <option value="pc" disabled={!pcSel}>Only the selected PC</option>
                 <option value="ac" disabled={sel === null}>Only the selected AC</option>
@@ -405,7 +458,7 @@ function Editor({ loaded, plan, ctx, geo, initial, onPlan, onOpen }: { loaded: L
                   <div key={p.no} className={cx('mb-1 rounded-xl', open ? 'bg-ink-50 ring-1 ring-ink-200' : '')}>
                     <button onClick={() => pickPc(open ? null : p.no)} className="flex w-full items-center gap-1.5 rounded-xl px-2 py-1.5 text-left text-[12px] hover:bg-ink-50" data-testid="tree-pc">
                       {open ? <ChevronDown className="h-3.5 w-3.5 shrink-0" /> : <ChevronRight className="h-3.5 w-3.5 shrink-0" />}
-                      <i className="h-3 w-3 shrink-0 rounded-sm ring-1 ring-black/10" style={{ background: pcColor(doc, p.no, view.shade) }} />
+                      <i className="h-3 w-3 shrink-0 rounded-sm ring-1 ring-black/10" style={{ background: pcColor(doc, p.no, look.shade, order) }} />
                       <span className="min-w-0 flex-1 truncate font-semibold">PC {p.no}. {p.name}</span>
                       {st && st.res !== 'GEN' ? <span className="rounded px-1 text-[10px] font-bold text-white" style={{ background: RES_COLOR[st.res] }}>{st.res}</span> : null}
                       <span className="text-[10.5px] tabular-nums text-ink-500">{st?.acs.length ?? 0} ACs</span>
@@ -438,8 +491,9 @@ function Editor({ loaded, plan, ctx, geo, initial, onPlan, onOpen }: { loaded: L
 
           {/* ---------------- map */}
           <section className={cx('relative order-1 h-[68vh] min-h-[380px] lg:order-none lg:h-auto')}>
-            <EditMap units={unitsFc} acLines={acLines} pcLines={pcLines} activeLines={activeLines} pcSelLines={pcSelLines} mandalLines={mandalLines} districtLines={districtLines} names={names} labels={labels}
-              bbox={geo.bbox} focus={focus} activeSeat={active} selectedUnit={unitSel} basemap={view.basemap} showLabels={view.labels} mandalNames={view.mandalNames} fill={view.fill} bold={view.bold}
+            <EditMap units={unitsFc} acLines={acLines} pcLines={pcLines} activeLines={activeLines} pcSelLines={pcSelLines} mandalLines={mandalLines} districtLines={districtLines} names={names} labels={labels} pcLabels={pcLabels}
+              bbox={geo.bbox} focus={focus} activeSeat={active} selectedUnit={unitSel} raised={sel} pcPicked={pcSel !== null} flat={doc.pcs.length < 2} isolating={isolating} focusUnits={isoLines ? focusUnits : null} villageKey={`edit-${plan.ds}`} villageShapes={villageShapes}
+              look={mapLook} onLook={(l) => setLook({ ...l, others: look.others })} onLevel={setLevel} padRight={showView ? 300 : 0}
               describe={describe} onStrokeStart={onStrokeStart} onUnit={onUnit} onStrokeEnd={onStrokeEnd} onPick={(i) => pickUnit(i)} />
             <div className="absolute left-3 top-3 z-10 flex flex-wrap items-center gap-1.5">
               <label className="flex items-center gap-1 rounded-xl bg-white/95 px-2 py-1 text-[11.5px] font-semibold shadow-lift ring-1 ring-ink-200">Colour by
@@ -447,35 +501,26 @@ function Editor({ loaded, plan, ctx, geo, initial, onPlan, onOpen }: { loaded: L
                   {COLOR_MODES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
                 </select>
               </label>
-              <button onClick={() => { setShow('all'); pickPc(null) }} className="flex items-center gap-1 rounded-xl bg-white/95 px-2 py-1 text-[11.5px] font-semibold shadow-lift ring-1 ring-ink-200" title="Show the whole plan"><Crosshair className="h-3.5 w-3.5" />Whole plan</button>
+              <button onClick={wholePlan} className="flex items-center gap-1 rounded-xl bg-white/95 px-2 py-1 text-[11.5px] font-semibold shadow-lift ring-1 ring-ink-200" title="Show the whole plan" data-testid="edit-whole"><Crosshair className="h-3.5 w-3.5" />{plan.ds === 'state' ? 'Whole Telangana' : 'Whole plan'}</button>
             </div>
             {showView ? (
-              <div className="absolute left-3 top-12 z-20 max-h-[calc(100%-60px)] w-[280px] space-y-2 overflow-y-auto rounded-xl bg-white p-3 text-[12px] shadow-lift ring-1 ring-ink-200" data-testid="colour-panel">
-                <div className="flex items-center justify-between"><b>Colours and view</b><button onClick={() => setShowView(false)} aria-label="Close"><X className="h-4 w-4" /></button></div>
-                <div>
-                  <p className="text-[10.5px] font-bold uppercase tracking-[0.12em] text-ink-500">Colour strength</p>
-                  <div className="mt-1 flex gap-1 rounded-lg bg-ink-100 p-0.5">
-                    {SHADES.map(([v, l]) => <button key={v} onClick={() => setView({ ...view, shade: v, fill: v === 'dark' ? Math.max(view.fill, 0.85) : view.fill })} className={cx('flex-1 rounded-md py-1 font-bold', view.shade === v ? 'bg-ink-900 text-white' : 'text-ink-600 hover:bg-white')} data-testid={`shade-${v}`}>{l}</button>)}
-                  </div>
-                </div>
-                <label className="block">Fill strength<input type="range" min={0.2} max={1} step={0.05} value={view.fill} onChange={(e) => setView({ ...view, fill: +e.target.value })} className="w-full" /></label>
-                <div>
-                  <p className="text-[10.5px] font-bold uppercase tracking-[0.12em] text-ink-500">Your colour for each PC</p>
-                  <p className="text-[10.5px] text-ink-500">Its ACs get shades of it. Pick one AC's own colour in the AC tab.</p>
-                  <div className="mt-1 max-h-[220px] space-y-0.5 overflow-y-auto pr-1">
-                    {doc.pcs.map((p) => (
-                      <label key={p.no} className="flex items-center gap-2 rounded px-1 py-0.5 hover:bg-ink-50">
-                        <input type="color" value={pcBase(doc, p.no)} onChange={(e) => liveColor(setPcColor(docRef.current, p.no, e.target.value))} className="h-6 w-8 cursor-pointer rounded border-0 bg-transparent p-0" data-testid="pc-color" />
-                        <span className="min-w-0 flex-1 truncate">PC {p.no}. {p.name}</span>
-                      </label>
-                    ))}
-                  </div>
-                  <button onClick={() => apply(clearColors(doc))} disabled={!doc.colors} className="mt-1 rounded-lg px-2 py-1 text-[11.5px] font-semibold ring-1 ring-ink-200 hover:bg-ink-50 disabled:opacity-40">Back to default colours</button>
-                </div>
-                {([['basemap', 'Background map'], ['labels', 'Seat labels'], ['mandalNames', 'Mandal names'], ['districts', 'District lines'], ['bold', 'Bold lines']] as Array<[keyof View, string]>).map(([k, l]) => (
-                  <label key={k} className="flex items-center gap-2"><input type="checkbox" checked={!!view[k]} onChange={(e) => setView({ ...view, [k]: e.target.checked })} />{l}</label>
-                ))}
-                <Legend mode={view.color} />
+              <div className="absolute bottom-3 left-3 top-12 z-20" data-testid="colour-panel">
+                <LookPanel look={look} onChange={setLook} onClose={() => setShowView(false)} testid="edit-look" extra={
+                  <>
+                    <p className="pt-1 text-[10.5px] font-bold uppercase tracking-[0.12em] text-ink-500">Your colour for each PC</p>
+                    <p className="text-[10.5px] text-ink-500">Its ACs get shades of it. Pick one AC's own colour in the AC tab. Saved with the plan.</p>
+                    <div className="mt-1 max-h-[220px] space-y-0.5 overflow-y-auto pr-1">
+                      {doc.pcs.map((p) => (
+                        <label key={p.no} className="flex items-center gap-2 rounded px-1 py-0.5 hover:bg-ink-50">
+                          <input type="color" value={pcBase(doc, p.no, order)} onChange={(e) => liveColor(setPcColor(docRef.current, p.no, e.target.value))} className="h-6 w-8 cursor-pointer rounded border-0 bg-transparent p-0" data-testid="pc-color" />
+                          <span className="min-w-0 flex-1 truncate">PC {p.no}. {p.name}</span>
+                        </label>
+                      ))}
+                    </div>
+                    <button onClick={() => apply(clearColors(doc))} disabled={!doc.colors} className="mt-1 rounded-lg px-2 py-1 text-[11.5px] font-semibold ring-1 ring-ink-200 hover:bg-ink-50 disabled:opacity-40">Back to default PC colours</button>
+                    <Legend mode={view.color} />
+                  </>
+                } />
               </div>
             ) : null}
           </section>
@@ -492,9 +537,9 @@ function Editor({ loaded, plan, ctx, geo, initial, onPlan, onOpen }: { loaded: L
                 <SeatTab ctx={ctx} plan={plan} doc={doc} R={R} B={B} k={sel ?? (unitSel !== null && own[unitSel] >= 0 ? own[unitSel] : null)} unit={unitSel} palette={palette} active={active}
                   seatName={seatName} pcName={pcName} onApply={apply} onLiveColor={liveColor} onEdit={(k) => (k === null ? setMode('select') : startEdit(k))} onZoom={(k) => zoomTo(R.E[k].u, `z${k}`)} onUnit={(i) => pickUnit(i, true)} />
               ) : tab === 'pc' ? (
-                <PcTab doc={doc} R={R} B={B} pc={pcSel ?? (sel !== null ? doc.acs[sel].pc : null)} plan={plan} palette={palette} active={sel} seatName={seatName} onApply={apply} onLiveColor={liveColor} onSeat={(k) => pickSeat(k)} />
+                <PcTab order={order} doc={doc} R={R} B={B} pc={pcSel ?? (sel !== null ? doc.acs[sel].pc : null)} plan={plan} palette={palette} active={sel} seatName={seatName} onApply={apply} onLiveColor={liveColor} onSeat={(k) => pickSeat(k)} />
               ) : tab === 'plan' ? (
-                <PlanTab ctx={ctx} doc={doc} R={R} plan={plan} palette={palette} shade={view.shade} seatName={seatName} problems={problems} onSeat={(k) => pickSeat(k)} onPc={(n) => pickPc(n)} onUnit={(i) => pickUnit(i, true)} />
+                <PlanTab ctx={ctx} doc={doc} R={R} plan={plan} palette={palette} shade={look.shade} order={order} seatName={seatName} problems={problems} onSeat={(k) => pickSeat(k)} onPc={(n) => pickPc(n)} onUnit={(i) => pickUnit(i, true)} />
               ) : (
                 <div data-testid="edit-changes">
                   {changeList.length ? (
@@ -666,16 +711,16 @@ function SeatTab({ ctx, plan, doc, R, B, k, unit, palette, active, seatName, pcN
   )
 }
 
-function PcTab({ doc, R, B, pc, plan, palette, active, seatName, onApply, onLiveColor, onSeat }: {
-  doc: Doc; R: Result; B: Result; pc: number | null; plan: PPlan; palette: string[]; active: number | null; seatName: (k: number) => string; onApply: (d: Doc) => void; onLiveColor: (d: Doc) => void; onSeat: (k: number) => void
+function PcTab({ doc, R, B, pc, plan, palette, order, active, seatName, onApply, onLiveColor, onSeat }: {
+  doc: Doc; R: Result; B: Result; pc: number | null; plan: PPlan; palette: string[]; order: number[] | null; active: number | null; seatName: (k: number) => string; onApply: (d: Doc) => void; onLiveColor: (d: Doc) => void; onSeat: (k: number) => void
 }) {
   if (pc === null) return <p className="text-ink-500">Choose a Parliament (PC) seat in the bar above the map to see its figures here.</p>
   const st = R.PR[pc], b = B.PR[pc], meta = doc.pcs.find((p) => p.no === pc)!
   return (
     <div className="space-y-2.5" data-testid="pc-tab">
       <div className="flex items-center gap-2">
-        <label className="relative h-7 w-7 shrink-0 cursor-pointer overflow-hidden rounded-lg ring-1 ring-black/15" style={{ background: pcBase(doc, pc) }} title="Choose this PC's colour">
-          <input type="color" value={pcBase(doc, pc)} onChange={(e) => onLiveColor(setPcColor(doc, pc, e.target.value))} className="absolute inset-0 h-full w-full cursor-pointer opacity-0" data-testid="pc-tab-color" />
+        <label className="relative h-7 w-7 shrink-0 cursor-pointer overflow-hidden rounded-lg ring-1 ring-black/15" style={{ background: pcBase(doc, pc, order) }} title="Choose this PC's colour">
+          <input type="color" value={pcBase(doc, pc, order)} onChange={(e) => onLiveColor(setPcColor(doc, pc, e.target.value))} className="absolute inset-0 h-full w-full cursor-pointer opacity-0" data-testid="pc-tab-color" />
         </label>
         <span className="font-display text-[15px] font-extrabold">PC {pc}. {meta.name}</span>{st.note ? <span className="rounded bg-ink-100 px-1.5 text-[10.5px] font-semibold">{st.note}</span> : null}
       </div>
@@ -711,8 +756,8 @@ function PcTab({ doc, R, B, pc, plan, palette, active, seatName, onApply, onLive
   )
 }
 
-function PlanTab({ ctx, doc, R, plan, palette, shade, seatName, problems, onSeat, onPc, onUnit }: {
-  ctx: Ctx; doc: Doc; R: Result; plan: PPlan; palette: string[]; shade: Shade; seatName: (k: number) => string; problems: number; onSeat: (k: number) => void; onPc: (n: number) => void; onUnit: (i: number) => void
+function PlanTab({ ctx, doc, R, plan, palette, shade, order, seatName, problems, onSeat, onPc, onUnit }: {
+  ctx: Ctx; doc: Doc; R: Result; plan: PPlan; palette: string[]; shade: Shade; order: number[] | null; seatName: (k: number) => string; problems: number; onSeat: (k: number) => void; onPc: (n: number) => void; onUnit: (i: number) => void
 }) {
   const [onlyBad, setOnlyBad] = useState(false)
   const E = R.E, U = ctx.ds.units
@@ -750,7 +795,7 @@ function PlanTab({ ctx, doc, R, plan, palette, shade, seatName, problems, onSeat
             <thead><tr className="border-b border-ink-200 text-left text-[10.5px] text-ink-500"><th className="py-1">PC</th><th className="text-right">ACs</th><th className="text-right">Population</th><th className="text-right">SC</th><th className="text-right">ST</th><th className="pl-1">Res.</th></tr></thead>
             <tbody>{pcs.map((p) => (
               <tr key={p.no} onClick={() => onPc(p.no)} className="cursor-pointer border-b border-ink-100 hover:bg-ink-50">
-                <td className="py-1"><i className="mr-1 inline-block h-2.5 w-2.5 rounded-sm align-middle" style={{ background: pcColor(doc, p.no, shade) }} />{p.no}. {doc.pcs.find((x) => x.no === p.no)?.name}{!p.one ? ' ⚠' : ''}</td>
+                <td className="py-1"><i className="mr-1 inline-block h-2.5 w-2.5 rounded-sm align-middle" style={{ background: pcColor(doc, p.no, shade, order) }} />{p.no}. {doc.pcs.find((x) => x.no === p.no)?.name}{!p.one ? ' ⚠' : ''}</td>
                 <td className="text-right tabular-nums">{p.acs.length}</td><td className="text-right tabular-nums">{fmt(p.p)}</td>
                 <td className="text-right tabular-nums">{f1(p.scp)}</td><td className="text-right tabular-nums">{f1(p.stp)}</td>
                 <td className="pl-1">{p.res === 'GEN' ? 'Gen' : p.res}</td>

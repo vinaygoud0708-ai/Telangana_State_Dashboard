@@ -1,44 +1,64 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import maplibregl from 'maplibre-gl'
-import type { StyleSpecification } from 'maplibre-gl'
+import type { ExpressionSpecification, StyleSpecification } from 'maplibre-gl'
 import type { FeatureCollection, MultiLineString, MultiPolygon } from 'geojson'
+import { Box, Layers } from 'lucide-react'
+import { cx } from '../../lib/format'
 import { inkOn } from '../../planner/colors'
+import type { Level, Look, Steps } from '../lod'
+import { LEVEL_NAME, levelOf, shows, stepsFor } from '../lod'
+import { declutter, pinFor, roomOf } from '../ModelMap'
+import type { Shape } from '../villages'
+import { loadVillages } from '../villages'
 
 /**
- * Map of the Plan editor (same look as the planner): mandal fills coloured by seat, thin blue mandal lines,
- * black Assembly seat lines, red Lok Sabha lines, dashed district lines; seat labels as chips.
- * With a seat picked, a click adds the mandal to it (or takes it out if it is already there) and Shift + drag paints;
- * the first mandal of a stroke decides add or take out, and the whole stroke is one undo step.
+ * Map of the Plan editor. Same levels as the Ready plans map: whole state = Parliament seats (PCs) with their colours,
+ * border colours and names; zoom in or pick a PC = its Assembly seats (ACs) and AC names; zoom in more = mandal lines
+ * and names; more again = village lines and names. In Edit mode a click adds the mandal to the AC being edited (or takes
+ * it out if it is already there) and Shift + drag paints; the whole stroke is one undo step.
  */
 export interface SeatLabel { k: number; text: string; at: [number, number]; color: string; pop: number; active: boolean }
+export interface PcLabel { no: number; full: string; at: [number, number]; fill: string; line: string; area: number }
+export type FocusKind = 'plan' | 'pc' | 'ac'
 interface Props {
+  /** unit fills: i, c (colour), pcc (PC colour), own (AC index), in (1 = in view when one PC/AC is shown alone) */
   units: FeatureCollection<MultiPolygon>
   acLines: MultiLineString
-  pcLines: MultiLineString
+  /** PC outlines, each with its border colour (lc) */
+  pcLines: FeatureCollection<MultiLineString>
   /** outline of the selected Assembly seat */
   activeLines: MultiLineString
-  /** outline of the selected Lok Sabha seat */
+  /** outline of the selected Parliament seat */
   pcSelLines: MultiLineString
   mandalLines: MultiLineString
   districtLines: MultiLineString
   names: FeatureCollection
   labels: SeatLabel[]
+  pcLabels: PcLabel[]
   bbox: [number, number, number, number]
-  /** fit to this box when `focusKey` changes */
-  focus: { box: [number, number, number, number]; key: string } | null
+  /** fit to this box when `key` changes; kind sets the zoom levels */
+  focus: { box: [number, number, number, number]; key: string; kind: FocusKind } | null
   activeSeat: number | null
   selectedUnit: number | null
-  basemap: boolean
-  showLabels: boolean
-  mandalNames: boolean
-  fill: number
-  bold: boolean
+  /** seat raised highest in 3D */
+  raised: number | null
+  pcPicked: boolean
+  /** plan without PCs: the ACs are the top level */
+  flat?: boolean
+  isolating: boolean
+  /** units of the PC / AC shown alone (villages are filtered to them) */
+  focusUnits: number[] | null
+  villageKey: string
+  villageShapes: () => Shape[]
+  look: Look
+  onLook: (l: Look) => void
+  onLevel?: (l: Level) => void
   padRight?: number
   describe: (i: number) => ReactNode
   onStrokeStart: () => void
   onUnit: (i: number) => void
   onStrokeEnd: () => void
-  /** click without a picked seat (or with Alt): look at a mandal */
+  /** click without a seat being edited (or with Alt): select */
   onPick: (i: number | null) => void
   onMap?: (m: maplibregl.Map) => void
 }
@@ -52,15 +72,6 @@ function style(): StyleSpecification {
     layers: [{ id: 'bg', type: 'background', paint: { 'background-color': '#eef2f6' } }, { id: 'light', type: 'raster', source: 'light', paint: { 'raster-opacity': 0.9 } }],
   }
 }
-function declutter(els: HTMLElement[]) {
-  const shown: DOMRect[] = []
-  for (const el of els) el.style.visibility = 'hidden'
-  for (const el of els) {
-    const r = el.getBoundingClientRect()
-    if (!r.width) continue
-    if (!shown.some((o) => r.left < o.right + 2 && r.right > o.left - 2 && r.top < o.bottom + 1 && r.bottom > o.top - 1)) { el.style.visibility = 'visible'; shown.push(r) }
-  }
-}
 const line = (g: MultiLineString) => ({ type: 'Feature' as const, properties: {}, geometry: g })
 
 export function EditMap(p: Props) {
@@ -68,36 +79,53 @@ export function EditMap(p: Props) {
   const mapRef = useRef<maplibregl.Map | null>(null)
   const [ready, setReady] = useState(false)
   const [hover, setHover] = useState<{ x: number; y: number; i: number } | null>(null)
+  const [level, setLevel] = useState<Level>('state')
+  const [fitZoom, setFitZoom] = useState(7)
+  const steps = useRef<Steps>(stepsFor('plan', 7))
+  const acMarkers = useRef<HTMLElement[]>([])
+  const pcMarkers = useRef<HTMLElement[]>([])
   const markers = useRef<maplibregl.Marker[]>([])
+  const villagesAsked = useRef('')
   const live = useRef(p)
   live.current = p
+  const look = p.look
 
   useEffect(() => {
     const map = new maplibregl.Map({
       container: box.current!, style: style(), bounds: live.current.bbox, fitBoundsOptions: { padding: 24 },
-      attributionControl: { compact: true }, maxZoom: 15, boxZoom: false, doubleClickZoom: false, canvasContextAttributes: { preserveDrawingBuffer: true },
+      attributionControl: { compact: true }, maxZoom: 15.5, maxPitch: 70, boxZoom: false, doubleClickZoom: false, canvasContextAttributes: { preserveDrawingBuffer: true },
     })
     mapRef.current = map
     live.current.onMap?.(map)
-    map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right')
+    map.addControl(new maplibregl.NavigationControl({ showCompass: true, visualizePitch: true }), 'top-right')
     map.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'bottom-left')
     map.on('load', () => {
+      const ln = (id: string, source: string, paint: maplibregl.LineLayerSpecification['paint'], extra: Partial<maplibregl.LineLayerSpecification> = {}) =>
+        map.addLayer({ id, type: 'line', source, layout: { 'line-join': 'round', 'line-cap': 'round' }, paint, ...extra } as maplibregl.LineLayerSpecification)
       map.addSource('units', { type: 'geojson', data: EMPTY })
-      for (const s of ['mandal-lines', 'district-lines', 'ac-lines', 'pc-lines', 'active-lines', 'pc-sel-lines']) map.addSource(s, { type: 'geojson', data: line(NONE) })
+      for (const s of ['mandal-lines', 'district-lines', 'ac-lines', 'active-lines', 'pc-sel-lines']) map.addSource(s, { type: 'geojson', data: line(NONE) })
+      map.addSource('pc-lines', { type: 'geojson', data: EMPTY })
       map.addSource('names', { type: 'geojson', data: EMPTY })
+      map.addSource('villages', { type: 'geojson', data: EMPTY })
+      map.addSource('village-names', { type: 'geojson', data: EMPTY })
       map.addLayer({ id: 'unit-fill', type: 'fill', source: 'units', paint: { 'fill-color': ['get', 'c'], 'fill-opacity': 0.75 } })
-      map.addLayer({ id: 'unit-free', type: 'line', source: 'units', filter: ['<', ['get', 'own'], 0], paint: { 'line-color': '#e11d48', 'line-width': 1.4, 'line-dasharray': [2, 1.5] } })
-      map.addLayer({ id: 'mandal-line', type: 'line', source: 'mandal-lines', layout: { 'line-join': 'round' }, paint: { 'line-color': '#2563eb', 'line-opacity': 0.7 } })
-      map.addLayer({ id: 'district-line', type: 'line', source: 'district-lines', layout: { 'line-join': 'round' }, paint: { 'line-color': '#475569', 'line-dasharray': [3, 2] } })
-      map.addLayer({ id: 'ac-line', type: 'line', source: 'ac-lines', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': '#0b1220' } })
-      map.addLayer({ id: 'pc-line', type: 'line', source: 'pc-lines', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': '#dc2626' } })
-      map.addLayer({ id: 'pc-on', type: 'line', source: 'pc-sel-lines', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': '#0b1220', 'line-width': 5, 'line-opacity': 0.9 } })
-      map.addLayer({ id: 'seat-on', type: 'line', source: 'active-lines', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': '#f59e0b', 'line-width': 4, 'line-opacity': 0.95 } })
-      map.addLayer({ id: 'unit-sel', type: 'line', source: 'units', filter: ['==', ['get', 'i'], -1], paint: { 'line-color': '#000000', 'line-width': 3.2 } })
-      map.addLayer({ id: 'names', type: 'symbol', source: 'names', minzoom: 7.4, layout: {
-        'text-field': ['get', 'n'], 'text-font': ['Noto Sans Regular'], 'text-size': ['interpolate', ['linear'], ['zoom'], 7.4, 9, 11, 13], 'text-padding': 3, 'text-max-width': 8,
+      ln('unit-free', 'units', { 'line-color': '#e11d48', 'line-width': 1.4, 'line-dasharray': [2, 1.5] }, { filter: ['<', ['get', 'own'], 0] })
+      ln('village-line', 'villages', { 'line-color': '#64748b', 'line-opacity': 0.7, 'line-width': ['interpolate', ['linear'], ['zoom'], 9, 0.4, 13, 1.1] })
+      ln('mandal-line', 'mandal-lines', { 'line-color': '#2563eb', 'line-opacity': 0.8, 'line-width': ['interpolate', ['linear'], ['zoom'], 7, 0.6, 10, 1.4, 13, 2.4] })
+      ln('district-line', 'district-lines', { 'line-color': '#475569', 'line-dasharray': [3, 2], 'line-width': ['interpolate', ['linear'], ['zoom'], 6, 0.8, 10, 1.8] })
+      ln('ac-line', 'ac-lines', { 'line-color': '#0b1220', 'line-width': 1.4 })
+      ln('pc-line', 'pc-lines', { 'line-color': ['get', 'lc'], 'line-width': 3 })
+      ln('pc-on', 'pc-sel-lines', { 'line-color': '#0b1220', 'line-width': 5, 'line-opacity': 0.9 })
+      ln('seat-on', 'active-lines', { 'line-color': '#f59e0b', 'line-width': 4, 'line-opacity': 0.95 })
+      ln('unit-sel', 'units', { 'line-color': '#000000', 'line-width': 3.2 }, { filter: ['==', ['get', 'i'], -1] })
+      map.addLayer({ id: 'village-names', type: 'symbol', source: 'village-names', layout: {
+        'text-field': ['get', 'n'], 'text-font': ['Noto Sans Regular'], 'text-size': ['interpolate', ['linear'], ['zoom'], 9, 9, 13, 12.5], 'text-padding': 2, 'text-max-width': 7,
+      }, paint: { 'text-color': '#334155', 'text-halo-color': '#ffffff', 'text-halo-width': 1.3 } })
+      map.addLayer({ id: 'names', type: 'symbol', source: 'names', layout: {
+        'text-field': ['get', 'n'], 'text-font': ['Noto Sans Regular'], 'text-size': ['interpolate', ['linear'], ['zoom'], 7.4, 10, 11, 14], 'text-padding': 3, 'text-max-width': 8,
         'symbol-sort-key': ['-', 0, ['get', 'p']],
-      }, paint: { 'text-color': '#1e3a8a', 'text-halo-color': '#ffffff', 'text-halo-width': 1.5 } })
+      }, paint: { 'text-color': '#1e3a8a', 'text-halo-color': '#ffffff', 'text-halo-width': 1.6 } })
+      map.addLayer({ id: 'unit-3d', type: 'fill-extrusion', source: 'units', layout: { visibility: 'none' }, paint: { 'fill-extrusion-color': ['get', 'c'], 'fill-extrusion-height': 0, 'fill-extrusion-opacity': 0.92, 'fill-extrusion-vertical-gradient': true } })
       setReady(true)
     })
 
@@ -105,7 +133,8 @@ export function EditMap(p: Props) {
     let painting = false
     let seen = new Set<number>()
     const unitAt = (pt: maplibregl.Point) => {
-      const f = map.queryRenderedFeatures(pt, { layers: ['unit-fill'] })[0]
+      const layers = map.getLayoutProperty('unit-3d', 'visibility') === 'visible' ? ['unit-3d', 'unit-fill'] : ['unit-fill']
+      const f = map.queryRenderedFeatures(pt, { layers })[0]
       return f ? Number(f.properties?.i) : null
     }
     const hit = (i: number | null) => { if (i === null || seen.has(i)) return; seen.add(i); live.current.onUnit(i) }
@@ -135,15 +164,17 @@ export function EditMap(p: Props) {
       map.getCanvas().style.cursor = i !== null ? (live.current.activeSeat !== null ? 'crosshair' : 'pointer') : ''
     })
     map.on('mouseout', () => setHover(null))
+    map.on('zoom', () => setLevel(levelOf(map.getZoom(), steps.current)))
     return () => { window.removeEventListener('mouseup', end); map.remove() }
   }, [])
+  useEffect(() => { p.onLevel?.(level) }, [level]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     const map = mapRef.current
     if (!ready || !map) return
     ;(map.getSource('units') as maplibregl.GeoJSONSource).setData(p.units)
     ;(map.getSource('ac-lines') as maplibregl.GeoJSONSource).setData(line(p.acLines))
-    ;(map.getSource('pc-lines') as maplibregl.GeoJSONSource).setData(line(p.pcLines))
+    ;(map.getSource('pc-lines') as maplibregl.GeoJSONSource).setData(p.pcLines)
     ;(map.getSource('active-lines') as maplibregl.GeoJSONSource).setData(line(p.activeLines))
     ;(map.getSource('pc-sel-lines') as maplibregl.GeoJSONSource).setData(line(p.pcSelLines))
   }, [ready, p.units, p.acLines, p.pcLines, p.activeLines, p.pcSelLines])
@@ -162,31 +193,90 @@ export function EditMap(p: Props) {
   useEffect(() => {
     const map = mapRef.current
     if (!ready || !map || !p.focus) return
-    const t = setTimeout(() => { map.resize(); map.fitBounds(p.focus!.box, { padding: { top: 50, bottom: 30, left: 30, right: 30 + (p.padRight ?? 0) }, duration: 450, maxZoom: 11.5 }) }, 120)
+    const f = p.focus
+    const t = setTimeout(() => {
+      map.resize()
+      const padding = { top: 50, bottom: 40, left: 30, right: 30 + (p.padRight ?? 0) }
+      const z = Math.min(map.cameraForBounds(f.box, { padding })?.zoom ?? map.getZoom(), 11.5)
+      steps.current = stepsFor(f.kind === 'plan' && p.flat ? 'pc' : f.kind, z)
+      setFitZoom(z)
+      map.fitBounds(f.box, { padding, duration: 600, maxZoom: 11.5, pitch: map.getPitch(), bearing: map.getBearing() })
+      setLevel(levelOf(z, steps.current))
+    }, 120)
     return () => clearTimeout(t)
   }, [ready, p.focus?.key, p.padRight]) // eslint-disable-line react-hooks/exhaustive-deps
+  // first view: the whole plan
+  useEffect(() => {
+    const map = mapRef.current
+    if (!ready || !map || p.focus) return
+    const z = map.cameraForBounds(p.bbox, { padding: 24 })?.zoom ?? map.getZoom()
+    steps.current = stepsFor(p.flat ? 'pc' : 'plan', z)
+    setFitZoom(z)
+    setLevel(levelOf(map.getZoom(), steps.current))
+  }, [ready]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // what shows: by level and the switches
+  const vis = shows(look, level, p.pcPicked || !!p.flat)
   useEffect(() => {
     const map = mapRef.current
     if (!ready || !map) return
-    const k = p.bold ? 1.8 : 1
-    const zw = (a: number, b: number) => ['interpolate', ['linear'], ['zoom'], 6, a * k, 10, b * k] as unknown as maplibregl.ExpressionSpecification
-    map.setPaintProperty('unit-fill', 'fill-opacity', p.fill)
-    map.setPaintProperty('ac-line', 'line-width', zw(0.9, 2.2))
-    map.setPaintProperty('pc-line', 'line-width', zw(2.2, 4.4))
-    map.setPaintProperty('mandal-line', 'line-width', zw(0.3, 1.1))
-    map.setPaintProperty('district-line', 'line-width', zw(0.8, 1.8))
-    map.setLayoutProperty('light', 'visibility', p.basemap ? 'visible' : 'none')
-    map.setLayoutProperty('names', 'visibility', p.mandalNames ? 'visible' : 'none')
-  }, [ready, p.fill, p.bold, p.basemap, p.mandalNames])
+    const on = (id: string, v: boolean) => map.setLayoutProperty(id, 'visibility', v ? 'visible' : 'none')
+    const inside: ExpressionSpecification = ['==', ['get', 'in'], 1]
+    const hide = p.isolating && look.others === 'hide', fade = p.isolating && look.others === 'fade'
+    const base: ExpressionSpecification = vis.acLines ? ['get', 'c'] : ['get', 'pcc']
+    map.setPaintProperty('unit-fill', 'fill-color', hide ? ['case', inside, base, '#f8fafc'] : base)
+    map.setPaintProperty('unit-fill', 'fill-opacity', hide ? ['case', inside, look.fill, 0.94] : fade ? ['case', inside, look.fill, 0.22] : look.fill)
+    on('light', look.basemap)
+    on('ac-line', vis.acLines)
+    map.setPaintProperty('ac-line', 'line-color', look.acBorder)
+    map.setPaintProperty('ac-line', 'line-width', ['interpolate', ['linear'], ['zoom'], 6, 0.6 * look.acWidth, 10, 1.3 * look.acWidth, 13, 2 * look.acWidth])
+    map.setPaintProperty('pc-line', 'line-width', ['interpolate', ['linear'], ['zoom'], 6, 0.8 * look.pcWidth, 10, 1.4 * look.pcWidth, 13, 2 * look.pcWidth])
+    on('mandal-line', vis.mandalLines)
+    on('names', vis.mandalNames)
+    on('village-line', vis.villageLines)
+    on('village-names', vis.villageNames)
+    on('district-line', vis.districts)
+    const vf: ExpressionSpecification | null = p.focusUnits ? ['in', ['get', 'g'], ['literal', p.focusUnits]] : null
+    map.setFilter('village-line', p.isolating ? vf : null)
+    map.setFilter('village-names', p.isolating ? vf : null)
+    const raise = look.d3 && look.raise > 0
+    on('unit-3d', raise)
+    if (raise) {
+      const h = look.raise * 1000 * 2 ** (11.7 - fitZoom)
+      map.setFilter('unit-3d', p.isolating && look.others !== 'show' ? inside : null)
+      map.setPaintProperty('unit-3d', 'fill-extrusion-color', base)
+      map.setPaintProperty('unit-3d', 'fill-extrusion-height', ['case', ['==', ['get', 'own'], p.raised ?? -2], h * 2, h])
+      map.setPaintProperty('unit-fill', 'fill-opacity', 0)
+    }
+  }, [ready, look, vis.acLines, vis.mandalLines, vis.mandalNames, vis.villageLines, vis.villageNames, vis.districts, p.isolating, p.focusUnits, p.raised, fitZoom])
 
-  // seat labels (chips), largest first, decluttered
+  // 3D camera
+  useEffect(() => {
+    const map = mapRef.current
+    if (!ready || !map) return
+    if (look.d3 && map.getPitch() < 20) map.easeTo({ pitch: 55, bearing: -18, duration: 700 })
+    if (!look.d3 && map.getPitch() > 0) map.easeTo({ pitch: 0, bearing: 0, duration: 600 })
+  }, [ready, look.d3])
+
+  // villages: loaded the first time they are needed (one set per dataset)
+  useEffect(() => {
+    const map = mapRef.current
+    if (!ready || !map || villagesAsked.current === p.villageKey || !(vis.villageLines || vis.villageNames || level === 'mandal')) return
+    villagesAsked.current = p.villageKey
+    loadVillages(p.villageKey, p.villageShapes).then((v) => {
+      ;(map.getSource('villages') as maplibregl.GeoJSONSource).setData(v.polys)
+      ;(map.getSource('village-names') as maplibregl.GeoJSONSource).setData(v.names)
+    }, () => { villagesAsked.current = '' })
+  }, [ready, vis.villageLines, vis.villageNames, level, p.villageKey]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // AC chips (largest first) and PC chips
   useEffect(() => {
     const map = mapRef.current
     if (!ready || !map) return
     for (const m of markers.current) m.remove()
     markers.current = []
-    if (!p.showLabels) return
-    const els: HTMLElement[] = []
+    acMarkers.current = []
+    pcMarkers.current = []
     for (const s of [...p.labels].sort((a, b) => Number(b.active) - Number(a.active) || b.pop - a.pop)) {
       const el = document.createElement('div')
       el.className = 'planner-ac-label'
@@ -194,20 +284,62 @@ export function EditMap(p: Props) {
       el.style.background = s.color
       el.style.color = inkOn(s.color)
       if (s.active) el.style.boxShadow = '0 0 0 2.5px #d6a93b, 0 2px 6px rgba(7,12,22,.3)'
-      els.push(el)
+      acMarkers.current.push(el)
       markers.current.push(new maplibregl.Marker({ element: el }).setLngLat(s.at).addTo(map))
     }
+    for (const s of [...p.pcLabels].sort((a, b) => b.area - a.area)) {
+      const el = document.createElement('div')
+      el.className = 'models-pc-label'
+      el.innerHTML = s.full
+      el.dataset.full = s.full
+      el.dataset.short = `<b>PC ${s.no}</b>`
+      el.dataset.tiny = `<b>${s.no}</b>`
+      el.style.background = s.fill
+      el.style.borderColor = s.line
+      el.style.color = inkOn(s.fill)
+      pcMarkers.current.push(el)
+      markers.current.push(new maplibregl.Marker({ element: el }).setLngLat(s.at).addTo(map), pinFor(map, el, s.at))
+    }
+  }, [ready, p.labels, p.pcLabels])
+  useEffect(() => {
+    const map = mapRef.current
+    if (!ready || !map) return
+    for (const el of acMarkers.current) el.dataset.off = vis.acNames ? '0' : '1'
+    for (const el of pcMarkers.current) el.dataset.off = vis.pcNames ? '0' : '1'
+    // phones: names a little smaller, so more of them fit
+    const k = (box.current?.clientWidth ?? 800) < 600 ? 0.82 : 1
+    box.current?.style.setProperty('--pl-scale', String(look.acNameSize * k))
+    box.current?.style.setProperty('--pc-scale', String(look.pcNameSize * k))
     let raf = 0
-    const tidy = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { box.current?.classList.toggle('planner-z-low', map.getZoom() < 7.4); declutter(els) }) }
+    const tidy = () => {
+      cancelAnimationFrame(raf)
+      raf = requestAnimationFrame(() => {
+        box.current?.classList.toggle('planner-z-low', map.getZoom() < 7.4)
+        declutter(acMarkers.current, declutter(pcMarkers.current, [], box.current ? roomOf(box.current) : undefined))
+      })
+    }
     tidy()
     map.on('moveend', tidy)
     return () => { map.off('moveend', tidy); cancelAnimationFrame(raf) }
-  }, [ready, p.labels, p.showLabels])
+  }, [ready, p.labels, p.pcLabels, vis.acNames, vis.pcNames, look.acNameSize, look.pcNameSize])
 
+  const lv: Level = level === 'state' && (p.pcPicked || p.flat) ? 'ac' : level
+  const next = lv === 'state' ? 'Tap a PC or zoom in for its Assembly seats' : lv === 'ac' ? 'Zoom in for mandals' : lv === 'mandal' ? 'Zoom in for villages' : ''
   return (
     <div className="relative h-full w-full overflow-hidden rounded-2xl bg-ink-100 ring-1 ring-ink-100">
       <div ref={box} className="absolute inset-0" data-testid="edit-map" />
       {!ready ? <div className="absolute inset-0 grid place-items-center text-[13px] text-ink-500">Loading map…</div> : null}
+      {ready ? (
+        <div className="pointer-events-none absolute bottom-8 left-3 z-10 flex flex-wrap items-center gap-1.5" data-map-overlay>
+          <span className="flex items-center gap-1.5 rounded-lg bg-ink-950/85 px-2.5 py-1 text-[11.5px] font-bold text-white shadow-lift" data-testid="map-level"><Layers className="h-3.5 w-3.5" />Showing: {look.byZoom ? LEVEL_NAME[lv] : 'All lines'}</span>
+          {look.byZoom && next ? <span className="hidden rounded-lg bg-white/90 px-2 py-1 text-[11px] font-semibold text-ink-700 shadow-lift sm:inline">{next}</span> : null}
+        </div>
+      ) : null}
+      {ready ? (
+        <button onClick={() => p.onLook({ ...look, d3: !look.d3 })} className={cx('absolute right-[10px] top-[108px] z-10 flex h-[29px] w-[29px] items-center justify-center rounded-md text-[11px] font-extrabold shadow-lift ring-1 ring-black/10', look.d3 ? 'bg-gold-500 text-ink-950' : 'bg-white text-ink-800')} title={look.d3 ? 'Back to a flat map' : '3D view: tilt the map and raise the seats (drag with the right mouse button or two fingers to turn and tilt)'} data-testid="map-3d" data-map-overlay>
+          {look.d3 ? '2D' : <Box className="h-3.5 w-3.5" />}
+        </button>
+      ) : null}
       {hover ? (
         <div className="pointer-events-none absolute z-10 max-w-[300px] rounded-xl bg-white/95 px-3 py-2 text-[11.5px] shadow-lift ring-1 ring-ink-100" style={{ left: Math.min(hover.x + 14, (box.current?.clientWidth ?? 600) - 310), top: hover.y + 14 }}>
           {p.describe(hover.i)}

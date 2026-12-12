@@ -1,9 +1,12 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowLeft, ExternalLink, FileText, Layers, Loader2, Maximize2, Minimize2, PenTool, Shapes, SlidersHorizontal, Split, X } from 'lucide-react'
+import { ArrowLeft, Crosshair, ExternalLink, FileText, Layers, Loader2, Maximize2, Minimize2, PenTool, Shapes, SlidersHorizontal, Split, X } from 'lucide-react'
 import { cx, fmt } from '../lib/format'
 import type { Base, Catalog, ModelPlan, PcShapes, PlanGeo } from './data'
-import { loadBase, loadCatalog, loadPcShapes, loadPlanGeo, resLabel, seatColors } from './data'
+import { loadBase, loadCatalog, loadPcShapes, loadPlanGeo, planOrder, resLabel, seatColors } from './data'
 import { ModelMap } from './ModelMap'
+import { LookPanel } from './LookPanel'
+import type { Look } from './lod'
+import { loadLook, saveLook, SHADE_MIX } from './lod'
 import { downloadModelPdf } from './modelPdf'
 
 const DrawTool = lazy(() => import('./draw/DrawTool'))
@@ -53,10 +56,6 @@ export default function ModelsPage() {
   )
 }
 
-interface View { basemap: boolean; labels: boolean; mandalNames: boolean; fill: number; bold: boolean }
-const VIEW_KEY = 'tsd-models-view-v1'
-const DEFAULT_VIEW: View = { basemap: true, labels: true, mandalNames: true, fill: 0.75, bold: false }
-const loadView = (): View => { try { return { ...DEFAULT_VIEW, ...JSON.parse(localStorage.getItem(VIEW_KEY) ?? '{}') } } catch { return DEFAULT_VIEW } }
 const pctf = (n: number | null) => (n === null ? '—' : `${n.toFixed(1)}%`)
 const sgn = (n: number | null) => (n === null ? '—' : `${n > 0 ? '+' : ''}${n.toFixed(1)}%`)
 
@@ -70,9 +69,8 @@ function PlanViewer() {
   const [selected, setSelected] = useState<number | null>(null)
   const [pcFocus, setPcFocus] = useState<number | null>(null)
   const [acZoom, setAcZoom] = useState<number | null>(null)
-  const [view, setView] = useState<View>(loadView)
-  const setV = (p: Partial<View>) => setView((v) => ({ ...v, ...p }))
-  useEffect(() => { try { localStorage.setItem(VIEW_KEY, JSON.stringify(view)) } catch { /* ignore */ } }, [view])
+  const [look, setLook] = useState<Look>(loadLook)
+  useEffect(() => saveLook(look), [look])
   const [present, setPresent] = useState(false)
   const [showCustom, setShowCustom] = useState(false)
   const [showPdf, setShowPdf] = useState(false)
@@ -103,7 +101,9 @@ function PlanViewer() {
     for (const p of cat?.plans ?? []) { if (!m.has(p.groupLabel)) m.set(p.groupLabel, []); m.get(p.groupLabel)!.push(p) }
     return [...m]
   }, [cat])
-  const colors = useMemo(() => (plan ? seatColors(plan) : new Map<number, string>()), [plan])
+  const pcsNow = plan && pcShapes && pcShapes.key === plan.code ? pcShapes.s : null
+  const order = useMemo(() => (plan && pcsNow ? planOrder(plan, pcsNow) : null), [plan, pcsNow])
+  const colors = useMemo(() => (plan ? seatColors(plan, SHADE_MIX[look.shade], order) : new Map<number, string>()), [plan, look.shade, order])
   const focusPc = plan?.pcs.find((p) => p.no === pcFocus) ?? null
   const rows = plan ? (focusPc ? plan.seats.filter((s) => focusPc.acs.includes(s.no)) : plan.seats) : []
 
@@ -136,7 +136,7 @@ function PlanViewer() {
             {ps.map((p) => (
               <button key={p.code} onClick={() => setCode(p.code)} className={cx('block w-full rounded-xl px-2 py-1.5 text-left text-[12px]', p.code === plan.code ? 'bg-ink-950 text-white' : 'hover:bg-ink-50')} data-testid={`plan-${p.code}`}>
                 <span className="flex items-center gap-2"><b>{p.code}</b>{p.status !== 'Reference' ? <span className={cx('rounded px-1.5 text-[10px] font-bold', p.code === plan.code ? 'bg-gold-500 text-ink-950' : 'bg-gold-500/20 text-ink-800')}>{p.status}</span> : null}</span>
-                <span className={cx('block text-[11px]', p.code === plan.code ? 'text-ink-300' : 'text-ink-500')}>{p.seats.length} seats{p.pcs.length ? ` · ${p.pcs.length} Lok Sabha` : ''}</span>
+                <span className={cx('block text-[11px]', p.code === plan.code ? 'text-ink-300' : 'text-ink-500')}>{p.seats.length} seats{p.pcs.length ? ` · ${p.pcs.length} PCs` : ''}</span>
               </button>
             ))}
           </div>
@@ -159,7 +159,7 @@ function PlanViewer() {
             </div>
           </div>
           <div className="mt-3 grid grid-cols-2 gap-2 text-[12px] sm:grid-cols-5">
-            {[['Assembly seats', String(rows.length)], ['Lok Sabha seats', plan.pcs.length ? (focusPc ? `1 of ${plan.pcs.length}` : String(plan.pcs.length)) : '—'], ['Population', fmt(pop)], ['Average per seat', fmt(Math.round(pop / Math.max(rows.length, 1)))], ['SC / ST / General', hasRes ? `${cnt('SC')} / ${cnt('ST')} / ${cnt('GEN')}` : 'not in data']].map(([k, v]) => (
+            {[['Assembly (AC)', String(rows.length)], ['Parliament (PC)', plan.pcs.length ? (focusPc ? `1 of ${plan.pcs.length}` : String(plan.pcs.length)) : '—'], ['Population', fmt(pop)], ['Average per seat', fmt(Math.round(pop / Math.max(rows.length, 1)))], ['SC / ST / General', hasRes ? `${cnt('SC')} / ${cnt('ST')} / ${cnt('GEN')}` : 'not in data']].map(([k, v]) => (
               <div key={k} className="rounded-xl bg-ink-50 px-3 py-2"><p className="text-[10.5px] text-ink-500">{k}</p><p className="font-display text-[15px] font-extrabold tabular-nums text-ink-950">{v}</p></div>
             ))}
           </div>
@@ -167,8 +167,8 @@ function PlanViewer() {
         </div>
 
         <div ref={stage} className={cx('relative', present ? 'fixed inset-0 z-[60] bg-ink-50' : 'h-[68vh] min-h-[460px]')} data-testid="model-stage">
-          {g ? <ModelMap base={base} plan={plan} geo={g} pcs={pcs!} selected={selected} onSelect={setSelected} focus={acZoom !== null ? [acZoom] : focusPc?.acs ?? null} padRight={present ? 400 : 0} {...view} /> : <div className="grid h-full place-items-center rounded-2xl bg-ink-100"><Loader2 className="h-5 w-5 animate-spin text-ink-500" /></div>}
-          <div className={cx('absolute z-20 flex flex-wrap items-center gap-2', present ? 'left-3 right-14 top-3' : 'left-3 top-3')}>
+          {g ? <ModelMap base={base} plan={plan} geo={g} pcs={pcs!} selected={selected} onSelect={setSelected} pcPick={pcFocus} onPickPc={(n) => { setPcFocus(n); setAcZoom(null); setSelected(null) }} acZoom={acZoom} look={look} onLook={setLook} order={order} padRight={present ? 400 : 0} /> : <div className="grid h-full place-items-center rounded-2xl bg-ink-100"><Loader2 className="h-5 w-5 animate-spin text-ink-500" /></div>}
+          <div className="absolute left-3 right-14 top-3 z-20 flex flex-wrap items-center gap-2" data-map-overlay>
             {present ? <span className="rounded-xl bg-ink-950/85 px-3 py-2 font-display text-[15px] font-extrabold text-white shadow-lift">{plan.code} · {plan.title}</span> : null}
             {plan.pcs.length ? (
               <label className="flex items-center gap-1.5 rounded-xl bg-white py-1 pl-2.5 pr-1 text-[11px] font-bold uppercase tracking-wide text-ink-500 shadow-lift ring-1 ring-ink-200">Parliament (PC)
@@ -179,28 +179,24 @@ function PlanViewer() {
               </label>
             ) : null}
             <label className="flex items-center gap-1.5 rounded-xl bg-white py-1 pl-2.5 pr-1 text-[11px] font-bold uppercase tracking-wide text-ink-500 shadow-lift ring-1 ring-ink-200">Assembly (AC)
-              <select value={selected ?? ''} onChange={(e) => { const no = e.target.value ? +e.target.value : null; setSelected(no); setAcZoom(no) }} className="max-w-[220px] rounded-lg bg-white px-1.5 py-1 text-[12px] font-semibold normal-case tracking-normal text-ink-900" data-testid="ac-focus">
+              <select value={selected ?? ''} onChange={(e) => { const no = e.target.value ? +e.target.value : null; setSelected(no); setAcZoom(no); const pc = no !== null ? plan.seats.find((x) => x.no === no)?.pc ?? null : null; if (pc !== null && plan.pcs.length) setPcFocus(pc) }} className="max-w-[220px] rounded-lg bg-white px-1.5 py-1 text-[12px] font-semibold normal-case tracking-normal text-ink-900" data-testid="ac-focus">
                 <option value="">All {(focusPc ? focusPc.acs.length : plan.seats.length)} ACs{focusPc ? ' in this PC' : ''}</option>
                 {(focusPc ? plan.seats.filter((x) => focusPc.acs.includes(x.no)) : plan.seats).map((x) => <option key={x.no} value={x.no}>AC {x.no}. {x.name}{x.res && x.res !== 'GEN' ? ` (${x.res})` : ''}</option>)}
               </select>
             </label>
-            <button onClick={() => setShowCustom((x) => !x)} className="flex items-center gap-1.5 rounded-xl bg-white px-3 py-2 text-[12px] font-bold shadow-lift ring-1 ring-ink-200"><SlidersHorizontal className="h-4 w-4" />Customize</button>
+            {pcFocus !== null || acZoom !== null ? <button onClick={() => { setPcFocus(null); setAcZoom(null); setSelected(null) }} className="flex items-center gap-1.5 rounded-xl bg-white px-3 py-2 text-[12px] font-bold shadow-lift ring-1 ring-ink-200" data-testid="model-whole"><Crosshair className="h-4 w-4" />{plan.group === 'state' ? 'Whole Telangana' : 'Whole plan'}</button> : null}
+            <button onClick={() => setShowCustom((x) => !x)} className={cx('flex items-center gap-1.5 rounded-xl px-3 py-2 text-[12px] font-bold shadow-lift ring-1 ring-ink-200', showCustom ? 'bg-ink-950 text-white' : 'bg-white')} data-testid="model-customize"><SlidersHorizontal className="h-4 w-4" />Customize</button>
             {present
               ? <button onClick={exit} className="flex items-center gap-1.5 rounded-xl bg-gold-500 px-3 py-2 text-[12px] font-bold text-ink-950 shadow-lift" data-testid="model-exit-full"><Minimize2 className="h-4 w-4" />Exit full screen</button>
               : <button onClick={enter} className="flex items-center gap-1.5 rounded-xl bg-gold-500 px-3 py-2 text-[12px] font-bold text-ink-950 shadow-lift" data-testid="model-full"><Maximize2 className="h-4 w-4" />Full screen</button>}
           </div>
           {showCustom ? (
-            <div className="absolute left-3 top-[60px] z-20 w-[250px] space-y-1.5 rounded-xl bg-white p-3 text-[12px] shadow-lift ring-1 ring-ink-200">
-              <div className="flex items-center justify-between"><b>Customize the map</b><button onClick={() => setShowCustom(false)} aria-label="Close"><X className="h-4 w-4" /></button></div>
-              {([['basemap', 'Background map'], ['labels', 'Seat names'], ['mandalNames', 'Mandal names (zoom in)'], ['bold', 'Bold lines']] as Array<[keyof View, string]>).map(([k, l]) => (
-                <label key={k} className="flex items-center gap-2"><input type="checkbox" checked={!!view[k]} onChange={(e) => setV({ [k]: e.target.checked } as Partial<View>)} />{l}</label>
-              ))}
-              <label className="block">Fill strength<input type="range" min={0.2} max={1} step={0.05} value={view.fill} onChange={(e) => setV({ fill: +e.target.value })} className="w-full" /></label>
-              <p className="text-[11px] text-ink-500">Red = Lok Sabha line · black = Assembly line · blue = mandal line · dashed grey = district</p>
+            <div className={cx('absolute left-3 z-20', present ? 'bottom-4 top-[60px]' : 'bottom-3 top-[60px]')} data-map-overlay>
+              <LookPanel look={look} onChange={setLook} onClose={() => setShowCustom(false)} />
             </div>
           ) : null}
           {present ? (
-            <div className="absolute bottom-4 right-4 top-16 z-10 w-[380px] overflow-y-auto rounded-xl bg-white/95 p-3 text-[12px] shadow-lift ring-1 ring-ink-200" data-testid="model-present-panel">
+            <div className="absolute bottom-4 right-4 top-16 z-10 w-[380px] overflow-y-auto rounded-xl bg-white/95 p-3 text-[12px] shadow-lift ring-1 ring-ink-200" data-testid="model-present-panel" data-map-overlay>
               <SeatList plan={plan} rows={rows} colors={colors} selected={selected} onSelect={setSelected} />
             </div>
           ) : null}
@@ -234,10 +230,10 @@ function PlanViewer() {
 
         {plan.pcs.length ? (
           <div className="rounded-2xl bg-white p-3 ring-1 ring-ink-100">
-            <h3 className="mb-2 font-display text-[15px] font-extrabold">Lok Sabha seats</h3>
+            <h3 className="mb-2 font-display text-[15px] font-extrabold">Parliament (PC) seats</h3>
             <div className="overflow-auto">
               <table className="w-full min-w-[720px] text-[12px]">
-                <thead className="bg-rose-700 text-white"><tr>{['PC', 'Lok Sabha seat', 'Reserved', 'Population', 'SC', 'ST', 'Assembly seats'].map((h) => <th key={h} className="px-2 py-1.5 text-left font-bold">{h}</th>)}</tr></thead>
+                <thead className="bg-rose-700 text-white"><tr>{['PC', 'Parliament seat', 'Reserved', 'Population', 'SC', 'ST', 'Assembly seats'].map((h) => <th key={h} className="px-2 py-1.5 text-left font-bold">{h}</th>)}</tr></thead>
                 <tbody>{plan.pcs.map((p) => (
                   <tr key={p.no} onClick={() => setPcFocus(p.no === pcFocus ? null : p.no)} className={cx('cursor-pointer border-b border-ink-100', p.no === pcFocus ? 'bg-rose-50' : 'hover:bg-ink-50')}>
                     <td className="px-2 py-1">{p.no}</td><td className="px-2 py-1 font-semibold">{p.name}</td><td className="px-2 py-1 font-bold">{resLabel(p.res)}</td>
@@ -299,7 +295,7 @@ function PdfDialog({ plan, initialPc, onClose, onDownload }: { plan: ModelPlan; 
         ) : null}
         <label className="mt-2 flex items-center gap-2"><input type="checkbox" checked={units} onChange={(e) => setUnits(e.target.checked)} />List the mandals of each seat in the table</label>
         <label className="mt-1 flex items-center gap-2"><input type="checkbox" checked={mandalNames} onChange={(e) => setMandalNames(e.target.checked)} />Mandal names on the map (up to 30 seats)</label>
-        <p className="mt-2 text-[11px] text-ink-500">A4 landscape: page 1 is the map with key numbers, then the seat and Lok Sabha tables. Marked "Analysis model - not official boundaries".</p>
+        <p className="mt-2 text-[11px] text-ink-500">A4 landscape: page 1 is the map with key numbers, then the AC and PC tables. Marked "Analysis model - not official boundaries".</p>
         <button disabled={busy} onClick={() => { setBusy(true); setTimeout(() => onDownload({ pc, units, mandalNames }), 30) }} className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-ink-950 px-3 py-2 font-bold text-white disabled:opacity-60" data-testid="model-pdf-go">
           {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileText className="h-4 w-4" />}Download PDF
         </button>

@@ -78,11 +78,11 @@ export function buildGeo(ds: Dataset, edges: { pieces: Array<[number, number, nu
 }
 
 /** Unit fills; `c` colour, `own` seat index (-1 = not in a seat). Units outside the plan (`skip`) are left out. */
-export function unitFeatures(g: UnitGeo, own: Int32Array, inPlan: boolean[], color: (i: number) => string): FeatureCollection<MultiPolygon> {
+export function unitFeatures(g: UnitGeo, own: Int32Array, inPlan: boolean[], color: (i: number) => string, extra?: (i: number) => Record<string, unknown>): FeatureCollection<MultiPolygon> {
   const features: Feature<MultiPolygon>[] = []
   g.polys.forEach((p, i) => {
     if (!inPlan[i]) return
-    features.push({ type: 'Feature', id: i, properties: { i, c: color(i), own: own[i] }, geometry: { type: 'MultiPolygon', coordinates: p } })
+    features.push({ type: 'Feature', id: i, properties: { i, c: color(i), own: own[i], ...extra?.(i) }, geometry: { type: 'MultiPolygon', coordinates: p } })
   })
   return { type: 'FeatureCollection', features }
 }
