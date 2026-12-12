@@ -195,7 +195,7 @@ export async function downloadEditPdf(o: EditPdfInput) {
       head: [['Lok Sabha', 'ACs', 'Population', 'vs avg', 'SC %', 'ST %', 'Reservation', 'One piece', 'Assembly seats']],
       body: pcsShown.map((n) => {
         const r = R.PR[n]
-        return [t(`${n}. ${D.pcs.find((p) => p.no === n)?.name ?? ''}`), String(r.acs.length), n0(r.p), sg(r.dev), f1(r.scp), f1(r.stp), `${resWord(r.res)}${r.note ? ` (${r.note})` : ''}`, r.one ? 'Yes' : 'No', t(r.acs.map((k) => plan.acs[k].no).join(', '))]
+        return [t(`${n}. ${D.pcs.find((p) => p.no === n)?.name ?? ''}`), String(r.acs.length), n0(r.p), sg(r.dev), f1(r.scp), f1(r.stp), `${resWord(r.res)}${r.margin != null && r.note !== 'set by you' ? ` ${r.res === 'GEN' ? '' : '+'}${r.margin.toFixed(1)} pts` : ''}${r.note ? ` (${r.note})` : ''}`, r.one ? 'Yes' : 'No', t(r.acs.map((k) => plan.acs[k].no).join(', '))]
       }),
       margin: { left: 8, right: 8, top: 16, bottom: 12 },
       styles: { font: 'helvetica', fontSize: 7.4, cellPadding: 1.1, textColor: [15, 23, 42], lineColor: [226, 232, 240], lineWidth: 0.1 },
@@ -212,7 +212,7 @@ export async function downloadEditPdf(o: EditPdfInput) {
     body: seats.map((k) => {
       const s = R.E[k]
       const rest = 100 - s.scp - s.stp - (mus ? s.mup : 0)
-      const res = `${resWord(s.res)}${D.acs[k].res ? ' (set by you)' : s.maybe ? ` (${s.maybe} possible)` : ''}`
+      const res = `${resWord(s.res)}${D.acs[k].res ? ' (set by you)' : `${s.margin !== null ? ` ${s.res === 'GEN' ? '' : '+'}${s.margin.toFixed(1)} pts` : ''}${s.maybe ? ` (${s.maybe} possible)` : ''}`}`
       return [t(seatName(k)), String(D.acs[k].pc), n0(s.p), `${sg(s.dev)}${s.ok ? '' : ' X'}`, f1(s.scp), f1(s.stp), ...(mus ? [f1(s.mup)] : []), f1(rest), res, s.one ? 'Yes' : 'No',
         o.listMandals ? t(s.u.map((i) => U[i].n).join(', ')) : t(Object.keys(s.ds).join(', '))]
     }),

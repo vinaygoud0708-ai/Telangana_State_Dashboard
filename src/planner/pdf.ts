@@ -8,6 +8,10 @@ import { boundaryLines, dissolve, labelPoint } from './geo'
 import type { Plan } from './model'
 import { acIndex } from './model'
 import type { Coverage, PcRow, Rollup, Totals } from './rollup'
+import type { ResInfo } from './reservation'
+import { BAND, crosses, districtCheck } from './districts'
+import { marginText, resWord } from './reservation'
+const rz = (r: ResInfo | undefined) => (r ? `${resWord(r.res)}${r.margin !== null ? ` ${marginText(r)}` : ''}${r.edge ? ' (edge)' : ''}` : '')
 import { coverageLabel, muslimShown, totals } from './rollup'
 import { fileName } from './store'
 import { inkOn } from './colors'
@@ -354,8 +358,8 @@ export function buildPlanPdf(plan: Plan, roll: Rollup, geo: Geo, opts: PdfOption
       autoTable(doc, {
         startY: yy,
         margin: { left: 206, right: 12, bottom: 14, top: 18 },
-        head: [['AC', 'Population', 'SC %', 'ST %', 'vs quota']],
-        body: pc.acs.map((a) => [`${a.no}. ${a.ac.name}`, n0(a.t.population), p1(a.t.scPct), p1(a.t.stPct), sg(a.t.deviationPct)]),
+        head: [['AC', 'Population', 'SC %', 'ST %', 'vs quota', 'Reserved']],
+        body: pc.acs.map((a) => [`${a.no}. ${a.ac.name}`, n0(a.t.population), p1(a.t.scPct), p1(a.t.stPct), sg(a.t.deviationPct), rz(roll.acRes.seats.get(a.ac.id))]),
         styles: { ...TABLE_STYLES, fontSize: 7, cellPadding: 1 },
         headStyles: HEAD,
         columnStyles: { 0: { halign: 'left', cellWidth: 30 }, 1: { halign: 'right' }, 2: { halign: 'right' }, 3: { halign: 'right' }, 4: { halign: 'right' } },
@@ -401,18 +405,18 @@ export function buildPlanPdf(plan: Plan, roll: Rollup, geo: Geo, opts: PdfOption
   if (pcs.length > 1) {
     doc.addPage('a4', 'landscape')
     header(doc, plan, 'Summary by parliamentary constituency (Census 2011)')
-    const pcBody = pcs.map((pc) => row(`PC ${pc.no}. ${pc.pc.name} (${pc.acs.length} ACs)`, pc.t, est))
-    pcBody.push(row(totalLabel, sel, est))
+    const pcBody = pcs.map((pc) => [...row(`PC ${pc.no}. ${pc.pc.name} (${pc.acs.length} ACs)`, pc.t, est), rz(roll.pcRes.seats.get(pc.pc.id))])
+    pcBody.push([...row(totalLabel, sel, est), ''])
     autoTable(doc, {
       startY: 18,
-      head: [['Parliamentary constituency', 'Population', 'SC', 'SC %', 'ST', 'ST %', 'Muslim', 'Muslim %', 'Muslim data', 'vs PC quota']],
+      head: [['Parliamentary constituency', 'Population', 'SC', 'SC %', 'ST', 'ST %', 'Muslim', 'Muslim %', 'Muslim data', 'vs PC quota', 'Reserved']],
       body: pcBody,
       margin: { left: 12, right: 12, bottom: 14, top: 18 },
       styles: { ...TABLE_STYLES, fontSize: 8.4, cellPadding: { top: 1.5, bottom: 1.5, left: 1.8, right: 1.8 } },
       headStyles: HEAD,
-      columnStyles: { 0: { halign: 'left', cellWidth: 82 }, 1: { halign: 'right' }, 2: { halign: 'right' }, 3: { halign: 'right' }, 4: { halign: 'right' }, 5: { halign: 'right' }, 6: { halign: 'right' }, 7: { halign: 'right' }, 8: { halign: 'left' }, 9: { halign: 'right' } },
+      columnStyles: { 0: { halign: 'left', cellWidth: 82 }, 1: { halign: 'right' }, 2: { halign: 'right' }, 3: { halign: 'right' }, 4: { halign: 'right' }, 5: { halign: 'right' }, 6: { halign: 'right' }, 7: { halign: 'right' }, 8: { halign: 'left' }, 9: { halign: 'right' }, 10: { halign: 'left' } },
       didParseCell: (h) => {
-        if (h.section === 'head' && (h.column.index === 0 || h.column.index === 8)) h.cell.styles.halign = 'left'
+        if (h.section === 'head' && (h.column.index === 0 || h.column.index === 8 || h.column.index === 10)) h.cell.styles.halign = 'left'
         if (h.section !== 'body') return
         if (h.row.index === pcBody.length - 1) { h.cell.styles.fontStyle = 'bold'; h.cell.styles.fillColor = [254, 243, 199] }
         else if (h.column.index === 0) h.cell.styles.cellPadding = { top: 1.5, bottom: 1.5, left: 6.5, right: 1.8 }
@@ -431,11 +435,11 @@ export function buildPlanPdf(plan: Plan, roll: Rollup, geo: Geo, opts: PdfOption
   const body: string[][] = []
   const meta: Array<{ kind: 'pc' | 'ac' | 'plan' | 'rest'; color?: string }> = []
   for (const pc of pcs) {
-    body.push(row(`PC ${pc.no}. ${pc.pc.name} (${pc.acs.length} ACs)`, pc.t, est)); meta.push({ kind: 'pc', color: pc.pc.color })
-    for (const a of pc.acs) { body.push(row(`${a.no}. ${a.ac.name}`, a.t, est)); meta.push({ kind: 'ac', color: a.ac.color }) }
+    body.push([...row(`PC ${pc.no}. ${pc.pc.name} (${pc.acs.length} ACs)`, pc.t, est), rz(roll.pcRes.seats.get(pc.pc.id))]); meta.push({ kind: 'pc', color: pc.pc.color })
+    for (const a of pc.acs) { body.push([...row(`${a.no}. ${a.ac.name}`, a.t, est), rz(roll.acRes.seats.get(a.ac.id))]); meta.push({ kind: 'ac', color: a.ac.color }) }
   }
-  if (pcs.length > 1) { body.push(row(totalLabel, sel, est)); meta.push({ kind: 'plan' }) }
-  if (everything && roll.unassigned.villages) { body.push(row(`Not yet assigned (${n0(roll.unassigned.villages)} areas)`, roll.unassigned, est)); meta.push({ kind: 'rest' }) }
+  if (pcs.length > 1) { body.push([...row(totalLabel, sel, est), '']); meta.push({ kind: 'plan' }) }
+  if (everything && roll.unassigned.villages) { body.push([...row(`Not yet assigned (${n0(roll.unassigned.villages)} areas)`, roll.unassigned, est), '']); meta.push({ kind: 'rest' }) }
   const groupTable = (title: string, head: string[], rows: string[][], kinds: Array<{ kind: string; color?: string }>, colW: number, font: number) => autoTable(doc, {
     startY: 18,
     head: [head],
@@ -443,9 +447,9 @@ export function buildPlanPdf(plan: Plan, roll: Rollup, geo: Geo, opts: PdfOption
     margin: { left: 12, right: 12, bottom: 14, top: 18 },
     styles: { ...TABLE_STYLES, fontSize: font, cellPadding: { top: 1, bottom: 1, left: 1.6, right: 1.6 } },
     headStyles: HEAD,
-    columnStyles: Object.fromEntries(head.map((hd, i) => [i, i === 0 ? { halign: 'left', cellWidth: colW } : { halign: /data|Mandal part|Type|District/.test(hd) ? 'left' : 'right' }])),
+    columnStyles: Object.fromEntries(head.map((hd, i) => [i, i === 0 ? { halign: 'left', cellWidth: colW } : { halign: /data|Mandal part|Type|District|Reserved/.test(hd) ? 'left' : 'right' }])),
     didParseCell: (h) => {
-      if (h.section === 'head' && (h.column.index === 0 || /data|Mandal part|Type|District/.test(head[h.column.index]))) h.cell.styles.halign = 'left'
+      if (h.section === 'head' && (h.column.index === 0 || /data|Mandal part|Type|District|Reserved/.test(head[h.column.index]))) h.cell.styles.halign = 'left'
       if (h.section !== 'body') return
       const m = kinds[h.row.index]
       if (m.kind === 'pc') { h.cell.styles.fontStyle = 'bold'; h.cell.styles.fillColor = [241, 245, 249] }
@@ -466,7 +470,28 @@ export function buildPlanPdf(plan: Plan, roll: Rollup, geo: Geo, opts: PdfOption
     },
     didDrawPage: () => header(doc, plan, title),
   })
-  groupTable('Every proposed AC, grouped by PC (Census 2011)', ['Constituency', 'Population', 'SC', 'SC %', 'ST', 'ST %', 'Muslim', 'Muslim %', 'Muslim data', 'vs quota'], body, meta, 82, 7.6)
+  groupTable('Every proposed AC, grouped by PC (Census 2011)', ['Constituency', 'Population', 'SC', 'SC %', 'ST', 'ST %', 'Muslim', 'Muslim %', 'Muslim data', 'vs quota', 'Reserved'], body, meta, 72, 7.4)
+
+  // ---- district seat check (whole plan only)
+  if (everything) {
+    const chk = districtCheck(roll, plan.targets.acs)
+    const stateAvg = chk.rows.reduce((x, r) => x + r.pop, 0) / chk.target
+    doc.addPage('a4', 'landscape')
+    const title = `District seat check: ${chk.target} ACs (${chk.crossing.length} ACs cross a district line, ${chk.outside.length} outside ±${BAND}% of their district average)`
+    header(doc, plan, title)
+    autoTable(doc, {
+      startY: 18,
+      head: [['District', 'Population', 'Seats due', 'ACs in plan', 'Average seat', 'vs state avg', `Outside ±${BAND}%`, 'Crossing', 'SC seats due', 'ACs outside the band or crossing a line']],
+      body: chk.rows.map((r) => [r.district, n0(r.pop), String(r.seatsDue), r.acs.length ? `${r.acs.length}${r.acs.length !== r.seatsDue ? ` (${r.acs.length > r.seatsDue ? '+' : ''}${r.acs.length - r.seatsDue})` : ''}` : '-', n0(r.avg), sg((r.avg / stateAvg - 1) * 100), String(r.outside.length), String(r.crossing.length), String(r.scDue),
+        r.acs.filter((x) => r.outside.includes(x) || crosses(x)).map((x) => `${x.no}. ${x.ac.name} ${sg(chk.devOf.get(x.ac.id) ?? 0)}${crosses(x) ? ' (crosses)' : ''}`).join('; ')]),
+      margin: { left: 12, right: 12, bottom: 14, top: 18 },
+      styles: { ...TABLE_STYLES, fontSize: 7.4, cellPadding: 1 },
+      headStyles: HEAD,
+      columnStyles: { 0: { halign: 'left', cellWidth: 36 }, 1: { halign: 'right' }, 2: { halign: 'right' }, 3: { halign: 'right' }, 4: { halign: 'right' }, 5: { halign: 'right' }, 6: { halign: 'right' }, 7: { halign: 'right' }, 8: { halign: 'right' }, 9: { halign: 'left', cellWidth: 90 } },
+      didParseCell: (h) => { if (h.section === 'head' && (h.column.index === 0 || h.column.index === 9)) h.cell.styles.halign = 'left' },
+      didDrawPage: () => header(doc, plan, title),
+    })
+  }
 
   // ---- mandals inside each AC
   if (opts.mandals && acs.length) {
@@ -530,6 +555,7 @@ export function buildPlanPdf(plan: Plan, roll: Rollup, geo: Geo, opts: PdfOption
   para('Unavailable: no 2011 figure exists for the tahsils touched (Burgampahad and Bhadrachalam, affected by the Polavaram transfer) or the area is empty.')
   para('Mandals are today\'s mandals. "Part" means only some of the mandal\'s villages and urban areas are in that AC. Mandal Muslim figures follow the same tahsil rules, so a mandal that is a whole 2011 tahsil is exact.')
   para('vs quota: difference from the average seat size, the Census 2011 state population divided by the target number of seats.')
+  para(`Reserved: SC / ST / General by rule, not an official decision. ${roll.acRes.rule} ${roll.pcRes.rule} An AC counts in the district that holds most of its people. "pts" is how many percentage points the seat is from changing: a reserved seat's lead over the first seat that misses out, or a General seat's gap to the last reserved seat. "(edge)" means under 1 point.`)
   para('Known limits: Hyderabad district is only 16 large polygons (several are bigger than one AC quota), so city ACs cannot be drawn finely. Map boundaries follow simplified polygon outlines and are for illustration.')
   const flagged = acs.filter((a) => a.t.villages && statusOf(a.t, est) !== 'exact')
   if (flagged.length) {

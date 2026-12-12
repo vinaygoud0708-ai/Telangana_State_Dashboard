@@ -32,6 +32,8 @@ export interface AcEval {
   k: number; p: number; sc: number; st: number; mu: number; u: number[]; ds: Record<string, number>
   scp: number; stp: number; mup: number; dev: number; ok: boolean; one: boolean; res: Res; maybe: '' | 'SC' | 'ST'
   multiD: boolean; scTouch: boolean; basar: boolean; scRank: number; stRank: number
+  /** percentage points from changing reservation (reserved: lead over the first seat that misses out; General: gap to the last reserved seat) */
+  margin: number | null
 }
 export interface Ctx { plan: PPlan; ds: Prepared; orig: Int32Array; davg: Record<string, number>; quota: Record<string, number> }
 
@@ -79,7 +81,7 @@ export function evaluate(c: Ctx, own: Int32Array): AcEval[] {
   const out: AcEval[] = st.map((s, k) => {
     const avg = avgOf(c, k), dev = s.p ? (s.p / avg - 1) * 100 : -100
     return { ...s, k, scp: pct[k].sc, stp: pct[k].st, mup: s.p ? (s.mu / s.p) * 100 : 0, dev, ok: Math.abs(dev) <= R.tol * 100 + 1e-9,
-      one: connected(ds, s.u), res: res[k], maybe: maybe[k], multiD: Object.keys(s.ds).length > 1, scTouch: false, basar: false, scRank: 0, stRank: 0 }
+      one: connected(ds, s.u), res: res[k], maybe: maybe[k], multiD: Object.keys(s.ds).length > 1, scTouch: false, basar: false, scRank: 0, stRank: 0, margin: null }
   })
   if (R.sc_apart) {
     const scs = out.filter((s) => s.res === 'SC' || s.maybe === 'SC')
@@ -94,12 +96,35 @@ export function evaluate(c: Ctx, own: Int32Array): AcEval[] {
     const mk = new Set(U.map((u, i) => (/^Mudhole/.test(u.n) ? own[i] : -9)))
     if (!mk.has(own[bi])) out[own[bi]].basar = true
   }
+  setMargins(out, R.sc === 'district_quota' ? (k) => P.acs[k].d : () => '')
   ;[...out].sort((a, b) => b.scp - a.scp).forEach((s, i) => { s.scRank = i + 1 })
   ;[...out].sort((a, b) => b.stp - a.stp).forEach((s, i) => { s.stRank = i + 1 })
   return out
 }
 
-export interface PcEval { no: number; name: string; n: number; p: number; scp: number; stp: number; res: Res; note: string; stRank?: number; scRank?: number }
+/** Margins by the rule's own grouping: ST across the plan, SC inside each group (district, or the whole plan). */
+export function setMargins(E: AcEval[], group: (k: number) => string) {
+  const live = E.filter((e) => e.p > 0)
+  const st = live.filter((e) => e.res === 'ST'), notSt = live.filter((e) => e.res !== 'ST')
+  const lastST = st.length ? Math.min(...st.map((e) => e.stp)) : null
+  const outST = notSt.length ? Math.max(...notSt.map((e) => e.stp)) : null
+  const g = new Map<string, AcEval[]>()
+  for (const e of notSt) { const k = group(e.k); const l = g.get(k) ?? []; l.push(e); g.set(k, l) }
+  for (const e of E) e.margin = null
+  for (const list of g.values()) {
+    const sc = list.filter((e) => e.res === 'SC'), gen = list.filter((e) => e.res !== 'SC')
+    const lastSC = sc.length ? Math.min(...sc.map((e) => e.scp)) : null
+    const outSC = gen.length ? Math.max(...gen.map((e) => e.scp)) : null
+    for (const e of sc) e.margin = outSC === null ? null : e.scp - outSC
+    for (const e of gen) {
+      const gaps = [lastST === null ? null : lastST - e.stp, lastSC === null ? null : lastSC - e.scp].filter((x): x is number => x !== null)
+      e.margin = gaps.length ? Math.max(0, Math.min(...gaps)) : null
+    }
+  }
+  for (const e of st) e.margin = outST === null ? null : e.stp - outST
+}
+
+export interface PcEval { no: number; name: string; n: number; p: number; scp: number; stp: number; res: Res; note: string; stRank?: number; scRank?: number; margin?: number | null }
 /** Lok Sabha reservation for the whole plan: state plans rank 2 ST then 4 SC; Adilabad plans use the study's fixed result. */
 export function pcRes(c: Ctx, E: AcEval[]): Record<number, PcEval> {
   const P = c.plan, R = P.rule, out: Record<number, PcEval> = {}
@@ -118,6 +143,7 @@ export function pcRes(c: Ctx, E: AcEval[]): Record<number, PcEval> {
     ;[...L].sort((a, b) => b.scp - a.scp).forEach((x, i) => { x.scRank = i + 1 })
     const cutST = st[1].stp, nxtST = st[2].stp, cutSC = sc[3].scp, nxtSC = sc[4].scp
     L.forEach((x) => {
+      x.margin = x.res === 'ST' ? x.stp - nxtST : x.res === 'SC' ? x.scp - nxtSC : Math.max(0, Math.min(cutSC - x.scp, cutST - x.stp))
       if (x.res === 'ST' && x.stp - nxtST < 1) x.note = 'on the edge'
       if (x.res === 'SC' && x.scp - nxtSC < 0.5) x.note = 'on the edge'
       if (x.res === 'GEN' && (cutSC - x.scp < 0.5 || cutST - x.stp < 1)) x.note = 'close'
