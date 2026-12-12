@@ -78,3 +78,15 @@ describe('district seat check', () => {
     expect(c.crossing.length).toBeLessThan(70)
   })
 })
+
+import { placeIn, summarize } from './compare'
+describe('compare plans', () => {
+  it("summarizes today's plan and finds Narsapur (G) in Nirmal AC / Adilabad PC", () => {
+    const s = summarize({ ...seedFromCurrent(emptyPlan()), targets: { pcs: 17, acs: 119 } })
+    expect(s.stPcs.map((x) => x.pc.pc.name).sort()).toEqual(['Adilabad (ST)', 'Mahabubabad (ST)'])
+    expect(s.scPcs.length).toBe(3)
+    const p = placeIn(s, 'narsapur-g')
+    expect(p.ac?.ac.name).toBe('Nirmal')
+    expect(p.pc?.pc.name).toBe('Adilabad (ST)')
+  })
+})

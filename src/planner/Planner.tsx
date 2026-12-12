@@ -1,7 +1,7 @@
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import type maplibregl from 'maplibre-gl'
-import { ArrowLeft, Calculator, Copy, FileDown, FileSearch, FileText, FileUp, Info, Layers, Loader2, Maximize2, Minimize2, Plus, Redo2, SlidersHorizontal, Tag, Trash2, Undo2, X } from 'lucide-react'
+import { ArrowLeft, Calculator, Columns3, Copy, FileDown, FileSearch, FileText, FileUp, Info, Layers, Loader2, Maximize2, Minimize2, Plus, Redo2, SlidersHorizontal, Tag, Trash2, Undo2, X } from 'lucide-react'
 import { cx, fmt, pct, signed } from '../lib/format'
 import { regionBounds } from '../lib/data'
 import type { Geo } from './geo'
@@ -23,6 +23,7 @@ import type { DistrictCheck } from './districts'
 import { BAND, districtCheck } from './districts'
 import { PdfDialog } from './PdfDialog'
 import { ReverseDialog } from './ReverseDialog'
+import { CompareDialog } from './CompareDialog'
 import type { ApplyTarget } from './ReverseDialog'
 import { villagesBox } from './bounds'
 import type { PdfOptions } from './pdf'
@@ -200,6 +201,7 @@ export default function Planner() {
   }
   const [pdfOpen, setPdfOpen] = useState(false)
   const [revOpen, setRevOpen] = useState(() => window.location.hash.startsWith('#/planner/reverse'))
+  const [cmpOpen, setCmpOpen] = useState(false)
   const applyReverse = (ids: string[], name: string, to: ApplyTarget) => {
     let acId = ''
     change((p) => {
@@ -262,6 +264,7 @@ export default function Planner() {
             <button onClick={() => file.current?.click()} className={lite} title="Open a plan file"><FileUp className="h-4 w-4" />Open plan file</button>
             <input ref={file} type="file" accept=".json,application/json" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) openFile(f); e.target.value = '' }} />
             <a href="#/models" target="_blank" rel="noopener" className={lite} title="Finished plans from the imported analysis and the Adilabad seat-drawing tool (opens in a new tab)" data-testid="planner-models-link"><Layers className="h-4 w-4" />Mapping models</a>
+            <button onClick={() => setCmpOpen(true)} className={lite} title="Compare plans side by side: reservation, district checks and where chosen places land" data-testid="compare-button"><Columns3 className="h-4 w-4" />Compare plans</button>
             <button onClick={() => setRevOpen(true)} className={cx(btn, 'bg-teal-500 font-bold text-white ring-teal-500 hover:bg-teal-400')} title="Upload an Excel, PDF or photo of a list of mandals or villages and see it on the map" data-testid="reverse-button"><FileSearch className="h-4 w-4" />Reverse mapping</button>
             <button onClick={() => setPdfOpen(true)} disabled={!geo || pdfBusy || !roll.acs.length} className={cx(btn, 'bg-gold-500 font-bold text-ink-950 ring-gold-500 hover:bg-gold-400')} data-testid="pdf-button">
               {pdfBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileText className="h-4 w-4" />}Download PDF
@@ -270,6 +273,7 @@ export default function Planner() {
         </div>
       </header>
       {revOpen ? <ReverseDialog plan={plan} onClose={() => { setRevOpen(false); if (window.location.hash.startsWith('#/planner/reverse')) history.replaceState(null, '', '#/planner') }} onApply={applyReverse} /> : null}
+      {cmpOpen ? <CompareDialog plans={lib.plans} activeId={plan.id} onClose={() => setCmpOpen(false)} /> : null}
       {pdfOpen ? <PdfDialog roll={roll} busy={pdfBusy} onClose={() => setPdfOpen(false)} onDownload={downloadPdf} /> : null}
       {notice ? (
         <div className="mx-auto mt-2 flex w-full max-w-[1760px] items-start gap-2 px-4 text-[12px] text-ink-700 sm:px-6">
