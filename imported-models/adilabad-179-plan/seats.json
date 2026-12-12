@@ -1,0 +1,478 @@
+[
+ {
+  "name": "Nirmal Rural-Sarangapur",
+  "mandals": [
+   "Sarangapur",
+   "Kubeer",
+   "Lokeshwaram",
+   "Nirmal Rural",
+   "Kuntala",
+   "Narsapur G"
+  ],
+  "pop": 207268,
+  "dev": 5.991651047830016,
+  "sc": 16.75077677210182,
+  "st": 15.46258949765521,
+  "b24": 60.52610171003816,
+  "i24": 28.385123922377865,
+  "b23": 55.44194129982167,
+  "r23": 31.563636696949658,
+  "c23": 7.407083257407994,
+  "res": "",
+  "mpop": {
+   "Nirmal Rural": 32034,
+   "Sarangapur": 47993,
+   "Kubeer": 47984,
+   "Kuntala": 23388,
+   "Lokeshwaram": 34253,
+   "Narsapur G": 21616
+  },
+  "mdist": {
+   "Nirmal Rural": "Nirmal",
+   "Sarangapur": "Nirmal",
+   "Kubeer": "Nirmal",
+   "Kuntala": "Nirmal",
+   "Lokeshwaram": "Nirmal",
+   "Narsapur G": "Nirmal"
+  }
+ },
+ {
+  "name": "Adilabad",
+  "mandals": [
+   "Adilabad Urban",
+   "Bhoraj + Jainad + Sathnala",
+   "Adilabad Rural"
+  ],
+  "pop": 205814,
+  "dev": 5.248111955333612,
+  "sc": 12.174584819302865,
+  "st": 12.921375610988562,
+  "b24": 45.48,
+  "i24": 42.53,
+  "b23": 35.84,
+  "r23": 32.29,
+  "c23": 25.3,
+  "res": "",
+  "mpop": {
+   "Adilabad Rural": 40743,
+   "Adilabad Urban": 117167,
+   "Bhoraj + Jainad + Sathnala": 47904
+  },
+  "mdist": {
+   "Adilabad Rural": "Adilabad",
+   "Adilabad Urban": "Adilabad",
+   "Bhoraj + Jainad + Sathnala": "Adilabad"
+  }
+ },
+ {
+  "name": "Boath",
+  "mandals": [
+   "Boath + Sonala",
+   "Ichoda",
+   "Mavala",
+   "Bazarhathnoor",
+   "Bheempoor",
+   "Tamsi"
+  ],
+  "pop": 201248,
+  "dev": 2.9131741999425698,
+  "sc": 16.338050564477662,
+  "st": 26.680016695818093,
+  "b24": 43.018730322785814,
+  "i24": 40.09270372873271,
+  "b23": 31.996263913181746,
+  "r23": 41.751504213706475,
+  "c23": 20.14571772141835,
+  "res": "",
+  "mpop": {
+   "Bazarhathnoor": 28911,
+   "Bheempoor": 23047,
+   "Boath + Sonala": 48216,
+   "Ichoda": 44062,
+   "Mavala": 40428,
+   "Tamsi": 16584
+  },
+  "mdist": {
+   "Bazarhathnoor": "Adilabad",
+   "Bheempoor": "Adilabad",
+   "Boath + Sonala": "Adilabad",
+   "Ichoda": "Adilabad",
+   "Mavala": "Adilabad",
+   "Tamsi": "Adilabad"
+  }
+ },
+ {
+  "name": "Indervelly-Narnoor",
+  "mandals": [
+   "Inderavelly",
+   "Bela",
+   "Talamadugu",
+   "Gudihathnur",
+   "Narnoor",
+   "Gadiguda",
+   "Sirikonda"
+  ],
+  "pop": 208812,
+  "dev": 6.781213880577219,
+  "sc": 13.698446449437771,
+  "st": 46.9551558339559,
+  "b24": 40.32928658314656,
+  "i24": 40.56375332835278,
+  "b23": 25.29647055724767,
+  "r23": 39.2819781430186,
+  "c23": 26.77286472999636,
+  "res": "ST",
+  "mpop": {
+   "Bela": 38318,
+   "Gadiguda": 20087,
+   "Gudihathnur": 30339,
+   "Inderavelly": 38657,
+   "Narnoor": 29152,
+   "Sirikonda": 17627,
+   "Talamadugu": 34632
+  },
+  "mdist": {
+   "Bela": "Adilabad",
+   "Gadiguda": "Adilabad",
+   "Gudihathnur": "Adilabad",
+   "Inderavelly": "Adilabad",
+   "Narnoor": "Adilabad",
+   "Sirikonda": "Adilabad",
+   "Talamadugu": "Adilabad"
+  }
+ },
+ {
+  "name": "Khanapur",
+  "mandals": [
+   "Utnur",
+   "Khanapur",
+   "Kaddampeddur",
+   "Neradigonda",
+   "Dasturabad",
+   "Pembi"
+  ],
+  "pop": 207785,
+  "dev": 6.256031866826328,
+  "sc": 15.714801357172076,
+  "st": 33.186226147219486,
+  "b24": 47.1735946766665,
+  "i24": 37.24107144399227,
+  "b23": 31.724916190208656,
+  "r23": 33.981862572500155,
+  "c23": 29.491885538614305,
+  "res": "ST*",
+  "mpop": {
+   "Pembi": 13903,
+   "Neradigonda": 29633,
+   "Utnur": 63465,
+   "Dasturabad": 15814,
+   "Kaddampeddur": 36889,
+   "Khanapur": 48081
+  },
+  "mdist": {
+   "Pembi": "Nirmal",
+   "Neradigonda": "Adilabad",
+   "Utnur": "Adilabad",
+   "Dasturabad": "Nirmal",
+   "Kaddampeddur": "Nirmal",
+   "Khanapur": "Nirmal"
+  }
+ },
+ {
+  "name": "Mudhole-Bhainsa",
+  "mandals": [
+   "Bhainsa",
+   "Tanoor",
+   "Mudhole",
+   "Basar"
+  ],
+  "pop": 185092,
+  "dev": -5.348598549969353,
+  "sc": 16.11360836773064,
+  "st": 4.854342705249282,
+  "b24": 52.306061132578556,
+  "i24": 39.28145350455173,
+  "b23": 46.70533234156779,
+  "r23": 38.18196599323885,
+  "c23": 8.294953201883638,
+  "res": "",
+  "mpop": {
+   "Basar": 19354,
+   "Bhainsa": 89417,
+   "Tanoor": 39752,
+   "Mudhole": 36569
+  },
+  "mdist": {
+   "Basar": "Nirmal",
+   "Bhainsa": "Nirmal",
+   "Tanoor": "Nirmal",
+   "Mudhole": "Nirmal"
+  }
+ },
+ {
+  "name": "Nirmal Town",
+  "mandals": [
+   "Nirmal",
+   "Mamda",
+   "Laxmanchanda",
+   "Soan",
+   "Dilawarpur"
+  ],
+  "pop": 202371,
+  "dev": 3.487448203294319,
+  "sc": 11.745259943371334,
+  "st": 8.337657075371471,
+  "b24": 55.26562654970061,
+  "i24": 37.864844116560676,
+  "b23": 50.039644512712094,
+  "r23": 29.305864737924143,
+  "c23": 17.710983404787864,
+  "res": "",
+  "mpop": {
+   "Nirmal": 88433,
+   "Soan": 25901,
+   "Dilawarpur": 23908,
+   "Laxmanchanda": 31826,
+   "Mamda": 32303
+  },
+  "mdist": {
+   "Nirmal": "Nirmal",
+   "Soan": "Nirmal",
+   "Dilawarpur": "Nirmal",
+   "Laxmanchanda": "Nirmal",
+   "Mamda": "Nirmal"
+  }
+ },
+ {
+  "name": "Asifabad-Bellampalli",
+  "mandals": [
+   "Bellampalle",
+   "Asifabad",
+   "Rebbena",
+   "Tandur"
+  ],
+  "pop": 209767,
+  "dev": 7.269576902127484,
+  "sc": 23.515614944199996,
+  "st": 9.192580339138187,
+  "b24": 26.643328550248608,
+  "i24": 44.5097985383783,
+  "b23": 3.0903932935113723,
+  "r23": 37.812940166947136,
+  "c23": 46.56003813755262,
+  "res": "SC",
+  "mpop": {
+   "Tandur": 32617,
+   "Asifabad": 58511,
+   "Rebbena": 35859,
+   "Bellampalle": 82780
+  },
+  "mdist": {
+   "Tandur": "Mancherial",
+   "Asifabad": "Kumurambheem Asifabad",
+   "Rebbena": "Kumurambheem Asifabad",
+   "Bellampalle": "Mancherial"
+  }
+ },
+ {
+  "name": "Sirpur",
+  "mandals": [
+   "Kouthala",
+   "Chintalamanepally",
+   "Bejjur",
+   "Sirpur T",
+   "Dahegaon",
+   "Vemanpalle",
+   "Penchikalpet"
+  ],
+  "pop": 180141,
+  "dev": -7.880415638655524,
+  "sc": 22.460739087714625,
+  "st": 17.340860770174473,
+  "b24": 41.76124535780305,
+  "i24": 39.12207287624694,
+  "b23": 30.954026512565164,
+  "r23": 32.38306026945559,
+  "c23": 9.848145952337335,
+  "res": "",
+  "mpop": {
+   "Vemanpalle": 17991,
+   "Bejjur": 29107,
+   "Chintalamanepally": 29732,
+   "Dahegaon": 27215,
+   "Kouthala": 33107,
+   "Penchikalpet": 15038,
+   "Sirpur T": 27951
+  },
+  "mdist": {
+   "Vemanpalle": "Mancherial",
+   "Bejjur": "Kumurambheem Asifabad",
+   "Chintalamanepally": "Kumurambheem Asifabad",
+   "Dahegaon": "Kumurambheem Asifabad",
+   "Kouthala": "Kumurambheem Asifabad",
+   "Penchikalpet": "Kumurambheem Asifabad",
+   "Sirpur T": "Kumurambheem Asifabad"
+  }
+ },
+ {
+  "name": "Jainoor-Kerameri",
+  "mandals": [
+   "Wankidi",
+   "Jainoor",
+   "Kasipet",
+   "Kerameri",
+   "Tiryani",
+   "Sirpur U",
+   "Lingapur"
+  ],
+  "pop": 181073,
+  "dev": -7.403814239613816,
+  "sc": 9.635340442804836,
+  "st": 52.36175465143892,
+  "b24": 27.186239859062365,
+  "i24": 43.56444947617812,
+  "b23": 3.428289143052802,
+  "r23": 42.7522941023786,
+  "c23": 36.939497882069666,
+  "res": "ST",
+  "mpop": {
+   "Wankidi": 35523,
+   "Kasipet": 30866,
+   "Jainoor": 31453,
+   "Kerameri": 30724,
+   "Lingapur": 12477,
+   "Sirpur U": 15248,
+   "Tiryani": 24782
+  },
+  "mdist": {
+   "Wankidi": "Kumurambheem Asifabad",
+   "Kasipet": "Mancherial",
+   "Jainoor": "Kumurambheem Asifabad",
+   "Kerameri": "Kumurambheem Asifabad",
+   "Lingapur": "Kumurambheem Asifabad",
+   "Sirpur U": "Kumurambheem Asifabad",
+   "Tiryani": "Kumurambheem Asifabad"
+  }
+ },
+ {
+  "name": "Kagaznagar",
+  "mandals": [
+   "Kagaznagar",
+   "Kotapalle",
+   "Nennel",
+   "Kannepalli",
+   "Bheemini"
+  ],
+  "pop": 198462,
+  "dev": 1.488483751734182,
+  "sc": 22.52572280839657,
+  "st": 6.96657294595439,
+  "b24": 35.96224576997108,
+  "i24": 41.50561618848948,
+  "b23": 20.64702502242243,
+  "r23": 32.380106821457005,
+  "c23": 27.184476726023117,
+  "res": "",
+  "mpop": {
+   "Bheemini": 14184,
+   "Kannepalli": 18549,
+   "Kotapalle": 33110,
+   "Nennel": 23534,
+   "Kagaznagar": 109085
+  },
+  "mdist": {
+   "Bheemini": "Mancherial",
+   "Kannepalli": "Mancherial",
+   "Kotapalle": "Mancherial",
+   "Nennel": "Mancherial",
+   "Kagaznagar": "Kumurambheem Asifabad"
+  }
+ },
+ {
+  "name": "Chennur",
+  "mandals": [
+   "Naspur",
+   "Chennur",
+   "Jaipur",
+   "Bheemaram"
+  ],
+  "pop": 178388,
+  "dev": -8.776855823762952,
+  "sc": 27.70253604502545,
+  "st": 4.929143215911385,
+  "b24": 29.4660016368814,
+  "i24": 46.1466504473395,
+  "b23": 9.842183050429401,
+  "r23": 27.44152336480032,
+  "c23": 56.48655582214051,
+  "res": "SC",
+  "mpop": {
+   "Bheemaram": 15493,
+   "Chennur": 54692,
+   "Naspur": 73617,
+   "Jaipur": 34586
+  },
+  "mdist": {
+   "Bheemaram": "Mancherial",
+   "Chennur": "Mancherial",
+   "Naspur": "Mancherial",
+   "Jaipur": "Mancherial"
+  }
+ },
+ {
+  "name": "Luxettipet",
+  "mandals": [
+   "Jannaram",
+   "Luxettipet",
+   "Dandepalle",
+   "Hajipur"
+  ],
+  "pop": 184974,
+  "dev": -5.408940787187078,
+  "sc": 23.08216289856953,
+  "st": 8.888816806686345,
+  "b24": 38.38914387968039,
+  "i24": 44.167014877766604,
+  "b23": 23.466033010044654,
+  "r23": 23.09497513164012,
+  "c23": 49.074823110274956,
+  "res": "SC*",
+  "mpop": {
+   "Jannaram": 52883,
+   "Luxettipet": 50674,
+   "Dandepalle": 49741,
+   "Hajipur": 31676
+  },
+  "mdist": {
+   "Jannaram": "Mancherial",
+   "Luxettipet": "Mancherial",
+   "Dandepalle": "Mancherial",
+   "Hajipur": "Mancherial"
+  }
+ },
+ {
+  "name": "Mancherial",
+  "mandals": [
+   "Mandamarri",
+   "Mancherial"
+  ],
+  "pop": 190044,
+  "dev": -2.8162700863914925,
+  "sc": 19.487066153101388,
+  "st": 3.262928584959272,
+  "b24": 30.058213992549096,
+  "i24": 46.19751531224348,
+  "b23": 10.960604544210815,
+  "r23": 26.64645708362274,
+  "c23": 56.33638336385258,
+  "res": "",
+  "mpop": {
+   "Mancherial": 89935,
+   "Mandamarri": 100109
+  },
+  "mdist": {
+   "Mancherial": "Mancherial",
+   "Mandamarri": "Mancherial"
+  }
+ }
+]

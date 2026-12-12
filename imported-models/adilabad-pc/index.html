@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="te"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ఆదిలాబాద్ ఎంపీ కలయికలు</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Telugu:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm field briefing for a campaign strategist, read on a phone
+   IDEA: a seat-sorting board, 7 assembly tiles snap into each Lok Sabha seat
+   PICTURE: tile rows per plan, each tile coloured by its district
+   COLOUR and TYPE: forest-teal ground band, saffron accent for BJP lead, Noto Sans Telugu
+   LAYOUT: one column, plan cards stacked, tables stack on phones */
+:root{color-scheme:light dark;--bg:light-dark(#f7f8f5,#101614);--card:light-dark(#fff,#18211e);--ink:light-dark(#14201c,#e8efec);--mut:light-dark(#5a6a64,#9fb1aa);--line:light-dark(#dfe5e1,#2a3631);--band:light-dark(#0f4d43,#0b3a33);--acc:#f08a24;--inc:#2c7be5;
+--adb:#2e9d6a;--asf:#7a5cc7;--nrm:#e0a21b;--mnc:#d1495b;--out:#7d8b86}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans Telugu",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:860px;margin:0 auto}
+header{background:var(--band);color:#f2f7f5}
+h1{font-size:clamp(26px,6vw,40px);line-height:1.25;margin:0 0 12px;font-weight:800;text-wrap:balance}
+h2{font-size:22px;line-height:1.35;margin:0 0 8px}
+h3{font-size:17px;margin:14px 0 6px}
+.lead{font-size:17px;max-width:62ch;margin:0}
+.keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:18px}
+.key{background:rgba(255,255,255,.1);border-radius:10px;padding:10px 12px}
+.key b{display:block;font-size:clamp(22px,5vw,30px);line-height:1.2}
+.key span{font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:0 0 18px}
+.best{border:2px solid var(--acc)}
+.tag{display:inline-block;font-size:13px;padding:2px 10px;border-radius:99px;background:var(--acc);color:#fff;margin-bottom:6px}
+.pc{margin:12px 0;padding:12px;border-radius:10px;background:light-dark(#f3f5f2,#121a17)}
+.pc .nm{font-weight:600}
+.tiles{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}
+.t{font-size:13px;color:#fff;border-radius:6px;padding:3px 8px;white-space:nowrap}
+.adb{background:var(--adb)}.asf{background:var(--asf)}.nrm{background:var(--nrm);color:#2a1d00}.mnc{background:var(--mnc)}.out{background:var(--out)}
+.facts{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mut)}
+.facts b{color:var(--ink)}
+.res{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:15px}
+.bar{flex:1;height:10px;border-radius:6px;background:var(--line);position:relative;overflow:hidden}
+.bar i{position:absolute;top:0;bottom:0}
+.bjp{color:var(--acc);font-weight:700}.incc{color:var(--inc);font-weight:700}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+td.n{text-align:right;white-space:nowrap}
+ul{padding-left:20px;margin:6px 0}
+.note{font-size:14px;color:var(--mut)}
+a{color:inherit}
+@media(max-width:600px){.keys{grid-template-columns:1fr 1fr 1fr}.key{padding:8px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body>
+<header class="band"><div class="wrap">
+<h1>ఉమ్మడి ఆదిలాబాద్ చుట్టూ ఎంపీ సీట్లు: 3 కలయికలు</h1>
+<p class="lead">జనాభా లెక్క (2011 జనాభా ÷ 182 = ఒక్కో అసెంబ్లీకి సుమారు 1.92 లక్షల మంది, ±10%) ప్రకారం ఉమ్మడి ఆదిలాబాద్‌కు 15 అసెంబ్లీ సీట్లు వస్తాయి. ఆదిలాబాద్ 4 + ఆసిఫాబాద్ 3 = సరిగ్గా 7, అంటే ఒక పూర్తి ఎంపీ సీటు. మిగతా నిర్మల్ 4 + మంచిర్యాల 4 = 8. ఒక ఎంపీకి 7 చాలు, కాబట్టి ఒక సీటు పక్క ఎంపీలోకి వెళ్తుంది, లేదా పక్క జిల్లా సీట్లు కలిసి మూడో ఎంపీ ఏర్పడుతుంది.</p>
+<div class="keys">
+<div class="key"><b>15</b><span>అసెంబ్లీ సీట్లు (ఆదిలాబాద్ 4, ఆసిఫాబాద్ 3, మంచిర్యాల 4, నిర్మల్ 4)</span></div>
+<div class="key"><b>2 + 1</b><span>2 ఎంపీలు పూర్తిగా, ఒక సీటు బయటకు</span></div>
+<div class="key"><b>ప్లాన్ 3</b><span>BJPకి ఎక్కువ లాభం</span></div>
+</div>
+</div></header>
+
+<main class="band"><div class="wrap">
+<div class="legend"><span class="t adb">ఆదిలాబాద్ జిల్లా</span><span class="t asf">ఆసిఫాబాద్ జిల్లా</span><span class="t nrm">నిర్మల్ జిల్లా</span><span class="t mnc">మంచిర్యాల జిల్లా</span><span class="t out">పక్క జిల్లా</span></div>
+<p class="note">ప్రతి చిన్న పెట్టె = ఒక కొత్త అసెంబ్లీ సీటు. ఒక ఎంపీ సీటు = 7 పెట్టెలు. గీత పొడవు = 2024 ఎంపీ ఎన్నికల్లో BJP, కాంగ్రెస్ ఓట్ల శాతం ఆ ప్రాంతాల్లో ఎలా ఉంది అనే అంచనా.</p>
+
+<div id="plans"></div>
+
+<section class="card">
+<h2>రిజర్వేషన్ ఎలా వస్తుంది</h2>
+<p>తెలంగాణలో ST జనాభా 9.1%, SC 15.5% (2011). 26 ఎంపీ సీట్లలో ST 2, SC 4 అవుతాయి. ST లేదా SC శాతం ఎక్కువ ఉన్న ఎంపీ సీట్లకే రిజర్వేషన్ వస్తుంది.</p>
+<h3>ST సీట్లు</h3>
+<ul>
+<li><b>ఆదిలాబాద్ 4 + ఆసిఫాబాద్ 3</b> కలిస్తే ST 29%. భద్రాచలం వైపు సీటు (సుమారు 35%) తర్వాత రాష్ట్రంలో ఇదే ఎక్కువ. కాబట్టి ఆదిలాబాద్ ST గా ఉండటం దాదాపు ఖాయం. మహబూబాబాద్ వైపు సీటు 22 నుంచి 28% మధ్యే ఉంటుంది.</li>
+</ul>
+<h3>SC సీట్లు</h3>
+<ul>
+<li>మంచిర్యాల జిల్లాలో SC 25%, పెద్దపల్లిలో 19.5%. మంచిర్యాల + పెద్దపల్లి కలిస్తే SC 22.5%. ఇది రాష్ట్రంలో SC ఎక్కువ ఉన్న 4 సీట్లలో ఉండే అవకాశం చాలా ఎక్కువ (ఇప్పటి పెద్దపల్లి లాగే).</li>
+<li><b>జాగ్రత్త:</b> ప్లాన్ 1, 2 లో నిర్మల్ మంచిర్యాలతో కలిస్తే ఆ సీటులో SC 19 నుంచి 21% అవుతుంది. అది SC రిజర్వ్ అయితే నిర్మల్ ప్రాంత జనరల్ నాయకులకు ఎంపీ అవకాశం పోతుంది.</li>
+<li>ప్లాన్ 3 లో నిర్మల్–నిజామాబాద్ సీటు SC 14.6% మాత్రమే, జనరల్ గానే ఉంటుంది.</li>
+</ul>
+</section>
+
+<section class="card">
+<h2>సంఖ్యలు ఒకే చోట</h2>
+<div class="scroll"><table class="stack"><thead><tr><th>ఎంపీ సీటు</th><th>జనాభా 2011</th><th>SC %</th><th>ST %</th><th>2024 ఓట్ల ప్రకారం</th></tr></thead>
+<tbody id="tb"></tbody></table></div>
+<p class="note">ఒక ఎంపీ సీటుకు రాష్ట్ర సగటు జనాభా 13.5 లక్షలు (2011). ఆదిలాబాద్ సీటు 12.2 లక్షలు, కొంచెం తక్కువ, ఎందుకంటే ఆసిఫాబాద్ 3 సీట్లు ఒక్కొక్కటి 1.72 లక్షలు, కనీస పరిమితి (1.73 లక్షలు) కంటే కొద్దిగా తక్కువ. 2 సీట్లు అయితే ఒక్కొక్కటి 2.58 లక్షలు, చాలా ఎక్కువ. కాబట్టి కమిషన్ 3 ఇవ్వడానికే ఎక్కువ అవకాశం. పెద్దపల్లి సీటులో భూపాలపల్లి సంఖ్యలు అంచనా మాత్రమే.</p>
+</section>
+
+<section class="card">
+<h2>BJP కోణంలో ఏం చేయాలి</h2>
+<ul>
+<li><b>ప్లాన్ 3 కోసం పట్టుబట్టాలి.</b> నిర్మల్ 4 సీట్లు, గోదావరి అవతల BJP బలంగా ఉన్న ఆర్మూర్, బాల్కొండ వైపు కలిస్తే సేఫ్ జనరల్ సీటు వస్తుంది. కాంగ్రెస్ బలంగా ఉన్న మంచిర్యాల మొత్తం పెద్దపల్లితో ఒకే సీటులో ఉంటుంది.</li>
+<li><b>ప్లాన్ 2 ప్రమాదం.</b> నిర్మల్‌ను మంచిర్యాలతో కలిపితే నిర్మల్ ఓట్లు కాంగ్రెస్ బలంలో కరిగిపోతాయి, సీటు SC అయ్యే ప్రమాదం కూడా ఉంది.</li>
+<li><b>ఆదిలాబాద్ ST సీటు</b> మూడు ప్లాన్‌లలోనూ ఒకటే, 2024 ఓట్ల ప్రకారం సమానం. ఇక్కడ నిర్మల్, ముధోల్ ఓట్ల సపోర్ట్ ఉండదు కాబట్టి ఆదివాసీ ప్రాంతాల్లో (ఆసిఫాబాద్, ఉట్నూర్) కొత్తగా పని చేయాలి.</li>
+<li>కమిషన్ ముందు వాదన: "ఆదిలాబాద్ + ఆసిఫాబాద్ ఆదివాసీ ప్రాంతం ఒకే సీటు; బాసర నుంచి బాల్కొండ వరకు గోదావరి రెండు వైపులా ఒకే వ్యవసాయ ప్రాంతం (శ్రీరాంసాగర్); మంచిర్యాల–పెద్దపల్లి బొగ్గు గనుల ప్రాంతం (సింగరేణి) ఒకే సీటు." ఇవి ప్లాన్ 3 కి సపోర్ట్ చేస్తాయి.</li>
+</ul>
+</section>
+
+<section class="card">
+<h2>ఈ అంచనాలు ఎలా చేశాను, ఎక్కడ జాగ్రత్త</h2>
+<ul class="note">
+<li>అసెంబ్లీ సీట్ల సంఖ్య: 2011 జనాభా ÷ 1.92 లక్షలు (±10%). ఆదిలాబాద్ 4, ఆసిఫాబాద్ 3, మంచిర్యాల 4, నిర్మల్ 4. పక్క జిల్లాలు: నిజామాబాద్ 8, జగిత్యాల 5, పెద్దపల్లి 4, కామారెడ్డి 5.</li>
+<li>నిర్మల్ 4 సీట్లు మన మ్యాప్ 2 ప్రకారం: ముధోల్ (బాసర, భైంసా, ముధోల్, లోకేశ్వరం), ఉత్తర నిర్మల్ (తానూర్, కుభీర్, కుంటాల, నర్సాపూర్ G, సారంగాపూర్), నిర్మల్ (టౌన్, రూరల్, దిలావర్‌పూర్, సోన్), ఖానాపూర్ (ఖానాపూర్, కడెం, పెంబి, దస్తురాబాద్, మామడ, లక్ష్మణచాంద).</li>
+<li>జనాభా, SC, ST: 2011 జనాభా లెక్కలు. మన జిల్లాలకు మండలాల వారీ; పక్క జిల్లాలకు జిల్లా మొత్తం నుంచి సగటు.</li>
+<li>ఓట్లు: 2024 ఎంపీ ఎన్నికల్లో ప్రతి అసెంబ్లీ సెగ్మెంట్‌లో BJP, కాంగ్రెస్ శాతం (Wikipedia). కొత్త సీటుకు పాత సెగ్మెంట్ శాతం అలాగే వర్తిస్తుందని అనుకున్నాను. BRS ఓట్లు ఇందులో లేవు. Form 20 బూత్ డేటా వస్తే ఇది ఖచ్చితంగా అవుతుంది.</li>
+<li>ఏ సీటు ఏ సీటును తాకుతుందో జిల్లా మ్యాప్ ఆధారంగా అంచనా.</li>
+</ul>
+</section>
+</div></main>
+
+<script>
+{
+const A=[['ఆదిలాబాద్','adb'],['బోథ్ వైపు','adb'],['ఇచ్చోడ వైపు','adb'],['ఉట్నూర్ వైపు','adb'],['సిర్పూర్ (కాగజ్‌నగర్)','asf'],['ఆసిఫాబాద్','asf'],['జైనూర్/కెరమెరి వైపు','asf']];
+const N4=[['ముధోల్','nrm'],['ఉత్తర నిర్మల్ (కుభీర్, తానూర్ వైపు)','nrm'],['నిర్మల్','nrm'],['ఖానాపూర్ వైపు','nrm']];
+const P=[
+{n:'ప్లాన్ 1: చెన్నూర్ పెద్దపల్లి వైపు',
+ d:'ఆదిలాబాద్ 4 + ఆసిఫాబాద్ 3 ఒక ఎంపీ. నిర్మల్ 4 + మంచిర్యాల 3 (చెన్నూర్ తప్ప) రెండో ఎంపీ. చెన్నూర్ సీటు పెద్దపల్లి 4 + భూపాలపల్లి 2 తో కలుస్తుంది.',
+ pcs:[
+ {nm:'ఆదిలాబాద్ ఎంపీ',t:A,pop:12.2,sc:14.8,st:29.2,r:'ST దాదాపు ఖాయం',b:0},
+ {nm:'నిర్మల్–మంచిర్యాల ఎంపీ',t:[...N4,['మంచిర్యాల','mnc'],['బెల్లంపల్లి','mnc'],['లక్సెట్టిపేట వైపు','mnc']],pop:13.8,sc:19.0,st:9.3,r:'SC అయ్యే ప్రమాదం ఉంది',b:5},
+ {nm:'పెద్దపల్లి ఎంపీ (చెన్నూర్ కలిసి)',t:[['చెన్నూర్','mnc'],['రామగుండం','out'],['పెద్దపల్లి','out'],['మంథని','out'],['పెద్దపల్లి కొత్త సీటు','out'],['భూపాలపల్లి','out'],['భూపాలపల్లి కొత్త సీటు','out']],pop:13.5,sc:20,st:5,r:'SC అయ్యే అవకాశం ఎక్కువ',b:-15,approx:1}],
+ v:'BJP నిర్మల్–మంచిర్యాలలో సుమారు 5 పాయింట్లు ముందు. ఆదిలాబాద్ సీటు సమానం (గట్టి పోటీ). పెద్దపల్లి కాంగ్రెస్ వైపు.'},
+{n:'ప్లాన్ 2: ముధోల్ నిజామాబాద్ వైపు',
+ d:'ఆదిలాబాద్ 4 + ఆసిఫాబాద్ 3 ఒక ఎంపీ. మంచిర్యాల 4 + నిర్మల్ 3 (ముధోల్ తప్ప) రెండో ఎంపీ. ముధోల్ సీటు నిజామాబాద్ ఎంపీలో కలుస్తుంది.',
+ pcs:[
+ {nm:'ఆదిలాబాద్ ఎంపీ',t:A,pop:12.2,sc:14.8,st:29.2,r:'ST దాదాపు ఖాయం',b:0},
+ {nm:'మంచిర్యాల–నిర్మల్ ఎంపీ',t:[['నిర్మల్','nrm'],['ఉత్తర నిర్మల్ (కుభీర్, తానూర్ వైపు)','nrm'],['ఖానాపూర్ వైపు','nrm'],['మంచిర్యాల','mnc'],['లక్సెట్టిపేట వైపు','mnc'],['చెన్నూర్','mnc'],['బెల్లంపల్లి','mnc']],pop:13.4,sc:20.7,st:9.6,r:'SC అయ్యే ప్రమాదం ఎక్కువ',b:-1},
+ {nm:'నిజామాబాద్ ఎంపీ (ముధోల్ కలిసి)',t:[['ముధోల్','nrm'],['ఆర్మూర్','out'],['బాల్కొండ','out'],['బోధన్','out'],['నిజామాబాద్ రూరల్','out'],['నిజామాబాద్ అర్బన్','out'],['నిజామాబాద్ కొత్త సీటు','out']],pop:13.6,sc:14,st:7,r:'జనరల్',b:8,approx:1}],
+ v:'మంచిర్యాల–నిర్మల్ సీటు సమానం (కాంగ్రెస్ కొంచెం ముందు). ఆదిలాబాద్ కూడా సమానం. BJPకి ఖాయమైన సీటు ఈ ప్రాంతంలో లేదు; ముధోల్ వల్ల నిజామాబాద్ బలపడుతుంది.'},
+{n:'ప్లాన్ 3: నిర్మల్–నిజామాబాద్, మంచిర్యాల–పెద్దపల్లి',best:1,
+ d:'ఆదిలాబాద్ 4 + ఆసిఫాబాద్ 3 ఒక ఎంపీ. నిర్మల్ 4 + గోదావరి అవతలి నిజామాబాద్ 3 సీట్లు రెండో ఎంపీ. మంచిర్యాల 4 + పెద్దపల్లి 3 మూడో ఎంపీ (ఇప్పటి పెద్దపల్లి లాగే).',
+ pcs:[
+ {nm:'ఆదిలాబాద్ ఎంపీ',t:A,pop:12.2,sc:14.8,st:29.2,r:'ST దాదాపు ఖాయం',b:0},
+ {nm:'నిర్మల్–నిజామాబాద్ ఎంపీ',t:[...N4,['ఆర్మూర్','out'],['బాల్కొండ','out'],['బోధన్','out']],pop:13.0,sc:14.6,st:9.3,r:'జనరల్',b:15},
+ {nm:'మంచిర్యాల–పెద్దపల్లి ఎంపీ',t:[['మంచిర్యాల','mnc'],['లక్సెట్టిపేట వైపు','mnc'],['చెన్నూర్','mnc'],['బెల్లంపల్లి','mnc'],['రామగుండం','out'],['పెద్దపల్లి','out'],['మంథని','out']],pop:14.0,sc:22.5,st:4.9,r:'SC అయ్యే అవకాశం చాలా ఎక్కువ',b:-15}],
+ v:'నిర్మల్–నిజామాబాద్ BJPకి సేఫ్ సీటు (సుమారు 15 పాయింట్లు ముందు), జనరల్ కూడా. ఆదిలాబాద్ సమానం. మంచిర్యాల–పెద్దపల్లి కాంగ్రెస్ వైపు. BJPకి ఇదే బెస్ట్.'}
+];
+const lead=b=>b==0?'<b>BJP, కాంగ్రెస్ సమానం (గట్టి పోటీ)</b>':b>0?`<span class="bjp">BJP సుమారు ${b} పాయింట్లు ముందు</span>`:`<span class="incc">కాంగ్రెస్ సుమారు ${-b} పాయింట్లు ముందు</span>`;
+const bar=b=>{const w=Math.min(Math.abs(b)*2.5,50);return `<div class="bar"><i style="left:${b>0?50:50-w}%;width:${w}%;background:${b>0?'var(--acc)':'var(--inc)'}"></i><i style="left:50%;width:2px;background:var(--mut)"></i></div>`};
+document.getElementById('plans').innerHTML=P.map(p=>`<section class="card ${p.best?'best':''}">${p.best?'<span class="tag">BJPకి మంచిది</span>':''}<h2>${p.n}</h2><p>${p.d}</p>${p.pcs.map(c=>`<div class="pc"><div class="nm">${c.nm}</div><div class="tiles">${c.t.map(x=>`<span class="t ${x[1]}">${x[0]}</span>`).join('')}</div><div class="facts"><span>జనాభా <b>${c.approx?'సుమారు ':''}${c.pop} లక్షలు</b></span><span>SC <b>${c.sc}%</b></span><span>ST <b>${c.st}%</b></span><span><b>${c.r}</b></span></div><div class="res">${bar(c.b)}</div><div style="font-size:15px;margin-top:4px">${lead(c.b)}</div></div>`).join('')}<p><b>ఫలితం:</b> ${p.v}</p></section>`).join('');
+document.getElementById('tb').innerHTML=P.flatMap(p=>p.pcs.map(c=>`<tr><td>${p.n.split(':')[0]} – ${c.nm}</td><td class="n">${c.pop} లక్షలు</td><td class="n">${c.sc}%</td><td class="n">${c.st}%</td><td>${c.b==0?'సమానం':c.b>0?'BJP +'+c.b:'కాంగ్రెస్ +'+(-c.b)}</td></tr>`)).join('');
+}
+</script>
+</body></html>

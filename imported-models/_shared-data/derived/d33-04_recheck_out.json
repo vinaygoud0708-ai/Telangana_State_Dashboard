@@ -1,0 +1,527 @@
+{
+ "out": {
+  "BHA": {
+   "Basar": {
+    "pop": 19354,
+    "sc": 3821,
+    "st": 668,
+    "mus": 2991.518080022823,
+    "mus_exact": 0.0,
+    "hh": 4373,
+    "vill": 17,
+    "urb": 0,
+    "lit": 9566,
+    "p6": 2408,
+    "tahsils": {
+     "Mudhole": 19354
+    },
+    "ns": {
+     "Mudhole": 14865
+    },
+    "mus_est_part": 0
+   },
+   "Bhainsa": {
+    "pop": 89417,
+    "sc": 12518,
+    "st": 2153,
+    "mus": 26175.000000000004,
+    "mus_exact": 0.0,
+    "hh": 19922,
+    "vill": 34,
+    "urb": 49764,
+    "lit": 49002,
+    "p6": 11659,
+    "tahsils": {
+     "Bhainsa": 89417
+    },
+    "ns": {
+     "Bhainsa": 74746
+    },
+    "mus_est_part": 0
+   },
+   "Kubeer (9 villages)": {
+    "pop": 6016,
+    "sc": 1429,
+    "st": 564,
+    "mus": 422.7937328871311,
+    "mus_exact": 0.0,
+    "hh": 1299,
+    "vill": 9,
+    "urb": 0,
+    "lit": 2844,
+    "p6": 816,
+    "tahsils": {
+     "Kubeer": 6016
+    },
+    "ns": {
+     "Kubeer": 4023
+    },
+    "mus_est_part": 422.7937328871311
+   },
+   "Mudhole": {
+    "pop": 36569,
+    "sc": 6341,
+    "st": 3030,
+    "mus": 5473.481919977176,
+    "mus_exact": 0.0,
+    "hh": 8479,
+    "vill": 23,
+    "urb": 0,
+    "lit": 17577,
+    "p6": 4541,
+    "tahsils": {
+     "Mudhole": 36569
+    },
+    "ns": {
+     "Mudhole": 27198
+    },
+    "mus_est_part": 0
+   },
+   "Tanoor": {
+    "pop": 39752,
+    "sc": 7145,
+    "st": 3134,
+    "mus": 3768.0,
+    "mus_exact": 0.0,
+    "hh": 8316,
+    "vill": 33,
+    "urb": 0,
+    "lit": 20068,
+    "p6": 5333,
+    "tahsils": {
+     "Tanoor": 39752
+    },
+    "ns": {
+     "Tanoor": 29473
+    },
+    "mus_est_part": 0
+   }
+  },
+  "KHN": {
+   "Dasturabad": {
+    "pop": 15814,
+    "sc": 4220,
+    "st": 2364,
+    "mus": 601.013715156518,
+    "mus_exact": 0.0,
+    "hh": 4016,
+    "vill": 8,
+    "urb": 0,
+    "lit": 7378,
+    "p6": 1586,
+    "tahsils": {
+     "Kaddam (Peddur)": 15814
+    },
+    "ns": {
+     "Kaddam (Peddur)": 9230
+    },
+    "mus_est_part": 0
+   },
+   "Kaddam Peddur": {
+    "pop": 36033,
+    "sc": 6802,
+    "st": 7488,
+    "mus": 1415.800781001968,
+    "mus_exact": 0.0,
+    "hh": 8799,
+    "vill": 29,
+    "urb": 0,
+    "lit": 17564,
+    "p6": 3733,
+    "tahsils": {
+     "Kaddam (Peddur)": 36033
+    },
+    "ns": {
+     "Kaddam (Peddur)": 21743
+    },
+    "mus_est_part": 0
+   },
+   "Khanapur": {
+    "pop": 48937,
+    "sc": 7760,
+    "st": 5012,
+    "mus": 5530.4493695527135,
+    "mus_exact": 0.0,
+    "hh": 11672,
+    "vill": 21,
+    "urb": 13485,
+    "lit": 27961,
+    "p6": 4891,
+    "tahsils": {
+     "Kaddam (Peddur)": 856,
+     "Khanapur": 48081
+    },
+    "ns": {
+     "Kaddam (Peddur)": 525,
+     "Khanapur": 35640
+    },
+    "mus_est_part": 0
+   },
+   "Laxmanchanda": {
+    "pop": 30389,
+    "sc": 5499,
+    "st": 1341,
+    "mus": 1489.2127317243792,
+    "mus_exact": 0.0,
+    "hh": 7744,
+    "vill": 18,
+    "urb": 0,
+    "lit": 13304,
+    "p6": 3229,
+    "tahsils": {
+     "Laxmanchanda": 30389
+    },
+    "ns": {
+     "Laxmanchanda": 23549
+    },
+    "mus_est_part": 1489.2127317243794
+   },
+   "Mamada (11 villages)": {
+    "pop": 16208,
+    "sc": 2806,
+    "st": 1528,
+    "mus": 1368.5413067094305,
+    "mus_exact": 0.0,
+    "hh": 4100,
+    "vill": 11,
+    "urb": 0,
+    "lit": 7370,
+    "p6": 1685,
+    "tahsils": {
+     "Mamda": 16208
+    },
+    "ns": {
+     "Mamda": 11874
+    },
+    "mus_est_part": 1368.5413067094305
+   },
+   "Pembi": {
+    "pop": 13903,
+    "sc": 990,
+    "st": 7805,
+    "mus": 787.7361342887993,
+    "mus_exact": 0.0,
+    "hh": 3200,
+    "vill": 12,
+    "urb": 0,
+    "lit": 5718,
+    "p6": 1889,
+    "tahsils": {
+     "Khanapur": 13903
+    },
+    "ns": {
+     "Khanapur": 5108
+    },
+    "mus_est_part": 0
+   }
+  },
+  "AMR": {
+   "Dilawarpur": {
+    "pop": 21953,
+    "sc": 3553,
+    "st": 3011,
+    "mus": 2598.966096324462,
+    "mus_exact": 0.0,
+    "hh": 5423,
+    "vill": 21,
+    "urb": 0,
+    "lit": 10030,
+    "p6": 2284,
+    "tahsils": {
+     "Dilawarpur": 21953
+    },
+    "ns": {
+     "Dilawarpur": 15389
+    },
+    "mus_est_part": 2598.9660963244614
+   },
+   "Kubeer (rest)": {
+    "pop": 41968,
+    "sc": 5620,
+    "st": 10788,
+    "mus": 2686.2062671128697,
+    "mus_exact": 0.0,
+    "hh": 9185,
+    "vill": 29,
+    "urb": 0,
+    "lit": 19222,
+    "p6": 5760,
+    "tahsils": {
+     "Kubeer": 41968
+    },
+    "ns": {
+     "Kubeer": 25560
+    },
+    "mus_est_part": 2686.2062671128688
+   },
+   "Kuntala": {
+    "pop": 23388,
+    "sc": 3270,
+    "st": 2864,
+    "mus": 1749.4621821164887,
+    "mus_exact": 0.0,
+    "hh": 5569,
+    "vill": 16,
+    "urb": 0,
+    "lit": 11167,
+    "p6": 2680,
+    "tahsils": {
+     "Kuntala": 23388
+    },
+    "ns": {
+     "Kuntala": 17254
+    },
+    "mus_est_part": 0
+   },
+   "Lokeswaram": {
+    "pop": 34253,
+    "sc": 7903,
+    "st": 2906,
+    "mus": 1811.0,
+    "mus_exact": 0.0,
+    "hh": 8643,
+    "vill": 31,
+    "urb": 0,
+    "lit": 14834,
+    "p6": 3643,
+    "tahsils": {
+     "Lokeswaram": 34253
+    },
+    "ns": {
+     "Lokeswaram": 23444
+    },
+    "mus_est_part": 0
+   },
+   "Narsapur G": {
+    "pop": 23571,
+    "sc": 3998,
+    "st": 3345,
+    "mus": 2259.7260308112673,
+    "mus_exact": 0.0,
+    "hh": 5925,
+    "vill": 21,
+    "urb": 0,
+    "lit": 11069,
+    "p6": 2701,
+    "tahsils": {
+     "Dilawarpur": 12769,
+     "Kuntala": 10802
+    },
+    "ns": {
+     "Dilawarpur": 9102,
+     "Kuntala": 7126
+    },
+    "mus_est_part": 1537.1882129277565
+   },
+   "Sarangapur": {
+    "pop": 47993,
+    "sc": 7240,
+    "st": 9021,
+    "mus": 2742.3332284653625,
+    "mus_exact": 0.0,
+    "hh": 11245,
+    "vill": 27,
+    "urb": 0,
+    "lit": 22593,
+    "p6": 5128,
+    "tahsils": {
+     "Sarangapur": 47993
+    },
+    "ns": {
+     "Sarangapur": 31732
+    },
+    "mus_est_part": 2742.3332284653625
+   }
+  },
+  "TWN": {
+   "Mamada (rest)": {
+    "pop": 16095,
+    "sc": 1305,
+    "st": 7333,
+    "mus": 859.4586932905696,
+    "mus_exact": 0.0,
+    "hh": 3598,
+    "vill": 22,
+    "urb": 0,
+    "lit": 7073,
+    "p6": 2042,
+    "tahsils": {
+     "Mamda": 16095
+    },
+    "ns": {
+     "Mamda": 7457
+    },
+    "mus_est_part": 859.4586932905695
+   },
+   "Nirmal Rural": {
+    "pop": 32034,
+    "sc": 5533,
+    "st": 2974,
+    "mus": 6744.584463643393,
+    "mus_exact": 0.0,
+    "hh": 8039,
+    "vill": 27,
+    "urb": 0,
+    "lit": 15299,
+    "p6": 3501,
+    "tahsils": {
+     "Nirmal": 31207,
+     "Sarangapur": 827
+    },
+    "ns": {
+     "Nirmal": 23473,
+     "Sarangapur": 54
+    },
+    "mus_est_part": 4.666771534637891
+   },
+   "Nirmal U": {
+    "pop": 88433,
+    "sc": 6282,
+    "st": 1315,
+    "mus": 23210.837411464374,
+    "mus_exact": 0.0,
+    "hh": 19298,
+    "vill": 3,
+    "urb": 88433,
+    "lit": 59680,
+    "p6": 10303,
+    "tahsils": {
+     "Nirmal": 88433
+    },
+    "ns": {
+     "Nirmal": 80836
+    },
+    "mus_est_part": 0
+   },
+   "Soan": {
+    "pop": 27338,
+    "sc": 4050,
+    "st": 1932,
+    "mus": 4913.877855450277,
+    "mus_exact": 0.0,
+    "hh": 6918,
+    "vill": 14,
+    "urb": 0,
+    "lit": 12679,
+    "p6": 2957,
+    "tahsils": {
+     "Dilawarpur": 1058,
+     "Laxmanchanda": 6350,
+     "Nirmal": 19930
+    },
+    "ns": {
+     "Dilawarpur": 757,
+     "Laxmanchanda": 5041,
+     "Nirmal": 15558
+    },
+    "mus_est_part": 446.63295902340286
+   }
+  }
+ },
+ "split": [
+  "Dilawarpur",
+  "Kubeer",
+  "Laxmanchanda",
+  "Mamda",
+  "Sarangapur"
+ ],
+ "rate": {
+  "Kaddam (Peddur)": 0.038916190729180504,
+  "Sarangapur": 0.05626792298238427,
+  "Kuntala": 0.07230184264404797,
+  "Kubeer": 0.06479243081027009,
+  "Bhainsa": 0.29272957043962555,
+  "Tanoor": 0.09478768363855906,
+  "Mudhole": 0.15136884644958246,
+  "Lokeswaram": 0.05287128134761919,
+  "Dilawarpur": 0.11917272219116826,
+  "Nirmal": 0.24660027226481335,
+  "Laxmanchanda": 0.049212009036718476,
+  "Mamda": 0.0689719221124973,
+  "Khanapur": 0.10138100154878678
+ },
+ "mrate": {
+  "Kaddam (Peddur)": 0.06511524541240714,
+  "Sarangapur": 0.08642169508588687,
+  "Kuntala": 0.10139458572600492,
+  "Kubeer": 0.10509414190582429,
+  "Bhainsa": 0.35018596312846173,
+  "Tanoor": 0.12784582499236588,
+  "Mudhole": 0.20124575042198606,
+  "Lokeswaram": 0.07724790991298414,
+  "Dilawarpur": 0.1688846641318124,
+  "Nirmal": 0.2871349078562073,
+  "Laxmanchanda": 0.06323889471843303,
+  "Mamda": 0.11525528943148311,
+  "Khanapur": 0.15421615784823794
+ },
+ "NS": {
+  "Mudhole": 42063,
+  "Bhainsa": 74746,
+  "Kaddam (Peddur)": 31498,
+  "Dilawarpur": 25248,
+  "Khanapur": 40748,
+  "Kubeer": 29583,
+  "Kuntala": 24380,
+  "Laxmanchanda": 28590,
+  "Lokeswaram": 23444,
+  "Mamda": 19331,
+  "Nirmal": 119867,
+  "Sarangapur": 31786,
+  "Tanoor": 29473
+ },
+ "MT": {
+  "Kaddam (Peddur)": [
+   52703,
+   2051
+  ],
+  "Sarangapur": [
+   48820,
+   2747
+  ],
+  "Kuntala": [
+   34190,
+   2472
+  ],
+  "Kubeer": [
+   47984,
+   3109
+  ],
+  "Bhainsa": [
+   89417,
+   26175
+  ],
+  "Tanoor": [
+   39752,
+   3768
+  ],
+  "Mudhole": [
+   55923,
+   8465
+  ],
+  "Lokeswaram": [
+   34253,
+   1811
+  ],
+  "Dilawarpur": [
+   35780,
+   4264
+  ],
+  "Nirmal": [
+   139570,
+   34418
+  ],
+  "Laxmanchanda": [
+   36739,
+   1808
+  ],
+  "Mamda": [
+   32303,
+   2228
+  ],
+  "Khanapur": [
+   61984,
+   6284
+  ]
+ }
+}

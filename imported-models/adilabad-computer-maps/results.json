@@ -1,0 +1,472 @@
+{
+ "best": {
+  "Adilabad": {
+   "rank": 1,
+   "move": 10606.18241758243,
+   "pp": 0.2825058563474884,
+   "cont": 0.8134199940195099,
+   "bjplead": 4,
+   "seats": [
+    {
+     "names": [
+      "Adilabad Urban",
+      "Mavala",
+      "Talamadugu"
+     ],
+     "pop": 192227,
+     "sc": 14.566632158853853,
+     "st": 9.78374525951089,
+     "pp": 0.31098663156630363,
+     "bjp": 44.92510105240159,
+     "inc": 41.9805059122808,
+     "core": "Adilabad",
+     "corepop": 157595,
+     "devS": -0.05245163693388122,
+     "devD": 8.453930479624017,
+     "name": "Adilabad",
+     "res": ""
+    },
+    {
+     "names": [
+      "Bazarhathnoor",
+      "Boath + Sonala",
+      "Gudihathnur",
+      "Ichoda",
+      "Neradigonda"
+     ],
+     "pop": 181161,
+     "sc": 14.992189268109582,
+     "st": 34.4996991626233,
+     "pp": 0.31973447786080755,
+     "bjp": 42.4,
+     "inc": 39.48,
+     "core": "Boath",
+     "corepop": 181161,
+     "devS": -5.806167661143224,
+     "devD": 2.210524534114189,
+     "name": "Boath",
+     "res": ""
+    },
+    {
+     "names": [
+      "Gadiguda",
+      "Inderavelly",
+      "Narnoor",
+      "Sirikonda",
+      "Utnur"
+     ],
+     "pop": 168988,
+     "sc": 14.12407981631832,
+     "st": 57.31057826591237,
+     "pp": 0.25351537782244893,
+     "bjp": 40.61885696025753,
+     "inc": 39.567982282765634,
+     "core": "Khanapur",
+     "corepop": 110971,
+     "devS": -12.135463265941738,
+     "devD": -4.657447684816884,
+     "name": "Utnoor",
+     "res": "ST"
+    },
+    {
+     "names": [
+      "Adilabad Rural",
+      "Bela",
+      "Bheempoor",
+      "Bhoraj + Jainad + Sathnala",
+      "Tamsi"
+     ],
+     "pop": 166596,
+     "sc": 12.24099017983625,
+     "st": 27.892026219116907,
+     "pp": 0.2457869381403935,
+     "bjp": 44.74730845878652,
+     "inc": 41.80444506470744,
+     "core": "Adilabad",
+     "corepop": 126965,
+     "devS": -13.379172711984456,
+     "devD": -6.0070073289213095,
+     "name": "Jainad",
+     "res": ""
+    }
+   ]
+  },
+  "Kumurambheem Asifabad": {
+   "rank": 1,
+   "move": 0.0,
+   "pp": 0.2087243322796708,
+   "cont": 0.8824358487200763,
+   "bjplead": 1,
+   "seats": [
+    {
+     "names": [
+      "Asifabad",
+      "Jainoor",
+      "Kerameri",
+      "Lingapur",
+      "Sirpur U",
+      "Wankidi"
+     ],
+     "pop": 183936,
+     "sc": 10.037730514961726,
+     "st": 42.84261917188587,
+     "pp": 0.24624935112979807,
+     "bjp": 27.429999999999996,
+     "inc": 43.14,
+     "core": "Asifabad",
+     "corepop": 183936,
+     "devS": -4.363319119015896,
+     "devD": 6.9785115507200235,
+     "name": "Asifabad",
+     "res": "ST"
+    },
+    {
+     "names": [
+      "Kagaznagar",
+      "Rebbena",
+      "Tiryani"
+     ],
+     "pop": 169726,
+     "sc": 16.309816999163356,
+     "st": 15.297597303889798,
+     "pp": 0.11671253733547493,
+     "bjp": 37.764814937016126,
+     "inc": 40.09354335811838,
+     "core": "Sirpur",
+     "corepop": 109085,
+     "devS": -11.751743545548955,
+     "devD": -1.2861275038192233,
+     "name": "Kagaznagar",
+     "res": ""
+    },
+    {
+     "names": [
+      "Bejjur",
+      "Chintalamanepally",
+      "Dahegaon",
+      "Kouthala",
+      "Penchikalpet",
+      "Sirpur T"
+     ],
+     "pop": 162150,
+     "sc": 21.86308973172988,
+     "st": 17.798334875115636,
+     "pp": 0.26321110837373934,
+     "bjp": 43.51,
+     "inc": 38.4,
+     "core": "Sirpur",
+     "corepop": 162150,
+     "devS": -15.690850051911687,
+     "devD": -5.692384046900811,
+     "name": "Sirpur",
+     "res": ""
+    }
+   ]
+  },
+  "Mancherial": {
+   "rank": 1,
+   "move": 4279.3329670329695,
+   "pp": 0.27721293457848395,
+   "cont": 0.8472907685769054,
+   "bjplead": 0,
+   "seats": [
+    {
+     "names": [
+      "Dandepalle",
+      "Hajipur",
+      "Jannaram",
+      "Kasipet",
+      "Luxettipet"
+     ],
+     "pop": 215840,
+     "sc": 22.272516679021496,
+     "st": 12.106653076352854,
+     "pp": 0.283369007314904,
+     "bjp": 36.61744579318013,
+     "inc": 44.37622771497406,
+     "core": "Mancherial",
+     "corepop": 132091,
+     "devS": 12.225019579373297,
+     "devD": 6.978986093574391,
+     "name": "Luxettipet",
+     "res": ""
+    },
+    {
+     "names": [
+      "Bheemaram",
+      "Chennur",
+      "Kotapalle",
+      "Mandamarri"
+     ],
+     "pop": 203404,
+     "sc": 28.917327092879198,
+     "st": 6.609506204401093,
+     "pp": 0.22417328995915345,
+     "bjp": 25.43,
+     "inc": 45.8,
+     "core": "Chennur",
+     "corepop": 203404,
+     "devS": 5.758978328960551,
+     "devD": 0.8152042595320985,
+     "name": "Chennur",
+     "res": "SC"
+    },
+    {
+     "names": [
+      "Jaipur",
+      "Mancherial",
+      "Naspur"
+     ],
+     "pop": 198138,
+     "sc": 20.25759823961078,
+     "st": 2.3922720528116765,
+     "pp": 0.3973872159637798,
+     "bjp": 33.50285104321231,
+     "inc": 46.49337370923296,
+     "core": "Mancherial",
+     "corepop": 163552,
+     "devS": 3.020945744152459,
+     "devD": -1.794837163599683,
+     "name": "Mancherial",
+     "res": ""
+    },
+    {
+     "names": [
+      "Bellampalle",
+      "Bheemini",
+      "Kannepalli",
+      "Nennel",
+      "Tandur",
+      "Vemanpalle"
+     ],
+     "pop": 189655,
+     "sc": 27.66233423848567,
+     "st": 6.672115156468323,
+     "pp": 0.2039222250760986,
+     "bjp": 26.45304141731038,
+     "inc": 45.4429360681237,
+     "core": "Bellampalli",
+     "corepop": 184748,
+     "devS": -1.389751258682148,
+     "devD": -5.999353189506795,
+     "name": "Bellampalli",
+     "res": ""
+    }
+   ]
+  },
+  "Nirmal": {
+   "rank": 1,
+   "move": 2819.0912087912147,
+   "pp": 0.283996191415484,
+   "cont": 0.8267086541362074,
+   "bjplead": 4,
+   "seats": [
+    {
+     "names": [
+      "Kubeer",
+      "Kuntala",
+      "Narsapur G",
+      "Sarangapur",
+      "Tanoor"
+     ],
+     "pop": 180733,
+     "sc": 15.72928020892698,
+     "st": 16.21341979605274,
+     "pp": 0.11552567036601054,
+     "bjp": 55.80954761996979,
+     "inc": 34.89707114915372,
+     "core": "Mudhole",
+     "corepop": 121926,
+     "devS": -6.0287043011542085,
+     "devD": 1.9049417973606486,
+     "name": "Kubeer",
+     "res": ""
+    },
+    {
+     "names": [
+      "Basar",
+      "Bhainsa",
+      "Lokeshwaram",
+      "Mudhole"
+     ],
+     "pop": 179593,
+     "sc": 17.029060152678557,
+     "st": 4.876025234836547,
+     "pp": 0.33398573493992967,
+     "bjp": 54.699999999999996,
+     "inc": 35.05,
+     "core": "Mudhole",
+     "corepop": 179593,
+     "devS": -6.62144208062273,
+     "devD": 1.2621613773543983,
+     "name": "Mudhole",
+     "res": ""
+    },
+    {
+     "names": [
+      "Dasturabad",
+      "Kaddampeddur",
+      "Khanapur",
+      "Laxmanchanda",
+      "Mamda",
+      "Pembi"
+     ],
+     "pop": 178816,
+     "sc": 16.562276306370794,
+     "st": 18.434032748747313,
+     "pp": 0.363511459725508,
+     "bjp": 50.55467575608447,
+     "inc": 36.767067544291336,
+     "core": "Khanapur",
+     "corepop": 114687,
+     "devS": -7.0254396724183765,
+     "devD": 0.8240557752974942,
+     "name": "Khanapur",
+     "res": ""
+    },
+    {
+     "names": [
+      "Dilawarpur",
+      "Nirmal",
+      "Nirmal Rural",
+      "Soan"
+     ],
+     "pop": 170276,
+     "sc": 11.427329746998991,
+     "st": 5.610303272334328,
+     "pp": 0.32296190063048763,
+     "bjp": 58.11,
+     "inc": 34.58,
+     "core": "Nirmal",
+     "corepop": 170276,
+     "devS": -11.465773564226422,
+     "devD": -3.991158950012541,
+     "name": "Nirmal",
+     "res": ""
+    }
+   ]
+  },
+  "Adilabad_risk": {
+   "rank": 3,
+   "move": 9284.091208791215,
+   "pp": 0.2722880041819401,
+   "cont": 0.8132253459939179,
+   "bjplead": 3,
+   "seats": [
+    {
+     "names": [
+      "Adilabad Urban",
+      "Gudihathnur",
+      "Mavala"
+     ],
+     "pop": 187934,
+     "sc": 14.045356348505326,
+     "st": 10.99641363457384,
+     "pp": 0.26161135631345345,
+     "bjp": 44.982782253344254,
+     "inc": 42.037625283344155,
+     "core": "Adilabad",
+     "corepop": 157595,
+     "devS": -2.2845773275113834,
+     "devD": 6.031832004648985,
+     "name": "Adilabad",
+     "res": ""
+    },
+    {
+     "names": [
+      "Bazarhathnoor",
+      "Bheempoor",
+      "Boath + Sonala",
+      "Neradigonda",
+      "Talamadugu",
+      "Tamsi"
+     ],
+     "pop": 181023,
+     "sc": 15.422349646177558,
+     "st": 34.29895648619236,
+     "pp": 0.20772661564359934,
+     "bjp": 42.4,
+     "inc": 39.48,
+     "core": "Boath",
+     "corepop": 181023,
+     "devS": -5.877920129184144,
+     "devD": 2.132665323877392,
+     "name": "Boath",
+     "res": ""
+    },
+    {
+     "names": [
+      "Adilabad Rural",
+      "Bela",
+      "Bhoraj + Jainad + Sathnala",
+      "Gadiguda",
+      "Narnoor"
+     ],
+     "pop": 176204,
+     "sc": 12.589385030986811,
+     "st": 38.517286781230844,
+     "pp": 0.31050302279099623,
+     "bjp": 40.4360512247168,
+     "inc": 42.70046031872148,
+     "core": "Adilabad",
+     "corepop": 126965,
+     "devS": -8.383537110990114,
+     "devD": -0.5862008654784701,
+     "name": "Jainad",
+     "res": ""
+    },
+    {
+     "names": [
+      "Ichoda",
+      "Inderavelly",
+      "Sirikonda",
+      "Utnur"
+     ],
+     "pop": 163811,
+     "sc": 13.994786674887521,
+     "st": 45.172790594038254,
+     "pp": 0.3093110219797115,
+     "bjp": 45.0623122378839,
+     "inc": 38.470624622278116,
+     "core": "Khanapur",
+     "corepop": 110971,
+     "devS": -14.827220708317645,
+     "devD": -7.578296463047907,
+     "name": "Utnoor",
+     "res": "ST"
+    }
+   ]
+  }
+ },
+ "summary": {
+  "Adilabad": {
+   "n": 677,
+   "leads": {
+    "3": 372,
+    "4": 305
+   },
+   "move5k": 13
+  },
+  "Kumurambheem Asifabad": {
+   "n": 6,
+   "leads": {
+    "1": 6
+   },
+   "move5k": 5
+  },
+  "Mancherial": {
+   "n": 217,
+   "leads": {
+    "0": 217
+   },
+   "move5k": 31
+  },
+  "Nirmal": {
+   "n": 90,
+   "leads": {
+    "4": 90
+   },
+   "move5k": 17
+  }
+ }
+}

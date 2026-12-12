@@ -1,0 +1,71 @@
+dist,mandal,pop,sc,st,n,oldAC
+Adilabad,AIDILABAD (RURAL),40743,4933,15225,38,{'Adilabad': 40743}
+Adilabad,Adilabad Urban,117167,12996,5552,1,{None: 117167}
+Adilabad,BHEEMPUR,23047,2508,9856,19,{'Boath (ST)': 23047}
+Adilabad,Bazarhathnoor,28911,4605,12291,31,{'Boath (ST)': 28911}
+Adilabad,Bela,38318,1930,13767,47,{'Adilabad': 38318}
+Adilabad,Boath,48216,6431,15560,39,{'Boath (ST)': 48216}
+Adilabad,GADIGUDA,20087,2978,15046,30,{'Asifabad (ST)': 20087}
+Adilabad,Gudihathnoor,30339,5207,11140,21,{'Boath (ST)': 30339}
+Adilabad,INDERVELLY,38657,5271,21177,25,{'Khanapur (ST)': 38657}
+Adilabad,Ichoda,44062,7249,10210,35,"{'Boath (ST)': 31704, None: 12358}"
+Adilabad,Jainath,47904,7128,5817,55,{'Adilabad': 47904}
+Adilabad,MAVALA,40428,8193,3974,4,"{'Adilabad': 18212, None: 22216}"
+Adilabad,Narnoor,29152,5214,18014,24,{'Asifabad (ST)': 29152}
+Adilabad,Neradigonda,29633,3668,13299,43,{'Boath (ST)': 29633}
+Adilabad,SIRIKONDA,17627,1192,9623,16,"{'Khanapur (ST)': 8849, 'Boath (ST)': 8778}"
+Adilabad,Talamadugu,34632,6812,9281,28,{'Boath (ST)': 34632}
+Adilabad,Tamsi,16584,3894,1802,12,{'Boath (ST)': 16584}
+Adilabad,Utnoor,63465,9213,32988,39,"{'Khanapur (ST)': 47460, None: 16005}"
+Asifabad,Asifabad,58511,8530,11524,52,"{'Asifabad (ST)': 35452, None: 23059}"
+Asifabad,Bejjur,29107,6145,9848,22,{'Sirpur': 29107}
+Asifabad,Chintalamanepally,29732,5072,5266,21,{'Sirpur': 29732}
+Asifabad,Dahegaon,27215,6683,4310,31,{'Sirpur': 27215}
+Asifabad,Jainoor,31453,2731,18730,18,"{'Asifabad (ST)': 25111, None: 6342}"
+Asifabad,Kagaznagar,109085,16393,4608,36,"{'Sirpur': 51502, None: 57583}"
+Asifabad,Kerameri,30724,3457,13793,46,{'Asifabad (ST)': 30724}
+Asifabad,Kouthala,33107,8996,4266,20,{'Sirpur': 33107}
+Asifabad,Lingapur,12477,328,10248,11,{'Asifabad (ST)': 12477}
+Asifabad,Penchikalpet,15038,3167,2786,18,{'Sirpur': 15038}
+Asifabad,Rebbana,35859,9152,3511,31,{'Asifabad (ST)': 35859}
+Asifabad,Sirpur (T),27951,5388,2384,24,{'Sirpur': 27951}
+Asifabad,Sirpur_U,15248,86,13610,16,{'Asifabad (ST)': 15248}
+Asifabad,Tiryani,24782,2137,17845,39,{'Asifabad (ST)': 24782}
+Asifabad,Wankdi,35523,3331,10898,37,{'Asifabad (ST)': 35523}
+Mancherial,Bellampalle,82780,24402,1927,14,"{'Bellampalli (SC)': 26939, None: 55841}"
+Mancherial,Bheemaram,15493,4633,3152,12,{'Chennur (SC)': 15493}
+Mancherial,Bheemini,14184,3538,729,21,"{'Bellampalli (SC)': 10659, 'Sirpur': 3525}"
+Mancherial,Chennur,54692,15494,2334,34,"{'Chennur (SC)': 31113, None: 23579}"
+Mancherial,Dandepalle,49741,9967,4573,31,{'Mancherial': 49741}
+Mancherial,Hajipur,31676,8248,2125,21,{'Mancherial': 31676}
+Mancherial,Jaipur,34586,13187,1035,23,{'Chennur (SC)': 34586}
+Mancherial,Jannaram,52883,13410,8636,26,{'Khanapur (ST)': 52883}
+Mancherial,Kannepalli,18549,5096,1551,24,"{'Bellampalli (SC)': 17167, 'Sirpur': 1382}"
+Mancherial,Kasipet,30866,5377,9689,21,"{'Bellampalli (SC)': 25733, None: 5133}"
+Mancherial,Kotapalle,33110,12505,3190,37,{'Chennur (SC)': 33110}
+Mancherial,Luxettipet,50674,11071,1108,21,"{'Mancherial': 39352, None: 11322}"
+Mancherial,Mancherial (M + OG),89935,10847,1433,1,{None: 89935}
+Mancherial,Mandamarri,100109,26187,4768,11,"{'Chennur (SC)': 15372, None: 84737}"
+Mancherial,Naspur,73617,16104,2272,4,{None: 73617}
+Mancherial,Nennal,23534,7173,3748,29,{'Bellampalli (SC)': 23534}
+Mancherial,Tandur,32617,7244,2321,24,{'Bellampalli (SC)': 32617}
+Mancherial,Vemanpalle,17991,5010,2378,30,{'Bellampalli (SC)': 17991}
+Nirmal Dist,Basar,19354,3821,668,17,{'Mudhole': 19354}
+Nirmal Dist,Bhainsa,89417,12518,2153,34,"{'Mudhole': 39653, None: 49764}"
+Nirmal Dist,Dasturabad,15814,4220,2364,8,{'Khanapur (ST)': 15814}
+Nirmal Dist,Dilawarpur,23908,3827,3424,22,{'Nirmal': 23908}
+Nirmal Dist,Kaddam (Peddur),36889,6863,7758,30,{'Khanapur (ST)': 36889}
+Nirmal Dist,Khanapur,48081,7699,4742,20,"{'Khanapur (ST)': 34596, None: 13485}"
+Nirmal Dist,Kubeer,47984,7049,11352,38,{'Mudhole': 47984}
+Nirmal Dist,Kuntala,23388,3270,2864,16,{'Mudhole': 23388}
+Nirmal Dist,Laxmanchanda,31826,5733,1433,19,{'Nirmal': 31826}
+Nirmal Dist,Lokeswaram,34253,7903,2906,31,{'Mudhole': 34253}
+Nirmal Dist,Mamda,32303,4111,8861,33,{'Nirmal': 32303}
+Nirmal Dist,Mudhole,36569,6341,3030,23,{'Mudhole': 36569}
+Nirmal Dist,Narsapur(G)*,21616,3724,2932,20,"{'Mudhole': 10802, 'Nirmal': 10814}"
+Nirmal Dist,Nirmal (M),88433,6282,1315,1,{None: 88433}
+Nirmal Dist,Nirmal Rural,32034,5533,2974,29,{'Nirmal': 32034}
+Nirmal Dist,Pembi,13903,990,7805,12,{'Khanapur (ST)': 13903}
+Nirmal Dist,Sarangapur,47993,7240,9021,27,{'Nirmal': 47993}
+Nirmal Dist,Soan,25901,3816,1840,13,{'Nirmal': 25901}
+Nirmal Dist,Tanoor,39752,7145,3134,33,{'Mudhole': 39752}

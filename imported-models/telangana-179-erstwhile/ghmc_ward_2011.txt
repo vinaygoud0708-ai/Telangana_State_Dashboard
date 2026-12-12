@@ -1,0 +1,150 @@
+1|Kapra|44149
+2|Cherlapalli|59164
+3|Mallapur|57747
+4|Nacharam|67130
+5|Uppal|57688
+6|Habsiguda|52167
+7|Ramanthapur|59061
+8|Kothapet|75227
+9|Mansoorabad|68161
+10|Hayathnagar|68115
+11|Vansathalipuram|50462
+12|Karmanghat|81484
+13|Champapet|57789
+14|Saroornagar|51227
+15|Rama Krishna Puram|55245
+16|Gaddiannaram|37079
+17|P&T Colony|33864
+18|Moosarambagh|25242
+19|Saidabad|45226
+20|I.S.Sadan|45484
+21|Santoshnagar|56751
+22|Riyasat Nagar|47220
+23|Kanchanbagh|35196
+24|Barkas|60763
+25|Chandrayan gutta|22589
+26|Jangammet|43599
+27|Uppuguda|42758
+28|Lalithabagh|46256
+29|Rain Bazar|54010
+30|Kurmaguda|22888
+31|Chavni|25280
+32|Akberbagh|39521
+33|Saleem Nagar|23269
+34|Old Malakpet|47127
+35|Azampura|40214
+36|Dabeerpura|32375
+37|Noorkhan Bazar|30725
+38|Pathergatti|25782
+39|Talabchanchalam|68878
+40|Moghalpura|31269
+41|Gowlipura|31812
+42|Aliabad|28678
+43|Falaknuma|57542
+44|Nawabsaheb Kunta|41854
+45|Jahanuma|38433
+46|Fathe Darwaza|21082
+47|Shali Banda|28268
+48|Hussain Alam|37323
+49|Ghansi Bazar|17601
+50|Begum Bazar|30615
+51|Gosha Mahal|35729
+52|Dhoolpet|28660
+53|Puranapul|31292
+54|Doodbowli|40105
+55|Ramnaspura|38482
+56|Kishanbagh|56773
+57|Shivarampally|53631
+58|Mylardevpally|52306
+59|Rajendra Nagar|57040
+60|Attapur|66846
+61|Karwan|43718
+62|Ziaguda|33674
+63|Dattathreyanagar|37129
+64|Manghalhat|42684
+65|Asifnagar|42365
+66|Muradnagar|41452
+67|Mehdipatnam|40688
+68|Gudimalkapur|60074
+69|Lunger House|39933
+70|Tolichowki|63787
+71|Nanalnagar|49565
+72|Ahmed Nagar|40889
+73|Vijayanagar Colony|31635
+74|Chintalbasti|25847
+75|Mallepally|34868
+76|Red Hills|27280
+77|Jambagh|40798
+78|Gunfoundry|22309
+79|Sultan Bazar|31267
+80|Himayathnagar|40354
+81|Barkatpura|30388
+82|Kachiguda|37320
+83|Golnaka|26762
+84|Amberpet|41720
+85|Bagh Amberpet|24826
+86|Vidyanagar|27719
+87|Nallakunta|32531
+88|Bagh Lingampally|36526
+89|Adikmet|34664
+90|Ramnagar|34899
+91|Musheerabad|28426
+92|Bholakpur|31697
+93|Gandhinagar|26593
+94|Kavadiguda|28887
+95|Domalguda|32690
+96|Khairtabad|28768
+97|Panjagutta|35780
+98|Somajiguda|26569
+99|Ameerpet|20958
+100|Balkampet|38112
+101|Sanathnagar|28195
+102|Erragadda|42054
+103|Vengalrao Nagar|54039
+104|Srinagar Colony|30701
+105|Banjara Hills|69177
+106|Yousufguda|43270
+107|Rahamath Nagar|60103
+108|Borabanda|40905
+109|Jubilee Hills|51014
+110|Shaikpet|39937
+111|Gachibowli|54122
+112|Serilingampally|93141
+113|Hafeezpet|78284
+114|Chanda Nagar|83773
+115|Rama Chandra Puram|70187
+116|Patancheruvu|46255
+117|KPHB Colony|69083
+118|Moosapet|52236
+119|Mothinagar|83665
+120|Fathe Nagar|41373
+121|Old Bowenpally|71076
+122|Kukatpally|45374
+123|Vivekananda Nagar Colony|67730
+124|Hydernagar|87393
+125|Gajula Ramaram|58278
+126|Jagadgiri gutta|56774
+127|Chintal|48437
+128|Shapur Nagar|55187
+129|Suraram Colony|52956
+130|Jeedimetla|67032
+131|Qutubullapur|44990
+132|Alwal|62237
+133|Macha Bollaram|57310
+134|Yapral|42870
+135|Defence Colony|51033
+136|Moula Ali|61858
+137|Safilguda|54205
+138|Gautham Nagar|48990
+139|Old Malkajgiri|51642
+140|Tarnaka|52831
+141|Mettuguda|33742
+142|Seethaphalmandi|24089
+143|Boudha Nagar|52527
+144|Chilkalguda|34190
+145|Padmarao Nagar|34659
+146|Bansilalpet|29920
+147|Ramgopal pet|41336
+148|Begumpet|51326
+149|Marredpally|31948
+150|Addagutta|29932

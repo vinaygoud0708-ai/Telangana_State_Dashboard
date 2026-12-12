@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="te"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ఆదిలాబాద్ సీట్ల కూర్పు</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Anek+Telugu:wght@500;700&family=Noto+Sans+Telugu:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a working map table for a campaign strategist; plain, exact, calm.
+   IDEA: the Commission's draft delimitation sheet on the drafting table: mandals you colour in, lines that harden into seats.
+   PICTURE: the live mandal map of erstwhile Adilabad, district lines in their own colours, seats in light fills, black seat lines, red PC lines.
+   COLOUR and TYPE: paper white, ink, one saffron accent for the pen; Anek Telugu titles, Noto Sans Telugu text.
+   LAYOUT: map left (sticky on wide screens), drawing panel right; plan table and parliament below; stacked on phones. */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#14130f);--card:light-dark(#ffffff,#1e1c17);--ink:light-dark(#1b1a17,#efece4);--mut:light-dark(#6b675e,#a8a397);--line:light-dark(#e4e0d6,#38342b);--acc:#ea6a0c;--g:light-dark(#15803d,#4ade80);--r:light-dark(#b91c1c,#f87171)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans Telugu",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Anek Telugu","Noto Sans Telugu",sans-serif;line-height:1.1;text-wrap:balance;margin:0}
+h1{font-size:clamp(26px,4vw,40px)}h2{font-size:24px}h3{font-size:19px;margin:6px 0 8px}h3 small{font:13px "Noto Sans Telugu";color:var(--mut);display:block;margin-top:4px}
+.top{padding:18px max(4vw,14px) 10px;border-bottom:1px solid var(--line)}
+.top p{margin:6px 0 10px;color:var(--mut);max-width:70ch}
+.seg{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+button,select{font:inherit;font-size:15px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:6px 12px;cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}button:disabled{opacity:.45;cursor:default}
+.wrap{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;padding:14px max(4vw,14px)}
+#mapwrap{position:sticky;top:8px;align-self:start}
+.mapbox{overflow:auto;border:1px solid var(--line);border-radius:14px;background:light-dark(#f3f1ea,#0f0e0b);max-height:80vh;touch-action:manipulation}
+#map{display:block;width:100%;height:auto}
+#map .u{cursor:pointer}#map .u:hover{filter:brightness(.93)}
+.lb{text-anchor:middle;fill:#1f2937;paint-order:stroke;stroke:#fff;stroke-width:3px;font-family:"Noto Sans Telugu",sans-serif;pointer-events:none}
+.sn{text-anchor:middle;fill:#fff;font-weight:700;font-family:sans-serif}.rs{text-anchor:middle;fill:#111;font-weight:700;paint-order:stroke;stroke:#fff;stroke-width:4px;font-family:sans-serif}
+.mapbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:8px 0}.mapbar label{font-size:14px;display:flex;gap:6px;align-items:center}
+.leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--mut)}.leg i{display:inline-block;width:18px;height:0;border-top:4px dashed;vertical-align:middle;margin-right:4px}
+#tap{font-size:14px;min-height:22px;margin-top:6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+.card>h2{font-size:20px;margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:4px}.chips span{background:#fed7aa;color:#7c2d12;border-radius:20px;padding:2px 10px;font-size:14px}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:6px;margin:10px 0}.kp div{border:1px solid var(--line);border-radius:10px;padding:6px 8px}.kp small{display:block;color:var(--mut);font-size:13px}.kp b{font-size:20px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.g{color:var(--g)}.r{color:var(--r)}.bad{color:var(--r)}.warn{color:#b45309}.ok{color:var(--g)}.mut{color:var(--mut)}
+.rng{font-size:14px;color:var(--mut);margin:4px 0}.chk{margin:4px 0;padding-left:20px;font-size:14px}
+#locked,#saved{list-style:none;padding:0;margin:0}#locked li,#saved li{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}#locked li>i{width:16px;height:16px;border-radius:4px;flex:none;border:1px solid #0002}#locked li span{flex:1}#locked button,#saved .x{min-height:36px;padding:2px 10px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+#filters label{display:flex;gap:8px;align-items:flex-start;font-size:14px;margin:6px 0}#filters input{width:20px;height:20px;flex:none;margin-top:2px}
+#prog{font-size:14px;margin-top:8px}
+.rg{border-top:2px solid var(--ink);padding-top:8px;margin-top:14px}
+.sum{font-size:14px}.sum p{margin:6px 0}.bar{display:grid;grid-template-columns:7.5em 1fr 4em;align-items:center;gap:6px;font-size:13px}.bar i{height:12px;background:var(--acc);border-radius:3px}.bar em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.opts{display:grid;gap:8px;margin-top:10px}
+.op{text-align:left;display:flex;flex-direction:column;gap:2px;padding:10px 12px;font-size:14px;line-height:1.45}.op.on{border:2px solid var(--acc);background:light-dark(#fff7ed,#2a1d10)}.op b{font-size:15px}
+.pg{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:8px;font-size:14px}
+.below{padding:0 max(4vw,14px) 30px;display:grid;gap:14px}
+.ph p{margin:4px 0}.act{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{border-bottom:1px solid var(--line);padding:6px;vertical-align:top;text-align:left}th{font-size:13px;color:var(--mut);font-weight:600}td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;border:1px solid #0002}
+details{font-size:15px}details p{max-width:75ch}summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+pre,.scroll{overflow-x:auto}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}#mapwrap{position:static}.mapbox{max-height:70vh}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td.n{text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+<header class="top">
+<h1>ఉమ్మడి ఆదిలాబాద్: సీట్ల కూర్పు డ్యాష్‌బోర్డ్</h1>
+<p>మీరు మండలాలు ఎంచుకుని ఒకటో, రెండో సీట్లు ఖరారు చేయండి. మిగతా మండలాలు ఎన్ని విధాలుగా సీట్లుగా ఏర్పడతాయో, ప్రతి సీటు రిజర్వేషన్ ఏమవుతుందో, ఎందుకో, పార్లమెంటు సీట్లు ఎలా ఏర్పడవచ్చో ఇక్కడే చూడవచ్చు.</p>
+<div class="seg" id="bases" role="group" aria-label="పద్ధతి"><button data-b="E179">179 • ఉమ్మడి జిల్లా ఒకే యూనిట్ (14 సీట్లు)</button><button data-b="D179">179 • 33 జిల్లాల లోపలే (15)</button><button data-b="D182">182 • 33 జిల్లాల లోపలే (15)</button>
+<select id="tol" aria-label="జనాభా అనుమతి"><option value="0.1">జనాభా తేడా ±10%</option><option value="0.15">±15%</option><option value="0.2">±20%</option></select></div>
+</header>
+<div class="wrap">
+<div id="mapwrap">
+<div class="mapbar"><button id="zout" aria-label="చిన్నగా">−</button><button id="zin" aria-label="పెద్దగా">+</button><label><input type="checkbox" id="nm" checked> మండలాల పేర్లు (పెద్దగా చేస్తే కనిపిస్తాయి)</label></div>
+<div class="mapbox"><svg id="map" role="img" aria-label="ఉమ్మడి ఆదిలాబాద్ మండలాల మ్యాప్"></svg></div>
+<div class="leg"><span><i style="color:#7c3aed"></i>ఆదిలాబాద్ జిల్లా</span><span><i style="color:#0e7490"></i>ఆసిఫాబాద్</span><span><i style="color:#c2410c"></i>మంచిర్యాల</span><span><i style="color:#be123c"></i>నిర్మల్</span><span><i style="color:#111;border-top-style:solid"></i>అసెంబ్లీ గీత</span><span><i style="color:#dc2626;border-top-style:solid"></i>పార్లమెంటు గీత</span><span><i style="color:#3b82f6;border-top:1px solid"></i>మండల గీత</span></div>
+<div id="tap" class="mut">మండలాన్ని తాకితే దాని వివరాలు ఇక్కడ.</div>
+</div>
+<div>
+<div class="card"><h2>1. మండలాలు ఎంచుకోండి</h2><div id="sel"></div>
+<div class="row"><button id="lock" class="pri">ఈ సీటును ఖరారు చేయి</button><button id="clr">ఎంపిక తీసివేయి</button></div></div>
+<div class="card"><h2>2. ఖరారైన సీట్లు</h2><ul id="locked"></ul>
+<div class="row"><select id="preset" aria-label="పాత కూర్పులు"></select><button id="reset">అన్నీ తీసివేయి</button></div></div>
+<div class="card"><h2>3. మిగతా సీట్లు కూర్చు</h2>
+<div id="filters"><label><input type="checkbox" name="adj" checked> 2 ఖచ్చితమైన SC సీట్లు పక్కపక్కన ఉండకూడదు (ఉమ్మడి జిల్లా పద్ధతిలో)</label>
+<label><input type="checkbox" name="adj3"> 3వ “SC అవకాశం” సీటు కూడా వాటి పక్కన ఉండకూడదు (చాలా కఠినం: చాలా తక్కువ కూర్పులే మిగులుతాయి)</label>
+<label><input type="checkbox" name="gen"> నేను ఖరారు చేసిన సీట్లు జనరల్‌గానే ఉండాలి (అవకాశం కూడా వద్దు)</label>
+<label><input type="checkbox" name="road"> ప్రతి సీటులో మండలాల మధ్య రోడ్డు లింక్ ఉండాలి</label></div>
+<div class="row"><select id="sort" aria-label="వరుస"><option value="nat">వరుస: కమిషన్ గీసేలా (సహజంగా)</option><option value="b24">వరుస: BJP కి ఎక్కువ సీట్లు (2024)</option><option value="b23">వరుస: BJP కి ఎక్కువ సీట్లు (2023)</option><option value="eq">వరుస: జనాభా సమానంగా</option></select>
+<select id="cap" aria-label="ఎన్ని వెతకాలి"><option value="2000">2,000 వరకు</option><option value="5000" selected>5,000 వరకు</option><option value="20000">20,000 వరకు</option><option value="100000">వీలైనన్ని (1 లక్ష వరకు)</option></select></div>
+<div class="row"><button id="go" class="pri">మిగతా సీట్లు కూర్చు</button><button id="stop" hidden>ఆపు</button><button id="more" hidden>ఇంకా వెతుకు</button></div>
+<div id="prog"></div><div id="res"></div></div>
+<div class="card"><h2>దాచుకున్న కూర్పులు</h2><ul id="saved"></ul></div>
+</div></div>
+<div class="below">
+<div class="card" id="plan"></div>
+<div class="card"><h2>పార్లమెంటు సీట్లు ఎలా ఏర్పడవచ్చు</h2><div id="pcs"><p class="mut">పై జాబితాలో ఒక కూర్పు ఎంచుకున్నాక ఇక్కడ కనిపిస్తుంది.</p></div></div>
+<div class="card"><details open><summary>ఈ లెక్కలు ఎలా చేశాం (సులభంగా)</summary><div id="why"></div>
+<p><b>కూర్పులు ఎలా వెతుకుతాం:</b> మిగిలిన మండలాలను పక్కపక్కనే ఉండే గుంపులుగా, ప్రతి గుంపు జనాభా అనుమతి పరిధిలో ఉండేలా, అన్ని రకాలుగా విభజించి చూస్తాం. మండలాన్ని ముక్కలు చేయం (నిర్మల్ రూరల్ రెండు ముక్కలు మాత్రమే వేరు). సీటు మ్యాప్‌పై ఒకే ముక్కగా ఉండాలి. బాసర ఎప్పుడూ ముధోల్‌తోనే. “సాధ్యమైనవన్నీ దొరికాయి” అని వస్తే అదే పూర్తి లెక్క; లేకపోతే అది దొరికినంత వరకు (“ఇంకా వెతుకు” నొక్కితే మరిన్ని).</p>
+<p><b>“కమిషన్ గీసేలా” వరుస:</b> జనాభా సగటుకు దగ్గరగా, చక్కని గుండ్రని ఆకారం, మండలాల మధ్య రోడ్డు లింక్, జిల్లా గీత దాటకపోవడం: ఈ నాలుగింటికి పాయింట్లు ఇచ్చి తక్కువ లోపాలున్నవి ముందు.</p>
+<p><b>OBC+OC:</b> మొత్తం జనాభా − SC − ST. ముస్లింలు (ఎక్కువగా BC-E) ఇందులోనే ఉన్నారు. <b>ముస్లిం %:</b> పాత తహసీల్ ముస్లిం శాతాన్ని గ్రామాల జనాభాతో పంచిన అంచనా.</p>
+<p><b>BJP ఆధిక్యం:</b> 2023 = BJP ఓటు % − (BRS, కాంగ్రెస్‌లో ఎక్కువది); 2024 = BJP − కాంగ్రెస్. నిర్మల్ జిల్లాకు మండల వారీ Form 20; మిగతా జిల్లాలకు పాత నియోజకవర్గం ఫలితాన్ని మండల జనాభాతో పంచాం. ఇది అంచనా మాత్రమే.</p>
+<p><b>డేటా:</b> జనాభా, SC, ST = మీరు ఇచ్చిన Telangana_2011_Census V1 గ్రామాల ఫైల్ (కొత్త మండలాల వారీగా). నిర్మల్ రూరల్ పడమర ముక్క 14 గ్రామాలు = 19,154 (మీరు ఇచ్చిన జాబితా). మండల సరిహద్దులు మీ shapefile నుండి. రోడ్డు లింక్‌లు OpenStreetMap నుండి.</p>
+<p><b>పరిమితులు:</b> 2011 జనాభా; గ్రామ స్థాయిలో మండలాన్ని ముక్కలు చేసే కూర్పులు ఇక్కడ లేవు; పార్లమెంటు పోటీ శాతాలు రాష్ట్ర అంచనాలు, ఇతర జిల్లాల కూర్పును బట్టి మారతాయి; రిజర్వేషన్ నియమాలు కమిషన్ పద్ధతికి మా అంచనా.</p></details></div>
+</div>
+<script>const DATA=/*DATA*/;</script>
+<script>/*CORE*/</script>
+<script>/*APP*/</script>
+</body></html>

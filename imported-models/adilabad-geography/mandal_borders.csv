@@ -1,0 +1,172 @@
+a,da,b,db,border_km,rivers,band_tree,band_emean,ridge_m,band_emax,protected,rail,barrier,link,roads_txt
+Adilabad Rural,Adilabad,Adilabad Urban,Adilabad,15.8,{},9,252,-50,288,{},0,open,strong,primary x5; secondary x1; tertiary x3
+Adilabad Rural,Adilabad,Bhoraj,Adilabad,10.1,{},3,239,-51,252,{},0,open,strong,trunk x5 NH44
+Adilabad Rural,Adilabad,Gudihathnur,Adilabad,11.0,{},42,372,-13,504,{},0,open,none,
+Adilabad Rural,Adilabad,Inderavelly,Adilabad,24.5,{},37,487,86,594,{},0,hill ridge (+86 m),weak,tertiary x1
+Adilabad Rural,Adilabad,Jainad,Adilabad,9.9,{},8,247,-45,263,{},0,open,weak,tertiary x1
+Adilabad Rural,Adilabad,Mavala,Adilabad,6.6,{},9,283,-46,349,{},0,open,strong,trunk x2 NH44; primary x2
+Adilabad Rural,Adilabad,Sathnala,Adilabad,25.6,{},35,373,25,524,{},0,open,strong,primary x1; secondary x2
+Adilabad Rural,Adilabad,Tamsi,Adilabad,16.9,{'Mathadi Vagu': 19},5,255,-66,271,{},0,open,strong,primary x1; tertiary x9
+Adilabad Urban,Adilabad,Mavala,Adilabad,6.6,{},7,262,-18,290,{},0,open,strong,primary x13; secondary x10; tertiary x1
+Bazarhathnoor,Adilabad,Boath,Adilabad,7.9,{'Kadem': 31},20,427,-59,448,{},0,Kadem river (31% of border),none,
+Bazarhathnoor,Adilabad,Gudihathnur,Adilabad,10.5,{},32,511,55,553,{},0,hill ridge (+55 m),none,
+Bazarhathnoor,Adilabad,Ichoda,Adilabad,14.2,{},16,471,16,552,{},0,open,weak,tertiary x1
+Bazarhathnoor,Adilabad,Mavala,Adilabad,1.8,{},58,522,123,571,{},0,"forested ridge (+123 m, 58% trees)",none,
+Bazarhathnoor,Adilabad,Neradigonda,Adilabad,1.5,{'Kadem': 37},22,422,-48,442,{},0,Kadem river (37% of border),none,
+Bazarhathnoor,Adilabad,Sonala,Adilabad,8.9,{},11,445,-46,504,{},0,open,weak,tertiary x1
+Bazarhathnoor,Adilabad,Talamadugu,Adilabad,19.9,{},64,530,99,634,{},0,"forested ridge (+99 m, 64% trees)",none,
+Bela,Adilabad,Gadiguda,Adilabad,13.7,{},55,368,18,544,{},0,dense forest (55% trees),weak,tertiary x3
+Bela,Adilabad,Jainad,Adilabad,15.9,{},2,242,4,302,{},0,open,strong,trunk x1 NH353B; tertiary x3
+Bela,Adilabad,Sathnala,Adilabad,14.1,{},38,334,41,525,{},0,open,weak,tertiary x3
+Bheempoor,Adilabad,Bhoraj,Adilabad,5.6,{'Penganga': 12},1,271,23,315,{},0,open,none,
+Bheempoor,Adilabad,Tamsi,Adilabad,20.2,{},17,302,23,491,{},0,open,weak,tertiary x6
+Bhoraj,Adilabad,Jainad,Adilabad,18.2,{},2,229,-3,248,{},0,open,strong,trunk x1 NH353B; tertiary x2
+Bhoraj,Adilabad,Tamsi,Adilabad,2.9,{},0,259,-1,295,{},0,open,none,
+Boath,Adilabad,Neradigonda,Adilabad,28.3,{'Pedda Vagu': 12},28,465,-1,570,{},0,open,medium,secondary x1; tertiary x2
+Boath,Adilabad,Sonala,Adilabad,27.8,{},31,497,10,630,{},0,open,strong,primary x1; tertiary x1
+Boath,Adilabad,Sarangapur,Nirmal,11.7,{},74,511,81,597,{},0,"forested ridge (+81 m, 74% trees)",none,
+Gadiguda,Adilabad,Narnoor,Adilabad,27.7,{},40,433,-27,541,{},0,open,weak,tertiary x2
+Gadiguda,Adilabad,Sathnala,Adilabad,12.3,{},47,419,16,545,{},0,open,strong,primary x1
+Gudihathnur,Adilabad,Ichoda,Adilabad,9.4,{},6,440,20,531,{},0,open,strong,trunk x2 NH44
+Gudihathnur,Adilabad,Inderavelly,Adilabad,12.6,{},16,415,-22,447,{},0,open,strong,primary x1
+Gudihathnur,Adilabad,Mavala,Adilabad,10.0,{},41,376,12,548,{},0,open,weak,tertiary x1
+Gudihathnur,Adilabad,Sirikonda,Adilabad,11.4,{},17,415,20,463,{},0,open,none,
+Gudihathnur,Adilabad,Talamadugu,Adilabad,7.0,{},29,324,-72,348,{},0,open,strong,trunk x2 NH44; tertiary x1
+Ichoda,Adilabad,Neradigonda,Adilabad,28.6,"{'Gundi': 35, 'Kadem': 26}",35,370,-64,441,{},0,open,strong,trunk x2 NH44
+Ichoda,Adilabad,Sirikonda,Adilabad,31.7,{},15,403,9,468,{},0,open,medium,secondary x1
+Ichoda,Adilabad,Pembi,Nirmal,6.9,{'Kadem': 23},59,308,-52,348,{'Kawal WLS/Tiger Reserve': 36},0,dense forest (59% trees); Kawal WLS/Tiger Reserve (36% of border belt),strong,primary x1
+Inderavelly,Adilabad,Narnoor,Adilabad,7.8,{},26,513,57,554,{},0,hill ridge (+57 m),weak,tertiary x1
+Inderavelly,Adilabad,Sathnala,Adilabad,1.9,{},56,466,68,531,{},0,"forested ridge (+68 m, 56% trees)",none,
+Inderavelly,Adilabad,Sirikonda,Adilabad,25.4,{},20,387,-24,444,{},0,open,medium,secondary x2; tertiary x2
+Inderavelly,Adilabad,Utnur,Adilabad,22.7,{},23,460,34,606,{},0,open,strong,primary x1; tertiary x2
+Jainad,Adilabad,Sathnala,Adilabad,9.0,{},4,276,-14,305,{},0,open,none,
+Mavala,Adilabad,Talamadugu,Adilabad,9.5,{},34,360,21,558,{},0,open,strong,trunk x2 NH44; tertiary x2
+Mavala,Adilabad,Tamsi,Adilabad,7.0,{},6,268,-31,311,{},0,open,medium,secondary x1
+Narnoor,Adilabad,Sathnala,Adilabad,2.9,{},52,426,24,527,{},0,open,none,
+Narnoor,Adilabad,Utnur,Adilabad,13.2,{},26,493,63,550,{},0,hill ridge (+63 m),weak,tertiary x2
+Narnoor,Adilabad,Jainoor,Asifabad,22.9,{},33,443,-23,560,{},0,open,weak,tertiary x8
+Narnoor,Adilabad,Kerameri,Asifabad,11.3,{},45,372,-35,534,{},0,open,weak,tertiary x1
+Neradigonda,Adilabad,Mamda,Nirmal,17.5,{},47,472,69,561,{},0,"forested ridge (+69 m, 47% trees)",strong,trunk x2 NH44
+Neradigonda,Adilabad,Nirmal Rural,Nirmal,4.4,{},57,501,100,573,{},0,"forested ridge (+100 m, 57% trees)",none,
+Neradigonda,Adilabad,Pembi,Nirmal,8.7,{},58,404,29,540,{},0,"forested ridge (+29 m, 58% trees)",none,
+Neradigonda,Adilabad,Sarangapur,Nirmal,19.3,{},59,507,94,609,{},0,"forested ridge (+94 m, 59% trees)",strong,primary x1; tertiary x1
+Sirikonda,Adilabad,Utnur,Adilabad,10.3,{},60,343,-42,394,{},0,dense forest (60% trees),none,
+Sirikonda,Adilabad,Pembi,Nirmal,12.8,{},66,309,-27,348,{'Kawal WLS/Tiger Reserve': 45},0,dense forest (66% trees); Kawal WLS/Tiger Reserve (45% of border belt),none,
+Talamadugu,Adilabad,Tamsi,Adilabad,27.5,{'Mathadi Vagu': 13},13,306,-25,489,{},0,open,strong,primary x4; secondary x1; tertiary x2
+Utnur,Adilabad,Jainoor,Asifabad,21.8,{},35,501,64,599,{},0,hill ridge (+64 m),strong,primary x1
+Utnur,Adilabad,Sirpur U,Asifabad,7.7,{},68,502,36,631,{'Kawal WLS/Tiger Reserve': 68},0,"forested ridge (+36 m, 68% trees); Kawal WLS/Tiger Reserve (68% of border belt)",none,
+Utnur,Adilabad,Kaddampeddur,Nirmal,24.6,{},88,361,24,533,{'Kawal WLS/Tiger Reserve': 100},0,dense forest (88% trees); Kawal WLS/Tiger Reserve (100% of border belt),strong,primary x1
+Utnur,Adilabad,Pembi,Nirmal,6.2,{},63,298,-53,343,{'Kawal WLS/Tiger Reserve': 68},0,dense forest (63% trees); Kawal WLS/Tiger Reserve (68% of border belt),none,
+Asifabad,Asifabad,Kagaznagar,Asifabad,9.3,{},24,215,-40,354,{},0,open,medium,secondary x1
+Asifabad,Asifabad,Kerameri,Asifabad,35.5,{'Sri Komarambhim Project': 11},44,373,58,566,{},0,hill ridge (+58 m),strong,primary x1; tertiary x4
+Asifabad,Asifabad,Lingapur,Asifabad,5.9,{},74,399,4,541,{},0,dense forest (74% trees),none,
+Asifabad,Asifabad,Rebbena,Asifabad,21.6,{},17,236,-11,422,{},0,open,strong,trunk x2 NH363; tertiary x1
+Asifabad,Asifabad,Sirpur U,Asifabad,2.5,{},77,454,52,600,{},0,"forested ridge (+52 m, 77% trees)",none,
+Asifabad,Asifabad,Tiryani,Asifabad,35.5,{'Vattivaagu': 22},60,370,31,595,{},0,"forested ridge (+31 m, 60% trees)",weak,tertiary x2
+Asifabad,Asifabad,Wankidi,Asifabad,27.2,{'Pedda Vagu': 50},12,220,-54,345,{},0,Pedda Vagu stream (50%),strong,trunk x2 NH363; secondary x1; tertiary x1
+Bejjur,Asifabad,Chintalamanepally,Asifabad,41.4,{},45,180,20,365,{},0,open,medium,secondary x1; tertiary x5
+Bejjur,Asifabad,Kagaznagar,Asifabad,3.9,{},69,185,-12,208,{},0,dense forest (69% trees),none,
+Bejjur,Asifabad,Penchikalpet,Asifabad,31.7,{},83,186,22,276,{},0,dense forest (83% trees),weak,tertiary x2
+Chintalamanepally,Asifabad,Kagaznagar,Asifabad,5.0,{},84,204,7,236,{},0,dense forest (84% trees),none,
+Chintalamanepally,Asifabad,Kouthala,Asifabad,26.8,{},3,166,1,195,{},0,open,weak,tertiary x3
+Chintalamanepally,Asifabad,Sirpur T,Asifabad,8.4,{},51,198,13,227,{},0,open,weak,tertiary x1
+Dahegaon,Asifabad,Kagaznagar,Asifabad,25.5,{'Pedda Vagu': 56},2,164,-31,194,{},0,Pedda Vagu stream (56%),weak,tertiary x2
+Dahegaon,Asifabad,Penchikalpet,Asifabad,41.9,{'Pedda Vagu': 100},24,142,-20,222,{},0,Pedda Vagu stream (100%),none,
+Dahegaon,Asifabad,Bheemini,Mancherial,26.3,{},1,169,1,198,{},0,open,weak,tertiary x3
+Dahegaon,Asifabad,Kannepalli,Mancherial,22.8,{},20,148,-16,168,{},0,open,weak,tertiary x1
+Dahegaon,Asifabad,Vemanpalle,Mancherial,16.8,{},89,174,26,298,{},0,"forested ridge (+26 m, 89% trees)",none,
+Jainoor,Asifabad,Kerameri,Asifabad,12.3,{},38,312,-103,402,{},0,open,strong,primary x1; tertiary x7
+Jainoor,Asifabad,Sirpur U,Asifabad,31.9,{},26,514,12,608,{},0,open,weak,tertiary x1
+Kagaznagar,Asifabad,Penchikalpet,Asifabad,18.2,{},31,175,-27,214,{},0,open,weak,tertiary x1
+Kagaznagar,Asifabad,Rebbena,Asifabad,26.4,{'Pedda Vagu': 77},8,183,-44,216,{},1,Pedda Vagu stream (77%),medium,secondary x1
+Kagaznagar,Asifabad,Sirpur T,Asifabad,45.7,{},56,246,24,434,{},1,dense forest (56% trees),medium,secondary x1; tertiary x4
+Kagaznagar,Asifabad,Wankidi,Asifabad,29.3,{},62,309,55,485,{},0,"forested ridge (+55 m, 62% trees)",weak,tertiary x3
+Kagaznagar,Asifabad,Bheemini,Mancherial,8.6,{},5,186,-22,220,{},0,open,none,
+Kerameri,Asifabad,Sirpur U,Asifabad,9.2,{},52,425,-18,588,{},0,open,none,
+Kerameri,Asifabad,Wankidi,Asifabad,2.2,{},28,285,-30,425,{},0,open,none,
+Kouthala,Asifabad,Sirpur T,Asifabad,21.7,{},4,179,-11,212,{},0,open,weak,tertiary x2
+Lingapur,Asifabad,Sirpur U,Asifabad,25.2,{},38,519,-4,633,{},0,open,weak,tertiary x4
+Lingapur,Asifabad,Tiryani,Asifabad,20.7,{},52,470,9,575,{},0,open,weak,tertiary x3
+Lingapur,Asifabad,Jannaram,Mancherial,13.8,{},53,501,125,592,{'Kawal WLS/Tiger Reserve': 50},0,"forested ridge (+125 m, 53% trees); Kawal WLS/Tiger Reserve (50% of border belt)",none,
+Lingapur,Asifabad,Kaddampeddur,Nirmal,4.4,{},63,491,96,638,{'Kawal WLS/Tiger Reserve': 29},0,"forested ridge (+96 m, 63% trees); Kawal WLS/Tiger Reserve (29% of border belt)",none,
+Rebbena,Asifabad,Tiryani,Asifabad,3.1,{},97,356,44,517,{},0,"forested ridge (+44 m, 97% trees)",medium,secondary x1
+Rebbena,Asifabad,Bheemini,Mancherial,14.6,{},7,198,-2,223,{},0,open,medium,secondary x1
+Rebbena,Asifabad,Tandur,Mancherial,36.9,{},36,254,15,441,{},1,open,strong,trunk x2 NH363; secondary x1; tertiary x5
+Sirpur U,Asifabad,Kaddampeddur,Nirmal,8.9,{},81,511,109,636,{'Kawal WLS/Tiger Reserve': 77},0,"forested ridge (+109 m, 81% trees); Kawal WLS/Tiger Reserve (77% of border belt)",none,
+Tiryani,Asifabad,Dandepalle,Mancherial,10.8,{},71,531,218,589,{},0,"forested ridge (+218 m, 71% trees)",none,
+Tiryani,Asifabad,Jannaram,Mancherial,20.2,{},93,343,24,561,{'Kawal WLS/Tiger Reserve': 50},0,dense forest (93% trees); Kawal WLS/Tiger Reserve (50% of border belt),none,
+Tiryani,Asifabad,Kasipet,Mancherial,39.8,{},70,407,40,578,{},0,"forested ridge (+40 m, 70% trees)",none,
+Tiryani,Asifabad,Tandur,Mancherial,18.3,{},80,385,53,512,{},0,"forested ridge (+53 m, 80% trees)",weak,tertiary x1
+Bellampalle,Mancherial,Kannepalli,Mancherial,5.5,{},21,213,16,237,{},0,open,medium,secondary x1
+Bellampalle,Mancherial,Kasipet,Mancherial,11.2,{},24,213,-64,320,{},0,open,strong,trunk x15 NH363; primary x6; secondary x5 NH363
+Bellampalle,Mancherial,Mandamarri,Mancherial,9.0,{},10,194,-9,209,{},1,open,strong,trunk x2; secondary x2 NH363
+Bellampalle,Mancherial,Nennel,Mancherial,17.5,{},41,214,10,237,{},0,open,weak,tertiary x2
+Bellampalle,Mancherial,Tandur,Mancherial,28.5,{},27,243,3,376,{},1,open,strong,trunk x4 NH363; tertiary x1
+Bheemaram,Mancherial,Chennur,Mancherial,30.9,{},52,163,4,231,{},0,open,strong,trunk x1 NH63
+Bheemaram,Mancherial,Jaipur,Mancherial,25.6,{},83,210,40,249,{},0,"forested ridge (+40 m, 83% trees)",strong,trunk x2 NH63
+Bheemaram,Mancherial,Mandamarri,Mancherial,1.5,{},92,218,36,257,{},0,"forested ridge (+36 m, 92% trees)",none,
+Bheemaram,Mancherial,Nennel,Mancherial,9.0,{},51,192,10,247,{},0,open,weak,tertiary x1
+Bheemini,Mancherial,Kannepalli,Mancherial,47.1,{},1,176,-1,205,{},0,open,medium,secondary x1; tertiary x4
+Bheemini,Mancherial,Tandur,Mancherial,9.7,{},2,194,-26,208,{},0,open,weak,tertiary x1
+Chennur,Mancherial,Jaipur,Mancherial,11.7,{},75,176,26,219,{'Lanja Madugu Siwaram WLS': 25},0,"forested ridge (+26 m, 75% trees); Lanja Madugu Siwaram WLS (25% of border belt)",weak,tertiary x1
+Chennur,Mancherial,Kotapalle,Mancherial,20.2,{},75,146,7,183,{},0,dense forest (75% trees),strong,trunk x1 NH63; tertiary x3
+Chennur,Mancherial,Nennel,Mancherial,7.1,{},82,178,16,196,{},0,dense forest (82% trees),none,
+Dandepalle,Mancherial,Jannaram,Mancherial,13.7,{'Raja Vagu': 25},35,236,7,561,{},0,open,strong,primary x1 SH24
+Dandepalle,Mancherial,Kasipet,Mancherial,8.1,{},77,373,97,565,{},0,"forested ridge (+97 m, 77% trees)",none,
+Dandepalle,Mancherial,Luxettipet,Mancherial,24.0,{},8,178,-26,318,{},0,open,strong,trunk x2 NH63; primary x3 SH24
+Hajipur,Mancherial,Kasipet,Mancherial,16.6,{},73,321,57,485,{},0,"forested ridge (+57 m, 73% trees)",none,
+Hajipur,Mancherial,Luxettipet,Mancherial,28.0,{},36,200,8,360,{},0,open,strong,trunk x1 NH63
+Hajipur,Mancherial,Mancherial,Mancherial,7.3,{},8,152,-22,266,{},0,open,strong,trunk x1 NH63
+Hajipur,Mancherial,Mandamarri,Mancherial,13.3,{},55,243,52,469,{},0,"forested ridge (+52 m, 55% trees)",none,
+Jaipur,Mancherial,Mandamarri,Mancherial,8.5,{},38,178,6,250,{},0,open,weak,tertiary x1
+Jaipur,Mancherial,Naspur,Mancherial,12.3,{},33,161,2,191,{},1,open,strong,trunk x5 NH63; secondary x4
+Jannaram,Mancherial,Dasturabad,Nirmal,15.2,{},33,211,-9,354,{'Kawal WLS/Tiger Reserve': 23},0,Kawal WLS/Tiger Reserve (23% of border belt),medium,secondary x1; tertiary x1
+Jannaram,Mancherial,Kaddampeddur,Nirmal,20.3,{},83,275,20,564,{'Kawal WLS/Tiger Reserve': 92},0,dense forest (83% trees); Kawal WLS/Tiger Reserve (92% of border belt),strong,primary x2 SH24
+Kannepalli,Mancherial,Nennel,Mancherial,19.4,{},12,179,1,227,{},0,open,weak,tertiary x2
+Kannepalli,Mancherial,Tandur,Mancherial,4.6,{},15,209,-7,234,{},0,open,none,
+Kannepalli,Mancherial,Vemanpalle,Mancherial,18.7,{},35,159,2,176,{},0,open,weak,tertiary x1
+Kasipet,Mancherial,Luxettipet,Mancherial,12.6,{},83,269,11,434,{},0,dense forest (83% trees),none,
+Kasipet,Mancherial,Mandamarri,Mancherial,12.8,{},32,224,-34,469,{},1,open,none,
+Kasipet,Mancherial,Tandur,Mancherial,8.3,{},66,304,10,511,{},0,dense forest (66% trees),weak,tertiary x1
+Kotapalle,Mancherial,Nennel,Mancherial,16.3,{},84,177,15,235,{},0,dense forest (84% trees),none,
+Kotapalle,Mancherial,Vemanpalle,Mancherial,30.6,{},66,141,2,168,{'Pranahita WLS': 50},0,dense forest (66% trees); Pranahita WLS (50% of border belt),weak,tertiary x4
+Mancherial,Mancherial,Mandamarri,Mancherial,8.6,{},10,168,0,262,{},1,open,strong,trunk x2; primary x1 NH363; secondary x4; tertiary x1
+Mancherial,Mancherial,Naspur,Mancherial,11.2,{},10,154,0,186,{},1,open,strong,trunk x5 NH63; secondary x3
+Mandamarri,Mancherial,Naspur,Mancherial,6.3,{},28,181,9,195,{},0,open,medium,secondary x1
+Mandamarri,Mancherial,Nennel,Mancherial,14.6,{},56,200,15,243,{},0,dense forest (56% trees),weak,tertiary x1
+Nennel,Mancherial,Vemanpalle,Mancherial,16.8,{},52,153,-10,173,{},0,open,none,
+Basar,Nirmal,Mudhole,Nirmal,24.0,{'Sriram Sagar': 21},1,347,-7,360,{},0,open,strong,primary x1; tertiary x1
+Basar,Nirmal,Tanoor,Nirmal,4.6,{},0,353,-17,363,{},0,open,none,
+Bhainsa,Nirmal,Kubeer,Nirmal,30.1,{},2,377,-11,400,{},0,open,medium,secondary x6; tertiary x15
+Bhainsa,Nirmal,Kuntala,Nirmal,16.7,{},3,363,-12,404,{},0,open,strong,trunk x1 NH61; tertiary x2
+Bhainsa,Nirmal,Lokeshwaram,Nirmal,11.9,{},4,346,-7,362,{},0,open,medium,secondary x1; tertiary x2
+Bhainsa,Nirmal,Mudhole,Nirmal,18.2,{},2,371,8,404,{},0,open,strong,primary x1; secondary x1
+Bhainsa,Nirmal,Narsapur G,Nirmal,4.0,{},3,341,-28,348,{},0,open,none,
+Bhainsa,Nirmal,Tanoor,Nirmal,13.4,{},1,386,7,411,{},0,open,strong,trunk x2 NH61; tertiary x1
+Dasturabad,Nirmal,Kaddampeddur,Nirmal,13.7,{'Kadem': 22},42,219,-20,262,{'Kawal WLS/Tiger Reserve': 59},0,Kawal WLS/Tiger Reserve (59% of border belt),weak,tertiary x1
+Dilawarpur,Nirmal,Lokeshwaram,Nirmal,6.5,{'Sriram Sagar': 100},0,329,-15,332,{},0,Sriram Sagar river (100% of border),none,
+Dilawarpur,Nirmal,Narsapur G,Nirmal,16.5,{'Sriram Sagar': 22},6,360,1,420,{},0,open,strong,trunk x1 NH61; tertiary x8
+Dilawarpur,Nirmal,Nirmal Rural,Nirmal,14.5,{'Swarna': 29},4,334,-14,348,{},0,open,strong,trunk x2 NH61; tertiary x8
+Dilawarpur,Nirmal,Sarangapur,Nirmal,14.7,{'Swarna': 31},20,355,-6,419,{},0,open,weak,tertiary x3
+Dilawarpur,Nirmal,Soan,Nirmal,10.6,{'Sriram Sagar': 61},1,331,-1,346,{},0,Sriram Sagar river (61% of border),weak,tertiary x3
+Kaddampeddur,Nirmal,Khanapur,Nirmal,26.1,{'Kadem': 47},24,232,-42,291,{},0,Kadem river (47% of border),strong,primary x1 SH24; tertiary x1
+Kaddampeddur,Nirmal,Pembi,Nirmal,14.5,{'Kadem': 16},61,253,-35,335,{'Kawal WLS/Tiger Reserve': 76},0,dense forest (61% trees); Kawal WLS/Tiger Reserve (76% of border belt),none,
+Khanapur,Nirmal,Mamda,Nirmal,28.6,{},65,331,15,463,{},0,dense forest (65% trees),strong,trunk x1 NH61/SH24
+Khanapur,Nirmal,Pembi,Nirmal,47.1,{},64,310,21,451,{},0,dense forest (64% trees),strong,primary x1
+Kubeer,Nirmal,Kuntala,Nirmal,7.3,{},12,410,11,476,{},0,open,none,
+Kubeer,Nirmal,Tanoor,Nirmal,6.5,{},7,386,-18,447,{},0,open,weak,tertiary x2
+Kuntala,Nirmal,Narsapur G,Nirmal,24.8,{},26,386,5,463,{},0,open,strong,trunk x1 NH61; tertiary x3
+Laxmanchanda,Nirmal,Mamda,Nirmal,34.9,{},13,327,-8,453,{},0,open,strong,trunk x1 NH61/SH24; tertiary x10
+Laxmanchanda,Nirmal,Nirmal Rural,Nirmal,8.3,{},3,333,1,362,{},0,open,strong,trunk x2 NH61/SH24; tertiary x1
+Laxmanchanda,Nirmal,Soan,Nirmal,7.0,"{'Godavari': 12, 'Swarna': 13}",4,314,-1,335,{},0,open,weak,tertiary x2
+Lokeshwaram,Nirmal,Mudhole,Nirmal,20.3,{'Sriram Sagar': 23},2,351,-2,375,{},0,open,none,
+Lokeshwaram,Nirmal,Narsapur G,Nirmal,19.0,{'Sriram Sagar': 78},8,335,-24,346,{},0,Sriram Sagar river (78% of border),weak,tertiary x1
+Mamda,Nirmal,Nirmal Rural,Nirmal,12.8,{},31,377,21,532,{},0,open,strong,trunk x2 NH44; tertiary x1
+Mamda,Nirmal,Pembi,Nirmal,8.7,{},49,435,105,551,{},0,"forested ridge (+105 m, 49% trees)",none,
+Mudhole,Nirmal,Tanoor,Nirmal,19.3,{},3,374,-5,411,{},0,open,medium,secondary x1; tertiary x3
+Narsapur G,Nirmal,Sarangapur,Nirmal,25.0,{},27,382,6,446,{},0,open,weak,tertiary x2
+Nirmal,Nirmal,Nirmal Rural,Nirmal,20.9,{'Swarna': 21},15,341,-6,415,{},0,open,strong,trunk x7 NH61/SH24; secondary x1; tertiary x8
+Nirmal,Nirmal,Sarangapur,Nirmal,2.7,{},49,368,9,425,{},0,open,strong,primary x2
+Nirmal,Nirmal,Soan,Nirmal,2.5,{},10,324,-6,337,{},0,open,strong,primary x2
+Nirmal Rural,Nirmal,Sarangapur,Nirmal,22.8,{},29,382,17,549,{},0,open,strong,primary x2; secondary x1; tertiary x2
+Nirmal Rural,Nirmal,Soan,Nirmal,14.7,{'Swarna': 22},7,324,-12,342,{},0,open,strong,trunk x2 NH44; tertiary x4

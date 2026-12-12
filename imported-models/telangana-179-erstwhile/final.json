@@ -1,0 +1,4629 @@
+{
+ "acs": [
+  {
+   "no": 1,
+   "name": "Nirmal Rural–Sarangapur (AMR)",
+   "ed": "Adilabad",
+   "edte": "ఆదిలాబాద్",
+   "pc": 1,
+   "res": "GEN",
+   "pop": 199576,
+   "dev": 1.9,
+   "devs": 2.1,
+   "sc": 17.2,
+   "st": 11.9,
+   "obc": 70.9,
+   "nds": [
+    "Nirmal"
+   ],
+   "units": [
+    "Nirmal Rural (8 గ్రామాలు)",
+    "Soan (5 గ్రామాలు)",
+    "Mudhole (Ashta గ్రామం)",
+    "Dilawarpur",
+    "Sarangapur",
+    "Lokeswaram",
+    "Basar",
+    "Narsapur G",
+    "Kuntala"
+   ]
+  },
+  {
+   "no": 2,
+   "name": "Bhainsa–Kubeer",
+   "ed": "Adilabad",
+   "edte": "ఆదిలాబాద్",
+   "pc": 1,
+   "res": "GEN",
+   "pop": 211230,
+   "dev": 7.9,
+   "devs": 8.0,
+   "sc": 15.4,
+   "st": 9.3,
+   "obc": 75.3,
+   "nds": [
+    "Nirmal"
+   ],
+   "units": [
+    "Bhainsa",
+    "Kubeer",
+    "Tanoor",
+    "Mudhole (Ashta తప్ప)"
+   ]
+  },
+  {
+   "no": 3,
+   "name": "Nirmal Town",
+   "ed": "Adilabad",
+   "edte": "ఆదిలాబాద్",
+   "pc": 1,
+   "res": "GEN",
+   "pop": 183925,
+   "dev": -6.1,
+   "devs": -5.9,
+   "sc": 11.6,
+   "st": 7.9,
+   "obc": 80.5,
+   "nds": [
+    "Nirmal"
+   ],
+   "units": [
+    "Nirmal U",
+    "Nirmal Rural (తూర్పు ముక్క)",
+    "Nirmal Rural (6 గ్రామాలు)",
+    "Soan (మిగతా)",
+    "Laxmanchanda",
+    "Mamada"
+   ]
+  },
+  {
+   "no": 4,
+   "name": "Adilabad",
+   "ed": "Adilabad",
+   "edte": "ఆదిలాబాద్",
+   "pc": 1,
+   "res": "GEN",
+   "pop": 195868,
+   "dev": 0.0,
+   "devs": 0.2,
+   "sc": 11.7,
+   "st": 21.5,
+   "obc": 66.8,
+   "nds": [
+    "Adilabad"
+   ],
+   "units": [
+    "Adilabad Urban",
+    "Adilabad Rural",
+    "Inderavelly"
+   ]
+  },
+  {
+   "no": 5,
+   "name": "Jainad–Talamadugu",
+   "ed": "Adilabad",
+   "edte": "ఆదిలాబాద్",
+   "pc": 1,
+   "res": "ST",
+   "pop": 211306,
+   "dev": 7.9,
+   "devs": 8.1,
+   "sc": 14.2,
+   "st": 32.3,
+   "obc": 53.4,
+   "nds": [
+    "Adilabad"
+   ],
+   "units": [
+    "Bhoraj",
+    "Jainath",
+    "Sathnala",
+    "Bela",
+    "Talamadugu",
+    "Bazarhatnoor",
+    "Bheempur",
+    "Gadiguda",
+    "Tamsi"
+   ]
+  },
+  {
+   "no": 6,
+   "name": "Boath",
+   "ed": "Adilabad",
+   "edte": "ఆదిలాబాద్",
+   "pc": 1,
+   "res": "ST",
+   "pop": 209181,
+   "dev": 6.8,
+   "devs": 7.0,
+   "sc": 15.3,
+   "st": 30.2,
+   "obc": 54.5,
+   "nds": [
+    "Adilabad"
+   ],
+   "units": [
+    "Boath",
+    "Sonala",
+    "Ichoda",
+    "Mavala",
+    "Gudihatnoor",
+    "Neradigonda",
+    "Sirikonda"
+   ]
+  },
+  {
+   "no": 7,
+   "name": "Khanapur",
+   "ed": "Adilabad",
+   "edte": "ఆదిలాబాద్",
+   "pc": 1,
+   "res": "ST",
+   "pop": 207304,
+   "dev": 5.9,
+   "devs": 6.0,
+   "sc": 16.5,
+   "st": 35.5,
+   "obc": 48.0,
+   "nds": [
+    "Adilabad",
+    "Nirmal"
+   ],
+   "units": [
+    "Utnoor",
+    "Khanapur",
+    "Kaddam Peddur",
+    "Narnoor",
+    "Dasturabad",
+    "Pembi"
+   ]
+  },
+  {
+   "no": 8,
+   "name": "Asifabad–Bellampalli",
+   "ed": "Adilabad",
+   "edte": "ఆదిలాబాద్",
+   "pc": 2,
+   "res": "SC",
+   "pop": 207884,
+   "dev": 6.2,
+   "devs": 6.3,
+   "sc": 23.4,
+   "st": 9.3,
+   "obc": 67.3,
+   "nds": [
+    "Kumuram Bheem Asifabad",
+    "Mancherial"
+   ],
+   "units": [
+    "Bellampally",
+    "Asifabad",
+    "Rebbena",
+    "Tandur"
+   ]
+  },
+  {
+   "no": 9,
+   "name": "Sirpur",
+   "ed": "Adilabad",
+   "edte": "ఆదిలాబాద్",
+   "pc": 2,
+   "res": "GEN",
+   "pop": 180141,
+   "dev": -8.0,
+   "devs": -7.9,
+   "sc": 22.5,
+   "st": 17.3,
+   "obc": 60.2,
+   "nds": [
+    "Kumuram Bheem Asifabad",
+    "Mancherial"
+   ],
+   "units": [
+    "Koutala",
+    "Chintalamanepally",
+    "Bejjur",
+    "Sirpur (T)",
+    "Dahegoan",
+    "Vemanpally",
+    "Penchicalpet"
+   ]
+  },
+  {
+   "no": 10,
+   "name": "Jainoor–Kerameri",
+   "ed": "Adilabad",
+   "edte": "ఆదిలాబాద్",
+   "pc": 2,
+   "res": "ST",
+   "pop": 182956,
+   "dev": -6.6,
+   "devs": -6.4,
+   "sc": 9.9,
+   "st": 51.8,
+   "obc": 38.3,
+   "nds": [
+    "Kumuram Bheem Asifabad",
+    "Mancherial"
+   ],
+   "units": [
+    "Wankidi",
+    "Jainoor",
+    "Kasipet",
+    "Kerameri",
+    "Tiryani",
+    "Sirpur U",
+    "Lingapur"
+   ]
+  },
+  {
+   "no": 11,
+   "name": "Kagaznagar",
+   "ed": "Adilabad",
+   "edte": "ఆదిలాబాద్",
+   "pc": 2,
+   "res": "GEN",
+   "pop": 198462,
+   "dev": 1.4,
+   "devs": 1.5,
+   "sc": 22.5,
+   "st": 7.0,
+   "obc": 70.5,
+   "nds": [
+    "Kumuram Bheem Asifabad",
+    "Mancherial"
+   ],
+   "units": [
+    "Kagaznagar",
+    "Kotapally",
+    "Nennel",
+    "Kannepally",
+    "Bheemini"
+   ]
+  },
+  {
+   "no": 12,
+   "name": "Chennur",
+   "ed": "Adilabad",
+   "edte": "ఆదిలాబాద్",
+   "pc": 2,
+   "res": "SC",
+   "pop": 178388,
+   "dev": -8.9,
+   "devs": -8.8,
+   "sc": 27.7,
+   "st": 4.9,
+   "obc": 67.4,
+   "nds": [
+    "Mancherial"
+   ],
+   "units": [
+    "Naspur",
+    "Chennur",
+    "Jaipur",
+    "Bheemaram"
+   ]
+  },
+  {
+   "no": 13,
+   "name": "Luxettipet",
+   "ed": "Adilabad",
+   "edte": "ఆదిలాబాద్",
+   "pc": 2,
+   "res": "SC",
+   "pop": 184974,
+   "dev": -5.5,
+   "devs": -5.4,
+   "sc": 23.1,
+   "st": 8.9,
+   "obc": 68.0,
+   "nds": [
+    "Mancherial"
+   ],
+   "units": [
+    "Jannaram",
+    "Luxettipet",
+    "Dandepally",
+    "Hajipur"
+   ]
+  },
+  {
+   "no": 14,
+   "name": "Mancherial",
+   "ed": "Adilabad",
+   "edte": "ఆదిలాబాద్",
+   "pc": 2,
+   "res": "GEN",
+   "pop": 190044,
+   "dev": -2.9,
+   "devs": -2.8,
+   "sc": 19.5,
+   "st": 3.3,
+   "obc": 77.3,
+   "nds": [
+    "Mancherial"
+   ],
+   "units": [
+    "Mandamarri",
+    "Mancherial"
+   ]
+  },
+  {
+   "no": 15,
+   "name": "Armoor–Balkonda",
+   "ed": "Nizamabad",
+   "edte": "నిజామాబాద్",
+   "pc": 3,
+   "res": "GEN",
+   "pop": 204689,
+   "dev": 4.5,
+   "devs": 4.7,
+   "sc": 15.9,
+   "st": 4.0,
+   "obc": 80.1,
+   "nds": [
+    "Nizamabad"
+   ],
+   "units": [
+    "Armoor",
+    "Balkonda",
+    "Mendora",
+    "Mupkal",
+    "Yergatla"
+   ]
+  },
+  {
+   "no": 16,
+   "name": "Navipet–Nandipet",
+   "ed": "Nizamabad",
+   "edte": "నిజామాబాద్",
+   "pc": 3,
+   "res": "SC",
+   "pop": 193720,
+   "dev": -1.1,
+   "devs": -0.9,
+   "sc": 18.2,
+   "st": 6.3,
+   "obc": 75.4,
+   "nds": [
+    "Nizamabad"
+   ],
+   "units": [
+    "Aloor",
+    "Donkeshwar",
+    "Nandipet",
+    "Navipet",
+    "Renjal"
+   ]
+  },
+  {
+   "no": 17,
+   "name": "Dichpally–Vailpoor",
+   "ed": "Nizamabad",
+   "edte": "నిజామాబాద్",
+   "pc": 3,
+   "res": "GEN",
+   "pop": 199062,
+   "dev": 1.7,
+   "devs": 1.8,
+   "sc": 17.4,
+   "st": 9.8,
+   "obc": 72.8,
+   "nds": [
+    "Nizamabad"
+   ],
+   "units": [
+    "Dichpally",
+    "Jakranpally",
+    "Makloor",
+    "Vailpoor"
+   ]
+  },
+  {
+   "no": 18,
+   "name": "Bodhan–Yedapally",
+   "ed": "Nizamabad",
+   "edte": "నిజామాబాద్",
+   "pc": 3,
+   "res": "GEN",
+   "pop": 183777,
+   "dev": -6.1,
+   "devs": -6.0,
+   "sc": 13.1,
+   "st": 2.7,
+   "obc": 84.2,
+   "nds": [
+    "Nizamabad"
+   ],
+   "units": [
+    "Bodhan",
+    "Saloora",
+    "Yedapally"
+   ]
+  },
+  {
+   "no": 19,
+   "name": "Nizamabad North–Nizamabad South-1",
+   "ed": "Nizamabad",
+   "edte": "నిజామాబాద్",
+   "pc": 3,
+   "res": "GEN",
+   "pop": 208471,
+   "dev": 6.5,
+   "devs": 6.6,
+   "sc": 9.1,
+   "st": 3.6,
+   "obc": 87.3,
+   "nds": [
+    "Nizamabad"
+   ],
+   "units": [
+    "Nizamabad North (భాగం)",
+    "Nizamabad Rural",
+    "Nizamabad South (భాగం)"
+   ]
+  },
+  {
+   "no": 20,
+   "name": "Bheemgal–Sirikonda",
+   "ed": "Nizamabad",
+   "edte": "నిజామాబాద్",
+   "pc": 3,
+   "res": "GEN",
+   "pop": 212710,
+   "dev": 8.6,
+   "devs": 8.8,
+   "sc": 15.1,
+   "st": 12.1,
+   "obc": 72.8,
+   "nds": [
+    "Nizamabad"
+   ],
+   "units": [
+    "Bheemgal",
+    "Dharpally",
+    "Kammarpally",
+    "Morthad",
+    "Sirikonda"
+   ]
+  },
+  {
+   "no": 21,
+   "name": "Nizamabad North–Nizamabad South-2",
+   "ed": "Nizamabad",
+   "edte": "నిజామాబాద్",
+   "pc": 3,
+   "res": "GEN",
+   "pop": 202213,
+   "dev": 3.3,
+   "devs": 3.4,
+   "sc": 8.6,
+   "st": 4.5,
+   "obc": 86.9,
+   "nds": [
+    "Nizamabad"
+   ],
+   "units": [
+    "Mugpal",
+    "Nizamabad North (భాగం)",
+    "Nizamabad South (భాగం)"
+   ]
+  },
+  {
+   "no": 22,
+   "name": "Varni–Pothangal",
+   "ed": "Nizamabad",
+   "edte": "నిజామాబాద్",
+   "pc": 4,
+   "res": "GEN",
+   "pop": 179538,
+   "dev": -8.3,
+   "devs": -8.2,
+   "sc": 14.1,
+   "st": 11.2,
+   "obc": 74.7,
+   "nds": [
+    "Kamareddy",
+    "Nizamabad"
+   ],
+   "units": [
+    "Birkur",
+    "Chandur",
+    "Kotagiri",
+    "Mosara",
+    "Nasurullabad",
+    "Pothangal",
+    "Rudrur",
+    "Varni"
+   ]
+  },
+  {
+   "no": 23,
+   "name": "Banswada–Gandhari",
+   "ed": "Nizamabad",
+   "edte": "నిజామాబాద్",
+   "pc": 4,
+   "res": "GEN",
+   "pop": 198996,
+   "dev": 1.6,
+   "devs": 1.8,
+   "sc": 13.1,
+   "st": 13.9,
+   "obc": 73.0,
+   "nds": [
+    "Kamareddy",
+    "Nizamabad"
+   ],
+   "units": [
+    "Banswada",
+    "Gandhari",
+    "Indalwai",
+    "Sadashivanagar"
+   ]
+  },
+  {
+   "no": 24,
+   "name": "Bichkunda–Jukkal",
+   "ed": "Nizamabad",
+   "edte": "నిజామాబాద్",
+   "pc": 4,
+   "res": "SC",
+   "pop": 179352,
+   "dev": -8.4,
+   "devs": -8.3,
+   "sc": 19.4,
+   "st": 5.2,
+   "obc": 75.4,
+   "nds": [
+    "Kamareddy"
+   ],
+   "units": [
+    "Bichkunda",
+    "Dongli",
+    "Jukkal",
+    "Madnoor",
+    "Pedda Kodapgal"
+   ]
+  },
+  {
+   "no": 25,
+   "name": "Bhiknoor–Ramareddy",
+   "ed": "Nizamabad",
+   "edte": "నిజామాబాద్",
+   "pc": 4,
+   "res": "GEN",
+   "pop": 184657,
+   "dev": -5.7,
+   "devs": -5.6,
+   "sc": 16.6,
+   "st": 7.5,
+   "obc": 75.9,
+   "nds": [
+    "Kamareddy"
+   ],
+   "units": [
+    "Bhiknoor",
+    "Bibipet",
+    "Domakonda",
+    "Machareddy",
+    "Palwancha",
+    "Ramareddy"
+   ]
+  },
+  {
+   "no": 26,
+   "name": "Kamareddy–Tadwai",
+   "ed": "Nizamabad",
+   "edte": "నిజామాబాద్",
+   "pc": 4,
+   "res": "GEN",
+   "pop": 186920,
+   "dev": -4.5,
+   "devs": -4.4,
+   "sc": 13.6,
+   "st": 4.5,
+   "obc": 81.8,
+   "nds": [
+    "Kamareddy"
+   ],
+   "units": [
+    "Kamareddy (భాగం)",
+    "Rajampet",
+    "Tadwai"
+   ]
+  },
+  {
+   "no": 27,
+   "name": "Lingampet–Yellareddy",
+   "ed": "Nizamabad",
+   "edte": "నిజామాబాద్",
+   "pc": 4,
+   "res": "GEN",
+   "pop": 211144,
+   "dev": 7.8,
+   "devs": 8.0,
+   "sc": 15.9,
+   "st": 10.6,
+   "obc": 73.5,
+   "nds": [
+    "Kamareddy"
+   ],
+   "units": [
+    "Lingampet",
+    "Mohammadnagar",
+    "Nagireddypet",
+    "Nizamsagar",
+    "Pitlam",
+    "Yellareddy"
+   ]
+  },
+  {
+   "no": 28,
+   "name": "Raikal–Dharmapuri",
+   "ed": "Karimnagar",
+   "edte": "కరీంనగర్",
+   "pc": 5,
+   "res": "GEN",
+   "pop": 197438,
+   "dev": -0.7,
+   "devs": 1.0,
+   "sc": 20.6,
+   "st": 3.4,
+   "obc": 76.1,
+   "nds": [
+    "Jagitial"
+   ],
+   "units": [
+    "Beerpur",
+    "Dharmapuri",
+    "Endapalli",
+    "Raikal",
+    "Velgatur"
+   ]
+  },
+  {
+   "no": 29,
+   "name": "Metpalli–Mallapur",
+   "ed": "Karimnagar",
+   "edte": "కరీంనగర్",
+   "pc": 5,
+   "res": "GEN",
+   "pop": 193370,
+   "dev": -2.7,
+   "devs": -1.1,
+   "sc": 15.2,
+   "st": 4.1,
+   "obc": 80.7,
+   "nds": [
+    "Jagitial"
+   ],
+   "units": [
+    "Ibrahimpatnam",
+    "Mallapur",
+    "Metpalli"
+   ]
+  },
+  {
+   "no": 30,
+   "name": "Jagitial–Jagitial Rural",
+   "ed": "Karimnagar",
+   "edte": "కరీంనగర్",
+   "pc": 5,
+   "res": "GEN",
+   "pop": 193157,
+   "dev": -2.8,
+   "devs": -1.2,
+   "sc": 12.8,
+   "st": 1.4,
+   "obc": 85.9,
+   "nds": [
+    "Jagitial"
+   ],
+   "units": [
+    "Jagitial",
+    "Jagitial Rural",
+    "Sarangapur"
+   ]
+  },
+  {
+   "no": 31,
+   "name": "Korutla–Kathlapur",
+   "ed": "Karimnagar",
+   "edte": "కరీంనగర్",
+   "pc": 5,
+   "res": "GEN",
+   "pop": 203492,
+   "dev": 2.3,
+   "devs": 4.1,
+   "sc": 14.5,
+   "st": 1.7,
+   "obc": 83.8,
+   "nds": [
+    "Jagitial"
+   ],
+   "units": [
+    "Bheemaram (20)",
+    "Kathlapur",
+    "Korutla",
+    "Medipalli"
+   ]
+  },
+  {
+   "no": 32,
+   "name": "Mallial–Gollapalli",
+   "ed": "Karimnagar",
+   "edte": "కరీంనగర్",
+   "pc": 5,
+   "res": "GEN",
+   "pop": 201456,
+   "dev": 1.3,
+   "devs": 3.0,
+   "sc": 20.5,
+   "st": 1.4,
+   "obc": 78.1,
+   "nds": [
+    "Jagitial"
+   ],
+   "units": [
+    "Buggaram",
+    "Gollapalli",
+    "Kodimial",
+    "Mallial",
+    "Pegadapalli"
+   ]
+  },
+  {
+   "no": 33,
+   "name": "Sircilla–Konaraopet",
+   "ed": "Karimnagar",
+   "edte": "కరీంనగర్",
+   "pc": 5,
+   "res": "GEN",
+   "pop": 195903,
+   "dev": -1.5,
+   "devs": 0.2,
+   "sc": 13.5,
+   "st": 7.1,
+   "obc": 79.4,
+   "nds": [
+    "Rajanna Sircilla"
+   ],
+   "units": [
+    "Chandurthi",
+    "Konaraopet",
+    "Rudrangi",
+    "Sircilla",
+    "Veernapalli"
+   ]
+  },
+  {
+   "no": 34,
+   "name": "Thangallapalli–Gambhiraopet",
+   "ed": "Karimnagar",
+   "edte": "కరీంనగర్",
+   "pc": 5,
+   "res": "GEN",
+   "pop": 188040,
+   "dev": -5.4,
+   "devs": -3.8,
+   "sc": 21.1,
+   "st": 3.9,
+   "obc": 74.9,
+   "nds": [
+    "Rajanna Sircilla"
+   ],
+   "units": [
+    "Gambhiraopet",
+    "Mustabad",
+    "Thangallapalli",
+    "Yellareddipet"
+   ]
+  },
+  {
+   "no": 35,
+   "name": "Ramagundam–Kamanpur",
+   "ed": "Karimnagar",
+   "edte": "కరీంనగర్",
+   "pc": 6,
+   "res": "GEN",
+   "pop": 201594,
+   "dev": 1.4,
+   "devs": 3.1,
+   "sc": 21.2,
+   "st": 1.6,
+   "obc": 77.1,
+   "nds": [
+    "Peddapalli"
+   ],
+   "units": [
+    "Anthergaon",
+    "Kamanpur",
+    "Ramagundam (భాగం)"
+   ]
+  },
+  {
+   "no": 36,
+   "name": "Dharmaram–Choppadandi",
+   "ed": "Karimnagar",
+   "edte": "కరీంనగర్",
+   "pc": 6,
+   "res": "SC",
+   "pop": 189595,
+   "dev": -4.6,
+   "devs": -3.0,
+   "sc": 22.7,
+   "st": 3.0,
+   "obc": 74.4,
+   "nds": [
+    "Karimnagar",
+    "Peddapalli"
+   ],
+   "units": [
+    "Choppadandi",
+    "Dharmaram",
+    "Eligaid",
+    "Julapalli",
+    "Palakurthy"
+   ]
+  },
+  {
+   "no": 37,
+   "name": "Manthani–Kataram",
+   "ed": "Karimnagar",
+   "edte": "కరీంనగర్",
+   "pc": 6,
+   "res": "SC",
+   "pop": 182149,
+   "dev": -8.4,
+   "devs": -6.9,
+   "sc": 26.1,
+   "st": 12.2,
+   "obc": 61.7,
+   "nds": [
+    "Jayashankar Bhupalapally",
+    "Peddapalli"
+   ],
+   "units": [
+    "Kataram",
+    "Mahadevpur",
+    "Malharrao",
+    "Manthani",
+    "Mutharam Mahadevpur",
+    "Palimela"
+   ]
+  },
+  {
+   "no": 38,
+   "name": "Ramagundam–Ramagiri",
+   "ed": "Karimnagar",
+   "edte": "కరీంనగర్",
+   "pc": 6,
+   "res": "GEN",
+   "pop": 189825,
+   "dev": -4.5,
+   "devs": -2.9,
+   "sc": 18.2,
+   "st": 1.6,
+   "obc": 80.1,
+   "nds": [
+    "Peddapalli"
+   ],
+   "units": [
+    "Mutharam (Manthani)",
+    "Ramagiri",
+    "Ramagundam (భాగం)",
+    "Srirampur"
+   ]
+  },
+  {
+   "no": 39,
+   "name": "Peddapalli–Sulthanabad",
+   "ed": "Karimnagar",
+   "edte": "కరీంనగర్",
+   "pc": 6,
+   "res": "GEN",
+   "pop": 207441,
+   "dev": 4.3,
+   "devs": 6.1,
+   "sc": 16.2,
+   "st": 1.1,
+   "obc": 82.7,
+   "nds": [
+    "Peddapalli"
+   ],
+   "units": [
+    "Odela",
+    "Peddapalli",
+    "Sulthanabad"
+   ]
+  },
+  {
+   "no": 40,
+   "name": "Jammikunta–Kamalapur",
+   "ed": "Karimnagar",
+   "edte": "కరీంనగర్",
+   "pc": 6,
+   "res": "GEN",
+   "pop": 213883,
+   "dev": 7.6,
+   "devs": 9.4,
+   "sc": 21.4,
+   "st": 0.9,
+   "obc": 77.7,
+   "nds": [
+    "Hanumakonda",
+    "Karimnagar"
+   ],
+   "units": [
+    "Ellandakunta",
+    "Jammikunta",
+    "Kamalapur",
+    "Veenavanka"
+   ]
+  },
+  {
+   "no": 41,
+   "name": "Huzurabad–Bheemadevarpalli",
+   "ed": "Karimnagar",
+   "edte": "కరీంనగర్",
+   "pc": 6,
+   "res": "SC",
+   "pop": 207524,
+   "dev": 4.4,
+   "devs": 6.1,
+   "sc": 22.8,
+   "st": 1.8,
+   "obc": 75.4,
+   "nds": [
+    "Hanumakonda",
+    "Karimnagar"
+   ],
+   "units": [
+    "Bheemadevarpalli",
+    "Elkathurthy",
+    "Huzurabad",
+    "Shankarapatnam"
+   ]
+  },
+  {
+   "no": 42,
+   "name": "Karimnagar–Gangadhara",
+   "ed": "Karimnagar",
+   "edte": "కరీంనగర్",
+   "pc": 7,
+   "res": "GEN",
+   "pop": 182251,
+   "dev": -8.3,
+   "devs": -6.8,
+   "sc": 17.0,
+   "st": 1.0,
+   "obc": 82.0,
+   "nds": [
+    "Karimnagar"
+   ],
+   "units": [
+    "Gangadhara",
+    "Karimnagar (భాగం)",
+    "Karimnagar Rural",
+    "Ramadugu"
+   ]
+  },
+  {
+   "no": 43,
+   "name": "Karimnagar–Kothapally",
+   "ed": "Karimnagar",
+   "edte": "కరీంనగర్",
+   "pc": 7,
+   "res": "GEN",
+   "pop": 202642,
+   "dev": 1.9,
+   "devs": 3.6,
+   "sc": 13.6,
+   "st": 1.8,
+   "obc": 84.6,
+   "nds": [
+    "Karimnagar"
+   ],
+   "units": [
+    "Karimnagar (భాగం)",
+    "Kothapally"
+   ]
+  },
+  {
+   "no": 44,
+   "name": "Vemulawada–Illanthakunta",
+   "ed": "Karimnagar",
+   "edte": "కరీంనగర్",
+   "pc": 7,
+   "res": "SC",
+   "pop": 203158,
+   "dev": 2.2,
+   "devs": 3.9,
+   "sc": 22.0,
+   "st": 1.0,
+   "obc": 76.9,
+   "nds": [
+    "Rajanna Sircilla",
+    "Siddipet"
+   ],
+   "units": [
+    "Bejjanki",
+    "Boinpalli",
+    "Illanthakunta",
+    "Vemulawada",
+    "Vemulawada Rural"
+   ]
+  },
+  {
+   "no": 45,
+   "name": "Karimnagar–Manakondur",
+   "ed": "Karimnagar",
+   "edte": "కరీంనగర్",
+   "pc": 7,
+   "res": "GEN",
+   "pop": 214376,
+   "dev": 7.8,
+   "devs": 9.6,
+   "sc": 18.1,
+   "st": 1.2,
+   "obc": 80.7,
+   "nds": [
+    "Karimnagar"
+   ],
+   "units": [
+    "Ganneruvaram",
+    "Karimnagar (భాగం)",
+    "Manakondur",
+    "Thimmapur LMD"
+   ]
+  },
+  {
+   "no": 46,
+   "name": "Koheda–Husnabad",
+   "ed": "Karimnagar",
+   "edte": "కరీంనగర్",
+   "pc": 7,
+   "res": "GEN",
+   "pop": 210287,
+   "dev": 5.8,
+   "devs": 7.5,
+   "sc": 19.4,
+   "st": 6.2,
+   "obc": 74.4,
+   "nds": [
+    "Karimnagar",
+    "Siddipet"
+   ],
+   "units": [
+    "Akkannapet",
+    "Chigurumamidi",
+    "Husnabad",
+    "Koheda",
+    "V.Saidapur"
+   ]
+  },
+  {
+   "no": 47,
+   "name": "Siddipet Urban–Chinnakodur",
+   "ed": "Medak",
+   "edte": "మెదక్",
+   "pc": 7,
+   "res": "GEN",
+   "pop": 176184,
+   "dev": -7.1,
+   "devs": -9.9,
+   "sc": 15.5,
+   "st": 1.3,
+   "obc": 83.2,
+   "nds": [
+    "Siddipet"
+   ],
+   "units": [
+    "Chinnakodur",
+    "Nangnoor",
+    "Narayanaraopet",
+    "Siddipet Urban (భాగం)"
+   ]
+  },
+  {
+   "no": 48,
+   "name": "Siddipet Urban–Jagdevpur",
+   "ed": "Medak",
+   "edte": "మెదక్",
+   "pc": 7,
+   "res": "GEN",
+   "pop": 193692,
+   "dev": 2.2,
+   "devs": -1.0,
+   "sc": 16.5,
+   "st": 1.0,
+   "obc": 82.5,
+   "nds": [
+    "Siddipet"
+   ],
+   "units": [
+    "Jagdevpur",
+    "Kondapak",
+    "Kukunoorpally",
+    "Siddipet Urban (భాగం)",
+    "Thoguta"
+   ]
+  },
+  {
+   "no": 49,
+   "name": "Dubbak–Doultabad",
+   "ed": "Medak",
+   "edte": "మెదక్",
+   "pc": 8,
+   "res": "SC",
+   "pop": 196678,
+   "dev": 3.7,
+   "devs": 0.6,
+   "sc": 21.3,
+   "st": 1.5,
+   "obc": 77.2,
+   "nds": [
+    "Siddipet"
+   ],
+   "units": [
+    "Akberpet-Bhoompally",
+    "Doultabad",
+    "Dubbak",
+    "Mirdoddi",
+    "Raipole",
+    "Siddipet Rural"
+   ]
+  },
+  {
+   "no": 50,
+   "name": "Medak–Papannapet",
+   "ed": "Medak",
+   "edte": "మెదక్",
+   "pc": 8,
+   "res": "GEN",
+   "pop": 172326,
+   "dev": -9.1,
+   "devs": -11.9,
+   "sc": 14.9,
+   "st": 8.0,
+   "obc": 77.1,
+   "nds": [
+    "Medak"
+   ],
+   "units": [
+    "Havelighanapur",
+    "Medak",
+    "Papannapet"
+   ]
+  },
+  {
+   "no": 51,
+   "name": "Ramayampet–Chegunta",
+   "ed": "Medak",
+   "edte": "మెదక్",
+   "pc": 8,
+   "res": "GEN",
+   "pop": 179152,
+   "dev": -5.5,
+   "devs": -8.4,
+   "sc": 18.1,
+   "st": 8.7,
+   "obc": 73.2,
+   "nds": [
+    "Medak"
+   ],
+   "units": [
+    "Chegunta",
+    "Masaipet",
+    "Narsingi",
+    "Nizampet",
+    "Ramayampet",
+    "Shankarampet (R)"
+   ]
+  },
+  {
+   "no": 52,
+   "name": "Narsapur–Shivampet",
+   "ed": "Medak",
+   "edte": "మెదక్",
+   "pc": 8,
+   "res": "GEN",
+   "pop": 192168,
+   "dev": 1.4,
+   "devs": -1.7,
+   "sc": 15.9,
+   "st": 9.1,
+   "obc": 75.0,
+   "nds": [
+    "Medak"
+   ],
+   "units": [
+    "Manoharabad",
+    "Narsapur",
+    "Shivampet",
+    "Toopran",
+    "Yeldurthy"
+   ]
+  },
+  {
+   "no": 53,
+   "name": "Gajwel–Wargal",
+   "ed": "Medak",
+   "edte": "మెదక్",
+   "pc": 8,
+   "res": "GEN",
+   "pop": 173280,
+   "dev": -8.6,
+   "devs": -11.4,
+   "sc": 18.6,
+   "st": 1.4,
+   "obc": 80.0,
+   "nds": [
+    "Siddipet"
+   ],
+   "units": [
+    "Gajwel",
+    "Markook",
+    "Mulug",
+    "Wargal"
+   ]
+  },
+  {
+   "no": 54,
+   "name": "Jinnaram–Ramchandrapuram",
+   "ed": "Medak",
+   "edte": "మెదక్",
+   "pc": 8,
+   "res": "GEN",
+   "pop": 189641,
+   "dev": 0.0,
+   "devs": -3.0,
+   "sc": 12.9,
+   "st": 2.7,
+   "obc": 84.4,
+   "nds": [
+    "Sangareddy"
+   ],
+   "units": [
+    "Ameenpur",
+    "Gummadidala",
+    "Jinnaram",
+    "Ramchandrapuram (GHMC బయట)"
+   ]
+  },
+  {
+   "no": 55,
+   "name": "Patancheru–Ramchandrapuram",
+   "ed": "Medak",
+   "edte": "మెదక్",
+   "pc": 8,
+   "res": "GEN",
+   "pop": 183939,
+   "dev": -3.0,
+   "devs": -5.9,
+   "sc": 13.2,
+   "st": 1.5,
+   "obc": 85.3,
+   "nds": [
+    "Sangareddy"
+   ],
+   "units": [
+    "Patancheru (GHMC బయట)",
+    "GHMC వార్డులు (2): Bharati Nagar, Ramachandrapuram"
+   ]
+  },
+  {
+   "no": 56,
+   "name": "Narayankhed–Kangti",
+   "ed": "Medak",
+   "edte": "మెదక్",
+   "pc": 9,
+   "res": "GEN",
+   "pop": 203185,
+   "dev": 7.2,
+   "devs": 3.9,
+   "sc": 18.3,
+   "st": 15.3,
+   "obc": 66.4,
+   "nds": [
+    "Sangareddy"
+   ],
+   "units": [
+    "Kangti",
+    "Manoor",
+    "Nagalgidda",
+    "Narayankhed",
+    "Sirgapoor"
+   ]
+  },
+  {
+   "no": 57,
+   "name": "Shankarampet (A)–Tekmal",
+   "ed": "Medak",
+   "edte": "మెదక్",
+   "pc": 9,
+   "res": "GEN",
+   "pop": 174856,
+   "dev": -7.8,
+   "devs": -10.6,
+   "sc": 17.4,
+   "st": 11.4,
+   "obc": 71.2,
+   "nds": [
+    "Medak",
+    "Sangareddy"
+   ],
+   "units": [
+    "Alladurg",
+    "Kalher",
+    "Nizampet (28)",
+    "Regode",
+    "Shankarampet (A)",
+    "Tekmal"
+   ]
+  },
+  {
+   "no": 58,
+   "name": "Andole–Kulcharam",
+   "ed": "Medak",
+   "edte": "మెదక్",
+   "pc": 9,
+   "res": "GEN",
+   "pop": 185487,
+   "dev": -2.2,
+   "devs": -5.1,
+   "sc": 18.9,
+   "st": 8.4,
+   "obc": 72.7,
+   "nds": [
+    "Medak",
+    "Sangareddy"
+   ],
+   "units": [
+    "Andole",
+    "Chilpched",
+    "Kowdipally",
+    "Kulcharam",
+    "Vatpally"
+   ]
+  },
+  {
+   "no": 59,
+   "name": "Zahirabad–Nyalkal",
+   "ed": "Medak",
+   "edte": "మెదక్",
+   "pc": 9,
+   "res": "GEN",
+   "pop": 205310,
+   "dev": 8.3,
+   "devs": 5.0,
+   "sc": 21.2,
+   "st": 2.2,
+   "obc": 76.6,
+   "nds": [
+    "Sangareddy"
+   ],
+   "units": [
+    "Munipally",
+    "Nyalkal",
+    "Raikode",
+    "Zahirabad (భాగం)"
+   ]
+  },
+  {
+   "no": 60,
+   "name": "Zahirabad–Kohir",
+   "ed": "Medak",
+   "edte": "మెదక్",
+   "pc": 9,
+   "res": "SC",
+   "pop": 208169,
+   "dev": 9.8,
+   "devs": 6.5,
+   "sc": 22.7,
+   "st": 7.0,
+   "obc": 70.3,
+   "nds": [
+    "Sangareddy"
+   ],
+   "units": [
+    "Jharasangam",
+    "Kohir",
+    "Mogudampally",
+    "Zahirabad (భాగం)"
+   ]
+  },
+  {
+   "no": 61,
+   "name": "Hathnoora–Kandi",
+   "ed": "Medak",
+   "edte": "మెదక్",
+   "pc": 9,
+   "res": "SC",
+   "pop": 198384,
+   "dev": 4.6,
+   "devs": 1.4,
+   "sc": 21.3,
+   "st": 7.4,
+   "obc": 71.2,
+   "nds": [
+    "Sangareddy"
+   ],
+   "units": [
+    "Chowtakur",
+    "Hathnoora",
+    "Kandi",
+    "Kondapur",
+    "Pulkal"
+   ]
+  },
+  {
+   "no": 62,
+   "name": "Sangareddy–Sadasivpet",
+   "ed": "Medak",
+   "edte": "మెదక్",
+   "pc": 9,
+   "res": "GEN",
+   "pop": 200837,
+   "dev": 5.9,
+   "devs": 2.7,
+   "sc": 15.6,
+   "st": 2.1,
+   "obc": 82.3,
+   "nds": [
+    "Sangareddy"
+   ],
+   "units": [
+    "Sadasivpet",
+    "Sangareddy"
+   ]
+  },
+  {
+   "no": 63,
+   "name": "Tarnaka",
+   "ed": "Hyderabad",
+   "edte": "హైదరాబాద్",
+   "pc": 10,
+   "res": "SC",
+   "pop": 209776,
+   "dev": 6.4,
+   "devs": 7.3,
+   "sc": 10.9,
+   "st": 1.1,
+   "obc": 88.1,
+   "nds": [
+    "Hyderabad"
+   ],
+   "units": [
+    "Tirumalgiri (outside GHMC) (భాగం)",
+    "GHMC వార్డులు (1): Tarnaka"
+   ]
+  },
+  {
+   "no": 64,
+   "name": "Monda Market–Bansilapet",
+   "ed": "Hyderabad",
+   "edte": "హైదరాబాద్",
+   "pc": 10,
+   "res": "GEN",
+   "pop": 193371,
+   "dev": -1.9,
+   "devs": -1.1,
+   "sc": 8.6,
+   "st": 1.2,
+   "obc": 90.3,
+   "nds": [
+    "Hyderabad"
+   ],
+   "units": [
+    "Tirumalgiri (outside GHMC) (భాగం)",
+    "GHMC వార్డులు (3): Bansilapet, Monda Market, Seethaphalmandi"
+   ]
+  },
+  {
+   "no": 65,
+   "name": "Ramgopalpet–Himayath Nagar",
+   "ed": "Hyderabad",
+   "edte": "హైదరాబాద్",
+   "pc": 10,
+   "res": "GEN",
+   "pop": 206174,
+   "dev": 4.6,
+   "devs": 5.4,
+   "sc": 5.9,
+   "st": 1.3,
+   "obc": 92.9,
+   "nds": [
+    "Hyderabad"
+   ],
+   "units": [
+    "GHMC వార్డులు (5): Bholakpur, Gandhinagar, Himayath Nagar, Kavadiguda, Ramgopalpet"
+   ]
+  },
+  {
+   "no": 66,
+   "name": "Boudha Nagar–Ramnagar",
+   "ed": "Hyderabad",
+   "edte": "హైదరాబాద్",
+   "pc": 10,
+   "res": "GEN",
+   "pop": 183769,
+   "dev": -6.8,
+   "devs": -6.0,
+   "sc": 5.9,
+   "st": 1.3,
+   "obc": 92.9,
+   "nds": [
+    "Hyderabad"
+   ],
+   "units": [
+    "GHMC వార్డులు (4): Adikmet, Boudha Nagar, Musheerabad, Ramnagar"
+   ]
+  },
+  {
+   "no": 67,
+   "name": "Amberpet–Kachiguda",
+   "ed": "Hyderabad",
+   "edte": "హైదరాబాద్",
+   "pc": 10,
+   "res": "GEN",
+   "pop": 199205,
+   "dev": 1.0,
+   "devs": 1.9,
+   "sc": 5.9,
+   "st": 1.3,
+   "obc": 92.9,
+   "nds": [
+    "Hyderabad"
+   ],
+   "units": [
+    "GHMC వార్డులు (5): Amberpet, Bagh Amberpet, Golnaka, Kachiguda, Nallakunta"
+   ]
+  },
+  {
+   "no": 68,
+   "name": "Old Malakpet–Saidabad",
+   "ed": "Hyderabad",
+   "edte": "హైదరాబాద్",
+   "pc": 10,
+   "res": "GEN",
+   "pop": 210106,
+   "dev": 6.6,
+   "devs": 7.4,
+   "sc": 5.9,
+   "st": 1.3,
+   "obc": 92.9,
+   "nds": [
+    "Hyderabad"
+   ],
+   "units": [
+    "GHMC వార్డులు (4): Akbarbagh, Azampura, Old Malakpet, Saidabad"
+   ]
+  },
+  {
+   "no": 69,
+   "name": "Rahmath Nagar–Jubilee Hills",
+   "ed": "Hyderabad",
+   "edte": "హైదరాబాద్",
+   "pc": 11,
+   "res": "GEN",
+   "pop": 185607,
+   "dev": -5.9,
+   "devs": -5.1,
+   "sc": 5.9,
+   "st": 1.3,
+   "obc": 92.9,
+   "nds": [
+    "Hyderabad"
+   ],
+   "units": [
+    "GHMC వార్డులు (3): Borabanda, Jubilee Hills, Rahmath Nagar"
+   ]
+  },
+  {
+   "no": 70,
+   "name": "Vengal Rao Nagar–Yousufguda",
+   "ed": "Hyderabad",
+   "edte": "హైదరాబాద్",
+   "pc": 11,
+   "res": "GEN",
+   "pop": 211957,
+   "dev": 7.5,
+   "devs": 8.4,
+   "sc": 5.9,
+   "st": 1.3,
+   "obc": 92.9,
+   "nds": [
+    "Hyderabad"
+   ],
+   "units": [
+    "GHMC వార్డులు (5): Ameerpet, Khairatabad, Somajiguda, Vengal Rao Nagar, Yousufguda"
+   ]
+  },
+  {
+   "no": 71,
+   "name": "Banjara Hills–Venkateshwara Colony",
+   "ed": "Hyderabad",
+   "edte": "హైదరాబాద్",
+   "pc": 11,
+   "res": "GEN",
+   "pop": 215131,
+   "dev": 9.1,
+   "devs": 10.0,
+   "sc": 5.9,
+   "st": 1.3,
+   "obc": 92.9,
+   "nds": [
+    "Hyderabad"
+   ],
+   "units": [
+    "GHMC వార్డులు (4): Banjara Hills, Mallepally, Red Hills, Venkateshwara Colony"
+   ]
+  },
+  {
+   "no": 72,
+   "name": "Nanal Nagar–Ahmed Nagar",
+   "ed": "Hyderabad",
+   "edte": "హైదరాబాద్",
+   "pc": 11,
+   "res": "GEN",
+   "pop": 198738,
+   "dev": 0.8,
+   "devs": 1.6,
+   "sc": 5.9,
+   "st": 1.3,
+   "obc": 92.9,
+   "nds": [
+    "Hyderabad"
+   ],
+   "units": [
+    "GHMC వార్డులు (4): Ahmed Nagar, Mehdipatnam, Nanal Nagar, Vijay Nagar Colony"
+   ]
+  },
+  {
+   "no": 73,
+   "name": "Tolichowki–Langar Houz",
+   "ed": "Hyderabad",
+   "edte": "హైదరాబాద్",
+   "pc": 11,
+   "res": "GEN",
+   "pop": 181432,
+   "dev": -8.0,
+   "devs": -7.2,
+   "sc": 5.9,
+   "st": 1.3,
+   "obc": 92.9,
+   "nds": [
+    "Hyderabad"
+   ],
+   "units": [
+    "GHMC వార్డులు (3): Langar Houz, Shaikpet, Tolichowki"
+   ]
+  },
+  {
+   "no": 74,
+   "name": "Gudimalkapur–Golconda",
+   "ed": "Hyderabad",
+   "edte": "హైదరాబాద్",
+   "pc": 11,
+   "res": "GEN",
+   "pop": 181515,
+   "dev": -7.9,
+   "devs": -7.2,
+   "sc": 5.9,
+   "st": 1.3,
+   "obc": 92.9,
+   "nds": [
+    "Hyderabad"
+   ],
+   "units": [
+    "GHMC వార్డులు (3): Golconda, Gudimalkapur, Karwan"
+   ]
+  },
+  {
+   "no": 75,
+   "name": "Mangalhat–Asif Nagar",
+   "ed": "Hyderabad",
+   "edte": "హైదరాబాద్",
+   "pc": 11,
+   "res": "GEN",
+   "pop": 192792,
+   "dev": -2.2,
+   "devs": -1.4,
+   "sc": 5.9,
+   "st": 1.3,
+   "obc": 92.9,
+   "nds": [
+    "Hyderabad"
+   ],
+   "units": [
+    "GHMC వార్డులు (4): Asif Nagar, Dattatreya Nagar, Goshamahal, Mangalhat"
+   ]
+  },
+  {
+   "no": 76,
+   "name": "Jambagh–Dabeerpura",
+   "ed": "Hyderabad",
+   "edte": "హైదరాబాద్",
+   "pc": 12,
+   "res": "GEN",
+   "pop": 185433,
+   "dev": -6.0,
+   "devs": -5.2,
+   "sc": 5.9,
+   "st": 1.3,
+   "obc": 92.9,
+   "nds": [
+    "Hyderabad"
+   ],
+   "units": [
+    "GHMC వార్డులు (5): Begum Bazar, Dabeerpura, Gunfoundry, Jambagh, Patthergatti"
+   ]
+  },
+  {
+   "no": 77,
+   "name": "Kishanbagh–Ramnaspura",
+   "ed": "Hyderabad",
+   "edte": "హైదరాబాద్",
+   "pc": 12,
+   "res": "GEN",
+   "pop": 178902,
+   "dev": -9.3,
+   "devs": -8.5,
+   "sc": 5.9,
+   "st": 1.3,
+   "obc": 92.9,
+   "nds": [
+    "Hyderabad"
+   ],
+   "units": [
+    "GHMC వార్డులు (4): Ghansi Bazar, Kishanbagh, Ramnaspura, Ziaguda"
+   ]
+  },
+  {
+   "no": 78,
+   "name": "Santhosh Nagar–Rein Bazar",
+   "ed": "Hyderabad",
+   "edte": "హైదరాబాద్",
+   "pc": 12,
+   "res": "GEN",
+   "pop": 194040,
+   "dev": -1.6,
+   "devs": -0.8,
+   "sc": 5.9,
+   "st": 1.3,
+   "obc": 92.9,
+   "nds": [
+    "Hyderabad"
+   ],
+   "units": [
+    "GHMC వార్డులు (4): Chawni, Kurmaguda, Rein Bazar, Santhosh Nagar"
+   ]
+  },
+  {
+   "no": 79,
+   "name": "Doodh Bowli–Jahanuma",
+   "ed": "Hyderabad",
+   "edte": "హైదరాబాద్",
+   "pc": 12,
+   "res": "GEN",
+   "pop": 206784,
+   "dev": 4.9,
+   "devs": 5.7,
+   "sc": 5.9,
+   "st": 1.3,
+   "obc": 92.9,
+   "nds": [
+    "Hyderabad"
+   ],
+   "units": [
+    "GHMC వార్డులు (5): Doodh Bowli, Jahanuma, Moghalpura, Puranapool, Shalibanda"
+   ]
+  },
+  {
+   "no": 80,
+   "name": "Talab Chanchalam–Riyasat Nagar",
+   "ed": "Hyderabad",
+   "edte": "హైదరాబాద్",
+   "pc": 12,
+   "res": "GEN",
+   "pop": 198222,
+   "dev": 0.5,
+   "devs": 1.4,
+   "sc": 5.9,
+   "st": 1.3,
+   "obc": 92.9,
+   "nds": [
+    "Hyderabad"
+   ],
+   "units": [
+    "GHMC వార్డులు (3): Lalithabagh, Riyasat Nagar, Talab Chanchalam"
+   ]
+  },
+  {
+   "no": 81,
+   "name": "Falaknuma–Jangammet",
+   "ed": "Hyderabad",
+   "edte": "హైదరాబాద్",
+   "pc": 12,
+   "res": "GEN",
+   "pop": 213426,
+   "dev": 8.2,
+   "devs": 9.1,
+   "sc": 5.9,
+   "st": 1.3,
+   "obc": 92.9,
+   "nds": [
+    "Hyderabad"
+   ],
+   "units": [
+    "GHMC వార్డులు (4): Falaknuma, Gowlipura, Jangammet, Nawab Saheb Kunta"
+   ]
+  },
+  {
+   "no": 82,
+   "name": "Barkas–Uppuguda",
+   "ed": "Hyderabad",
+   "edte": "హైదరాబాద్",
+   "pc": 12,
+   "res": "GEN",
+   "pop": 196942,
+   "dev": -0.1,
+   "devs": 0.7,
+   "sc": 5.9,
+   "st": 1.3,
+   "obc": 92.9,
+   "nds": [
+    "Hyderabad"
+   ],
+   "units": [
+    "GHMC వార్డులు (4): Barkas, Chandrayangutta, Kanchanbagh, Uppuguda"
+   ]
+  },
+  {
+   "no": 83,
+   "name": "Qutballapur–Gandimaisamma Dundigal",
+   "ed": "Rangareddy",
+   "edte": "రంగారెడ్డి",
+   "pc": 13,
+   "res": "GEN",
+   "pop": 194621,
+   "dev": -0.8,
+   "devs": -0.5,
+   "sc": 7.9,
+   "st": 2.3,
+   "obc": 89.8,
+   "nds": [
+    "Medchal Malkajgiri"
+   ],
+   "units": [
+    "Gandimaisamma Dundigal",
+    "GHMC వార్డులు (3): Jeedimetla, Subash Nagar, Suraram"
+   ]
+  },
+  {
+   "no": 84,
+   "name": "Balanagar–Qutballapur-1",
+   "ed": "Rangareddy",
+   "edte": "రంగారెడ్డి",
+   "pc": 13,
+   "res": "GEN",
+   "pop": 208561,
+   "dev": 6.3,
+   "devs": 6.7,
+   "sc": 7.3,
+   "st": 2.1,
+   "obc": 90.6,
+   "nds": [
+    "Medchal Malkajgiri"
+   ],
+   "units": [
+    "Bachupally",
+    "GHMC వార్డులు (3): Alwyn Colony, Gajularamaram, Hydernagar"
+   ]
+  },
+  {
+   "no": 85,
+   "name": "Balanagar–Qutballapur-2",
+   "ed": "Rangareddy",
+   "edte": "రంగారెడ్డి",
+   "pc": 13,
+   "res": "GEN",
+   "pop": 183001,
+   "dev": -6.7,
+   "devs": -6.4,
+   "sc": 7.9,
+   "st": 2.0,
+   "obc": 90.1,
+   "nds": [
+    "Medchal Malkajgiri"
+   ],
+   "units": [
+    "GHMC వార్డులు (4): Chintal, Jagathgirigutta, Kukatpally, Vivekananda Nagar Colony"
+   ]
+  },
+  {
+   "no": 86,
+   "name": "Serilingampally–Chandanagar",
+   "ed": "Rangareddy",
+   "edte": "రంగారెడ్డి",
+   "pc": 13,
+   "res": "GEN",
+   "pop": 213917,
+   "dev": 9.0,
+   "devs": 9.4,
+   "sc": 7.9,
+   "st": 2.0,
+   "obc": 90.1,
+   "nds": [
+    "Ranga Reddy"
+   ],
+   "units": [
+    "GHMC వార్డులు (3): Chandanagar, Hafeezpet, Serilingampally"
+   ]
+  },
+  {
+   "no": 87,
+   "name": "Balanagar–Qutballapur-3",
+   "ed": "Rangareddy",
+   "edte": "రంగారెడ్డి",
+   "pc": 13,
+   "res": "GEN",
+   "pop": 190655,
+   "dev": -2.8,
+   "devs": -2.5,
+   "sc": 7.9,
+   "st": 2.0,
+   "obc": 90.1,
+   "nds": [
+    "Medchal Malkajgiri"
+   ],
+   "units": [
+    "GHMC వార్డులు (5): Balanagar, Begumpet, Fateh Nagar, Quthbullapur, Rangareddy Nagar"
+   ]
+  },
+  {
+   "no": 88,
+   "name": "Allapur–Moosapet",
+   "ed": "Rangareddy",
+   "edte": "రంగారెడ్డి",
+   "pc": 13,
+   "res": "GEN",
+   "pop": 188697,
+   "dev": -3.8,
+   "devs": -3.5,
+   "sc": 7.9,
+   "st": 2.0,
+   "obc": 90.1,
+   "nds": [
+    "Medchal Malkajgiri"
+   ],
+   "units": [
+    "GHMC వార్డులు (5): Allapur, Balaji Nagar, Erragadda, Moosapet, Sanath Nagar"
+   ]
+  },
+  {
+   "no": 89,
+   "name": "Serilingampally–Balanagar",
+   "ed": "Rangareddy",
+   "edte": "రంగారెడ్డి",
+   "pc": 13,
+   "res": "GEN",
+   "pop": 178514,
+   "dev": -9.0,
+   "devs": -8.7,
+   "sc": 7.9,
+   "st": 2.0,
+   "obc": 90.1,
+   "nds": [
+    "Medchal Malkajgiri",
+    "Ranga Reddy"
+   ],
+   "units": [
+    "GHMC వార్డులు (4): Gachibowli, KPHB Colony, Kondapur, Madhapur"
+   ]
+  },
+  {
+   "no": 90,
+   "name": "Medchal–Shamirpet",
+   "ed": "Rangareddy",
+   "edte": "రంగారెడ్డి",
+   "pc": 14,
+   "res": "GEN",
+   "pop": 212320,
+   "dev": 8.2,
+   "devs": 8.6,
+   "sc": 16.1,
+   "st": 3.9,
+   "obc": 80.0,
+   "nds": [
+    "Medchal Malkajgiri"
+   ],
+   "units": [
+    "Kapra (GHMC బయట)",
+    "Medchal",
+    "Muduchinthalapally",
+    "Shamirpet"
+   ]
+  },
+  {
+   "no": 91,
+   "name": "Kapra–Keesara",
+   "ed": "Rangareddy",
+   "edte": "రంగారెడ్డి",
+   "pc": 14,
+   "res": "GEN",
+   "pop": 197779,
+   "dev": 0.8,
+   "devs": 1.1,
+   "sc": 9.6,
+   "st": 2.1,
+   "obc": 88.3,
+   "nds": [
+    "Medchal Malkajgiri"
+   ],
+   "units": [
+    "Keesara (GHMC బయట)",
+    "GHMC వార్డులు (3): Dr A S Rao Nagar, Kapra, Moula Ali"
+   ]
+  },
+  {
+   "no": 92,
+   "name": "Malkajgiri–Balanagar",
+   "ed": "Rangareddy",
+   "edte": "రంగారెడ్డి",
+   "pc": 14,
+   "res": "GEN",
+   "pop": 197407,
+   "dev": 0.6,
+   "devs": 0.9,
+   "sc": 7.9,
+   "st": 2.0,
+   "obc": 90.1,
+   "nds": [
+    "Medchal Malkajgiri"
+   ],
+   "units": [
+    "GHMC వార్డులు (4): Alwal, Macha Bolarum, Old Bowenpally, Venkatapuram"
+   ]
+  },
+  {
+   "no": 93,
+   "name": "Malkajgiri–Gautham Nagar",
+   "ed": "Rangareddy",
+   "edte": "రంగారెడ్డి",
+   "pc": 14,
+   "res": "GEN",
+   "pop": 207917,
+   "dev": 6.0,
+   "devs": 6.3,
+   "sc": 7.9,
+   "st": 2.0,
+   "obc": 90.1,
+   "nds": [
+    "Medchal Malkajgiri"
+   ],
+   "units": [
+    "GHMC వార్డులు (6): Addagutta, East Anand Bagh, Gautham Nagar, Malkajgiri, Neredmet, Vinayak Nagar"
+   ]
+  },
+  {
+   "no": 94,
+   "name": "Medipally–Ghatkesar",
+   "ed": "Rangareddy",
+   "edte": "రంగారెడ్డి",
+   "pc": 14,
+   "res": "GEN",
+   "pop": 188380,
+   "dev": -4.0,
+   "devs": -3.7,
+   "sc": 12.5,
+   "st": 3.3,
+   "obc": 84.2,
+   "nds": [
+    "Medchal Malkajgiri"
+   ],
+   "units": [
+    "Ghatkesar (GHMC బయట)",
+    "Medipally"
+   ]
+  },
+  {
+   "no": 95,
+   "name": "Uppal–Malkajgiri",
+   "ed": "Rangareddy",
+   "edte": "రంగారెడ్డి",
+   "pc": 14,
+   "res": "GEN",
+   "pop": 214309,
+   "dev": 9.2,
+   "devs": 9.6,
+   "sc": 7.9,
+   "st": 2.0,
+   "obc": 90.1,
+   "nds": [
+    "Medchal Malkajgiri"
+   ],
+   "units": [
+    "GHMC వార్డులు (5): Chilka Nagar, Habsiguda, Mallapur, Mettuguda, Nacharam"
+   ]
+  },
+  {
+   "no": 96,
+   "name": "Kothapet–Ramanthapur",
+   "ed": "Rangareddy",
+   "edte": "రంగారెడ్డి",
+   "pc": 14,
+   "res": "GEN",
+   "pop": 198541,
+   "dev": 1.2,
+   "devs": 1.5,
+   "sc": 7.9,
+   "st": 2.0,
+   "obc": 90.1,
+   "nds": [
+    "Medchal Malkajgiri"
+   ],
+   "units": [
+    "GHMC వార్డులు (4): Chaitanyapuri, Kothapet, Ramanthapur, Uppal"
+   ]
+  },
+  {
+   "no": 97,
+   "name": "Marpalle–Peddemul",
+   "ed": "Rangareddy",
+   "edte": "రంగారెడ్డి",
+   "pc": 15,
+   "res": "SC",
+   "pop": 179403,
+   "dev": -8.5,
+   "devs": -8.3,
+   "sc": 25.5,
+   "st": 8.7,
+   "obc": 65.8,
+   "nds": [
+    "Vikarabad"
+   ],
+   "units": [
+    "Bantwaram",
+    "Kotepally",
+    "Marpalle",
+    "Mominpet",
+    "Peddemul"
+   ]
+  },
+  {
+   "no": 98,
+   "name": "Shankarpalle–Gandipet",
+   "ed": "Rangareddy",
+   "edte": "రంగారెడ్డి",
+   "pc": 15,
+   "res": "GEN",
+   "pop": 206102,
+   "dev": 5.1,
+   "devs": 5.4,
+   "sc": 19.0,
+   "st": 1.9,
+   "obc": 79.1,
+   "nds": [
+    "Ranga Reddy",
+    "Vikarabad"
+   ],
+   "units": [
+    "Gandipet",
+    "Nawabpet",
+    "Shankarpalle",
+    "GHMC వార్డులు (1): Miyapur"
+   ]
+  },
+  {
+   "no": 99,
+   "name": "Attapur–Rajendra Nagar",
+   "ed": "Rangareddy",
+   "edte": "రంగారెడ్డి",
+   "pc": 15,
+   "res": "GEN",
+   "pop": 185310,
+   "dev": -5.5,
+   "devs": -5.2,
+   "sc": 7.9,
+   "st": 2.0,
+   "obc": 90.1,
+   "nds": [
+    "Ranga Reddy"
+   ],
+   "units": [
+    "GHMC వార్డులు (4): Attapur, Mailardevpally, Rajendra Nagar, Suleman Nagar"
+   ]
+  },
+  {
+   "no": 100,
+   "name": "Vikarabad–Pargi",
+   "ed": "Rangareddy",
+   "edte": "రంగారెడ్డి",
+   "pc": 15,
+   "res": "GEN",
+   "pop": 193294,
+   "dev": -1.5,
+   "devs": -1.2,
+   "sc": 20.2,
+   "st": 7.9,
+   "obc": 71.9,
+   "nds": [
+    "Vikarabad"
+   ],
+   "units": [
+    "Dharur",
+    "Pargi",
+    "Vikarabad"
+   ]
+  },
+  {
+   "no": 101,
+   "name": "Chevella–Moinabad",
+   "ed": "Rangareddy",
+   "edte": "రంగారెడ్డి",
+   "pc": 15,
+   "res": "SC",
+   "pop": 210589,
+   "dev": 7.3,
+   "devs": 7.7,
+   "sc": 23.4,
+   "st": 1.8,
+   "obc": 74.7,
+   "nds": [
+    "Ranga Reddy",
+    "Vikarabad"
+   ],
+   "units": [
+    "Chevella",
+    "Moinabad",
+    "Pudur",
+    "Shabad"
+   ]
+  },
+  {
+   "no": 102,
+   "name": "Tandur–Yelal",
+   "ed": "Rangareddy",
+   "edte": "రంగారెడ్డి",
+   "pc": 15,
+   "res": "GEN",
+   "pop": 207633,
+   "dev": 5.8,
+   "devs": 6.2,
+   "sc": 14.3,
+   "st": 7.4,
+   "obc": 78.3,
+   "nds": [
+    "Vikarabad"
+   ],
+   "units": [
+    "Basheerabad",
+    "Tandur",
+    "Yelal"
+   ]
+  },
+  {
+   "no": 103,
+   "name": "Doma–Kulkacharla",
+   "ed": "Rangareddy",
+   "edte": "రంగారెడ్డి",
+   "pc": 15,
+   "res": "GEN",
+   "pop": 188892,
+   "dev": -3.7,
+   "devs": -3.4,
+   "sc": 14.4,
+   "st": 21.0,
+   "obc": 64.6,
+   "nds": [
+    "Mahabubnagar",
+    "Vikarabad"
+   ],
+   "units": [
+    "Chowdapur",
+    "Doma",
+    "Gandeed",
+    "Kulkacharla",
+    "Mohammadabad"
+   ]
+  },
+  {
+   "no": 104,
+   "name": "Saroornagar–Saroornagar",
+   "ed": "Rangareddy",
+   "edte": "రంగారెడ్డి",
+   "pc": 16,
+   "res": "GEN",
+   "pop": 179429,
+   "dev": -8.5,
+   "devs": -8.2,
+   "sc": 10.4,
+   "st": 2.5,
+   "obc": 87.0,
+   "nds": [
+    "Ranga Reddy"
+   ],
+   "units": [
+    "Saroornagar (outside GHMC) (భాగం)",
+    "GHMC వార్డులు (1): Saroornagar"
+   ]
+  },
+  {
+   "no": 105,
+   "name": "Saroornagar–Hayathnagar",
+   "ed": "Rangareddy",
+   "edte": "రంగారెడ్డి",
+   "pc": 16,
+   "res": "GEN",
+   "pop": 184613,
+   "dev": -5.9,
+   "devs": -5.6,
+   "sc": 7.9,
+   "st": 2.0,
+   "obc": 90.1,
+   "nds": [
+    "Ranga Reddy"
+   ],
+   "units": [
+    "GHMC వార్డులు (5): Gaddiannaram, Lingojiguda, Mansoorabad, Moosarambagh, RK Puram"
+   ]
+  },
+  {
+   "no": 106,
+   "name": "Hayathnagar–Balapur",
+   "ed": "Rangareddy",
+   "edte": "రంగారెడ్డి",
+   "pc": 16,
+   "res": "GEN",
+   "pop": 198639,
+   "dev": 1.3,
+   "devs": 1.6,
+   "sc": 9.1,
+   "st": 3.0,
+   "obc": 88.0,
+   "nds": [
+    "Ranga Reddy"
+   ],
+   "units": [
+    "Balapur",
+    "GHMC వార్డులు (4): BN Reddy Nagar, Hasthinapuram, Shastripuram, Vanasthalipuram"
+   ]
+  },
+  {
+   "no": 107,
+   "name": "Abdullapurmet–Ibrahimpatnam",
+   "ed": "Rangareddy",
+   "edte": "రంగారెడ్డి",
+   "pc": 16,
+   "res": "GEN",
+   "pop": 183923,
+   "dev": -6.2,
+   "devs": -5.9,
+   "sc": 20.3,
+   "st": 3.3,
+   "obc": 76.4,
+   "nds": [
+    "Ranga Reddy"
+   ],
+   "units": [
+    "Abdullapurmet",
+    "Hayathnagar (GHMC బయట)",
+    "Ibrahimpatnam"
+   ]
+  },
+  {
+   "no": 108,
+   "name": "Shamshabad–Saroornagar",
+   "ed": "Rangareddy",
+   "edte": "రంగారెడ్డి",
+   "pc": 16,
+   "res": "GEN",
+   "pop": 189985,
+   "dev": -3.2,
+   "devs": -2.8,
+   "sc": 13.4,
+   "st": 4.2,
+   "obc": 82.3,
+   "nds": [
+    "Ranga Reddy"
+   ],
+   "units": [
+    "Rajendranagar (GHMC బయట)",
+    "Shamshabad",
+    "GHMC వార్డులు (2): Champapet, IS Sadan"
+   ]
+  },
+  {
+   "no": 109,
+   "name": "Maheshwaram–Kandukur",
+   "ed": "Rangareddy",
+   "edte": "రంగారెడ్డి",
+   "pc": 16,
+   "res": "SC",
+   "pop": 214310,
+   "dev": 9.2,
+   "devs": 9.6,
+   "sc": 21.5,
+   "st": 13.6,
+   "obc": 64.9,
+   "nds": [
+    "Ranga Reddy"
+   ],
+   "units": [
+    "Kandukur",
+    "Maheshwaram",
+    "Manchal",
+    "Yacharam"
+   ]
+  },
+  {
+   "no": 110,
+   "name": "Farooqnagar–Kondurg",
+   "ed": "Mahbubnagar",
+   "edte": "మహబూబ్‌నగర్",
+   "pc": 17,
+   "res": "GEN",
+   "pop": 204092,
+   "dev": 5.7,
+   "devs": 4.4,
+   "sc": 16.6,
+   "st": 8.5,
+   "obc": 74.9,
+   "nds": [
+    "Ranga Reddy"
+   ],
+   "units": [
+    "Farooqnagar",
+    "Jilled Chowdergudem",
+    "Kondurg",
+    "Nandigama"
+   ]
+  },
+  {
+   "no": 111,
+   "name": "Keshampet–Balanagar",
+   "ed": "Mahbubnagar",
+   "edte": "మహబూబ్‌నగర్",
+   "pc": 17,
+   "res": "GEN",
+   "pop": 175807,
+   "dev": -8.9,
+   "devs": -10.1,
+   "sc": 16.8,
+   "st": 23.0,
+   "obc": 60.2,
+   "nds": [
+    "Mahabubnagar",
+    "Ranga Reddy"
+   ],
+   "units": [
+    "Balanagar",
+    "Kadthal",
+    "Keshampet",
+    "Kothur",
+    "Rajapur"
+   ]
+  },
+  {
+   "no": 112,
+   "name": "Mahabubnagar Urban–Hanwada",
+   "ed": "Mahbubnagar",
+   "edte": "మహబూబ్‌నగర్",
+   "pc": 17,
+   "res": "GEN",
+   "pop": 198514,
+   "dev": 2.9,
+   "devs": 1.5,
+   "sc": 9.5,
+   "st": 7.5,
+   "obc": 82.9,
+   "nds": [
+    "Mahabubnagar"
+   ],
+   "units": [
+    "Hanwada",
+    "Mahabubnagar Urban (భాగం)"
+   ]
+  },
+  {
+   "no": 113,
+   "name": "Madgul–Thalakondapally",
+   "ed": "Mahbubnagar",
+   "edte": "మహబూబ్‌నగర్",
+   "pc": 17,
+   "res": "SC",
+   "pop": 190924,
+   "dev": -1.1,
+   "devs": -2.4,
+   "sc": 21.2,
+   "st": 19.6,
+   "obc": 59.3,
+   "nds": [
+    "Nagarkurnool",
+    "Ranga Reddy"
+   ],
+   "units": [
+    "Amangal",
+    "Madgul",
+    "Thalakondapally",
+    "Urkonda",
+    "Veldanda"
+   ]
+  },
+  {
+   "no": 114,
+   "name": "Jadcherla–Mahabubnagar Urban",
+   "ed": "Mahbubnagar",
+   "edte": "మహబూబ్‌నగర్",
+   "pc": 17,
+   "res": "GEN",
+   "pop": 175876,
+   "dev": -8.9,
+   "devs": -10.1,
+   "sc": 11.7,
+   "st": 8.2,
+   "obc": 80.1,
+   "nds": [
+    "Mahabubnagar"
+   ],
+   "units": [
+    "Jadcherla",
+    "Mahabubnagar Urban (భాగం)"
+   ]
+  },
+  {
+   "no": 115,
+   "name": "Nawabpet–Bhoothpur",
+   "ed": "Mahbubnagar",
+   "edte": "మహబూబ్‌నగర్",
+   "pc": 17,
+   "res": "GEN",
+   "pop": 200631,
+   "dev": 4.0,
+   "devs": 2.6,
+   "sc": 16.3,
+   "st": 9.6,
+   "obc": 74.1,
+   "nds": [
+    "Mahabubnagar"
+   ],
+   "units": [
+    "Addakal",
+    "Bhoothpur",
+    "Mahabubnagar Rural",
+    "Moosapet",
+    "Nawabpet"
+   ]
+  },
+  {
+   "no": 116,
+   "name": "Kalwakurthy–Vangoor",
+   "ed": "Mahbubnagar",
+   "edte": "మహబూబ్‌నగర్",
+   "pc": 17,
+   "res": "GEN",
+   "pop": 189236,
+   "dev": -2.0,
+   "devs": -3.2,
+   "sc": 21.1,
+   "st": 8.5,
+   "obc": 70.3,
+   "nds": [
+    "Mahabubnagar",
+    "Nagarkurnool"
+   ],
+   "units": [
+    "Charakonda",
+    "Kalwakurthy",
+    "Midjil",
+    "Tadoor",
+    "Vangoor"
+   ]
+  },
+  {
+   "no": 117,
+   "name": "Doulathabad–Kodangal",
+   "ed": "Mahbubnagar",
+   "edte": "మహబూబ్‌నగర్",
+   "pc": 18,
+   "res": "GEN",
+   "pop": 201881,
+   "dev": 4.6,
+   "devs": 3.2,
+   "sc": 17.2,
+   "st": 11.4,
+   "obc": 71.4,
+   "nds": [
+    "Narayanpet",
+    "Vikarabad"
+   ],
+   "units": [
+    "Bomaraspeta",
+    "Doulathabad",
+    "Dudyal",
+    "Kodangal",
+    "Kosgi"
+   ]
+  },
+  {
+   "no": 118,
+   "name": "Koilkonda–Damargidda",
+   "ed": "Mahbubnagar",
+   "edte": "మహబూబ్‌నగర్",
+   "pc": 18,
+   "res": "GEN",
+   "pop": 201199,
+   "dev": 4.2,
+   "devs": 2.9,
+   "sc": 16.0,
+   "st": 13.1,
+   "obc": 70.9,
+   "nds": [
+    "Mahabubnagar",
+    "Narayanpet"
+   ],
+   "units": [
+    "Damargidda",
+    "Gundumal",
+    "Koilkonda",
+    "Kothapally (15)",
+    "Maddur"
+   ]
+  },
+  {
+   "no": 119,
+   "name": "Narayanpet–Utkoor",
+   "ed": "Mahbubnagar",
+   "edte": "మహబూబ్‌నగర్",
+   "pc": 18,
+   "res": "GEN",
+   "pop": 203123,
+   "dev": 5.2,
+   "devs": 3.9,
+   "sc": 15.5,
+   "st": 3.5,
+   "obc": 81.0,
+   "nds": [
+    "Narayanpet"
+   ],
+   "units": [
+    "Krishna",
+    "Maganoor",
+    "Narayanpet",
+    "Utkoor"
+   ]
+  },
+  {
+   "no": 120,
+   "name": "Devarakadra–Dhanwada",
+   "ed": "Mahbubnagar",
+   "edte": "మహబూబ్‌నగర్",
+   "pc": 18,
+   "res": "GEN",
+   "pop": 208212,
+   "dev": 7.9,
+   "devs": 6.5,
+   "sc": 15.9,
+   "st": 4.7,
+   "obc": 79.4,
+   "nds": [
+    "Mahabubnagar",
+    "Narayanpet"
+   ],
+   "units": [
+    "Chinnachintakunta",
+    "Devarakadra",
+    "Dhanwada",
+    "Koukuntla",
+    "Marikal",
+    "Narwa"
+   ]
+  },
+  {
+   "no": 121,
+   "name": "Makthal–Maldakal",
+   "ed": "Mahbubnagar",
+   "edte": "మహబూబ్‌నగర్",
+   "pc": 18,
+   "res": "GEN",
+   "pop": 206355,
+   "dev": 6.9,
+   "devs": 5.5,
+   "sc": 17.1,
+   "st": 2.9,
+   "obc": 80.0,
+   "nds": [
+    "Jogulamba Gadwal",
+    "Narayanpet"
+   ],
+   "units": [
+    "Dharoor",
+    "Kaloor Thimmandoddi",
+    "Makthal",
+    "Maldakal"
+   ]
+  },
+  {
+   "no": 122,
+   "name": "Gadwal–Waddepally",
+   "ed": "Mahbubnagar",
+   "edte": "మహబూబ్‌నగర్",
+   "pc": 18,
+   "res": "GEN",
+   "pop": 201310,
+   "dev": 4.3,
+   "devs": 2.9,
+   "sc": 16.9,
+   "st": 0.9,
+   "obc": 82.2,
+   "nds": [
+    "Jogulamba Gadwal"
+   ],
+   "units": [
+    "Gadwal",
+    "Itikyala",
+    "Waddepally",
+    "Yerravalli"
+   ]
+  },
+  {
+   "no": 123,
+   "name": "Ieeja–Ghattu",
+   "ed": "Mahbubnagar",
+   "edte": "మహబూబ్‌నగర్",
+   "pc": 18,
+   "res": "SC",
+   "pop": 177928,
+   "dev": -7.8,
+   "devs": -9.0,
+   "sc": 22.5,
+   "st": 0.9,
+   "obc": 76.6,
+   "nds": [
+    "Jogulamba Gadwal"
+   ],
+   "units": [
+    "Ghattu",
+    "Ieeja",
+    "Rajoli"
+   ]
+  },
+  {
+   "no": 124,
+   "name": "Bijinapally–Ghanpur",
+   "ed": "Mahbubnagar",
+   "edte": "మహబూబ్‌నగర్",
+   "pc": 19,
+   "res": "GEN",
+   "pop": 188631,
+   "dev": -2.3,
+   "devs": -3.5,
+   "sc": 17.7,
+   "st": 15.0,
+   "obc": 67.3,
+   "nds": [
+    "Nagarkurnool",
+    "Wanaparthy"
+   ],
+   "units": [
+    "Bijinapally",
+    "Ghanpur",
+    "Gopalpeta",
+    "Thimmajipet"
+   ]
+  },
+  {
+   "no": 125,
+   "name": "Kothakota–Peddamandadi",
+   "ed": "Mahbubnagar",
+   "edte": "మహబూబ్‌నగర్",
+   "pc": 19,
+   "res": "GEN",
+   "pop": 193830,
+   "dev": 0.4,
+   "devs": -0.9,
+   "sc": 15.3,
+   "st": 6.0,
+   "obc": 78.8,
+   "nds": [
+    "Wanaparthy"
+   ],
+   "units": [
+    "Amarchintha",
+    "Atmakur",
+    "Kothakota",
+    "Madanapur",
+    "Peddamandadi"
+   ]
+  },
+  {
+   "no": 126,
+   "name": "Nagarkurnool–Peddakothapally",
+   "ed": "Mahbubnagar",
+   "edte": "మహబూబ్‌నగర్",
+   "pc": 19,
+   "res": "GEN",
+   "pop": 182724,
+   "dev": -5.3,
+   "devs": -6.6,
+   "sc": 21.0,
+   "st": 4.2,
+   "obc": 74.7,
+   "nds": [
+    "Nagarkurnool",
+    "Wanaparthy"
+   ],
+   "units": [
+    "Kodair",
+    "Nagarkurnool",
+    "Peddakothapally",
+    "Revally"
+   ]
+  },
+  {
+   "no": 127,
+   "name": "Achampet–Balmoor",
+   "ed": "Mahbubnagar",
+   "edte": "మహబూబ్‌నగర్",
+   "pc": 19,
+   "res": "SC",
+   "pop": 193001,
+   "dev": -0.0,
+   "devs": -1.3,
+   "sc": 23.6,
+   "st": 21.3,
+   "obc": 55.1,
+   "nds": [
+    "Nagarkurnool"
+   ],
+   "units": [
+    "Achampet",
+    "Amrabad",
+    "Balmoor",
+    "Padara",
+    "Uppununthala"
+   ]
+  },
+  {
+   "no": 128,
+   "name": "Wanaparthy–Pangal",
+   "ed": "Mahbubnagar",
+   "edte": "మహబూబ్‌నగర్",
+   "pc": 19,
+   "res": "GEN",
+   "pop": 177538,
+   "dev": -8.0,
+   "devs": -9.2,
+   "sc": 14.0,
+   "st": 10.7,
+   "obc": 75.3,
+   "nds": [
+    "Wanaparthy"
+   ],
+   "units": [
+    "Pangal",
+    "Wanaparthy",
+    "Yedula"
+   ]
+  },
+  {
+   "no": 129,
+   "name": "Kollapur–Telkapally",
+   "ed": "Mahbubnagar",
+   "edte": "మహబూబ్‌నగర్",
+   "pc": 19,
+   "res": "GEN",
+   "pop": 188152,
+   "dev": -2.5,
+   "devs": -3.8,
+   "sc": 20.3,
+   "st": 9.8,
+   "obc": 69.9,
+   "nds": [
+    "Nagarkurnool",
+    "Wanaparthy"
+   ],
+   "units": [
+    "Kollapur",
+    "Lingal",
+    "Pentlavelli",
+    "Telkapally",
+    "Weepangandla"
+   ]
+  },
+  {
+   "no": 130,
+   "name": "Pebbair–Alampur",
+   "ed": "Mahbubnagar",
+   "edte": "మహబూబ్‌నగర్",
+   "pc": 19,
+   "res": "SC",
+   "pop": 194064,
+   "dev": 0.6,
+   "devs": -0.8,
+   "sc": 21.6,
+   "st": 1.4,
+   "obc": 77.0,
+   "nds": [
+    "Jogulamba Gadwal",
+    "Wanaparthy"
+   ],
+   "units": [
+    "Alampur",
+    "Chinnambavi",
+    "Manopad",
+    "Pebbair",
+    "Srirangapur",
+    "Undavelly"
+   ]
+  },
+  {
+   "no": 131,
+   "name": "Bhongir–Yadagirigutta",
+   "ed": "Nalgonda",
+   "edte": "నల్గొండ",
+   "pc": 20,
+   "res": "GEN",
+   "pop": 208870,
+   "dev": 7.8,
+   "devs": 6.8,
+   "sc": 15.2,
+   "st": 6.4,
+   "obc": 78.4,
+   "nds": [
+    "Yadadri Bhuvanagiri"
+   ],
+   "units": [
+    "Bhongir",
+    "Motakonduru",
+    "Thurkapally",
+    "Yadagirigutta"
+   ]
+  },
+  {
+   "no": 132,
+   "name": "Alair–Rajapeta",
+   "ed": "Nalgonda",
+   "edte": "నల్గొండ",
+   "pc": 20,
+   "res": "GEN",
+   "pop": 196666,
+   "dev": 1.5,
+   "devs": 0.6,
+   "sc": 21.5,
+   "st": 1.6,
+   "obc": 77.0,
+   "nds": [
+    "Yadadri Bhuvanagiri"
+   ],
+   "units": [
+    "Adda Guduru",
+    "Alair",
+    "Atmakur (M)",
+    "Gundala",
+    "Mothkur",
+    "Rajapeta"
+   ]
+  },
+  {
+   "no": 133,
+   "name": "Choutuppal–B Pochampally",
+   "ed": "Nalgonda",
+   "edte": "నల్గొండ",
+   "pc": 20,
+   "res": "GEN",
+   "pop": 210143,
+   "dev": 8.4,
+   "devs": 7.5,
+   "sc": 15.6,
+   "st": 8.0,
+   "obc": 76.4,
+   "nds": [
+    "Yadadri Bhuvanagiri"
+   ],
+   "units": [
+    "B Pochampally",
+    "Bibinagar",
+    "Bommalaramaram",
+    "Choutuppal"
+   ]
+  },
+  {
+   "no": 134,
+   "name": "Valigonda–Chityal",
+   "ed": "Nalgonda",
+   "edte": "నల్గొండ",
+   "pc": 16,
+   "res": "GEN",
+   "pop": 210754,
+   "dev": 8.7,
+   "devs": 7.8,
+   "sc": 18.5,
+   "st": 5.2,
+   "obc": 76.3,
+   "nds": [
+    "Nalgonda",
+    "Yadadri Bhuvanagiri"
+   ],
+   "units": [
+    "Chityal",
+    "Narayanpur",
+    "Ramannapet",
+    "Valigonda"
+   ]
+  },
+  {
+   "no": 135,
+   "name": "Thungaturthy–Thirumalagiri",
+   "ed": "Nalgonda",
+   "edte": "నల్గొండ",
+   "pc": 21,
+   "res": "GEN",
+   "pop": 203338,
+   "dev": 4.9,
+   "devs": 4.0,
+   "sc": 21.3,
+   "st": 12.0,
+   "obc": 66.7,
+   "nds": [
+    "Suryapet"
+   ],
+   "units": [
+    "Jajireddygudem",
+    "Maddirala",
+    "Nagaram",
+    "Nuthanakal",
+    "Thirumalagiri",
+    "Thungaturthy"
+   ]
+  },
+  {
+   "no": 136,
+   "name": "Suryapet–Atmakur (S)",
+   "ed": "Nalgonda",
+   "edte": "నల్గొండ",
+   "pc": 21,
+   "res": "GEN",
+   "pop": 176516,
+   "dev": -8.9,
+   "devs": -9.7,
+   "sc": 18.5,
+   "st": 18.2,
+   "obc": 63.3,
+   "nds": [
+    "Suryapet"
+   ],
+   "units": [
+    "Atmakur (S)",
+    "Chivemla",
+    "Suryapet (భాగం)"
+   ]
+  },
+  {
+   "no": 137,
+   "name": "Mothey–Munagala",
+   "ed": "Nalgonda",
+   "edte": "నల్గొండ",
+   "pc": 21,
+   "res": "SC",
+   "pop": 187706,
+   "dev": -3.2,
+   "devs": -4.0,
+   "sc": 21.6,
+   "st": 11.6,
+   "obc": 66.7,
+   "nds": [
+    "Suryapet"
+   ],
+   "units": [
+    "Ananthagiri",
+    "Chilkur",
+    "Mothey",
+    "Munagala",
+    "Nadigudem"
+   ]
+  },
+  {
+   "no": 138,
+   "name": "Suryapet–Nereducherla",
+   "ed": "Nalgonda",
+   "edte": "నల్గొండ",
+   "pc": 21,
+   "res": "SC",
+   "pop": 182965,
+   "dev": -5.6,
+   "devs": -6.4,
+   "sc": 22.0,
+   "st": 5.2,
+   "obc": 72.8,
+   "nds": [
+    "Nalgonda",
+    "Suryapet"
+   ],
+   "units": [
+    "Kethepally",
+    "Nereducherla",
+    "Suryapet (భాగం)",
+    "Vemulapally"
+   ]
+  },
+  {
+   "no": 139,
+   "name": "Kodad–Huzurnagar",
+   "ed": "Nalgonda",
+   "edte": "నల్గొండ",
+   "pc": 21,
+   "res": "GEN",
+   "pop": 210506,
+   "dev": 8.6,
+   "devs": 7.6,
+   "sc": 15.6,
+   "st": 7.9,
+   "obc": 76.6,
+   "nds": [
+    "Suryapet"
+   ],
+   "units": [
+    "Huzurnagar",
+    "Kodad",
+    "Mellachervu"
+   ]
+  },
+  {
+   "no": 140,
+   "name": "Garidepally–Mattampally",
+   "ed": "Nalgonda",
+   "edte": "నల్గొండ",
+   "pc": 21,
+   "res": "GEN",
+   "pop": 202736,
+   "dev": 4.6,
+   "devs": 3.7,
+   "sc": 17.9,
+   "st": 18.4,
+   "obc": 63.7,
+   "nds": [
+    "Suryapet"
+   ],
+   "units": [
+    "Chinthalapalem",
+    "Garidepally",
+    "Mattampally",
+    "Palakeedu",
+    "Penpahad"
+   ]
+  },
+  {
+   "no": 141,
+   "name": "Miryalaguda–Dameracherla",
+   "ed": "Nalgonda",
+   "edte": "నల్గొండ",
+   "pc": 21,
+   "res": "GEN",
+   "pop": 184171,
+   "dev": -5.0,
+   "devs": -5.8,
+   "sc": 12.9,
+   "st": 23.8,
+   "obc": 63.3,
+   "nds": [
+    "Nalgonda"
+   ],
+   "units": [
+    "Adavidevulapalli",
+    "Dameracherla",
+    "Miryalaguda (భాగం)"
+   ]
+  },
+  {
+   "no": 142,
+   "name": "Narketpally–Shaligouraram",
+   "ed": "Nalgonda",
+   "edte": "నల్గొండ",
+   "pc": 22,
+   "res": "SC",
+   "pop": 181110,
+   "dev": -6.6,
+   "devs": -7.4,
+   "sc": 21.9,
+   "st": 1.0,
+   "obc": 77.1,
+   "nds": [
+    "Nalgonda"
+   ],
+   "units": [
+    "Chandur",
+    "Munugode",
+    "Narketpally",
+    "Shaligouraram"
+   ]
+  },
+  {
+   "no": 143,
+   "name": "Nalgonda–Nakrekal",
+   "ed": "Nalgonda",
+   "edte": "నల్గొండ",
+   "pc": 22,
+   "res": "GEN",
+   "pop": 210947,
+   "dev": 8.8,
+   "devs": 7.9,
+   "sc": 20.2,
+   "st": 1.4,
+   "obc": 78.4,
+   "nds": [
+    "Nalgonda"
+   ],
+   "units": [
+    "Kattangur",
+    "Nakrekal",
+    "Nalgonda (భాగం)",
+    "Thipparthy"
+   ]
+  },
+  {
+   "no": 144,
+   "name": "Nalgonda–Kanagal",
+   "ed": "Nalgonda",
+   "edte": "నల్గొండ",
+   "pc": 22,
+   "res": "GEN",
+   "pop": 179666,
+   "dev": -7.3,
+   "devs": -8.1,
+   "sc": 17.8,
+   "st": 1.5,
+   "obc": 80.6,
+   "nds": [
+    "Nalgonda"
+   ],
+   "units": [
+    "Kanagal",
+    "Nalgonda (భాగం)"
+   ]
+  },
+  {
+   "no": 145,
+   "name": "Miryalaguda–Nidmanoor",
+   "ed": "Nalgonda",
+   "edte": "నల్గొండ",
+   "pc": 22,
+   "res": "GEN",
+   "pop": 181839,
+   "dev": -6.2,
+   "devs": -7.0,
+   "sc": 18.6,
+   "st": 11.8,
+   "obc": 69.6,
+   "nds": [
+    "Nalgonda"
+   ],
+   "units": [
+    "Madugulapally",
+    "Miryalaguda (భాగం)",
+    "Nidmanoor",
+    "Tripuraram"
+   ]
+  },
+  {
+   "no": 146,
+   "name": "Chinthapally–Nampally",
+   "ed": "Nalgonda",
+   "edte": "నల్గొండ",
+   "pc": 22,
+   "res": "GEN",
+   "pop": 188383,
+   "dev": -2.8,
+   "devs": -3.7,
+   "sc": 17.2,
+   "st": 20.5,
+   "obc": 62.3,
+   "nds": [
+    "Nalgonda"
+   ],
+   "units": [
+    "Chinthapally",
+    "Gattuppal",
+    "Kondamallepally",
+    "Marriguda",
+    "Nampally",
+    "Neredugommu"
+   ]
+  },
+  {
+   "no": 147,
+   "name": "Peddavoora–Anumula",
+   "ed": "Nalgonda",
+   "edte": "నల్గొండ",
+   "pc": 22,
+   "res": "GEN",
+   "pop": 193479,
+   "dev": -0.2,
+   "devs": -1.1,
+   "sc": 17.5,
+   "st": 20.2,
+   "obc": 62.4,
+   "nds": [
+    "Nalgonda"
+   ],
+   "units": [
+    "Anumula",
+    "Gudipally",
+    "Gurrampode",
+    "Peddavoora",
+    "Tirumalagiri Sagar"
+   ]
+  },
+  {
+   "no": 148,
+   "name": "Devarakonda–Gundlapally",
+   "ed": "Nalgonda",
+   "edte": "నల్గొండ",
+   "pc": 22,
+   "res": "ST",
+   "pop": 179014,
+   "dev": -7.6,
+   "devs": -8.5,
+   "sc": 15.3,
+   "st": 32.4,
+   "obc": 52.2,
+   "nds": [
+    "Nalgonda"
+   ],
+   "units": [
+    "Chandampeta",
+    "Devarakonda",
+    "Gundlapally",
+    "Pedda Adesherlapally"
+   ]
+  },
+  {
+   "no": 149,
+   "name": "Bhupalpally–Chityal",
+   "ed": "Warangal",
+   "edte": "వరంగల్",
+   "pc": 23,
+   "res": "GEN",
+   "pop": 193780,
+   "dev": 1.1,
+   "devs": -0.9,
+   "sc": 20.0,
+   "st": 7.6,
+   "obc": 72.5,
+   "nds": [
+    "Jayashankar Bhupalapally"
+   ],
+   "units": [
+    "Bhupalpally",
+    "Chityal",
+    "Ghanpur (Mulug)",
+    "Tekumatla"
+   ]
+  },
+  {
+   "no": 150,
+   "name": "Mangapet–Venkatapur",
+   "ed": "Warangal",
+   "edte": "వరంగల్",
+   "pc": 23,
+   "res": "ST",
+   "pop": 176349,
+   "dev": -8.0,
+   "devs": -9.8,
+   "sc": 16.7,
+   "st": 26.9,
+   "obc": 56.5,
+   "nds": [
+    "Mulugu"
+   ],
+   "units": [
+    "Eturunagaram",
+    "Govindaraopet",
+    "Kannaigudem",
+    "Mangapet",
+    "Tadvai",
+    "Venkatapur"
+   ]
+  },
+  {
+   "no": 151,
+   "name": "Parkal–Shayampet",
+   "ed": "Warangal",
+   "edte": "వరంగల్",
+   "pc": 23,
+   "res": "SC",
+   "pop": 184221,
+   "dev": -3.9,
+   "devs": -5.8,
+   "sc": 21.9,
+   "st": 2.1,
+   "obc": 76.0,
+   "nds": [
+    "Hanumakonda",
+    "Jayashankar Bhupalapally"
+   ],
+   "units": [
+    "Kothapallygori",
+    "Mogullapally",
+    "Parkal",
+    "Regonda",
+    "Shayampet"
+   ]
+  },
+  {
+   "no": 152,
+   "name": "Hasanparthy–Hanamkonda",
+   "ed": "Warangal",
+   "edte": "వరంగల్",
+   "pc": 23,
+   "res": "GEN",
+   "pop": 182053,
+   "dev": -5.0,
+   "devs": -6.9,
+   "sc": 21.4,
+   "st": 3.6,
+   "obc": 75.0,
+   "nds": [
+    "Hanumakonda"
+   ],
+   "units": [
+    "Hanamkonda (భాగం)",
+    "Hasanparthy",
+    "Nadikuda"
+   ]
+  },
+  {
+   "no": 153,
+   "name": "Hanamkonda",
+   "ed": "Warangal",
+   "edte": "వరంగల్",
+   "pc": 23,
+   "res": "GEN",
+   "pop": 204691,
+   "dev": 6.8,
+   "devs": 4.7,
+   "sc": 14.8,
+   "st": 4.3,
+   "obc": 80.9,
+   "nds": [
+    "Hanumakonda"
+   ],
+   "units": [
+    "Hanamkonda (భాగం)"
+   ]
+  },
+  {
+   "no": 154,
+   "name": "Warangal–Khila Warangal",
+   "ed": "Warangal",
+   "edte": "వరంగల్",
+   "pc": 23,
+   "res": "GEN",
+   "pop": 187542,
+   "dev": -2.1,
+   "devs": -4.1,
+   "sc": 15.5,
+   "st": 2.0,
+   "obc": 82.5,
+   "nds": [
+    "Warangal"
+   ],
+   "units": [
+    "Khila Warangal",
+    "Warangal (భాగం)"
+   ]
+  },
+  {
+   "no": 155,
+   "name": "Wardhannapet–Dharmasagar",
+   "ed": "Warangal",
+   "edte": "వరంగల్",
+   "pc": 23,
+   "res": "SC",
+   "pop": 180405,
+   "dev": -5.9,
+   "devs": -7.7,
+   "sc": 25.7,
+   "st": 4.9,
+   "obc": 69.5,
+   "nds": [
+    "Hanumakonda",
+    "Warangal"
+   ],
+   "units": [
+    "Dharmasagar",
+    "Inavole",
+    "Khazipet",
+    "Wardhannapet"
+   ]
+  },
+  {
+   "no": 156,
+   "name": "Narsampet–Mulug",
+   "ed": "Warangal",
+   "edte": "వరంగల్",
+   "pc": 24,
+   "res": "GEN",
+   "pop": 208913,
+   "dev": 9.0,
+   "devs": 6.8,
+   "sc": 14.5,
+   "st": 15.5,
+   "obc": 70.0,
+   "nds": [
+    "Hanumakonda",
+    "Mulugu",
+    "Warangal"
+   ],
+   "units": [
+    "Athmakur",
+    "Mallampally",
+    "Mulug",
+    "Nallabelli",
+    "Narsampet"
+   ]
+  },
+  {
+   "no": 157,
+   "name": "Warangal–Damera",
+   "ed": "Warangal",
+   "edte": "వరంగల్",
+   "pc": 24,
+   "res": "GEN",
+   "pop": 188486,
+   "dev": -1.6,
+   "devs": -3.6,
+   "sc": 14.6,
+   "st": 1.6,
+   "obc": 83.8,
+   "nds": [
+    "Hanumakonda",
+    "Warangal"
+   ],
+   "units": [
+    "Damera",
+    "Warangal (భాగం)"
+   ]
+  },
+  {
+   "no": 158,
+   "name": "Geesugonda–Sangem",
+   "ed": "Warangal",
+   "edte": "వరంగల్",
+   "pc": 24,
+   "res": "GEN",
+   "pop": 197156,
+   "dev": 2.9,
+   "devs": 0.8,
+   "sc": 17.8,
+   "st": 13.7,
+   "obc": 68.5,
+   "nds": [
+    "Warangal"
+   ],
+   "units": [
+    "Duggondi",
+    "Geesugonda",
+    "Parvathagiri",
+    "Sangem"
+   ]
+  },
+  {
+   "no": 159,
+   "name": "Mahabubabad–Gudur",
+   "ed": "Warangal",
+   "edte": "వరంగల్",
+   "pc": 24,
+   "res": "ST",
+   "pop": 209169,
+   "dev": 9.2,
+   "devs": 7.0,
+   "sc": 9.7,
+   "st": 44.9,
+   "obc": 45.5,
+   "nds": [
+    "Mahabubabad"
+   ],
+   "units": [
+    "Gangaram",
+    "Gudur",
+    "Kothaguda",
+    "Mahabubabad"
+   ]
+  },
+  {
+   "no": 160,
+   "name": "Nekkonda–Kesamudram",
+   "ed": "Warangal",
+   "edte": "వరంగల్",
+   "pc": 24,
+   "res": "ST",
+   "pop": 204032,
+   "dev": 6.5,
+   "devs": 4.3,
+   "sc": 12.0,
+   "st": 31.2,
+   "obc": 56.8,
+   "nds": [
+    "Mahabubabad",
+    "Warangal"
+   ],
+   "units": [
+    "Chennaraopet",
+    "Inugurthy",
+    "Kesamudram",
+    "Khanapur",
+    "Nekkonda"
+   ]
+  },
+  {
+   "no": 161,
+   "name": "Thorrur–Nellikudur",
+   "ed": "Warangal",
+   "edte": "వరంగల్",
+   "pc": 24,
+   "res": "GEN",
+   "pop": 198895,
+   "dev": 3.8,
+   "devs": 1.7,
+   "sc": 20.6,
+   "st": 21.3,
+   "obc": 58.2,
+   "nds": [
+    "Mahabubabad"
+   ],
+   "units": [
+    "Danthalapalle",
+    "Narsimhulapet",
+    "Nellikudur",
+    "Peddavangara",
+    "Thorrur"
+   ]
+  },
+  {
+   "no": 162,
+   "name": "Maripeda–Kuravi",
+   "ed": "Warangal",
+   "edte": "వరంగల్",
+   "pc": 24,
+   "res": "ST",
+   "pop": 207960,
+   "dev": 8.5,
+   "devs": 6.3,
+   "sc": 12.6,
+   "st": 43.6,
+   "obc": 43.9,
+   "nds": [
+    "Mahabubabad"
+   ],
+   "units": [
+    "Chinnagudur",
+    "Dornakal",
+    "Kuravi",
+    "Maripeda",
+    "Seerole"
+   ]
+  },
+  {
+   "no": 163,
+   "name": "Cherial–Velair",
+   "ed": "Warangal",
+   "edte": "వరంగల్",
+   "pc": 20,
+   "res": "GEN",
+   "pop": 176660,
+   "dev": -7.8,
+   "devs": -9.7,
+   "sc": 20.1,
+   "st": 9.2,
+   "obc": 70.7,
+   "nds": [
+    "Hanumakonda",
+    "Jangoan",
+    "Siddipet"
+   ],
+   "units": [
+    "Cherial",
+    "Dhoolmitta",
+    "Komuravelli",
+    "Maddur",
+    "Narmetta",
+    "Tharigoppula",
+    "Velair"
+   ]
+  },
+  {
+   "no": 164,
+   "name": "Jangoan–Bachannapet",
+   "ed": "Warangal",
+   "edte": "వరంగల్",
+   "pc": 20,
+   "res": "GEN",
+   "pop": 175051,
+   "dev": -8.6,
+   "devs": -10.5,
+   "sc": 19.6,
+   "st": 3.4,
+   "obc": 77.0,
+   "nds": [
+    "Jangoan"
+   ],
+   "units": [
+    "Bachannapet",
+    "Jangoan",
+    "Lingalaghanpur"
+   ]
+  },
+  {
+   "no": 165,
+   "name": "Palakurthy–Rayaparthy",
+   "ed": "Warangal",
+   "edte": "వరంగల్",
+   "pc": 20,
+   "res": "GEN",
+   "pop": 191682,
+   "dev": 0.0,
+   "devs": -2.0,
+   "sc": 19.6,
+   "st": 17.2,
+   "obc": 63.3,
+   "nds": [
+    "Jangoan",
+    "Warangal"
+   ],
+   "units": [
+    "Chilpur",
+    "Palakurthy",
+    "Rayaparthy",
+    "Zaffergadh"
+   ]
+  },
+  {
+   "no": 166,
+   "name": "Ghanpur (Station)–Ragunathpally",
+   "ed": "Warangal",
+   "edte": "వరంగల్",
+   "pc": 20,
+   "res": "SC",
+   "pop": 182073,
+   "dev": -5.0,
+   "devs": -6.9,
+   "sc": 23.0,
+   "st": 14.6,
+   "obc": 62.4,
+   "nds": [
+    "Jangoan"
+   ],
+   "units": [
+    "Devaruppula",
+    "Ghanpur (Station)",
+    "Kodakandla",
+    "Ragunathpally"
+   ]
+  },
+  {
+   "no": 167,
+   "name": "Manuguru–Cherla",
+   "ed": "Khammam",
+   "edte": "ఖమ్మం",
+   "pc": 25,
+   "res": "ST",
+   "pop": 204800,
+   "dev": 2.1,
+   "devs": 4.7,
+   "sc": 14.9,
+   "st": 36.5,
+   "obc": 48.6,
+   "nds": [
+    "Bhadradri Kothagudem",
+    "Mulugu"
+   ],
+   "units": [
+    "Cherla",
+    "Manuguru",
+    "Pinapaka",
+    "Venkatapuram",
+    "Wajedu"
+   ]
+  },
+  {
+   "no": 168,
+   "name": "Yellandu–Tekulapalli",
+   "ed": "Khammam",
+   "edte": "ఖమ్మం",
+   "pc": 25,
+   "res": "ST",
+   "pop": 186619,
+   "dev": -6.9,
+   "devs": -4.6,
+   "sc": 10.6,
+   "st": 55.4,
+   "obc": 34.0,
+   "nds": [
+    "Bhadradri Kothagudem"
+   ],
+   "units": [
+    "Allapalli",
+    "Gundala",
+    "Karakagudem",
+    "Tekulapalli",
+    "Yellandu"
+   ]
+  },
+  {
+   "no": 169,
+   "name": "Burgampahad–Bhadrachalam",
+   "ed": "Khammam",
+   "edte": "ఖమ్మం",
+   "pc": 25,
+   "res": "ST",
+   "pop": 197034,
+   "dev": -1.8,
+   "devs": 0.8,
+   "sc": 14.7,
+   "st": 32.7,
+   "obc": 52.6,
+   "nds": [
+    "Bhadradri Kothagudem"
+   ],
+   "units": [
+    "Aswapuram",
+    "Bhadrachalam",
+    "Burgampahad",
+    "Dummugudem"
+   ]
+  },
+  {
+   "no": 170,
+   "name": "Palvoncha–Laxmidevipalli",
+   "ed": "Khammam",
+   "edte": "ఖమ్మం",
+   "pc": 25,
+   "res": "ST",
+   "pop": 207889,
+   "dev": 3.7,
+   "devs": 6.3,
+   "sc": 12.3,
+   "st": 34.3,
+   "obc": 53.4,
+   "nds": [
+    "Bhadradri Kothagudem"
+   ],
+   "units": [
+    "Annapureddypalli",
+    "Laxmidevipalli",
+    "Mulkalapally",
+    "Palvoncha"
+   ]
+  },
+  {
+   "no": 171,
+   "name": "Singareni–Bayyaram",
+   "ed": "Khammam",
+   "edte": "ఖమ్మం",
+   "pc": 25,
+   "res": "ST",
+   "pop": 211779,
+   "dev": 5.6,
+   "devs": 8.3,
+   "sc": 9.9,
+   "st": 49.7,
+   "obc": 40.4,
+   "nds": [
+    "Khammam",
+    "Mahabubabad"
+   ],
+   "units": [
+    "Bayyaram",
+    "Enkoor",
+    "Garla",
+    "Kamepalli",
+    "Singareni"
+   ]
+  },
+  {
+   "no": 172,
+   "name": "Kothagudem–Chunchupalli",
+   "ed": "Khammam",
+   "edte": "ఖమ్మం",
+   "pc": 25,
+   "res": "ST",
+   "pop": 211404,
+   "dev": 5.4,
+   "devs": 8.1,
+   "sc": 16.2,
+   "st": 24.5,
+   "obc": 59.2,
+   "nds": [
+    "Bhadradri Kothagudem"
+   ],
+   "units": [
+    "Chandrugonda",
+    "Chunchupalli",
+    "Julurpadu",
+    "Kothagudem",
+    "Sujathanagar"
+   ]
+  },
+  {
+   "no": 173,
+   "name": "Sathupalli–Aswaraopeta",
+   "ed": "Khammam",
+   "edte": "ఖమ్మం",
+   "pc": 25,
+   "res": "ST",
+   "pop": 195139,
+   "dev": -2.7,
+   "devs": -0.2,
+   "sc": 14.2,
+   "st": 32.4,
+   "obc": 53.4,
+   "nds": [
+    "Bhadradri Kothagudem",
+    "Khammam"
+   ],
+   "units": [
+    "Aswaraopeta",
+    "Dammapeta",
+    "Sathupalli"
+   ]
+  },
+  {
+   "no": 174,
+   "name": "Khammam Urban–Raghunadhapalem",
+   "ed": "Khammam",
+   "edte": "ఖమ్మం",
+   "pc": 26,
+   "res": "GEN",
+   "pop": 190010,
+   "dev": -5.3,
+   "devs": -2.8,
+   "sc": 11.4,
+   "st": 9.0,
+   "obc": 79.6,
+   "nds": [
+    "Khammam"
+   ],
+   "units": [
+    "Khammam Urban (భాగం)",
+    "Raghunadhapalem (భాగం)"
+   ]
+  },
+  {
+   "no": 175,
+   "name": "Raghunadhapalem–Konijerla",
+   "ed": "Khammam",
+   "edte": "ఖమ్మం",
+   "pc": 26,
+   "res": "GEN",
+   "pop": 182844,
+   "dev": -8.8,
+   "devs": -6.5,
+   "sc": 19.4,
+   "st": 13.1,
+   "obc": 67.5,
+   "nds": [
+    "Khammam"
+   ],
+   "units": [
+    "Konijerla",
+    "Raghunadhapalem (భాగం)",
+    "Wyra"
+   ]
+  },
+  {
+   "no": 176,
+   "name": "Tirumalayapalem–Nelakondapalli",
+   "ed": "Khammam",
+   "edte": "ఖమ్మం",
+   "pc": 26,
+   "res": "GEN",
+   "pop": 182847,
+   "dev": -8.8,
+   "devs": -6.5,
+   "sc": 21.0,
+   "st": 21.9,
+   "obc": 57.1,
+   "nds": [
+    "Khammam"
+   ],
+   "units": [
+    "Kusumanchi",
+    "Nelakondapalli",
+    "Tirumalayapalem"
+   ]
+  },
+  {
+   "no": 177,
+   "name": "Khammam (Rural)–Khammam Urban",
+   "ed": "Khammam",
+   "edte": "ఖమ్మం",
+   "pc": 26,
+   "res": "GEN",
+   "pop": 207987,
+   "dev": 3.7,
+   "devs": 6.4,
+   "sc": 19.8,
+   "st": 6.4,
+   "obc": 73.8,
+   "nds": [
+    "Khammam"
+   ],
+   "units": [
+    "Khammam (Rural)",
+    "Khammam Urban (భాగం)",
+    "Mudigonda"
+   ]
+  },
+  {
+   "no": 178,
+   "name": "Kalluru–Thallada",
+   "ed": "Khammam",
+   "edte": "ఖమ్మం",
+   "pc": 26,
+   "res": "SC",
+   "pop": 217497,
+   "dev": 8.5,
+   "devs": 11.2,
+   "sc": 25.8,
+   "st": 9.6,
+   "obc": 64.6,
+   "nds": [
+    "Khammam"
+   ],
+   "units": [
+    "Kalluru",
+    "Penuballi",
+    "Thallada",
+    "Vemsoor"
+   ]
+  },
+  {
+   "no": 179,
+   "name": "Madhira–Yerrupalem",
+   "ed": "Khammam",
+   "edte": "ఖమ్మం",
+   "pc": 26,
+   "res": "SC",
+   "pop": 211217,
+   "dev": 5.3,
+   "devs": 8.0,
+   "sc": 27.6,
+   "st": 3.4,
+   "obc": 69.1,
+   "nds": [
+    "Khammam"
+   ],
+   "units": [
+    "Bonakal",
+    "Chinthakani",
+    "Madhira",
+    "Yerrupalem"
+   ]
+  }
+ ],
+ "pcs": [
+  {
+   "no": 1,
+   "acs": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "pop": 1418390,
+   "sc": 14.63,
+   "st": 21.52,
+   "eds": [
+    "Adilabad"
+   ],
+   "res": "GEN",
+   "name": "Adilabad–Nirmal (AMR)"
+  },
+  {
+   "no": 2,
+   "acs": [
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+   ],
+   "pop": 1322849,
+   "sc": 21.25,
+   "st": 14.41,
+   "eds": [
+    "Adilabad"
+   ],
+   "res": "SC",
+   "name": "Mancherial–Asifabad"
+  },
+  {
+   "no": 3,
+   "acs": [
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21
+   ],
+   "pop": 1404642,
+   "sc": 13.88,
+   "st": 6.2,
+   "eds": [
+    "Nizamabad"
+   ],
+   "res": "GEN",
+   "name": "Nizamabad"
+  },
+  {
+   "no": 4,
+   "acs": [
+    22,
+    23,
+    24,
+    25,
+    26,
+    27
+   ],
+   "pop": 1140607,
+   "sc": 15.42,
+   "st": 8.93,
+   "eds": [
+    "Nizamabad"
+   ],
+   "res": "GEN",
+   "name": "Kamareddy"
+  },
+  {
+   "no": 5,
+   "acs": [
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34
+   ],
+   "pop": 1372856,
+   "sc": 16.88,
+   "st": 3.25,
+   "eds": [
+    "Karimnagar"
+   ],
+   "res": "GEN",
+   "name": "Jagitial"
+  },
+  {
+   "no": 6,
+   "acs": [
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41
+   ],
+   "pop": 1392011,
+   "sc": 21.15,
+   "st": 3.03,
+   "eds": [
+    "Karimnagar"
+   ],
+   "res": "SC",
+   "name": "Ramagundam"
+  },
+  {
+   "no": 7,
+   "acs": [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48
+   ],
+   "pop": 1382591,
+   "sc": 17.51,
+   "st": 1.99,
+   "eds": [
+    "Karimnagar",
+    "Medak"
+   ],
+   "res": "GEN",
+   "name": "Karimnagar"
+  },
+  {
+   "no": 8,
+   "acs": [
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55
+   ],
+   "pop": 1287184,
+   "sc": 16.43,
+   "st": 4.67,
+   "eds": [
+    "Medak"
+   ],
+   "res": "GEN",
+   "name": "Patancheru"
+  },
+  {
+   "no": 9,
+   "acs": [
+    56,
+    57,
+    58,
+    59,
+    60,
+    61,
+    62
+   ],
+   "pop": 1376228,
+   "sc": 19.41,
+   "st": 7.6,
+   "eds": [
+    "Medak"
+   ],
+   "res": "SC",
+   "name": "Zahirabad"
+  },
+  {
+   "no": 10,
+   "acs": [
+    63,
+    64,
+    65,
+    66,
+    67,
+    68
+   ],
+   "pop": 1202400,
+   "sc": 7.19,
+   "st": 1.21,
+   "eds": [
+    "Hyderabad"
+   ],
+   "res": "GEN",
+   "name": "Hyderabad: Old Malakpet"
+  },
+  {
+   "no": 11,
+   "acs": [
+    69,
+    70,
+    71,
+    72,
+    73,
+    74,
+    75
+   ],
+   "pop": 1367174,
+   "sc": 5.89,
+   "st": 1.26,
+   "eds": [
+    "Hyderabad"
+   ],
+   "res": "GEN",
+   "name": "Hyderabad: Banjara Hills"
+  },
+  {
+   "no": 12,
+   "acs": [
+    76,
+    77,
+    78,
+    79,
+    80,
+    81,
+    82
+   ],
+   "pop": 1373749,
+   "sc": 5.89,
+   "st": 1.26,
+   "eds": [
+    "Hyderabad"
+   ],
+   "res": "GEN",
+   "name": "Hyderabad: Falaknuma"
+  },
+  {
+   "no": 13,
+   "acs": [
+    83,
+    84,
+    85,
+    86,
+    87,
+    88,
+    89
+   ],
+   "pop": 1357966,
+   "sc": 7.79,
+   "st": 2.08,
+   "eds": [
+    "Rangareddy"
+   ],
+   "res": "GEN",
+   "name": "Dundigal–Qutbullapur"
+  },
+  {
+   "no": 14,
+   "acs": [
+    90,
+    91,
+    92,
+    93,
+    94,
+    95,
+    96
+   ],
+   "pop": 1416654,
+   "sc": 9.97,
+   "st": 2.5,
+   "eds": [
+    "Rangareddy"
+   ],
+   "res": "GEN",
+   "name": "Medipally"
+  },
+  {
+   "no": 15,
+   "acs": [
+    97,
+    98,
+    99,
+    100,
+    101,
+    102,
+    103
+   ],
+   "pop": 1371223,
+   "sc": 17.86,
+   "st": 7.11,
+   "eds": [
+    "Rangareddy"
+   ],
+   "res": "GEN",
+   "name": "Chevella–Vikarabad"
+  },
+  {
+   "no": 16,
+   "acs": [
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    134
+   ],
+   "pop": 1361652,
+   "sc": 14.62,
+   "st": 5.03,
+   "eds": [
+    "Rangareddy",
+    "Nalgonda"
+   ],
+   "res": "GEN",
+   "name": "Saroornagar"
+  },
+  {
+   "no": 17,
+   "acs": [
+    110,
+    111,
+    112,
+    113,
+    114,
+    115,
+    116
+   ],
+   "pop": 1335080,
+   "sc": 16.19,
+   "st": 11.96,
+   "eds": [
+    "Mahbubnagar"
+   ],
+   "res": "GEN",
+   "name": "Mahabubnagar"
+  },
+  {
+   "no": 18,
+   "acs": [
+    117,
+    118,
+    119,
+    120,
+    121,
+    122,
+    123
+   ],
+   "pop": 1400008,
+   "sc": 17.19,
+   "st": 5.41,
+   "eds": [
+    "Mahbubnagar"
+   ],
+   "res": "GEN",
+   "name": "Gadwal"
+  },
+  {
+   "no": 19,
+   "acs": [
+    124,
+    125,
+    126,
+    127,
+    128,
+    129,
+    130
+   ],
+   "pop": 1317940,
+   "sc": 19.13,
+   "st": 9.77,
+   "eds": [
+    "Mahbubnagar"
+   ],
+   "res": "GEN",
+   "name": "Wanaparthy"
+  },
+  {
+   "no": 20,
+   "acs": [
+    131,
+    132,
+    133,
+    163,
+    164,
+    165,
+    166
+   ],
+   "pop": 1341145,
+   "sc": 19.07,
+   "st": 8.58,
+   "eds": [
+    "Nalgonda",
+    "Warangal"
+   ],
+   "res": "GEN",
+   "name": "Bhongir"
+  },
+  {
+   "no": 21,
+   "acs": [
+    135,
+    136,
+    137,
+    138,
+    139,
+    140,
+    141
+   ],
+   "pop": 1347938,
+   "sc": 18.52,
+   "st": 13.77,
+   "eds": [
+    "Nalgonda"
+   ],
+   "res": "GEN",
+   "name": "Suryapet"
+  },
+  {
+   "no": 22,
+   "acs": [
+    142,
+    143,
+    144,
+    145,
+    146,
+    147,
+    148
+   ],
+   "pop": 1314438,
+   "sc": 18.42,
+   "st": 12.5,
+   "eds": [
+    "Nalgonda"
+   ],
+   "res": "GEN",
+   "name": "Nalgonda"
+  },
+  {
+   "no": 23,
+   "acs": [
+    149,
+    150,
+    151,
+    152,
+    153,
+    154,
+    155
+   ],
+   "pop": 1309042,
+   "sc": 19.33,
+   "st": 7.16,
+   "eds": [
+    "Warangal"
+   ],
+   "res": "GEN",
+   "name": "Hanamkonda"
+  },
+  {
+   "no": 24,
+   "acs": [
+    156,
+    157,
+    158,
+    159,
+    160,
+    161,
+    162
+   ],
+   "pop": 1414610,
+   "sc": 14.48,
+   "st": 24.93,
+   "eds": [
+    "Warangal"
+   ],
+   "res": "ST",
+   "name": "Mahabubabad"
+  },
+  {
+   "no": 25,
+   "acs": [
+    167,
+    168,
+    169,
+    170,
+    171,
+    172,
+    173
+   ],
+   "pop": 1414664,
+   "sc": 13.28,
+   "st": 37.77,
+   "eds": [
+    "Khammam"
+   ],
+   "res": "ST",
+   "name": "Bhadrachalam–Kothagudem"
+  },
+  {
+   "no": 26,
+   "acs": [
+    174,
+    175,
+    176,
+    177,
+    178,
+    179
+   ],
+   "pop": 1192402,
+   "sc": 21.06,
+   "st": 10.25,
+   "eds": [
+    "Khammam"
+   ],
+   "res": "SC",
+   "name": "Khammam"
+  }
+ ]
+}

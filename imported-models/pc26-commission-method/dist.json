@@ -1,0 +1,486 @@
+{
+"Adilabad": {
+"pop": 708972.0,
+"sc": 99422.0,
+"st": 224622.0,
+"ed": "Adilabad",
+"lat": 19.520593505024497,
+"lon": 78.56513077674015,
+"adj": [
+"Kumuram Bheem Asifabad",
+"Nirmal"
+]
+},
+"Bhadradri Kothagudem": {
+"pop": 1069261.0,
+"sc": 143482.0,
+"st": 392034.0,
+"ed": "Khammam",
+"lat": 17.68930050330675,
+"lon": 80.70465782010584,
+"adj": [
+"Khammam",
+"Mahabubabad",
+"Mulugu"
+]
+},
+"Hanumakonda": {
+"pop": 840513.6000000001,
+"sc": 179224.8,
+"st": 26854.0,
+"ed": "Warangal",
+"lat": 18.06206758496192,
+"lon": 79.53231517581375,
+"adj": [
+"Jangoan",
+"Jayashankar Bhupalapally",
+"Karimnagar",
+"Mulugu",
+"Siddipet",
+"Warangal"
+]
+},
+"Hyderabad": {
+"pop": 3943323.0,
+"sc": 247927.0,
+"st": 48937.0,
+"ed": "Hyderabad",
+"lat": 17.39575442655001,
+"lon": 78.46655573703661,
+"adj": [
+"Medchal Malkajgiri",
+"Ranga Reddy"
+]
+},
+"Jagitial": {
+"pop": 988913.0,
+"sc": 165534.0,
+"st": 23351.0,
+"ed": "Karimnagar",
+"lat": 18.83313942426573,
+"lon": 78.87896422388843,
+"adj": [
+"Karimnagar",
+"Mancherial",
+"Nirmal",
+"Nizamabad",
+"Peddapalli",
+"Rajanna Sircilla"
+]
+},
+"Jangoan": {
+"pop": 534991.0,
+"sc": 112256.0,
+"st": 62224.0,
+"ed": "Warangal",
+"lat": 17.750642413826743,
+"lon": 79.27601350251562,
+"adj": [
+"Hanumakonda",
+"Mahabubabad",
+"Siddipet",
+"Suryapet",
+"Warangal",
+"Yadadri Bhuvanagiri"
+]
+},
+"Jayashankar Bhupalapally": {
+"pop": 416763.0,
+"sc": 92017.0,
+"st": 37192.0,
+"ed": "Warangal",
+"lat": 18.501930877432322,
+"lon": 79.92775557611048,
+"adj": [
+"Hanumakonda",
+"Karimnagar",
+"Mancherial",
+"Mulugu",
+"Peddapalli"
+]
+},
+"Jogulamba Gadwal": {
+"pop": 609990.0,
+"sc": 120639.0,
+"st": 9376.0,
+"ed": "Mahbubnagar",
+"lat": 16.071848530014996,
+"lon": 77.78130453172095,
+"adj": [
+"Narayanpet",
+"Wanaparthy"
+]
+},
+"Kamareddy": {
+"pop": 974227.0,
+"sc": 153678.0,
+"st": 81956.0,
+"ed": "Nizamabad",
+"lat": 18.32609077701756,
+"lon": 78.06176841680102,
+"adj": [
+"Medak",
+"Nizamabad",
+"Rajanna Sircilla",
+"Sangareddy",
+"Siddipet"
+]
+},
+"Karimnagar": {
+"pop": 1005711.0,
+"sc": 186648.0,
+"st": 12779.0,
+"ed": "Karimnagar",
+"lat": 18.38026309121025,
+"lon": 79.23842882321759,
+"adj": [
+"Hanumakonda",
+"Jagitial",
+"Jayashankar Bhupalapally",
+"Peddapalli",
+"Rajanna Sircilla",
+"Siddipet"
+]
+},
+"Khammam": {
+"pop": 1401639.0,
+"sc": 279319.0,
+"st": 199342.0,
+"ed": "Khammam",
+"lat": 17.198994936600062,
+"lon": 80.35671075257832,
+"adj": [
+"Bhadradri Kothagudem",
+"Mahabubabad",
+"Suryapet"
+]
+},
+"Kumuram Bheem Asifabad": {
+"pop": 515812.0,
+"sc": 81596.0,
+"st": 133627.0,
+"ed": "Adilabad",
+"lat": 19.359198700421754,
+"lon": 79.41487697213537,
+"adj": [
+"Adilabad",
+"Mancherial",
+"Nirmal"
+]
+},
+"Mahabubabad": {
+"pop": 774549.0,
+"sc": 104508.0,
+"st": 292778.0,
+"ed": "Khammam",
+"lat": 17.665204703691767,
+"lon": 79.98671807085562,
+"adj": [
+"Bhadradri Kothagudem",
+"Jangoan",
+"Khammam",
+"Mulugu",
+"Suryapet",
+"Warangal"
+]
+},
+"Mahabubnagar": {
+"pop": 905660.0,
+"sc": 123635.0,
+"st": 100424.0,
+"ed": "Mahbubnagar",
+"lat": 16.751875565185113,
+"lon": 77.99066898470242,
+"adj": [
+"Nagarkurnool",
+"Narayanpet",
+"Ranga Reddy",
+"Vikarabad",
+"Wanaparthy"
+]
+},
+"Mancherial": {
+"pop": 807037.0,
+"sc": 199493.0,
+"st": 56969.0,
+"ed": "Adilabad",
+"lat": 18.993884583885258,
+"lon": 79.51683972889424,
+"adj": [
+"Jagitial",
+"Jayashankar Bhupalapally",
+"Kumuram Bheem Asifabad",
+"Nirmal",
+"Peddapalli"
+]
+},
+"Medak": {
+"pop": 766153.0,
+"sc": 127512.0,
+"st": 72900.0,
+"ed": "Medak",
+"lat": 17.95620260881253,
+"lon": 78.25859101024426,
+"adj": [
+"Kamareddy",
+"Medchal Malkajgiri",
+"Sangareddy",
+"Siddipet"
+]
+},
+"Medchal Malkajgiri": {
+"pop": 2440096.5069349464,
+"sc": 220720.32674072395,
+"st": 56920.049395313355,
+"ed": "Rangareddy",
+"lat": 17.54294062668794,
+"lon": 78.55727582461857,
+"adj": [
+"Hyderabad",
+"Medak",
+"Ranga Reddy",
+"Sangareddy",
+"Siddipet",
+"Yadadri Bhuvanagiri"
+]
+},
+"Mulugu": {
+"pop": 294671.0,
+"sc": 46473.0,
+"st": 86352.0,
+"ed": "Warangal",
+"lat": 18.290441619980566,
+"lon": 80.33780668882504,
+"adj": [
+"Bhadradri Kothagudem",
+"Hanumakonda",
+"Jayashankar Bhupalapally",
+"Mahabubabad",
+"Warangal"
+]
+},
+"Nagarkurnool": {
+"pop": 852483.0,
+"sc": 182543.0,
+"st": 104364.0,
+"ed": "Mahbubnagar",
+"lat": 16.389886009569462,
+"lon": 78.59088630732742,
+"adj": [
+"Mahabubnagar",
+"Nalgonda",
+"Ranga Reddy",
+"Wanaparthy"
+]
+},
+"Nalgonda": {
+"pop": 1618416.0,
+"sc": 292951.0,
+"st": 209252.0,
+"ed": "Nalgonda",
+"lat": 16.8767677230366,
+"lon": 79.19255460585367,
+"adj": [
+"Nagarkurnool",
+"Ranga Reddy",
+"Suryapet",
+"Yadadri Bhuvanagiri"
+]
+},
+"Narayanpet": {
+"pop": 562148.0,
+"sc": 90832.0,
+"st": 28943.0,
+"ed": "Mahbubnagar",
+"lat": 16.645150314666324,
+"lon": 77.57954826953868,
+"adj": [
+"Jogulamba Gadwal",
+"Mahabubnagar",
+"Vikarabad",
+"Wanaparthy"
+]
+},
+"Nirmal": {
+"pop": 709418.0,
+"sc": 108085.0,
+"st": 80576.0,
+"ed": "Adilabad",
+"lat": 19.11425671508908,
+"lon": 78.31712349877394,
+"adj": [
+"Adilabad",
+"Jagitial",
+"Kumuram Bheem Asifabad",
+"Mancherial",
+"Nizamabad"
+]
+},
+"Nizamabad": {
+"pop": 1571022.0,
+"sc": 217267.0,
+"st": 107035.0,
+"ed": "Nizamabad",
+"lat": 18.702749730660635,
+"lon": 78.20504008420282,
+"adj": [
+"Jagitial",
+"Kamareddy",
+"Nirmal",
+"Rajanna Sircilla"
+]
+},
+"Peddapalli": {
+"pop": 791836.0,
+"sc": 153917.0,
+"st": 14945.0,
+"ed": "Karimnagar",
+"lat": 18.61933404233393,
+"lon": 79.45690585698551,
+"adj": [
+"Jagitial",
+"Jayashankar Bhupalapally",
+"Karimnagar",
+"Mancherial"
+]
+},
+"Rajanna Sircilla": {
+"pop": 552037.0,
+"sc": 102110.0,
+"st": 22990.0,
+"ed": "Karimnagar",
+"lat": 18.425626155187324,
+"lon": 78.76002954841566,
+"adj": [
+"Jagitial",
+"Kamareddy",
+"Karimnagar",
+"Nizamabad",
+"Siddipet"
+]
+},
+"Ranga Reddy": {
+"pop": 2446241.493065053,
+"sc": 345490.673259276,
+"st": 137033.95060468663,
+"ed": "Rangareddy",
+"lat": 17.132706144737647,
+"lon": 78.41184708789254,
+"adj": [
+"Hyderabad",
+"Mahabubnagar",
+"Medchal Malkajgiri",
+"Nagarkurnool",
+"Nalgonda",
+"Sangareddy",
+"Vikarabad",
+"Yadadri Bhuvanagiri"
+]
+},
+"Sangareddy": {
+"pop": 1527301.0,
+"sc": 277053.0,
+"st": 86410.0,
+"ed": "Medak",
+"lat": 17.78555972961917,
+"lon": 77.8746063803921,
+"adj": [
+"Kamareddy",
+"Medak",
+"Medchal Malkajgiri",
+"Ranga Reddy",
+"Vikarabad"
+]
+},
+"Siddipet": {
+"pop": 1012065.0,
+"sc": 187508.0,
+"st": 25010.0,
+"ed": "Medak",
+"lat": 18.00963258372539,
+"lon": 78.84830398142655,
+"adj": [
+"Hanumakonda",
+"Jangoan",
+"Kamareddy",
+"Karimnagar",
+"Medak",
+"Medchal Malkajgiri",
+"Rajanna Sircilla",
+"Yadadri Bhuvanagiri"
+]
+},
+"Suryapet": {
+"pop": 1099560.0,
+"sc": 208326.0,
+"st": 141271.0,
+"ed": "Nalgonda",
+"lat": 17.080736332055938,
+"lon": 79.75481642132526,
+"adj": [
+"Jangoan",
+"Khammam",
+"Mahabubabad",
+"Nalgonda",
+"Yadadri Bhuvanagiri"
+]
+},
+"Vikarabad": {
+"pop": 946109.0,
+"sc": 182728.0,
+"st": 97387.0,
+"ed": "Rangareddy",
+"lat": 17.247110912545363,
+"lon": 77.75033076332443,
+"adj": [
+"Mahabubnagar",
+"Narayanpet",
+"Ranga Reddy",
+"Sangareddy"
+]
+},
+"Wanaparthy": {
+"pop": 587041.0,
+"sc": 94408.0,
+"st": 48578.0,
+"ed": "Mahbubnagar",
+"lat": 16.29309368676591,
+"lon": 78.04011500266937,
+"adj": [
+"Jogulamba Gadwal",
+"Mahabubnagar",
+"Nagarkurnool",
+"Narayanpet"
+]
+},
+"Warangal": {
+"pop": 890651.0,
+"sc": 135293.0,
+"st": 108798.0,
+"ed": "Warangal",
+"lat": 17.868522379756783,
+"lon": 79.75507048472903,
+"adj": [
+"Hanumakonda",
+"Jangoan",
+"Mahabubabad",
+"Mulugu"
+]
+},
+"Yadadri Bhuvanagiri": {
+"pop": 770833.0,
+"sc": 136108.0,
+"st": 43756.0,
+"ed": "Nalgonda",
+"lat": 17.455721099653278,
+"lon": 78.99511718588226,
+"adj": [
+"Jangoan",
+"Medchal Malkajgiri",
+"Nalgonda",
+"Ranga Reddy",
+"Siddipet",
+"Suryapet"
+]
+}
+}

@@ -1,0 +1,209 @@
+{
+ "map2": [
+  {
+   "name": "ముధోల్",
+   "mandals": [
+    "Basar",
+    "Bhainsa",
+    "Lokeswaram",
+    "Mudhole"
+   ],
+   "plus": [],
+   "minus": [],
+   "pop": 179593,
+   "sc": 0.17029060152678557,
+   "st": 0.04876025234836547,
+   "dev": -0.0662144208062273
+  },
+  {
+   "name": "కొత్త సీటు (కుంటాల–సారంగాపూర్)",
+   "mandals": [
+    "Tanoor",
+    "Kubeer",
+    "Kuntala",
+    "Narsapur(G)",
+    "Sarangapur"
+   ],
+   "plus": [],
+   "minus": [
+    "Chincholi (B)"
+   ],
+   "pop": 177720,
+   "sc": 0.15714607247355392,
+   "st": 0.16372946207517444,
+   "dev": -0.07595299853381099
+  },
+  {
+   "name": "నిర్మల్",
+   "mandals": [
+    "Nirmal(M)",
+    "Nirmal Rural",
+    "Dilawarpur",
+    "Soan"
+   ],
+   "plus": [
+    "Chincholi (B)"
+   ],
+   "minus": [],
+   "pop": 173289,
+   "sc": 0.11517176508607009,
+   "st": 0.05631055635383665,
+   "dev": -0.09899178011999532
+  },
+  {
+   "name": "ఖానాపూర్",
+   "mandals": [
+    "Khanapur",
+    "Kaddam",
+    "Pembi",
+    "Dasturabad",
+    "Mamda",
+    "Laxmanchanda"
+   ],
+   "plus": [],
+   "minus": [],
+   "pop": 178816,
+   "sc": 0.16562276306370793,
+   "st": 0.18434032748747314,
+   "dev": -0.07025439672418377
+  }
+ ],
+ "map1": [
+  {
+   "name": "ముధోల్",
+   "mandals": [
+    "Basar",
+    "Bhainsa",
+    "Mudhole",
+    "Tanoor"
+   ],
+   "plus": [],
+   "minus": [],
+   "pop": 185092,
+   "sc": 0.16113608367730642,
+   "st": 0.048543427052492816,
+   "dev": -0.03762262212818002
+  },
+  {
+   "name": "కొత్త సీటు (కుంటాల–సారంగాపూర్)",
+   "mandals": [
+    "Kubeer",
+    "Kuntala",
+    "Lokeswaram",
+    "Narsapur(G)",
+    "Sarangapur"
+   ],
+   "plus": [],
+   "minus": [],
+   "pop": 175234,
+   "sc": 0.16655443578301016,
+   "st": 0.1659209970667793,
+   "dev": -0.08887884168958948
+  },
+  {
+   "name": "నిర్మల్",
+   "mandals": [
+    "Nirmal(M)",
+    "Nirmal Rural",
+    "Dilawarpur",
+    "Soan"
+   ],
+   "plus": [
+    "Waddyal"
+   ],
+   "minus": [],
+   "pop": 175416,
+   "sc": 0.11454485337711497,
+   "st": 0.057605919642449946,
+   "dev": -0.08793254102412218
+  },
+  {
+   "name": "ఖానాపూర్",
+   "mandals": [
+    "Khanapur",
+    "Kaddam",
+    "Pembi",
+    "Dasturabad",
+    "Mamda",
+    "Laxmanchanda"
+   ],
+   "plus": [],
+   "minus": [
+    "Waddyal"
+   ],
+   "pop": 173676,
+   "sc": 0.16686819134480296,
+   "st": 0.18661760980216036,
+   "dev": -0.09697959134232592
+  }
+ ],
+ "map3": [
+  {
+   "name": "ముధోల్",
+   "mandals": [
+    "Basar",
+    "Mudhole",
+    "Lokeswaram",
+    "Kuntala",
+    "Narsapur(G)",
+    "Sarangapur"
+   ],
+   "plus": [],
+   "minus": [
+    "Chincholi (B)"
+   ],
+   "pop": 180160,
+   "sc": 0.17650421847246892,
+   "st": 0.11776198934280639,
+   "dev": -0.0632663302715023
+  },
+  {
+   "name": "భైంసా",
+   "mandals": [
+    "Bhainsa",
+    "Kubeer",
+    "Tanoor"
+   ],
+   "plus": [],
+   "minus": [],
+   "pop": 177153,
+   "sc": 0.15078491473472083,
+   "st": 0.09392446077684262,
+   "dev": -0.07890108906853599
+  },
+  {
+   "name": "నిర్మల్",
+   "mandals": [
+    "Nirmal(M)",
+    "Nirmal Rural",
+    "Dilawarpur",
+    "Soan"
+   ],
+   "plus": [
+    "Chincholi (B)"
+   ],
+   "minus": [],
+   "pop": 173289,
+   "sc": 0.11517176508607009,
+   "st": 0.05631055635383665,
+   "dev": -0.09899178011999532
+  },
+  {
+   "name": "ఖానాపూర్",
+   "mandals": [
+    "Khanapur",
+    "Kaddam",
+    "Pembi",
+    "Dasturabad",
+    "Mamda",
+    "Laxmanchanda"
+   ],
+   "plus": [],
+   "minus": [],
+   "pop": 178816,
+   "sc": 0.16562276306370793,
+   "st": 0.18434032748747314,
+   "dev": -0.07025439672418377
+  }
+ ]
+}

@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="te">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ఆదిలాబాద్ కంప్యూటర్ మ్యాప్‌లు</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Telugu:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: campaign war-room briefing, plain and direct
+   IDEA: a constituency atlas page: map first, seat table under it
+   PICTURE: the computer's most-likely 15-seat map, saffron vs blue
+   COLOUR and TYPE: white ground, deep ink, saffron for BJP, blue for Congress; Noto Sans Telugu
+   LAYOUT: one column, phone first, district sections with map, table, findings */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--ink:light-dark(#1b1b1b,#ececec);--mut:light-dark(#5d5d5d,#a9a9a9);--line:light-dark(#e2e2e2,#2e2e2e);--sf:#e8731a;--bl:#3f74bf;--card:light-dark(#fff6ee,#241a12)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.7 "Noto Sans Telugu",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(22px,4vw,48px) max(5vw,16px);max-width:980px;margin:0 auto}
+header.band{border-top:8px solid var(--sf)}
+h1{font-size:clamp(26px,5.4vw,40px);line-height:1.25;margin:0 0 10px;text-wrap:balance;font-weight:800}
+h2{font-size:clamp(21px,4vw,27px);line-height:1.3;margin:0 0 8px;font-weight:800}
+h3{font-size:18px;margin:18px 0 4px}
+p{margin:8px 0}.mut{color:var(--mut);font-size:14px}
+img{width:100%;height:auto;display:block;border-radius:8px;background:#fff;margin:12px 0}
+.big{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:16px 0}
+.big div{border-top:4px solid var(--sf);padding:8px 2px 0}.big div.c{border-color:var(--bl)}
+.big b{display:block;font-size:clamp(26px,6vw,38px);line-height:1.1}
+.big span{font-size:13.5px;color:var(--mut)}
+.b{color:var(--sf)}.i{color:var(--bl)}
+.tag{display:inline-block;font-size:12.5px;padding:0 6px;border-radius:4px;background:var(--ink);color:var(--bg);vertical-align:middle}
+.box{background:var(--card);border-radius:10px;padding:12px 16px;margin:14px 0}
+.box ul{margin:4px 0;padding-inline-start:20px}
+ul li{margin:4px 0}
+section{border-top:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;font-size:14.5px;margin:8px 0}
+th,td{border-bottom:1px solid var(--line);padding:7px 6px;text-align:start;vertical-align:top}
+th{font-size:13px;color:var(--mut);font-weight:600}
+td.n{text-align:right;white-space:nowrap}td.w{color:#c0392b;font-weight:600}
+nav.scroll{display:flex;gap:8px;overflow-x:auto;padding:4px 0 2px}
+nav a{flex:none;padding:8px 14px;border:1px solid var(--line);border-radius:20px;color:var(--ink);text-decoration:none;font-size:14.5px}
+@media(max-width:600px){table{font-size:13.5px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;white-space:normal;color:var(--mut);font-size:12.5px}.stack td:empty{display:none}td.n{text-align:start}.big{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band">
+<h1>కంప్యూటర్ లెక్క: ఉమ్మడి ఆదిలాబాద్ 15 సీట్లలో, 2024 ఓట్ల ప్రకారం BJP 9 సీట్లలో ముందుంది</h1>
+<p>మండలాలను ముక్కలు చేయకుండా, జిల్లా సరిహద్దు దాటకుండా, సాధ్యమయ్యే <b>అన్ని</b> సీట్ల విభజనలను కంప్యూటర్ లెక్కించింది: మొత్తం <b>990 మ్యాప్‌లు</b>. ప్రతి జిల్లాలో కమిషన్ గీసే అవకాశం ఎక్కువగా ఉన్న మ్యాప్ కింద ఉంది.</p>
+<div class="big">
+<div><b class="b">4/4</b><span>నిర్మల్: ప్రతి మ్యాప్‌లో BJP</span></div>
+<div><b class="b">4/4</b><span>ఆదిలాబాద్: ఎక్కువ అవకాశం ఉన్న మ్యాప్‌లో (కొన్నింటిలో 3)</span></div>
+<div><b class="b">1/3</b><span>ఆసిఫాబాద్: సిర్పూర్ మాత్రమే</span></div>
+<div class="c"><b class="i">0/4</b><span>మంచిర్యాల: ఏ మ్యాప్‌లోనూ BJP ముందు లేదు</span></div>
+</div>
+<img src="region.jpg" alt="ఉమ్మడి ఆదిలాబాద్ 15 సీట్ల మ్యాప్: కాషాయం BJP ముందు, నీలం కాంగ్రెస్ ముందు">
+<p class="mut">కాషాయం = BJP ముందు, నీలం = కాంగ్రెస్ ముందు. ఓట్లు: 2024 ఎంపీ ఎన్నికల్లో ప్రతి పాత అసెంబ్లీ సెగ్మెంట్ BJP, కాంగ్రెస్ శాతాలు, ఆ ప్రాంత జనాభా ప్రకారం కొత్త సీటుకు కలిపాం. BRS ఓట్లు లెక్కలో లేవు.</p>
+<nav class="scroll"><a href="#how">ఎలా చేశాం</a><a href="#adilabad">ఆదిలాబాద్</a><a href="#asifabad">ఆసిఫాబాద్</a><a href="#mancherial">మంచిర్యాల</a><a href="#nirmal">నిర్మల్</a><a href="#ls">ఎంపీ సీట్లు</a><a href="#argue">కమిషన్ ముందు వాదనలు</a></nav>
+</header>
+
+<section class="band" id="how">
+<h2>ఎలా చేశాం</h2>
+<ul>
+<li>మీరు పంపిన మండలాల మ్యాప్ ఫైల్‌లో జనాభా లేదు. అందుకే మన దగ్గర ఉన్న 2011 గ్రామాల వారీ సెన్సస్ ఫైల్ నుండి ప్రతి మండలానికి జనాభా, SC, ST కలిపాం.</li>
+<li><b>జనాభా సరిచూసాం:</b> నిర్మల్ 7,09,418, ఆదిలాబాద్ 7,08,972, మంచిర్యాల 8,07,037, ఆసిఫాబాద్ 5,15,812. నాలుగూ మన ధృవీకరించిన లెక్కలతో సరిగ్గా సరిపోయాయి. SC, ST కూడా సరిపోయాయి.</li>
+<li>మ్యాప్ నుండి ఏ మండలం ఏ మండలానికి ఆనుకుని ఉందో కంప్యూటర్ తీసింది. నిర్మల్‌లో మీరు చెప్పిన సవరణలతో (లక్ష్మణచాంద ఖానాపూర్‌కు తాకదు, కుంటాల సారంగాపూర్‌కు తాకదు) సరిపోయింది.</li>
+<li>2011 తర్వాత వచ్చిన 3 కొత్త మండలాలకు సెన్సస్ లెక్క విడిగా లేదు. అందుకే భోరజ్, సాత్నాల జైనథ్‌తో, సోనాల బోథ్‌తో కలిపి ఒకే ముక్కగా తీసుకున్నాం.</li>
+<li>ఒక సీటు సగటు: 2011 రాష్ట్ర జనాభా 3,50,03,674 ÷ 182 = <b>1,92,328</b>. కమిషన్ నియమం ±10%, అంటే 1.73 లక్షల నుండి 2.12 లక్షల వరకు.</li>
+<li>"కమిషన్ గీసే అవకాశం" ర్యాంక్ మూడు విషయాల మీద: (1) జనాభా సమానంగా ఉందా, ఎన్ని గ్రామాలు మార్చాల్సి వస్తుంది, (2) సీటు ఆకారం గుండ్రంగా, కలిసి ఉందా, (3) పాత నియోజకవర్గం ఎంతవరకు అలాగే ఉంది.</li>
+</ul>
+<div class="box"><b>ముఖ్య విషయం:</b> మండలాలు పెద్దవి కాబట్టి దాదాపు ప్రతి జిల్లాలో కొన్ని గ్రామాలు ఒక సీటు నుండి ఇంకో సీటుకు మార్చకపోతే ±10% లోకి రాదు. కింద ప్రతి జిల్లాకు ఎంత మంది మార్చాలో చెప్పాం.</div>
+</section>
+
+<section class="band" id="adilabad">
+<h2>ఆదిలాబాద్ జిల్లా: 4 సీట్లు, BJP 4 లో ముందు, కానీ తేడాలు చిన్నవి</h2>
+<img src="adilabad.jpg" alt="ఆదిలాబాద్ జిల్లా ఎక్కువ అవకాశం ఉన్న మ్యాప్">
+<div class=scrollt><table class=stack><thead><tr><th>సీటు</th><th>మండలాలు</th><th>జనాభా</th><th>సగటు నుండి తేడా</th><th>SC</th><th>ST</th><th>2024 ఓట్ల ప్రకారం</th></tr></thead><tbody><tr><td><b>Adilabad</b></td><td>Adilabad Urban, Mavala, Talamadugu</td><td class=n>1.92 లక్షలు</td><td class=n>-0.1%</td><td class=n>15%</td><td class=n>10%</td><td><b class='b'>BJP +2.9</b></td></tr><tr><td><b>Boath</b></td><td>Bazarhathnoor, Boath, Sonala, Gudihathnur, Ichoda, Neradigonda</td><td class=n>1.81 లక్షలు</td><td class=n>-5.8%</td><td class=n>15%</td><td class=n>34%</td><td><b class='b'>BJP +2.9</b></td></tr><tr><td><b>Utnoor <span class=tag>ST</span></b></td><td>Gadiguda, Inderavelly, Narnoor, Sirikonda, Utnur</td><td class=n>1.69 లక్షలు</td><td class=n class=w>-12.1%</td><td class=n>14%</td><td class=n>57%</td><td><b class='b'>BJP +1.1</b></td></tr><tr><td><b>Jainad</b></td><td>Adilabad Rural, Bela, Bheempoor, Jainad, Bhoraj, Sathnala, Tamsi</td><td class=n>1.67 లక్షలు</td><td class=n class=w>-13.4%</td><td class=n>12%</td><td class=n>28%</td><td><b class='b'>BJP +2.9</b></td></tr></tbody></table></div>
+<ul>
+<li>మొత్తం <b>677 మ్యాప్‌లు</b> సాధ్యం. BJP ముందుండే సీట్లు: 4 సీట్లు: 305 మ్యాప్‌లలో · 3 సీట్లు: 372 మ్యాప్‌లలో.</li>
+<li>జిల్లా సగటు 1.77 లక్షలు, రాష్ట్ర సగటు కంటే 7.8% తక్కువ. అందుకే అన్ని సీట్లు కింది అంచు దగ్గరే. పై మ్యాప్‌లో జైనథ్, ఉట్నూర్ సీట్లకు సుమారు <b>10,600 మంది</b> (కొన్ని గ్రామాలు) ఆదిలాబాద్, బోథ్ సీట్ల నుండి మార్చాలి.</li>
+<li><b>ST సీటు:</b> ఉట్నూర్ (ఉట్నూర్, ఇంద్రవెల్లి, నార్నూర్, గాదిగూడ, సిరికొండ) లో ST 57%. ఇది ST కావడం ఖాయం. జిల్లాకు ST వాటా సుమారు 1.2 సీట్లు, కాబట్టి రెండో ST సీటు అవకాశం తక్కువ.</li>
+<li>BJP తేడాలు +1 నుండి +3 మాత్రమే. ఉట్నూర్ సీటు దాదాపు సమానం (+1.1).</li>
+</ul>
+<h3>ప్రమాదం ఉన్న మ్యాప్: నార్నూర్, గాదిగూడ జైనథ్ వైపు వెళ్తే</h3>
+<img src="adilabad_risk.jpg" alt="ఆదిలాబాద్ ప్రమాద మ్యాప్">
+<div class=scrollt><table class=stack><thead><tr><th>సీటు</th><th>మండలాలు</th><th>జనాభా</th><th>సగటు నుండి తేడా</th><th>SC</th><th>ST</th><th>2024 ఓట్ల ప్రకారం</th></tr></thead><tbody><tr><td><b>Adilabad</b></td><td>Adilabad Urban, Gudihathnur, Mavala</td><td class=n>1.88 లక్షలు</td><td class=n>-2.3%</td><td class=n>14%</td><td class=n>11%</td><td><b class='b'>BJP +2.9</b></td></tr><tr><td><b>Boath</b></td><td>Bazarhathnoor, Bheempoor, Boath, Sonala, Neradigonda, Talamadugu, Tamsi</td><td class=n>1.81 లక్షలు</td><td class=n>-5.9%</td><td class=n>15%</td><td class=n>34%</td><td><b class='b'>BJP +2.9</b></td></tr><tr><td><b>Jainad</b></td><td>Adilabad Rural, Bela, Jainad, Bhoraj, Sathnala, Gadiguda, Narnoor</td><td class=n>1.76 లక్షలు</td><td class=n>-8.4%</td><td class=n>13%</td><td class=n>39%</td><td><b class='i'>కాంగ్రెస్ +2.3</b></td></tr><tr><td><b>Utnoor <span class=tag>ST</span></b></td><td>Ichoda, Inderavelly, Sirikonda, Utnur</td><td class=n>1.64 లక్షలు</td><td class=n class=w>-14.8%</td><td class=n>14%</td><td class=n>45%</td><td><b class='b'>BJP +6.6</b></td></tr></tbody></table></div>
+<p>నార్నూర్, గాదిగూడ ఇప్పుడు ఆసిఫాబాద్ నియోజకవర్గంలో ఉన్నాయి, అక్కడ 2024 లో కాంగ్రెస్ +15.7. అవి జైనథ్, బేల సీటుకు వెళ్తే ఆ సీటు <b>కాంగ్రెస్ +2.3</b> అవుతుంది, BJP 3 కి పడిపోతుంది. <b>మన వాదన:</b> నార్నూర్, గాదిగూడ ఉట్నూర్ ITDA గిరిజన ప్రాంతంలో భాగం, వాటిని ఉట్నూర్ ST సీటుతోనే ఉంచాలి.</p>
+</section>
+
+<section class="band" id="asifabad">
+<h2>ఆసిఫాబాద్ జిల్లా: 3 సీట్లు, BJP 1 (సిర్పూర్)</h2>
+<img src="asifabad.jpg" alt="ఆసిఫాబాద్ జిల్లా ఎక్కువ అవకాశం ఉన్న మ్యాప్">
+<div class=scrollt><table class=stack><thead><tr><th>సీటు</th><th>మండలాలు</th><th>జనాభా</th><th>సగటు నుండి తేడా</th><th>SC</th><th>ST</th><th>2024 ఓట్ల ప్రకారం</th></tr></thead><tbody><tr><td><b>Asifabad <span class=tag>ST</span></b></td><td>Asifabad, Jainoor, Kerameri, Lingapur, Sirpur U, Wankidi</td><td class=n>1.84 లక్షలు</td><td class=n>-4.4%</td><td class=n>10%</td><td class=n>43%</td><td><b class='i'>కాంగ్రెస్ +15.7</b></td></tr><tr><td><b>Kagaznagar</b></td><td>Kagaznagar, Rebbena, Tiryani</td><td class=n>1.70 లక్షలు</td><td class=n class=w>-11.8%</td><td class=n>16%</td><td class=n>15%</td><td><b class='i'>కాంగ్రెస్ +2.3</b></td></tr><tr><td><b>Sirpur</b></td><td>Bejjur, Chintalamanepally, Dahegaon, Kouthala, Penchikalpet, Sirpur T</td><td class=n>1.62 లక్షలు</td><td class=n class=w>-15.7%</td><td class=n>22%</td><td class=n>18%</td><td><b class='b'>BJP +5.1</b></td></tr></tbody></table></div>
+<ul>
+<li>కేవలం <b>6 మ్యాప్‌లు</b> మాత్రమే సాధ్యం. BJP ముందుండే సీట్లు: 1 సీట్లు: 6 మ్యాప్‌లలో.</li>
+<li><b>పెద్ద సమస్య:</b> జిల్లా జనాభా 5.16 లక్షలు ÷ 3 = 1.72 లక్షలు. ఇది రాష్ట్ర సగటు కంటే 10.6% తక్కువ, అంటే ±10% నియమం లోపల 3 సీట్లు రావు. సిర్పూర్ సీటు (బెజ్జూర్, చింతలమానేపల్లి, దహెగాం, కౌటాల, పెంచికల్‌పేట్, సిర్పూర్ T) ప్రతి మ్యాప్‌లో ఇదే, 1.62 లక్షలు (−15.7%).</li>
+<li>కమిషన్ ఇక్కడ రెండు దారుల్లో ఒకటి తీసుకోవచ్చు: నియమం సడలించి 3 సీట్లు ఇవ్వడం, లేదా మంచిర్యాల నుండి మండలాలు కలపడం (మంచిర్యాల సగటు కంటే 4.9% ఎక్కువ, రెండూ కలిపితే 7 సీట్లు సరిగ్గా 1.89 లక్షలు).</li>
+<li><b>BJP కి ఏది మంచిది:</b> భీమిని, కన్నేపల్లి సిర్పూర్‌కు కలిపితే సిర్పూర్ BJP తేడా +5.1 నుండి <b>+1.6</b> కి పడిపోతుంది (అవి బెల్లంపల్లి ప్రాంతం, కాంగ్రెస్ బలం). కాబట్టి "జిల్లా సరిహద్దు దాటొద్దు, సడలింపుతో 3 సీట్లు" అని వాదించాలి.</li>
+<li><b>ST సీటు:</b> ఆసిఫాబాద్ (ST 43–50%) ST అవుతుంది. ఇక్కడ కాంగ్రెస్ +15.7. కాగజ్‌నగర్ సీటు కాంగ్రెస్ +2.3 మాత్రమే, ప్రయత్నిస్తే గెలవగలిగే సీటు.</li>
+</ul>
+</section>
+
+<section class="band" id="mancherial">
+<h2>మంచిర్యాల జిల్లా: 4 సీట్లు, 2024 ఓట్ల ప్రకారం BJP ఎక్కడా ముందు లేదు</h2>
+<img src="mancherial.jpg" alt="మంచిర్యాల జిల్లా ఎక్కువ అవకాశం ఉన్న మ్యాప్">
+<div class=scrollt><table class=stack><thead><tr><th>సీటు</th><th>మండలాలు</th><th>జనాభా</th><th>సగటు నుండి తేడా</th><th>SC</th><th>ST</th><th>2024 ఓట్ల ప్రకారం</th></tr></thead><tbody><tr><td><b>Luxettipet</b></td><td>Dandepalle, Hajipur, Jannaram, Kasipet, Luxettipet</td><td class=n>2.16 లక్షలు</td><td class=n class=w>+12.2%</td><td class=n>22%</td><td class=n>12%</td><td><b class='i'>కాంగ్రెస్ +7.8</b></td></tr><tr><td><b>Chennur <span class=tag>SC</span></b></td><td>Bheemaram, Chennur, Kotapalle, Mandamarri</td><td class=n>2.03 లక్షలు</td><td class=n>+5.8%</td><td class=n>29%</td><td class=n>7%</td><td><b class='i'>కాంగ్రెస్ +20.4</b></td></tr><tr><td><b>Mancherial</b></td><td>Jaipur, Mancherial, Naspur</td><td class=n>1.98 లక్షలు</td><td class=n>+3.0%</td><td class=n>20%</td><td class=n>2%</td><td><b class='i'>కాంగ్రెస్ +13.0</b></td></tr><tr><td><b>Bellampalli</b></td><td>Bellampalle, Bheemini, Kannepalli, Nennel, Tandur, Vemanpalle</td><td class=n>1.90 లక్షలు</td><td class=n>-1.4%</td><td class=n>28%</td><td class=n>7%</td><td><b class='i'>కాంగ్రెస్ +19.0</b></td></tr></tbody></table></div>
+<ul>
+<li>మొత్తం <b>217 మ్యాప్‌లు</b> సాధ్యం. 0 సీట్లు: 217 మ్యాప్‌లలో. గీత ఎలా గీసినా 2024 ఓట్లతో ఫలితం మారదు.</li>
+<li>BJP కి దగ్గరగా ఉన్నది లక్సెట్టిపేట సీటు (దండేపల్లి, జన్నారం, కాసిపేట, హాజీపూర్): కాంగ్రెస్ +7.8.</li>
+<li>లక్సెట్టిపేట సీటు 2.16 లక్షలు (+12.2%), సుమారు <b>4,300 మంది</b> (2–3 గ్రామాలు) పక్క సీటుకు మార్చాలి.</li>
+<li><b>SC సీటు:</b> జిల్లాకు SC వాటా సుమారు 1 సీటు. చెన్నూర్ లేదా బెల్లంపల్లి వైపు సీటు (SC 28–30%) SC అవుతుంది.</li>
+</ul>
+</section>
+
+<section class="band" id="nirmal">
+<h2>నిర్మల్ జిల్లా: 4 సీట్లు, ప్రతి మ్యాప్‌లో BJP 4 లో ముందు</h2>
+<img src="nirmal.jpg" alt="నిర్మల్ జిల్లా ఎక్కువ అవకాశం ఉన్న మ్యాప్">
+<div class=scrollt><table class=stack><thead><tr><th>సీటు</th><th>మండలాలు</th><th>జనాభా</th><th>సగటు నుండి తేడా</th><th>SC</th><th>ST</th><th>2024 ఓట్ల ప్రకారం</th></tr></thead><tbody><tr><td><b>Kubeer</b></td><td>Kubeer, Kuntala, Narsapur G, Sarangapur, Tanoor</td><td class=n>1.81 లక్షలు</td><td class=n>-6.0%</td><td class=n>16%</td><td class=n>16%</td><td><b class='b'>BJP +20.9</b></td></tr><tr><td><b>Mudhole</b></td><td>Basar, Bhainsa, Lokeshwaram, Mudhole</td><td class=n>1.80 లక్షలు</td><td class=n>-6.6%</td><td class=n>17%</td><td class=n>5%</td><td><b class='b'>BJP +19.6</b></td></tr><tr><td><b>Khanapur</b></td><td>Dasturabad, Kaddampeddur, Khanapur, Laxmanchanda, Mamda, Pembi</td><td class=n>1.79 లక్షలు</td><td class=n>-7.0%</td><td class=n>17%</td><td class=n>18%</td><td><b class='b'>BJP +13.8</b></td></tr><tr><td><b>Nirmal</b></td><td>Dilawarpur, Nirmal, Nirmal Rural, Soan</td><td class=n>1.70 లక్షలు</td><td class=n class=w>-11.5%</td><td class=n>11%</td><td class=n>6%</td><td><b class='b'>BJP +23.5</b></td></tr></tbody></table></div>
+<ul>
+<li>మొత్తం <b>90 మ్యాప్‌లు</b> సాధ్యం. 4 సీట్లు: 90 మ్యాప్‌లలో.</li>
+<li>కంప్యూటర్ ఎంచుకున్న నంబర్ 1 మ్యాప్ మనం ఇంతకు ముందు చేతితో చేసిన <b>"మ్యాప్ 2"</b> తో సరిగ్గా ఒకటే. అంటే మన ప్రతిపాదన లెక్కల ప్రకారం కూడా ఉత్తమం.</li>
+<li>నిర్మల్ సీటు 1.70 లక్షలు (−11.5%), సుమారు 2,800 మంది కావాలి. చించోలి (B) గ్రామం (3,013) సారంగాపూర్ నుండి నిర్మల్ సీటుకు మార్చితే సరిపోతుంది. ఇదే మనం ముందు చెప్పింది.</li>
+<li><b>SC సీటు:</b> జిల్లాకు SC వాటా సుమారు సగం సీటు, 50-50 అవకాశం. వస్తే ముధోల్ వైపు (SC 17%) సీటుకు వస్తుంది. ST సీటు రాదు (ఎక్కడా 20% దాటదు).</li>
+</ul>
+</section>
+
+
+<section class="band" id="ls">
+<h2>పార్లమెంట్ స్థానాలు: ఉమ్మడి ఆదిలాబాద్ నుండి 2 పూర్తి ఎంపీ సీట్లు, ఒక భాగం పక్క జిల్లాలోకి</h2>
+<p>26 ఎంపీ సీట్లు, ఒక్కోదానికి 7 అసెంబ్లీ సీట్లు. ఒక ఎంపీ సీటు సగటు 3,50,03,674 ÷ 26 = <b>13.46 లక్షలు</b>. మన 15 అసెంబ్లీ సీట్లు = 7 + 7 + 1, లేదా 7 + 4 + 4 (మిగతావి పక్క జిల్లాల నుండి). కంప్యూటర్ పక్కపక్క ఉన్న సీట్లతో మాత్రమే కలిపే అన్ని దారులు లెక్కించింది: <b>511 ఎంపికలు</b>. ముఖ్యమైనవి నాలుగు కింద.</p>
+<div class="box"><b>పెద్ద విషయం:</b> ఆదిలాబాద్ + ఆసిఫాబాద్ కలిపి ఒక ఎంపీ సీటు అయితే (కమిషన్ ఎక్కువగా ఇలాగే చేస్తుంది), అది ST సీటు అవుతుంది కానీ <b>BJP, కాంగ్రెస్ దాదాపు సమానం (కాంగ్రెస్ +0.6)</b>. ఇప్పుడు ఆదిలాబాద్ ఎంపీ సీటును BJP గెలిపిస్తున్న నిర్మల్, ముధోల్ ఓట్లు బయటకు వెళ్తాయి కాబట్టి.</div>
+
+<h3>ఎంపిక 1: ఏ జిల్లా ముక్కలు కాదు (కమిషన్ ఎక్కువగా ఇష్టపడేది)</h3>
+<img src="pc1.jpg" alt="ఎంపిక 1 మ్యాప్">
+<div><table class=stack><thead><tr><th>ఎంపీ సీటు</th><th>అసెంబ్లీ సీట్లు</th><th>జనాభా</th><th>SC</th><th>ST</th><th>రిజర్వేషన్</th><th>2024 ఓట్ల ప్రకారం</th></tr></thead><tbody><tr><td><b>ఆదిలాబాద్</b></td><td>ఆదిలాబాద్, బోథ్, ఉట్నూర్, జైనథ్, ఆసిఫాబాద్, కాగజ్‌నగర్, సిర్పూర్</td><td class=n>12.25 లక్షలు</td><td class=n>14.8%</td><td class=n>29.2%</td><td>ST దాదాపు ఖాయం (రాష్ట్రంలో ST ఎక్కువ ఉన్న 2 సీట్లలో ఒకటి)</td><td><b class='i'>కాంగ్రెస్ +0.6</b></td></tr><tr><td><b>పెద్దపల్లి</b></td><td>లక్సెట్టిపేట, చెన్నూర్, మంచిర్యాల, బెల్లంపల్లి + పెద్దపల్లి జిల్లా 3 సీట్లు <span class=mut>(అంచనా)</span></td><td class=n>14.04 లక్షలు</td><td class=n>22.5%</td><td class=n>4.9%</td><td>SC అయ్యే అవకాశం చాలా ఎక్కువ</td><td><b class='i'>కాంగ్రెస్ +13.8</b></td></tr><tr><td><b>నిర్మల్–నిజామాబాద్</b></td><td>కుభీర్, ముధోల్, ఖానాపూర్, నిర్మల్ + నిజామాబాద్ జిల్లా 3 సీట్లు <span class=mut>(అంచనా)</span></td><td class=n>12.99 లక్షలు</td><td class=n>14.6%</td><td class=n>9.3%</td><td>జనరల్</td><td><b class='b'>BJP +19.8</b></td></tr></tbody></table></div>
+<p>BJP: నిర్మల్–నిజామాబాద్ సేఫ్ (+19.8), ఆదిలాబాద్ పోటాపోటీ, పెద్దపల్లి కష్టం. <b>1 ఖాయం + 1 పోటాపోటీ.</b></p>
+
+<h3>ఎంపిక 2: నిర్మల్ 4 + మంచిర్యాల 3, చెన్నూర్ పెద్దపల్లికి</h3>
+<img src="pc2.jpg" alt="ఎంపిక 2 మ్యాప్">
+<div><table class=stack><thead><tr><th>ఎంపీ సీటు</th><th>అసెంబ్లీ సీట్లు</th><th>జనాభా</th><th>SC</th><th>ST</th><th>రిజర్వేషన్</th><th>2024 ఓట్ల ప్రకారం</th></tr></thead><tbody><tr><td><b>ఆదిలాబాద్</b></td><td>ఆదిలాబాద్, బోథ్, ఉట్నూర్, జైనథ్, ఆసిఫాబాద్, కాగజ్‌నగర్, సిర్పూర్</td><td class=n>12.25 లక్షలు</td><td class=n>14.8%</td><td class=n>29.2%</td><td>ST దాదాపు ఖాయం</td><td><b class='i'>కాంగ్రెస్ +0.6</b></td></tr><tr><td><b>నిర్మల్–మంచిర్యాల</b></td><td>లక్సెట్టిపేట, మంచిర్యాల, బెల్లంపల్లి, కుభీర్, ముధోల్, ఖానాపూర్, నిర్మల్</td><td class=n>13.13 లక్షలు</td><td class=n>18.9%</td><td class=n>9.5%</td><td>జనరల్ అయ్యే అవకాశం ఎక్కువ (SC 19%)</td><td><b class='b'>BJP +4.5</b></td></tr><tr><td><b>పెద్దపల్లి</b></td><td>చెన్నూర్ + పెద్దపల్లి జిల్లా 6 సీట్లు <span class=mut>(అంచనా)</span></td><td class=n>13.96 లక్షలు</td><td class=n>20.8%</td><td class=n>2.6%</td><td>SC అయ్యే అవకాశం ఎక్కువ</td><td><b class='i'>కాంగ్రెస్ +13.6</b></td></tr></tbody></table></div>
+<p>ఒక్క సీటు (చెన్నూర్) బయటకు వెళ్ళే ఎంపికల్లో BJP కి ఇదే మంచిది: నిర్మల్–మంచిర్యాల <b>BJP +4.5</b>. అదే చెన్నూర్ బదులు ముధోల్ నిజామాబాద్‌కు వెళ్తే, మిగిలిన నిర్మల్–మంచిర్యాల సీటు <b>కాంగ్రెస్ +1.3</b>, SC 20.7% (SC అయ్యే ప్రమాదం). కాబట్టి బయటకు వెళ్ళే సీటు మంచిర్యాల వైపుదే (చెన్నూర్ లేదా మంచిర్యాల) కావాలి, నిర్మల్ సీటు కాదు.</p>
+
+<h3>ఎంపిక 3: BJP కి ఎక్కువ లాభం, కానీ ST ప్రమాదం</h3>
+<img src="pc3.jpg" alt="ఎంపిక 3 మ్యాప్">
+<div><table class=stack><thead><tr><th>ఎంపీ సీటు</th><th>అసెంబ్లీ సీట్లు</th><th>జనాభా</th><th>SC</th><th>ST</th><th>రిజర్వేషన్</th><th>2024 ఓట్ల ప్రకారం</th></tr></thead><tbody><tr><td><b>ఆదిలాబాద్ (నిర్మల్ వైపుతో)</b></td><td>ఆదిలాబాద్, బోథ్, ఉట్నూర్, జైనథ్, కుభీర్, ముధోల్, ఖానాపూర్</td><td class=n>12.48 లక్షలు</td><td class=n>15.1%</td><td class=n>23.7%</td><td>ST సందేహం (23.7%, మహబూబాబాద్ వైపుతో పోటీ)</td><td><b class='b'>BJP +9.2</b></td></tr><tr><td><b>ఆసిఫాబాద్–మంచిర్యాల</b></td><td>ఆసిఫాబాద్, కాగజ్‌నగర్, సిర్పూర్, లక్సెట్టిపేట, చెన్నూర్, మంచిర్యాల, బెల్లంపల్లి</td><td class=n>13.23 లక్షలు</td><td class=n>21.2%</td><td class=n>14.4%</td><td>SC అయ్యే అవకాశం ఉంది (21%)</td><td><b class='i'>కాంగ్రెస్ +10.9</b></td></tr><tr><td><b>నిజామాబాద్ (నిర్మల్ కలిసి)</b></td><td>నిర్మల్ + నిజామాబాద్ జిల్లా 6 సీట్లు <span class=mut>(అంచనా)</span></td><td class=n>13.49 లక్షలు</td><td class=n>13.5%</td><td class=n>6.7%</td><td>జనరల్</td><td><b class='b'>BJP +7.9</b></td></tr></tbody></table></div>
+<p>ఆదిలాబాద్ 4 + కుభీర్, ముధోల్, ఖానాపూర్ కలిస్తే ఆదిలాబాద్ ఎంపీ <b>BJP +9.2</b>, నిజామాబాద్ కూడా BJP. <b>2 సీట్లలో BJP స్పష్టంగా ముందు.</b> కానీ ఆసిఫాబాద్ ను మంచిర్యాలతో కలపడం, ఆదిలాబాద్‌లో ST 23.7% కి తగ్గడం వల్ల కమిషన్ ఈ ఎంపిక తీసుకునే అవకాశం తక్కువ. ST సీటు మహబూబాబాద్ వైపు వెళ్తే ఆదిలాబాద్ జనరల్ అవుతుంది.</p>
+
+<div class="box"><b>BJP కోణంలో సారాంశం</b>
+<ul>
+<li>ఎంపిక 1 వచ్చే అవకాశం ఎక్కువ. అప్పుడు నిర్మల్–నిజామాబాద్ సేఫ్, ఆదిలాబాద్ ST సీటు పోటాపోటీ. ఆదిలాబాద్ ఎంపీ కోసం ఇప్పటి నుండే ఉట్నూర్, ఆసిఫాబాద్ గిరిజన ప్రాంతాల్లో పని పెంచాలి.</li>
+<li>ఒక సీటు బయటకు వెళ్ళాల్సి వస్తే, అది చెన్నూర్ లేదా మంచిర్యాల కావాలని వాదించాలి. ముధోల్ లేదా నిర్మల్ బయటకు వెళ్తే మిగిలిన సీటు కాంగ్రెస్ వైపు, SC వైపు జారుతుంది.</li>
+<li>ఎంపిక 3 BJP కి ఉత్తమం, కానీ కమిషన్ ముందు నిలబడటం కష్టం. బలమైన కారణం (ఉదా: నిర్మల్ వైపు గిరిజన మండలాలు ఆదిలాబాద్‌తో అనుబంధం) ఉంటేనే ప్రయత్నించాలి.</li>
+</ul></div>
+<p class="mut">పక్క జిల్లాల సీట్లకు జనాభా, SC, ST ఆ జిల్లా సగటు ప్రకారం, ఓట్లు దగ్గరి పాత సెగ్మెంట్ల 2024 శాతాలతో (నిజామాబాద్: బాల్కొండ, ఆర్మూర్, నిజామాబాద్ రూరల్; పెద్దపల్లి: రామగుండం, పెద్దపల్లి, మంథని) వేసిన అంచనా. మంథని BJP శాతం దొరకలేదు, 25% అనుకున్నాం. రాష్ట్రంలో ST ఎంపీ సీట్లు 2, SC 4 అవుతాయి.</p>
+</section>
+
+<section class="band" id="argue">
+<h2>కమిషన్ ముందు BJP వాదనలు</h2>
+<ol>
+<li><b>నిర్మల్:</b> మ్యాప్ 2 ను ప్రతిపాదించండి. కంప్యూటర్ లెక్కలో ఇది నంబర్ 1. ఒక్క గ్రామం (చించోలి B) మార్పుతో అన్ని సీట్లు ±10% లోకి వస్తాయి.</li>
+<li><b>ఆదిలాబాద్:</b> నార్నూర్, గాదిగూడ ఉట్నూర్ ST సీటులోనే ఉండాలి (ఉట్నూర్ ITDA, ఒకే గిరిజన ప్రాంతం). ఇది నియమాలకు కూడా సరిపోయే వాదన, BJP 4 సీట్లు కాపాడుతుంది.</li>
+<li><b>ఆసిఫాబాద్:</b> జిల్లా సరిహద్దు దాటకుండా, సడలింపుతో 3 సీట్లు అడగండి. మంచిర్యాల మండలాలు కలిస్తే సిర్పూర్ బలహీనం అవుతుంది.</li>
+<li><b>మంచిర్యాల:</b> గీతల మార్పుతో లాభం లేదు. ఇక్కడ పోరాటం ఓట్లతోనే.</li>
+<li><b>ఎంపీ సీట్లు:</b> నిర్మల్ 4 కలిసి ఉండాలి. పక్క ఎంపీ సీటుకు ఏదైనా సీటు వెళ్ళాలంటే అది మంచిర్యాల వైపుది కావాలి.</li>
+</ol>
+<div class="box">
+<b>జాగ్రత్తలు</b>
+<ul>
+<li>ఓట్ల లెక్క 2024 ఎంపీ ఎన్నికల BJP, కాంగ్రెస్ శాతాలు మాత్రమే. పాత నియోజకవర్గం మొత్తం ఒకే శాతం అని అనుకున్నాం. Form 20 బూత్ ఫలితాలు వస్తే మండలం వారీగా ఇంకా ఖచ్చితంగా చెప్పొచ్చు.</li>
+<li>2023 అసెంబ్లీలో BRS బలంగా ఉంది. BRS ఓట్లు కాంగ్రెస్ వైపు వెళ్తే ఖానాపూర్, ఉట్నూర్, జైనథ్ లాంటి దగ్గరి సీట్లు ప్రమాదంలో పడతాయి.</li>
+<li>ఏ గ్రామాలు మార్చాలో గ్రామ సరిహద్దు మ్యాప్ లేకుండా ఖచ్చితంగా చెప్పలేం. గ్రామాల మ్యాప్ దొరికితే, గ్రామ స్థాయిలో కూడా కంప్యూటర్ లెక్క (GerryChain) నడపగలం.</li>
+</ul>
+</div>
+<p class="mut">ఆధారం: 2011 సెన్సస్ గ్రామాల వారీ లెక్కలు (మన ఫైల్), మీరు పంపిన తెలంగాణ మండల, జిల్లా సరిహద్దు మ్యాప్‌లు, 2024 లోక్‌సభ సెగ్మెంట్ ఫలితాలు. డిసెంబర్ 4, 2026.</p>
+</section>
+</body>
+</html>
