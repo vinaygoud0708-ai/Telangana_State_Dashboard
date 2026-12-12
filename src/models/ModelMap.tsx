@@ -1,3 +1,4 @@
+import { labelIn } from '../theme/i18n'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import maplibregl from 'maplibre-gl'
 import { mapLook } from '../theme/mapLook'
@@ -391,7 +392,7 @@ export function ModelMap(p: Props) {
       const el = document.createElement('div')
       el.className = 'planner-ac-label'
       const r = s.res && s.res !== 'GEN' ? ` (${s.res})` : ''
-      el.textContent = look.acNameStyle === 'num' ? `${s.no}${r}` : look.acNameStyle === 'name' ? `${s.name}${r}` : `${s.no}. ${s.name}${r}`
+      el.textContent = look.acNameStyle === 'num' ? `${s.no}${r}` : look.acNameStyle === 'name' ? `${labelIn(s.name)}${r}` : `${s.no}. ${labelIn(s.name)}${r}`
       const c = look.acColors === 'pc' ? pcFill(pcIdx.get(s.no) ?? 0, p.order) : colors.get(s.no) ?? '#e2e8f0'
       el.style.background = c
       el.style.color = inkOn(c)
@@ -405,7 +406,7 @@ export function ModelMap(p: Props) {
       const at = seats.reduce((a, s) => ((s.lp![0] - sx / w) ** 2 + (s.lp![1] - sy / w) ** 2 < (a.lp![0] - sx / w) ** 2 + (a.lp![1] - sy / w) ** 2 ? s : a)).lp!
       const el = document.createElement('div')
       el.className = 'models-pc-label'
-      el.innerHTML = `<b>PC ${pc.no}</b> ${pc.name.replace(/[<>&]/g, '')}${pc.res && pc.res !== 'GEN' ? ` (${pc.res})` : ''}`
+      el.innerHTML = `<b>PC ${pc.no}</b> ${labelIn(pc.name).replace(/[<>&]/g, '')}${pc.res && pc.res !== 'GEN' ? ` (${pc.res})` : ''}`
       el.style.borderColor = pcBorderColor(look, i, p.order)
       el.style.background = pcFill(i, p.order)
       el.style.color = inkOn(pcFill(i, p.order))

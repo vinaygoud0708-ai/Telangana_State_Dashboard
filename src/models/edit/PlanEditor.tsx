@@ -1,3 +1,4 @@
+import { labelIn } from '../../theme/i18n'
 import { mapLook as themeLook } from '../../theme/mapLook'
 import { ToolButton, ToolTabs } from '../../shell/ToolGroups'
 import type { Group } from '../../shell/ToolGroups'
@@ -296,7 +297,7 @@ function Editor({ loaded, plan, ctx, geo, initial, onPlan, onOpen }: { loaded: L
     for (const i of units) { x += U[i].cx * U[i].p; y += U[i].cy * U[i].p; w += U[i].p }
     const at = units.reduce((a, i) => ((U[i].cx - x / w) ** 2 + (U[i].cy - y / w) ** 2 < (U[a].cx - x / w) ** 2 + (U[a].cy - y / w) ** 2 ? i : a))
     const st = R.PR[pc.no]
-    const full = `<b>PC ${pc.no}</b> ${pc.name.replace(/[<>&]/g, '')}${st && st.res !== 'GEN' ? ` (${st.res})` : ''}`
+    const full = `<b>PC ${pc.no}</b> ${labelIn(pc.name).replace(/[<>&]/g, '')}${st && st.res !== 'GEN' ? ` (${st.res})` : ''}`
     const area = units.reduce((a, i) => a + unitArea[i], 0)
     return { no: pc.no, full, at: geo.centre[at] as [number, number], fill: pcColor(doc, pc.no, look.shade, order), line: look.pcBorder === 'own' ? pcEdge(doc, pc.no, order) : look.pcBorder === 'red' ? '#dc2626' : '#0b1220', area }
   }).filter((x): x is PcLabel => !!x)), [doc, R, U, geo, unitArea, look.shade, look.pcBorder, order]) // eslint-disable-line react-hooks/exhaustive-deps

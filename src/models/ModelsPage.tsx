@@ -174,7 +174,12 @@ function PlanViewer() {
 
   return (
     <div className="grid gap-4 lg:grid-cols-[290px_minmax(0,1fr)]">
-      <aside className="space-y-3" data-testid="plan-list">
+      <label className="block rounded-2xl bg-white p-3 ring-1 ring-ink-100 lg:hidden"><span className="text-[11px] font-bold text-ink-500">Plan</span>
+        <select value={plan.code} onChange={(e) => setCode(e.target.value)} className="mt-1 block w-full rounded-lg bg-ink-50 px-2 py-2 text-[13px] font-semibold text-ink-900 ring-1 ring-ink-200" data-testid="plan-pick-phone">
+          {groups.map(([label, ps]) => <optgroup key={label} label={label}>{ps.map((p) => <option key={p.code} value={p.code}>{p.code}{p.status !== 'Reference' ? ` (${p.status})` : ''} · {p.seats.length} seats</option>)}</optgroup>)}
+        </select>
+      </label>
+      <aside className="hidden space-y-3 lg:block" data-testid="plan-list">
         {groups.map(([label, ps]) => (
           <div key={label} className="rounded-2xl bg-white p-2 ring-1 ring-ink-100">
             <p className="px-2 pb-1 pt-1 text-[10px] font-bold uppercase tracking-[0.14em] text-ink-500">{label}</p>
@@ -245,7 +250,7 @@ function PlanViewer() {
               <LookPanel look={look} onChange={setLook} onClose={() => setShowCustom(false)} />
             </div>
           ) : null}
-          {present && !tourOn ? <div className="pointer-events-none absolute left-3 top-[104px] z-10 max-w-[calc(100%-420px)] max-sm:max-w-[calc(100%-24px)]" data-map-overlay><PresentCards cards={cards} /></div> : null}
+          {present && !tourOn ? <div className="pointer-events-none absolute bottom-12 left-3 z-10 max-w-[calc(100%-420px)] max-sm:max-w-[calc(100%-24px)]" data-map-overlay><PresentCards cards={cards} /></div> : null}
           {tourOn && g ? (
             <div data-map-overlay><Tour steps={tourSteps} map={null} onClose={() => setTourOn(false)} className={present ? 'sm:right-[400px]' : ''}
               picker={plan.pcs.length ? <select value={tPc?.no ?? ''} onChange={(e) => setTourPc(+e.target.value)} aria-label="Parliament seat to walk through" className="max-w-[170px] rounded-md bg-glass/10 px-1.5 py-1 text-[11.5px] font-semibold text-white ring-1 ring-glass/15">

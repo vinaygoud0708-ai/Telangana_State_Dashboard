@@ -19,7 +19,7 @@ export function Header({ onExport, issueCount, onAudit }: { onExport: () => void
             </p>
           </div>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="-mx-4 flex w-[calc(100%+2rem)] items-center gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:w-auto sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0 [&>*]:shrink-0 [&>*]:whitespace-nowrap">
           <a href="#/planner" target="_blank" rel="noopener" title="Opens the Delimitation Scenario Planner in a new tab" className="flex items-center gap-2 rounded-xl bg-teal-500 px-3 py-2 text-[12px] font-bold text-white shadow-lift transition hover:bg-teal-400" data-testid="open-planner">
             <PenTool className="h-4 w-4" />
             Delimitation Scenario Planner

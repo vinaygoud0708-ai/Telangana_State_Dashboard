@@ -347,7 +347,7 @@ export default function Planner() {
       ) : null}
 
       <main className="mx-auto grid w-full max-w-[1760px] flex-1 gap-3 px-4 py-3 sm:px-6 lg:grid-cols-[360px_minmax(0,1fr)]">
-        <aside className="flex max-h-[calc(100vh-96px)] flex-col overflow-hidden rounded-2xl bg-white shadow-card ring-1 ring-ink-100">
+        <aside className="order-2 flex max-h-[calc(100vh-96px)] flex-col overflow-hidden rounded-2xl bg-white shadow-card ring-1 ring-ink-100 lg:order-none">
           <div className="space-y-2 border-b border-ink-100 p-3">
             <div className="rounded-xl bg-ink-50 p-2.5 text-[11.5px] leading-[1.45] text-ink-700">
               {active ? (
@@ -404,8 +404,8 @@ export default function Planner() {
           </div>
         </aside>
 
-        <section className="flex min-w-0 flex-col gap-3">
-          <div ref={stage} className={cx('relative', present ? 'fixed inset-0 z-[60] bg-ink-50 p-0' : 'h-[calc(100vh-150px)] min-h-[460px]')} data-testid="planner-stage" style={{ ['--pl-scale' as string]: TEXT_SCALE[view.text] }}>
+        <section className="order-1 flex min-w-0 flex-col gap-3 lg:order-none">
+          <div ref={stage} className={cx('relative', present ? 'fixed inset-0 z-[60] bg-ink-50 p-0' : 'h-[62vh] min-h-[380px] lg:h-[calc(100vh-150px)] lg:min-h-[460px]')} data-testid="planner-stage" style={{ ['--pl-scale' as string]: TEXT_SCALE[view.text] }}>
             {geo ? (
               <PlannerMap geo={geo} plan={plan} roll={roll} level={level} activeAcId={activeAcId} basemap={view.basemap} showLabels={view.labels} showMandals={view.mandalNames} showVillages={view.villageNames}
                 fill={view.fill} bold={view.bold} acColor={resColors} villageColor={voterColors} refs={view.refs}

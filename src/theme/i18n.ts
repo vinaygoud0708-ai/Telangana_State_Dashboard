@@ -5,6 +5,7 @@
  */
 import { useLang } from './prefs'
 import type { Lang } from './prefs'
+import { getPrefs } from './prefs'
 
 const TE: Record<string, string> = {
   Dashboard: 'డాష్‌బోర్డ్',
@@ -63,6 +64,36 @@ const TE: Record<string, string> = {
   'people per seat on average': 'సగటున ఒక్కో స్థానానికి జనాభా',
   'vs average': 'సగటుతో తేడా',
   Status: 'స్థితి',
+  Undo: 'వెనక్కి',
+  Redo: 'మళ్లీ చేయి',
+  'Save plan file': 'ప్లాన్ ఫైల్ సేవ్',
+  'Open plan file': 'ప్లాన్ ఫైల్ తెరువు',
+  'Reverse mapping': 'రివర్స్ మ్యాపింగ్',
+  'Seat checks': 'స్థానాల పరిశీలన',
+  'SC / ST colours': 'ఎస్సీ / ఎస్టీ రంగులు',
+  'Study layers': 'అధ్యయన పొరలు',
+  'Direction simulator': 'దిశ సిమ్యులేటర్',
+  'Compare plans': 'ప్లాన్‌ల పోలిక',
+  'Download PDF': 'PDF డౌన్‌లోడ్',
+  'Save version': 'వెర్షన్ సేవ్',
+  'My versions': 'నా వెర్షన్లు',
+  'Save file': 'ఫైల్ సేవ్',
+  'Open file': 'ఫైల్ తెరువు',
+  'Open in Scenario planner': 'సీనారియో ప్లానర్‌లో తెరువు',
+  'Draw and change seats, and keep your work': 'స్థానాలు గీయండి, మార్చండి, భద్రపరచండి',
+  'Test the plan: population limits, districts, reservation': 'ప్లాన్ పరీక్ష: జనాభా పరిమితి, జిల్లాలు, రిజర్వేషన్',
+  'Show the plan to clients: full screen, walkthrough, PDF': 'క్లయింట్లకు చూపండి: ఫుల్ స్క్రీన్, వివరణ, PDF',
+  '2023 Assembly electors': '2023 అసెంబ్లీ ఓటర్లు',
+  'Votes polled 2023': '2023 పోలైన ఓట్లు',
+  'Urban share': 'పట్టణ శాతం',
+  Showing: 'చూపుతోంది',
+  'of population': 'జనాభాలో',
+  'ECI 2023 official': 'ECI 2023 అధికారిక',
+  'Ready plans': 'సిద్ధ ప్లాన్‌లు',
+  'Plan editor': 'ప్లాన్ ఎడిటర్',
+  'In one piece': 'ఒకే భాగంగా',
+  'ST / SC seats': 'ఎస్టీ / ఎస్సీ స్థానాలు',
+  'Reservation settled': 'రిజర్వేషన్ స్థిరం',
 }
 
 /** Translate a label; {n}-style values are filled from vars. */
@@ -147,4 +178,11 @@ export const nameIn = (lang: Lang, name: string) => (lang === 'te' ? teName(name
 export function useName() {
   const lang = useLang()
   return (n: string) => nameIn(lang, n)
+}
+
+/** "12. Nirmal (SC)" style label: number kept, name in the chosen language (read when a map is built). */
+export function labelIn(s: string): string {
+  if (getPrefs().lang !== 'te') return s
+  const m = /^(\s*(?:AC|PC)?\s*\d+\.?\s+)?(.*)$/.exec(s)
+  return m ? `${m[1] ?? ''}${teName(m[2])}` : s
 }

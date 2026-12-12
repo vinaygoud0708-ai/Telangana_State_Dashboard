@@ -22,6 +22,7 @@ export const DEFAULT_BRAND: Brand = { name: 'Telangana Delimitation Studies', ta
 const KEY = 'tsd-prefs-v1'
 function load(): Prefs {
   try {
+    if (typeof localStorage === 'undefined') throw new Error('no storage')
     const o = JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<Prefs>
     return {
       theme: o.theme === 'light' ? 'light' : 'dark',
@@ -34,6 +35,7 @@ function load(): Prefs {
 let prefs: Prefs = load()
 const subs = new Set<() => void>()
 function apply() {
+  if (typeof document === 'undefined') return
   const el = document.documentElement
   el.dataset.theme = prefs.theme
   el.lang = prefs.lang === 'te' ? 'te' : 'en'

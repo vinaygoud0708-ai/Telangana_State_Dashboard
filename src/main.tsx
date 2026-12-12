@@ -22,12 +22,12 @@ function Root() {
     window.addEventListener('hashchange', f)
     return () => window.removeEventListener('hashchange', f)
   }, [])
-  // maps read the colours when they are built, so a switch of dark / light rebuilds the page
-  const { theme } = usePrefs()
+  // maps read colours and label language when they are built, so a switch rebuilds the page
+  const { theme, lang } = usePrefs()
   return (
     <>
       <SiteBar page={route} />
-      <div key={theme}>
+      <div key={`${theme}-${lang}`}>
         {route === 'app' ? <App /> : (
           <Suspense fallback={<div className="grid min-h-screen place-items-center text-sm text-ink-500">{route === 'planner' ? 'Loading scenario planner…' : 'Loading mapping models…'}</div>}>
             {route === 'planner' ? <Planner /> : <Models />}

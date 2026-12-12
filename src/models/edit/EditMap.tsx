@@ -1,3 +1,4 @@
+import { labelIn } from '../../theme/i18n'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import maplibregl from 'maplibre-gl'
 import { mapLook } from '../../theme/mapLook'
@@ -283,7 +284,7 @@ export function EditMap(p: Props) {
     for (const s of [...p.labels].sort((a, b) => Number(b.active) - Number(a.active) || b.pop - a.pop)) {
       const el = document.createElement('div')
       el.className = 'planner-ac-label'
-      el.textContent = s.text
+      el.textContent = labelIn(s.text)
       el.style.background = s.color
       el.style.color = inkOn(s.color)
       if (s.active) el.style.boxShadow = '0 0 0 2.5px #d6a93b, 0 2px 6px rgba(7,12,22,.3)'

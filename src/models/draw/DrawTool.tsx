@@ -202,10 +202,10 @@ function Tool({ D }: { D: DrawData }) {
         {(Object.keys(BASES) as Basis[]).map((b) => (
           <button key={b} onClick={() => chooseBasis(b)} aria-pressed={basis === b} className={cx('rounded-xl px-3 py-2 text-[12px] font-bold ring-1', basis === b ? 'bg-ink-950 text-white ring-ink-950' : 'bg-white text-ink-800 ring-ink-200 hover:bg-ink-50')}>{BASES[b]}</button>
         ))}
-        <select value={tol} onChange={(e) => { setTol(+e.target.value); reset() }} className="rounded-xl bg-white px-2 py-2 text-[12px] font-semibold ring-1 ring-ink-200" aria-label="Population band">
+        <select value={tol} onChange={(e) => { setTol(+e.target.value); reset() }} className="max-w-full rounded-xl bg-white px-2 py-2 text-[12px] font-semibold ring-1 ring-ink-200" aria-label="Population band">
           {[0.05, 0.1, 0.15, 0.2].map((t) => <option key={t} value={t}>Population band ±{Math.round(t * 100)}%</option>)}
         </select>
-        <select value="" onChange={(e) => applyPreset(+e.target.value)} className="rounded-xl bg-white px-2 py-2 text-[12px] font-semibold ring-1 ring-ink-200" aria-label="Load a coded plan" data-testid="draw-preset">
+        <select value="" onChange={(e) => applyPreset(+e.target.value)} className="max-w-full rounded-xl bg-white px-2 py-2 text-[12px] font-semibold ring-1 ring-ink-200" aria-label="Load a coded plan" data-testid="draw-preset">
           <option value="">Load a coded plan…</option>
           {PRESETS.map((p, k) => <option key={p[0]} value={k}>{p[0]} ({BASES[p[1]]})</option>)}
         </select>

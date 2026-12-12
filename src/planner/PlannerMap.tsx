@@ -1,3 +1,4 @@
+import { labelIn } from '../theme/i18n'
 import { useEffect, useRef, useState } from 'react'
 import maplibregl from 'maplibre-gl'
 import { mapLook } from '../theme/mapLook'
@@ -253,7 +254,7 @@ export function PlannerMap(p: Props) {
       if (!pt) continue
       const el = document.createElement('div')
       el.className = 'planner-pc-label'
-      el.textContent = pc.pc.name || `PC ${pc.no}`
+      el.textContent = pc.pc.name ? labelIn(pc.pc.name) : `PC ${pc.no}`
       pcEls.push(el)
       markers.current.push(new maplibregl.Marker({ element: el, offset: [0, -24] }).setLngLat(pt).addTo(map))
     }
@@ -263,7 +264,7 @@ export function PlannerMap(p: Props) {
       if (!pt) continue
       const el = document.createElement('div')
       el.className = 'planner-ac-label'
-      el.textContent = r.ac.name || `AC ${r.no}`
+      el.textContent = r.ac.name ? labelIn(r.ac.name) : `AC ${r.no}`
       el.title = `${r.no}. ${r.ac.name} (${r.pc.name})`
       const bg = p.acColor?.get(r.ac.id) ?? r.ac.color
       el.style.background = bg

@@ -1,3 +1,5 @@
+import { addCover } from '../shell/pdfCover'
+import { devLevel } from '../shell/Status'
 import { jsPDF } from 'jspdf'
 import autoTable from 'jspdf-autotable'
 import type { MultiLineString, MultiPolygon, Position } from 'geojson'
@@ -573,6 +575,24 @@ export function buildPlanPdf(plan: Plan, roll: Rollup, geo: Geo, opts: PdfOption
     })
   }
   footers(doc, plan)
+  {
+    const chk = districtCheck(roll, plan.targets.acs)
+    const live = acs.filter((a) => a.t.population)
+    const out = live.filter((a) => devLevel(chk.devOf.get(a.ac.id) ?? a.t.deviationPct) === 'bad').length
+    const cross = live.filter((a) => crosses(a)).length
+    const edge = live.filter((a) => roll.acRes.seats.get(a.ac.id)?.edge).length
+    addCover(doc, {
+      kind: 'Scenario plan', title: plan.name, scope: scopeText,
+      subtitle: `${pcs.length} Parliament seats and ${acs.length} Assembly seats, target ${plan.targets.acs} ACs / ${plan.targets.pcs} PCs`,
+      figures: [['Population', n0(sel.population)], ['SC share', p1(sel.scPct)], ['ST share', p1(sel.stPct)], ['Seats within +/-10%', `${live.length - out} / ${live.length}`]],
+      checks: [
+        { label: 'Within +/-10% of district average', value: `${live.length - out} of ${live.length}`, level: out ? 'bad' : 'ok' },
+        { label: 'Inside one district', value: `${live.length - cross} of ${live.length}`, level: cross ? 'bad' : 'ok' },
+        { label: 'Reservation settled', value: `${live.length - edge} of ${live.length}`, level: edge ? 'warn' : 'ok' },
+      ],
+      note: `${BANNER}. Figures are Census 2011 summed from village and urban-area polygons.`,
+    })
+  }
   return doc
 }
 

@@ -26,7 +26,7 @@ export function ToolTabs({ value, onChange, children, className }: { value: Grou
             </button>
           ))}
         </div>
-        <p className="hidden text-[11.5px] text-[#9babc8] md:block">{cur[3]}</p>
+        <p className="hidden text-[11.5px] text-[#9babc8] md:block">{t(cur[3])}</p>
       </div>
       <div className="-mx-1 mt-2 flex gap-1.5 overflow-x-auto px-1 pb-0.5 sm:flex-wrap sm:overflow-visible" role="tabpanel">{children}</div>
     </div>
@@ -38,6 +38,8 @@ export function ToolButton({ icon, label, hint, onClick, href, disabled, tone = 
   icon: ReactNode; label: ReactNode; hint: string; onClick?: () => void; href?: string; disabled?: boolean
   tone?: 'plain' | 'blue' | 'green' | 'gold' | 'teal'; testid?: string; pressed?: boolean; newTab?: boolean
 }) {
+  const t = useT()
+  if (typeof label === 'string') label = t(label)
   const cls = cx(
     'group flex shrink-0 items-start gap-2 rounded-xl px-2.5 py-1.5 text-left ring-1 transition disabled:cursor-not-allowed disabled:opacity-40 sm:max-w-[230px]',
     tone === 'gold' ? 'bg-[#f2b632] text-[#1a1204] ring-[#f2b632] hover:bg-[#f6c654]'
