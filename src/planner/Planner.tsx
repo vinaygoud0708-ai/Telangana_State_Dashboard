@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import type maplibregl from 'maplibre-gl'
 import { ArrowLeft, Calculator, Copy, FileDown, FileSearch, FileText, FileUp, Info, Layers, Loader2, Maximize2, Minimize2, Plus, Redo2, SlidersHorizontal, Tag, Trash2, Undo2, X } from 'lucide-react'
@@ -19,6 +19,8 @@ import { PlanTree } from './PlanTree'
 import { CoverageBadge, ResBadge, TotalsTable } from './TotalsTable'
 import type { ResInfo } from './reservation'
 import { RES_EDGE, RES_FILL, resColor } from './reservation'
+import type { DistrictCheck } from './districts'
+import { BAND, districtCheck } from './districts'
 import { PdfDialog } from './PdfDialog'
 import { ReverseDialog } from './ReverseDialog'
 import type { ApplyTarget } from './ReverseDialog'
@@ -160,6 +162,7 @@ export default function Planner() {
   activeRef.current = activeAcId
 
   const roll = useMemo(() => rollup(plan), [plan])
+  const check = useMemo(() => districtCheck(roll, plan.targets.acs), [roll, plan.targets.acs])
   const resColors = useMemo(() => (view.colorBy === 'res' ? new Map(roll.acs.map((r) => [r.ac.id, resColor(roll.acRes.seats.get(r.ac.id))])) : null), [roll, view.colorBy])
   const acs = useMemo(() => acList(plan), [plan])
   useEffect(() => { if (activeAcId && !acs.some((r) => r.ac.id === activeAcId)) setActiveAcId(acs[0]?.ac.id ?? null) }, [acs, activeAcId])
@@ -320,6 +323,12 @@ export default function Planner() {
               <label className="flex items-center gap-1">PCs<input type="number" min={1} max={999} value={plan.targets.pcs} onChange={(e) => change((p) => ({ ...p, targets: { ...p.targets, pcs: Math.max(1, Math.min(999, Number(e.target.value) || 1)) } }))} className="w-14 rounded border border-ink-200 px-1 py-0.5 tabular-nums" /></label>
               <label className="flex items-center gap-1">ACs<input type="number" min={1} max={999} value={plan.targets.acs} onChange={(e) => change((p) => ({ ...p, targets: { ...p.targets, acs: Math.max(1, Math.min(999, Number(e.target.value) || 1)) } }))} className="w-14 rounded border border-ink-200 px-1 py-0.5 tabular-nums" /></label>
             </div>
+            <div className="flex flex-wrap items-center gap-1" data-testid="target-presets">
+              <span className="text-[10px] text-ink-500">Quick:</span>
+              {([[26, 179], [26, 182], [17, 119]] as const).map(([pcs, acs]) => (
+                <button key={acs} onClick={() => change((p) => ({ ...p, targets: { pcs, acs } }))} className={cx('rounded-md px-1.5 py-0.5 text-[10.5px] font-bold ring-1', plan.targets.acs === acs && plan.targets.pcs === pcs ? 'bg-ink-900 text-white ring-ink-900' : 'bg-white text-ink-700 ring-ink-200 hover:bg-ink-50')}>{acs} ACs / {pcs} PCs{acs === 119 ? ' (today)' : ''}</button>
+              ))}
+            </div>
             <p className="text-[10.5px] text-ink-500">Quota: {fmt(roll.pcQuota)} people per PC, {fmt(roll.acQuota)} per AC (Census 2011 state total ÷ seats).</p>
             <ResSummary roll={roll} />
             <p className="text-[10.5px] text-ink-500">{fmt(roll.plan.villages)} of {fmt(roll.plan.villages + roll.unassigned.villages)} villages assigned · {fmt(roll.unassigned.population)} people not yet in any AC.</p>
@@ -385,7 +394,7 @@ export default function Planner() {
                 Show Muslim estimates for split tahsils
               </label>
             </div>
-            {roll.acs.length ? <TotalsTable roll={roll} showEstimates={plan.showEstimates} /> : <p className="py-4 text-center text-[12px] text-ink-500">Totals appear here once the plan has ACs.</p>}
+            {roll.acs.length ? <TotalsTable roll={roll} showEstimates={plan.showEstimates} check={check} /> : <p className="py-4 text-center text-[12px] text-ink-500">Totals appear here once the plan has ACs.</p>}
             <div className="mt-2 flex items-start gap-1.5 text-[10.5px] leading-4 text-ink-500">
               <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
               <p>
@@ -393,6 +402,7 @@ export default function Planner() {
               </p>
             </div>
           </div>
+          {roll.acs.length ? <DistrictPanel check={check} /> : null}
         </section>
       </main>
     </div>
@@ -542,6 +552,65 @@ function ResLegend({ present }: { present: boolean }) {
   return (
     <div className={cx('absolute left-3 z-10 flex flex-wrap gap-x-2.5 gap-y-1 rounded-lg bg-white/95 px-2 py-1 text-[10.5px] font-semibold text-ink-700 shadow ring-1 ring-ink-200', present ? 'bottom-8' : 'bottom-[74px]')} data-testid="res-legend">
       {item(RES_FILL.ST, 'ST')}{item(RES_EDGE.ST, 'ST, on the edge')}{item(RES_FILL.SC, 'SC')}{item(RES_EDGE.SC, 'SC, on the edge')}{item(RES_FILL.GEN, 'General')}{item(RES_EDGE.GEN, 'General, close to reserved')}
+    </div>
+  )
+}
+
+/** District seat check: seats each district should get for the target, the plan's ACs in it, ±10% of the district average, and ACs crossing district lines. */
+function DistrictPanel({ check }: { check: DistrictCheck }) {
+  const [open, setOpen] = useState<string | null>(null)
+  const head = 'px-2 py-1.5 text-right text-[10px] font-bold uppercase tracking-wider text-ink-500'
+  const off = check.rows.filter((r) => r.acs.length && r.acs.length !== r.seatsDue).length
+  const stateAvg = check.rows.reduce((a, x) => a + x.pop, 0) / check.target
+  return (
+    <div className="rounded-2xl bg-white p-3 shadow-card ring-1 ring-ink-100" data-testid="district-check">
+      <div className="mb-1 flex flex-wrap items-baseline justify-between gap-2">
+        <p className="font-display text-[15px] font-extrabold text-ink-950">District seat check · {check.target} ACs</p>
+        <p className="text-[11.5px] text-ink-600">
+          <b className={check.crossing.length ? 'text-rose-700' : 'text-emerald-700'}>{check.crossing.length}</b> AC{check.crossing.length === 1 ? '' : 's'} cross a district line ·{' '}
+          <b className={check.outside.length ? 'text-rose-700' : 'text-emerald-700'}>{check.outside.length}</b> outside ±{BAND}% of their district average ·{' '}
+          <b className={off ? 'text-amber-700' : 'text-emerald-700'}>{off}</b> district{off === 1 ? '' : 's'} with a different number of ACs than due
+        </p>
+      </div>
+      <p className="mb-2 text-[10.5px] leading-4 text-ink-500">Seats due: Census 2011 population shared to the 33 districts (Huntington-Hill, fair to small districts, as in the 179 vs 182 study). District average = district population ÷ seats due; with seats drawn inside districts, each AC should be within ±{BAND}%. An AC counts in the district holding most of its people. Tap a district to see its ACs.</p>
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-[820px] text-[12px] text-ink-800">
+          <thead><tr className="border-b border-ink-200">
+            <th className={cx(head, 'text-left')}>District</th><th className={head}>Population</th><th className={head}>Seats due</th><th className={head}>ACs in plan</th>
+            <th className={head}>Average seat</th><th className={head}>±{BAND}% range</th><th className={head}>Outside ±{BAND}%</th><th className={head}>Crossing</th><th className={head}>SC %</th><th className={head}>SC seats due</th>
+          </tr></thead>
+          <tbody>
+            {check.rows.map((r) => {
+              const diff = r.acs.length - r.seatsDue
+              const vsState = (r.avg / stateAvg - 1) * 100
+              return (
+                <Fragment key={r.district}>
+                  <tr className="cursor-pointer border-t border-ink-100 hover:bg-ink-50" onClick={() => setOpen((o) => (o === r.district ? null : r.district))}>
+                    <td className="px-2 py-1 font-semibold text-ink-950">{open === r.district ? '▾' : '▸'} {r.district}</td>
+                    <td className="px-2 py-1 text-right tabular-nums">{fmt(r.pop)}</td>
+                    <td className="px-2 py-1 text-right font-bold tabular-nums">{r.seatsDue}</td>
+                    <td className={cx('px-2 py-1 text-right tabular-nums', !r.acs.length ? 'text-ink-300' : diff ? 'font-bold text-amber-700' : 'text-emerald-700')}>{r.acs.length || '—'}{r.acs.length && diff ? ` (${diff > 0 ? '+' : ''}${diff})` : ''}</td>
+                    <td className="px-2 py-1 text-right tabular-nums" title={`${signed(vsState)} vs the state average seat; over ±${BAND}% needs a Commission exception`}>{fmt(r.avg)}{Math.abs(vsState) > BAND ? <span className="ml-1 text-[10px] font-bold text-rose-700">{signed(vsState)}</span> : null}</td>
+                    <td className="px-2 py-1 text-right tabular-nums text-ink-500">{fmt(r.lo)}–{fmt(r.hi)}</td>
+                    <td className={cx('px-2 py-1 text-right tabular-nums', r.outside.length ? 'font-bold text-rose-700' : 'text-ink-300')}>{r.acs.length ? r.outside.length : ''}</td>
+                    <td className={cx('px-2 py-1 text-right tabular-nums', r.crossing.length ? 'font-bold text-rose-700' : 'text-ink-300')}>{r.acs.length ? r.crossing.length : ''}</td>
+                    <td className="px-2 py-1 text-right tabular-nums text-ink-500">{pct(r.scPct)}</td>
+                    <td className="px-2 py-1 text-right tabular-nums">{r.scDue}</td>
+                  </tr>
+                  {open === r.district ? (
+                    <tr className="bg-ink-50/70"><td colSpan={10} className="px-4 py-1.5 text-[11.5px]">
+                      {r.acs.length ? r.acs.map((a) => {
+                        const d = check.devOf.get(a.ac.id) ?? 0
+                        return <span key={a.ac.id} className="mr-3 inline-block"><span className="mr-1 inline-block h-2 w-2 rounded-sm" style={{ background: a.ac.color }} />{a.no}. {a.ac.name} <b className={Math.abs(d) <= BAND ? 'text-emerald-700' : 'text-rose-700'}>{signed(d)}</b>{a.districtShare < 0.995 ? <span className="ml-1 text-rose-700">({Math.round(a.districtShare * 100)}% here)</span> : null}</span>
+                      }) : <span className="text-ink-500">No AC of the plan is mostly in this district yet. {fmt(r.covered)} of its people are in the plan.</span>}
+                    </td></tr>
+                  ) : null}
+                </Fragment>
+              )
+            })}
+          </tbody>
+        </table>
+      </div>
     </div>
   )
 }

@@ -53,3 +53,28 @@ describe('reservation by rule', () => {
     expect(r.pcRes.estimate).toBe(true)
   })
 })
+
+import { DISTRICT_ORDER, districtCheck, districtSeats } from './districts'
+import { data as D } from '../lib/data'
+describe('district seat check', () => {
+  it('matches the 179 vs 182 study', () => {
+    const a = districtSeats(182), b = districtSeats(179)
+    expect([...a.values()].reduce((x, y) => x + y, 0)).toBe(182)
+    expect([...b.values()].reduce((x, y) => x + y, 0)).toBe(179)
+    expect([a.get('Rangareddy'), a.get('Medchal Malkajgiri'), a.get('Bhadradri Kothagudem'), a.get('Hyderabad'), a.get('Mulugu')]).toEqual([13, 13, 6, 20, 2])
+    expect([b.get('Rangareddy'), b.get('Medchal Malkajgiri'), b.get('Bhadradri Kothagudem'), b.get('Nirmal'), b.get('Mulugu')]).toEqual([12, 12, 5, 4, 2])
+    let changed = 0
+    for (const [k, v] of a) if (b.get(k) !== v) changed++
+    expect(changed).toBe(3)
+  })
+  it('lists all 33 districts in study order and finds ACs crossing district lines today', () => {
+    expect(new Set(DISTRICT_ORDER)).toEqual(new Set(D.districts.map((x) => x.name)))
+    const r = rollup(seedFromCurrent(emptyPlan()))
+    const c = districtCheck(r, 179)
+    expect(c.rows.length).toBe(33)
+    expect(c.rows[0].district).toBe('Adilabad')
+    // the owner's ER-01 study finds 46 of 119 seats split (by area); by people, with a 0.5% floor, it is in that range
+    expect(c.crossing.length).toBeGreaterThan(30)
+    expect(c.crossing.length).toBeLessThan(70)
+  })
+})

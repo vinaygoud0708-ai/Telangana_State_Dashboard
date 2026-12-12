@@ -9,6 +9,7 @@ import type { Plan } from './model'
 import { acIndex } from './model'
 import type { Coverage, PcRow, Rollup, Totals } from './rollup'
 import type { ResInfo } from './reservation'
+import { BAND, crosses, districtCheck } from './districts'
 import { marginText, resWord } from './reservation'
 const rz = (r: ResInfo | undefined) => (r ? `${resWord(r.res)}${r.margin !== null ? ` ${marginText(r)}` : ''}${r.edge ? ' (edge)' : ''}` : '')
 import { coverageLabel, muslimShown, totals } from './rollup'
@@ -470,6 +471,27 @@ export function buildPlanPdf(plan: Plan, roll: Rollup, geo: Geo, opts: PdfOption
     didDrawPage: () => header(doc, plan, title),
   })
   groupTable('Every proposed AC, grouped by PC (Census 2011)', ['Constituency', 'Population', 'SC', 'SC %', 'ST', 'ST %', 'Muslim', 'Muslim %', 'Muslim data', 'vs quota', 'Reserved'], body, meta, 72, 7.4)
+
+  // ---- district seat check (whole plan only)
+  if (everything) {
+    const chk = districtCheck(roll, plan.targets.acs)
+    const stateAvg = chk.rows.reduce((x, r) => x + r.pop, 0) / chk.target
+    doc.addPage('a4', 'landscape')
+    const title = `District seat check: ${chk.target} ACs (${chk.crossing.length} ACs cross a district line, ${chk.outside.length} outside ±${BAND}% of their district average)`
+    header(doc, plan, title)
+    autoTable(doc, {
+      startY: 18,
+      head: [['District', 'Population', 'Seats due', 'ACs in plan', 'Average seat', 'vs state avg', `Outside ±${BAND}%`, 'Crossing', 'SC seats due', 'ACs outside the band or crossing a line']],
+      body: chk.rows.map((r) => [r.district, n0(r.pop), String(r.seatsDue), r.acs.length ? `${r.acs.length}${r.acs.length !== r.seatsDue ? ` (${r.acs.length > r.seatsDue ? '+' : ''}${r.acs.length - r.seatsDue})` : ''}` : '-', n0(r.avg), sg((r.avg / stateAvg - 1) * 100), String(r.outside.length), String(r.crossing.length), String(r.scDue),
+        r.acs.filter((x) => r.outside.includes(x) || crosses(x)).map((x) => `${x.no}. ${x.ac.name} ${sg(chk.devOf.get(x.ac.id) ?? 0)}${crosses(x) ? ' (crosses)' : ''}`).join('; ')]),
+      margin: { left: 12, right: 12, bottom: 14, top: 18 },
+      styles: { ...TABLE_STYLES, fontSize: 7.4, cellPadding: 1 },
+      headStyles: HEAD,
+      columnStyles: { 0: { halign: 'left', cellWidth: 36 }, 1: { halign: 'right' }, 2: { halign: 'right' }, 3: { halign: 'right' }, 4: { halign: 'right' }, 5: { halign: 'right' }, 6: { halign: 'right' }, 7: { halign: 'right' }, 8: { halign: 'right' }, 9: { halign: 'left', cellWidth: 90 } },
+      didParseCell: (h) => { if (h.section === 'head' && (h.column.index === 0 || h.column.index === 9)) h.cell.styles.halign = 'left' },
+      didDrawPage: () => header(doc, plan, title),
+    })
+  }
 
   // ---- mandals inside each AC
   if (opts.mandals && acs.length) {
