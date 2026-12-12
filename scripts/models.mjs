@@ -207,3 +207,30 @@ if (i >= 0 && j >= 0 && D.units[i].p < 10000) {
 }
 fs.writeFileSync(path.join(out, 'adilabad-draw.json'), JSON.stringify(D))
 console.log('adilabad-draw', D.units.length, 'units', D.adj.length, 'links')
+
+// ------------------------------------------------------------ Lok Sabha seat editor data (pc-editor, added 12 Dec)
+const pcFile = path.join(src, 'pc-editor', 'data.json')
+if (fs.existsSync(pcFile)) {
+  const TE_PC = {
+    '07 + సోన్ 7 గ్రామాలు': '07 + Soan 7 villages', '07 + సోన్ మొత్తం': '07 + whole Soan',
+    'ADB13-01 పడమర + తూర్పు కొత్తది': 'ADB13-01 west + new east', 'AMR (దిలావర్‌పూర్–సారంగాపూర్)': 'AMR (Dilawarpur–Sarangapur)',
+    'AMR సీటు (సోన్ 4 గ్రామాలు) + 05 తూర్పు': 'AMR seat (Soan 4 villages) + 05 east',
+    'AMR సీటు (సోన్ 4 గ్రామాలు) + 06 ఆదిలాబాద్ + EAST7 (సిఫారసు)': 'AMR seat (Soan 4 villages) + 06 Adilabad + EAST7 (recommended)',
+    'AMR: NR పడమర + ముధోల్ + బాసర': 'AMR: Nirmal Rural west + Mudhole + Basar', 'AMR: NR మొత్తం + ముధోల్ + బాసర': 'AMR: whole Nirmal Rural + Mudhole + Basar',
+    'AMR: దిలావర్‌పూర్ + బాసర': 'AMR: Dilawarpur + Basar', 'AMR: నిర్మల్ రూరల్–సారంగాపూర్': 'AMR: Nirmal Rural–Sarangapur',
+    'PC 1 (పడమర: ఆదిలాబాద్–నిర్మల్)': 'PC 1 (west: Adilabad–Nirmal)', 'PC 2 (తూర్పు: ఆసిఫాబాద్–మంచిర్యాల)': 'PC 2 (east: Asifabad–Mancherial)',
+    'అవకాశం': 'possible', 'ఆదిలాబాద్ పార్లమెంటు జనరల్ కూర్పు 01': 'Adilabad Lok Sabha made general (01)',
+    'ఆదిలాబాద్ పార్లమెంటు జనరల్ కూర్పు 02': 'Adilabad Lok Sabha made general (02)', 'కొత్త పడమర + EAST7': 'New west + EAST7',
+    'ఖానాపూర్': 'Khanapur', 'ఖానాపూర్ ST': 'Khanapur ST', 'నిర్మల్ జిల్లా 4 సీట్లు': 'Nirmal district, 4 seats', 'నిర్మల్ టౌన్': 'Nirmal Town',
+    'నిర్మల్ ప్రాధాన్య కూర్పు (జిల్లా సగటు)': 'Nirmal priority plan (district average)', 'భైంసా–ముధోల్': 'Bhainsa–Mudhole',
+    'రాష్ట్ర పూర్తి కూర్పు 179 (33 జిల్లాలు)': 'Full state plan, 179 seats (33 districts)', 'సహజ సరిహద్దులు 1': 'Natural boundaries 1',
+    'సహజ సరిహద్దులు 2 (SC పక్కపక్కన లేవు)': 'Natural boundaries 2 (SC seats not touching)',
+  }
+  const tr = (v) => (typeof v === 'string' ? TE_PC[v] ?? en(v) : Array.isArray(v) ? v.map(tr) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, tr(x)])) : v)
+  const P = tr(read(pcFile))
+  const txt = JSON.stringify(P)
+  const left = txt.match(/[ఀ-౿]+/g)
+  if (left) console.warn('pc-editor: Telugu left untranslated:', [...new Set(left)].join(' '))
+  fs.writeFileSync(path.join(out, 'pc-editor.json'), txt)
+  console.log('pc-editor', P.plans.length, 'plans', fs.statSync(path.join(out, 'pc-editor.json')).size, 'bytes')
+}

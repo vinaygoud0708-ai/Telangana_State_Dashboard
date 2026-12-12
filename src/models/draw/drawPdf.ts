@@ -5,10 +5,10 @@ import type { PcOption, Res } from './logic'
 import { f0, f1, NM, rl, SCOL, sg } from './logic'
 
 /** PDF of a drawn plan: page 1 the map exactly as on screen (rendered from the SVG), then the seat and Lok Sabha tables. */
-const t = (s: string) => s.replace(/[–—]/g, '-').replace(/−/g, '-').replace(/±/g, '+/-').replace(/→/g, '->').replace(/[^\x20-\x7e]/g, '')
+const t = (s: string) => s.replace(/ ?· ?/g, ' | ').replace(/[–—]/g, '-').replace(/−/g, '-').replace(/±/g, '+/-').replace(/→/g, '->').replace(/[^\x20-\x7e]/g, '')
 const rgb = (hex: string): [number, number, number] => { const v = parseInt(hex.slice(1), 16); return [(v >> 16) & 255, (v >> 8) & 255, v & 255] }
 
-async function svgToPng(svg: SVGSVGElement, w: number): Promise<{ url: string; ratio: number }> {
+export async function svgToPng(svg: SVGSVGElement, w: number): Promise<{ url: string; ratio: number }> {
   const vb = svg.viewBox.baseVal
   const clone = svg.cloneNode(true) as SVGSVGElement
   clone.setAttribute('width', String(vb.width)); clone.setAttribute('height', String(vb.height))
