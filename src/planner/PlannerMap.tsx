@@ -10,6 +10,7 @@ import type { PickLevel, Plan } from './model'
 import { acIndex, areaLabel, areaVillages } from './model'
 import type { Rollup } from './rollup'
 import { inkOn } from './colors'
+import { refGeo } from './refLayers'
 
 interface Props {
   geo: Geo
@@ -28,6 +29,10 @@ interface Props {
   bold: boolean
   /** colour per AC id that replaces the plan colours (e.g. colour by reservation) */
   acColor?: Map<string, string> | null
+  /** colour per village that replaces every fill (e.g. the 2025 voter gap of today's seats) */
+  villageColor?: Map<string, string> | null
+  /** reference layers from the owner's studies */
+  refs?: { oldDistricts: boolean; seats2008: boolean; split: boolean }
   /** a stroke: start (first area decides add or remove), more areas, end (one undo step) */
   onStrokeStart: () => void
   onArea: (ids: string[]) => void
@@ -114,6 +119,16 @@ export function PlannerMap(p: Props) {
       map.addLayer({ id: 'ac-line-core', type: 'line', source: 'ac-lines', layout: { 'line-join': 'round' }, paint: { 'line-color': '#0b1220', 'line-width': ['interpolate', ['linear'], ['zoom'], 6, 0.5, 10, 1] } })
       map.addLayer({ id: 'pc-line', type: 'line', source: 'pc-lines', layout: { 'line-join': 'round' }, paint: { 'line-color': '#0b1220', 'line-width': ['interpolate', ['linear'], ['zoom'], 6, 2.6, 10, 5] } })
       map.addLayer({ id: 'outline', type: 'line', source: 'outline', paint: { 'line-color': '#0b1220', 'line-width': 1.6 } })
+      map.addSource('ref-old', { type: 'geojson', data: EMPTY })
+      map.addSource('ref-seats', { type: 'geojson', data: EMPTY })
+      map.addSource('ref-split', { type: 'geojson', data: EMPTY })
+      map.addSource('ref-seat-names', { type: 'geojson', data: EMPTY })
+      map.addLayer({ id: 'ref-seats', type: 'line', source: 'ref-seats', layout: { 'line-join': 'round', visibility: 'none' }, paint: { 'line-color': '#0f172a', 'line-width': ['interpolate', ['linear'], ['zoom'], 6, 0.9, 10, 1.8], 'line-dasharray': [3, 2] } })
+      map.addLayer({ id: 'ref-split', type: 'line', source: 'ref-split', layout: { 'line-join': 'round', visibility: 'none' }, paint: { 'line-color': '#e11d48', 'line-width': ['interpolate', ['linear'], ['zoom'], 6, 2.2, 10, 4], 'line-opacity': 0.9 } })
+      map.addLayer({ id: 'ref-old', type: 'line', source: 'ref-old', layout: { 'line-join': 'round', visibility: 'none' }, paint: { 'line-color': '#7c3aed', 'line-width': ['interpolate', ['linear'], ['zoom'], 6, 3, 10, 6], 'line-dasharray': [2, 1], 'line-opacity': 0.9 } })
+      map.addLayer({ id: 'ref-seat-names', type: 'symbol', source: 'ref-seat-names', layout: {
+        visibility: 'none', 'text-field': ['get', 't'], 'text-font': ['Noto Sans Bold'], 'text-size': ['interpolate', ['linear'], ['zoom'], 6, 9.5, 10, 13], 'text-padding': 2, 'text-max-width': 8,
+      }, paint: { 'text-color': ['case', ['get', 'split'], '#be123c', '#0f172a'], 'text-halo-color': '#ffffff', 'text-halo-width': 1.8 } })
       map.addSource('mandal-names', { type: 'geojson', data: mandalPoints })
       map.addSource('village-names', { type: 'geojson', data: villagePoints })
       map.addLayer({ id: 'village-names', type: 'symbol', source: 'village-names', minzoom: 10, layout: {
@@ -190,7 +205,8 @@ export function PlannerMap(p: Props) {
     if (!ready || !map) return
     const idx = acIndex(p.plan)
     const next = new Map<string, string>()
-    for (const [vid, a] of Object.entries(p.plan.assign)) {
+    if (p.villageColor) for (const [vid, c] of p.villageColor) next.set(vid, c)
+    else for (const [vid, a] of Object.entries(p.plan.assign)) {
       const r = idx.get(a)
       if (r && !r.ac.hidden && !r.pc.hidden) next.set(vid, p.acColor?.get(a) ?? r.ac.color)
     }
@@ -202,7 +218,22 @@ export function PlannerMap(p: Props) {
     const pcOf = (v: string) => { const a = p.plan.assign[v]; return a ? idx.get(a)?.pc.id : undefined }
     ;(map.getSource('ac-lines') as maplibregl.GeoJSONSource).setData({ type: 'Feature', properties: {}, geometry: boundaryLines(p.geo, acOf) })
     ;(map.getSource('pc-lines') as maplibregl.GeoJSONSource).setData({ type: 'Feature', properties: {}, geometry: boundaryLines(p.geo, pcOf) })
-  }, [ready, p.plan, p.geo, p.acColor])
+  }, [ready, p.plan, p.geo, p.acColor, p.villageColor])
+
+  // ---- reference layers (computed the first time one is switched on)
+  useEffect(() => {
+    const map = mapRef.current
+    if (!ready || !map) return
+    const r = p.refs ?? { oldDistricts: false, seats2008: false, split: false }
+    if (r.oldDistricts || r.seats2008 || r.split) {
+      const g = refGeo(p.geo)
+      const set = (id: string, geometry: GeoJSON.MultiLineString) => (map.getSource(id) as maplibregl.GeoJSONSource).setData({ type: 'Feature', properties: {}, geometry })
+      set('ref-old', g.oldDistricts); set('ref-seats', g.seats); set('ref-split', g.split)
+      ;(map.getSource('ref-seat-names') as maplibregl.GeoJSONSource).setData(g.seatLabels)
+    }
+    const vis = (id: string, on: boolean) => map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none')
+    vis('ref-old', r.oldDistricts); vis('ref-seats', r.seats2008); vis('ref-seat-names', r.seats2008); vis('ref-split', r.split)
+  }, [ready, p.geo, p.refs?.oldDistricts, p.refs?.seats2008, p.refs?.split])
 
   // ---- labels: the AC and PC names the person typed (HTML markers, decluttered so they never overlap)
   useEffect(() => {

@@ -19,6 +19,7 @@ import { PlanTree } from './PlanTree'
 import { CoverageBadge, ResBadge, TotalsTable } from './TotalsTable'
 import type { ResInfo } from './reservation'
 import { RES_EDGE, RES_FILL, resColor } from './reservation'
+import { splitSeatIds, VOTER_STEPS, voterAvg, voterVillageColors } from './refLayers'
 import type { DistrictCheck } from './districts'
 import { BAND, districtCheck } from './districts'
 import { PdfDialog } from './PdfDialog'
@@ -38,10 +39,12 @@ interface View {
   scope: 'pc' | 'plan' | 'allpcs'
   figs: { sc: boolean; st: boolean; muslim: boolean; quota: boolean; villages: boolean; res: boolean }
   /** map fill: the plan's own colours, or SC / ST / General by rule */
-  colorBy: 'plan' | 'res'
+  colorBy: 'plan' | 'res' | 'voters'
+  /** reference layers from the studies: old 10 districts, today's 119 seats, seats split by new districts */
+  refs: { oldDistricts: boolean; seats2008: boolean; split: boolean }
 }
 const VIEW_KEY = 'tsd-planner-view-v1'
-const DEFAULT_VIEW: View = { basemap: true, labels: true, mandalNames: true, villageNames: true, fill: 0.72, bold: false, text: 'M', scope: 'pc', figs: { sc: true, st: true, muslim: true, quota: true, villages: true, res: true }, colorBy: 'plan' }
+const DEFAULT_VIEW: View = { basemap: true, labels: true, mandalNames: true, villageNames: true, fill: 0.72, bold: false, text: 'M', scope: 'pc', figs: { sc: true, st: true, muslim: true, quota: true, villages: true, res: true }, colorBy: 'plan', refs: { oldDistricts: false, seats2008: false, split: false } }
 const TEXT_SCALE: Record<View['text'], number> = { S: 0.9, M: 1, L: 1.2, XL: 1.4 }
 function loadView(): View {
   try {
@@ -50,7 +53,8 @@ function loadView(): View {
     v.fill = Math.min(1, Math.max(0.2, Number(v.fill) || DEFAULT_VIEW.fill))
     if (!(v.text in TEXT_SCALE)) v.text = 'M'
     if (!['pc', 'plan', 'allpcs'].includes(v.scope)) v.scope = 'pc'
-    if (v.colorBy !== 'res') v.colorBy = 'plan'
+    if (!['res', 'voters'].includes(v.colorBy)) v.colorBy = 'plan'
+    v.refs = { ...DEFAULT_VIEW.refs, ...(o.refs ?? {}) }
     return v
   } catch { return DEFAULT_VIEW }
 }
@@ -165,6 +169,7 @@ export default function Planner() {
 
   const roll = useMemo(() => rollup(plan), [plan])
   const check = useMemo(() => districtCheck(roll, plan.targets.acs), [roll, plan.targets.acs])
+  const voterColors = useMemo(() => (view.colorBy === 'voters' ? voterVillageColors() : null), [view.colorBy])
   const resColors = useMemo(() => (view.colorBy === 'res' ? new Map(roll.acs.map((r) => [r.ac.id, resColor(roll.acRes.seats.get(r.ac.id))])) : null), [roll, view.colorBy])
   const acs = useMemo(() => acList(plan), [plan])
   useEffect(() => { if (activeAcId && !acs.some((r) => r.ac.id === activeAcId)) setActiveAcId(acs[0]?.ac.id ?? null) }, [acs, activeAcId])
@@ -357,7 +362,7 @@ export default function Planner() {
           <div ref={stage} className={cx('relative', present ? 'fixed inset-0 z-[60] bg-ink-50 p-0' : 'h-[calc(100vh-150px)] min-h-[460px]')} data-testid="planner-stage" style={{ ['--pl-scale' as string]: TEXT_SCALE[view.text] }}>
             {geo ? (
               <PlannerMap geo={geo} plan={plan} roll={roll} level={level} activeAcId={activeAcId} basemap={view.basemap} showLabels={view.labels} showMandals={view.mandalNames} showVillages={view.villageNames}
-                fill={view.fill} bold={view.bold} acColor={resColors}
+                fill={view.fill} bold={view.bold} acColor={resColors} villageColor={voterColors} refs={view.refs}
                 onStrokeStart={onStrokeStart} onArea={onArea} onStrokeEnd={onStrokeEnd} onMap={(m) => { mapObj.current = m }} />
             ) : (
               <div className="grid h-full place-items-center rounded-2xl bg-white text-[13px] text-ink-500 ring-1 ring-ink-100">{geoErr ? `Could not load village boundaries: ${geoErr}` : 'Loading village boundaries…'}</div>
@@ -394,6 +399,7 @@ export default function Planner() {
                 {([['Basemap', 'basemap', Layers], ['AC & PC names', 'labels', Tag], ['Mandal names', 'mandalNames', Tag], ['Village names', 'villageNames', Tag]] as const).map(([l, k, Icon]) => (
                   <button key={l} onClick={() => setV({ [k]: !view[k] })} aria-pressed={view[k]} className={cx('flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-semibold shadow ring-1', view[k] ? 'bg-ink-900 text-white ring-ink-900' : 'bg-white text-ink-700 ring-ink-200')}><Icon className="h-3.5 w-3.5" />{l}</button>
                 ))}
+                <button onClick={() => { const on = view.refs.oldDistricts || view.refs.seats2008 || view.refs.split; setV({ refs: { oldDistricts: !on, seats2008: !on, split: !on } }) }} aria-pressed={view.refs.oldDistricts || view.refs.seats2008 || view.refs.split} className={cx('flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-semibold shadow ring-1', view.refs.oldDistricts || view.refs.seats2008 || view.refs.split ? 'bg-ink-900 text-white ring-ink-900' : 'bg-white text-ink-700 ring-ink-200')} title="Old 10 districts, today's 119 seats and the seats split by new districts (more in Customize)" data-testid="study-layers"><Layers className="h-3.5 w-3.5" />Study layers</button>
                 <button onClick={() => setV({ colorBy: view.colorBy === 'res' ? 'plan' : 'res' })} aria-pressed={view.colorBy === 'res'} className={cx('flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-semibold shadow ring-1', view.colorBy === 'res' ? 'bg-ink-900 text-white ring-ink-900' : 'bg-white text-ink-700 ring-ink-200')} data-testid="color-by-res"><Layers className="h-3.5 w-3.5" />SC / ST colours</button>
                 <button onClick={() => setShowCustom((v) => !v)} aria-pressed={showCustom} className={cx('flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-semibold shadow ring-1', showCustom ? 'bg-ink-900 text-white ring-ink-900' : 'bg-white text-ink-700 ring-ink-200')}><SlidersHorizontal className="h-3.5 w-3.5" />Customize</button>
                 <button onClick={enterPresent} className="flex items-center gap-1 rounded-lg bg-gold-500 px-2 py-1 text-[11px] font-bold text-ink-950 shadow ring-1 ring-gold-500" data-testid="enter-present"><Maximize2 className="h-3.5 w-3.5" />Full screen</button>
@@ -401,6 +407,7 @@ export default function Planner() {
             )}
             {!present ? <p className="pointer-events-none absolute bottom-[52px] left-3 z-10 rounded bg-white/80 px-1.5 py-0.5 text-[10px] text-ink-500">Mandal names from zoom 7.5, village names when zoomed in</p> : null}
             {view.colorBy === 'res' ? <ResLegend present={present} /> : null}
+            {view.colorBy === 'voters' || view.refs.oldDistricts || view.refs.seats2008 || view.refs.split ? <RefLegend view={view} present={present} /> : null}
             {showCustom ? <CustomizePanel view={view} setV={setV} present={present} onClose={() => setShowCustom(false)} /> : null}
             {showCalc || !present ? <LivePanel roll={roll} activeAcId={activeAcId} showEstimates={plan.showEstimates} view={view} setV={setV} big={present} /> : null}
           </div>
@@ -534,6 +541,11 @@ function CustomizePanel({ view, setV, present, onClose }: { view: View; setV: (p
       {chk('Village names', view.villageNames, (v) => setV({ villageNames: v }))}
       {chk('Bold boundaries', view.bold, (v) => setV({ bold: v }))}
       {chk('Colour seats by SC / ST / General', view.colorBy === 'res', (v) => setV({ colorBy: v ? 'res' : 'plan' }))}
+      <p className="mt-1 text-[9.5px] font-bold uppercase tracking-[0.14em] text-ink-500">Study layers</p>
+      {chk('Old 10 districts (2008 units)', view.refs.oldDistricts, (v) => setV({ refs: { ...view.refs, oldDistricts: v } }))}
+      {chk("Today's 119 seats with numbers", view.refs.seats2008, (v) => setV({ refs: { ...view.refs, seats2008: v } }))}
+      {chk(`Today's seats split by new districts (${splitSeatIds.size})`, view.refs.split, (v) => setV({ refs: { ...view.refs, split: v } }))}
+      {chk('Colour by 2025 voter gap (today\'s seats)', view.colorBy === 'voters', (v) => setV({ colorBy: v ? 'voters' : 'plan' }))}
       <label className="flex items-center gap-2 py-1">Fill
         <input type="range" min={0.2} max={1} step={0.05} value={view.fill} onChange={(e) => setV({ fill: Number(e.target.value) })} className="flex-1 accent-[#d6a93b]" />
         <span className="w-8 text-right tabular-nums">{Math.round(view.fill * 100)}%</span>
@@ -629,6 +641,24 @@ function DistrictPanel({ check }: { check: DistrictCheck }) {
           </tbody>
         </table>
       </div>
+    </div>
+  )
+}
+
+function RefLegend({ view, present }: { view: View; present: boolean }) {
+  const line = (style: string, l: string) => <span className="flex items-center gap-1"><span className="inline-block w-5" style={{ borderTop: style }} />{l}</span>
+  return (
+    <div className={cx('absolute left-3 z-10 max-w-[560px] space-y-1 rounded-lg bg-white/95 px-2 py-1 text-[10.5px] font-semibold text-ink-700 shadow ring-1 ring-ink-200', present ? (view.colorBy === 'res' ? 'bottom-[64px]' : 'bottom-8') : view.colorBy === 'res' ? 'bottom-[106px]' : 'bottom-[74px]')} data-testid="ref-legend">
+      <div className="flex flex-wrap gap-x-2.5 gap-y-1">
+        {view.refs.oldDistricts ? line('3px dashed #7c3aed', 'Old 10 districts') : null}
+        {view.refs.seats2008 ? line('2px dashed #0f172a', "Today's 119 seats (2008)") : null}
+        {view.refs.split ? line('3px solid #e11d48', `Today's seat split by new districts (${splitSeatIds.size}, 10%+ of people)`) : null}
+      </div>
+      {view.colorBy === 'voters' ? (
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1"><span className="text-ink-500">2025 voters vs average {fmt(voterAvg)}:</span>
+          {VOTER_STEPS.map(([, c, l]) => <span key={l} className="flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-sm ring-1 ring-black/10" style={{ background: c }} />{l}</span>)}
+        </div>
+      ) : null}
     </div>
   )
 }

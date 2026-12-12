@@ -90,3 +90,15 @@ describe('compare plans', () => {
     expect(p.pc?.pc.name).toBe('Adilabad (ST)')
   })
 })
+
+import { seatSplits, voterAvg } from './refLayers'
+describe('reference layers', () => {
+  it('finds today\'s seats split across new districts (ER-01 says 46 by area)', () => {
+    const n = seatSplits.filter((s) => s.split).length
+    console.log('split seats', n, 'voter avg', Math.round(voterAvg))
+    expect(n).toBeGreaterThan(35)
+    expect(n).toBeLessThan(60)
+    expect(seatSplits.find((s) => s.name.startsWith('Khanapur'))!.split).toBe(true)
+    expect(seatSplits.find((s) => s.name.startsWith('Mancherial'))!.split).toBe(false)
+  })
+})
