@@ -68,9 +68,12 @@ Finished plans and the seat-drawing tool from the separate delimitation analysis
 - **Adilabad seat-drawing tool** (`#/models/draw`): TypeScript port of `adilabad-dashboard/core.js` + app.js
   rules (tap mandals, lock seats, exhaustive search for the rest, reservation by rank, Lok Sabha groupings,
   coded presets, PDF, full screen). Saved plans in localStorage `tsd-adb-draw-saved-v1`.
-- **Plan editor** (`#/models/edit/<plan>[/<Lok Sabha no>]`): every plan except TS179-01, freely editable at mandal level,
-  in the same way as the Scenario planner. Pickers for Lok Sabha seat, Assembly seat and mandal (search); with a seat
-  picked, a click adds a mandal and a click on one of its own takes it out, Shift + drag paints. Seats can move to another
+- **Plan editor** (`#/models/edit/<plan>[/<PC no>]`): every plan except TS179-01, freely editable at mandal level,
+  in the same way as the Scenario planner. A selection bar above the map (also on phones and in full screen) has
+  Parliament (PC) and Assembly (AC) dropdowns, a mandal search, a Select / Edit AC switch and "show only this PC / AC".
+  In Select mode a click on the map selects that AC and its PC; in Edit mode a click adds a mandal to the selected AC and a
+  click on one of its own takes it out, Shift + drag paints. Colours: Light / Medium / Dark strength, fill strength, your
+  own colour per PC (its ACs get shades of it) and per AC, saved with the plan. Seats can move to another
   Lok Sabha seat, be renamed, and have their reservation set by hand (else by the plan's rule). Live figures and checks
   (±10%, one piece, districts, SC/ST/Muslim %, reservation) for the seat, the Lok Sabha seat and the whole plan; undo/redo,
   saved versions and files (localStorage `tsd-model-edit-v1`), CSV, PDF, full screen, and "Open in Scenario planner"
