@@ -8,7 +8,7 @@ import { devLevel, StatusBadge } from '../shell/Status'
 import { useName, useT } from '../theme/i18n'
 import { cx, fmt } from '../lib/format'
 import type { Base, Catalog, ModelPlan, PcShapes, PlanGeo } from './data'
-import { loadBase, loadCatalog, loadPcShapes, loadPlanGeo, planOrder, resLabel, seatColors } from './data'
+import { loadBase, loadCatalog, loadPcShapes, loadPlanGeo, ownSeatColors, planOrder, resLabel, seatColors } from './data'
 import { ModelMap } from './ModelMap'
 import { LookPanel } from './LookPanel'
 import type { Look } from './lod'
@@ -147,7 +147,8 @@ function PlanViewer() {
   }, [cat])
   const pcsNow = plan && pcShapes && pcShapes.key === plan.code ? pcShapes.s : null
   const order = useMemo(() => (plan && pcsNow ? planOrder(plan, pcsNow) : null), [plan, pcsNow])
-  const colors = useMemo(() => (plan ? seatColors(plan, SHADE_MIX[look.shade], order) : new Map<number, string>()), [plan, look.shade, order])
+  const geoNow = plan && geo && geo.key === plan.geo ? geo.g : null
+  const colors = useMemo(() => (!plan ? new Map<number, string>() : look.acColors === 'own' && geoNow ? ownSeatColors(plan, geoNow, SHADE_MIX[look.shade]) : seatColors(plan, SHADE_MIX[look.shade], order)), [plan, geoNow, look.shade, look.acColors, order])
   const focusPc = plan?.pcs.find((p) => p.no === pcFocus) ?? null
   const soloAcs = plan && solo ? (solo.kind === 'ac' ? [solo.no] : plan.seats.filter((s) => s.district === solo.name).map((s) => s.no)) : null
   const rows = plan ? (soloAcs ? plan.seats.filter((s) => soloAcs.includes(s.no)) : focusPc ? plan.seats.filter((s) => focusPc.acs.includes(s.no)) : plan.seats) : []

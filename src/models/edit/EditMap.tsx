@@ -43,6 +43,12 @@ interface Props {
   /** fit to this box when `key` changes; kind sets the zoom levels */
   focus: { box: [number, number, number, number]; key: string; kind: FocusKind } | null
   activeSeat: number | null
+  /** a click on the map changes the plan (Move mode) */
+  editing: boolean
+  /** what a click picks while editing: a whole AC, a mandal, or a village */
+  pick: 'ac' | 'mandal' | 'village'
+  /** villages moved on their own: id -> fill colour ('' = not in any seat) */
+  movedVillages: Record<string, string>
   selectedUnit: number | null
   /** seat raised highest in 3D */
   raised: number | null
@@ -58,9 +64,12 @@ interface Props {
   onLook: (l: Look) => void
   onLevel?: (l: Level) => void
   padRight?: number
-  describe: (i: number) => ReactNode
+  /** room kept on the left (figures card) when the map fits a seat */
+  padLeft?: number
+  describe: (i: number, village: string | null) => ReactNode
   onStrokeStart: () => void
-  onUnit: (i: number) => void
+  /** a mandal unit (and the village there, when villages are picked) under a click or a Shift + drag stroke */
+  onUnit: (i: number, village: string | null) => void
   onStrokeEnd: () => void
   /** click without a seat being edited (or with Alt): select */
   onPick: (i: number | null) => void
@@ -84,7 +93,7 @@ export function EditMap(p: Props) {
   const box = useRef<HTMLDivElement>(null)
   const mapRef = useRef<maplibregl.Map | null>(null)
   const [ready, setReady] = useState(false)
-  const [hover, setHover] = useState<{ x: number; y: number; i: number } | null>(null)
+  const [hover, setHover] = useState<{ x: number; y: number; i: number; v: string | null } | null>(null)
   const [level, setLevel] = useState<Level>('state')
   const [fitZoom, setFitZoom] = useState(7)
   const steps = useRef<Steps>(stepsFor('plan', 7))
@@ -116,12 +125,17 @@ export function EditMap(p: Props) {
       map.addSource('village-names', { type: 'geojson', data: EMPTY })
       map.addLayer({ id: 'unit-fill', type: 'fill', source: 'units', paint: { 'fill-color': ['get', 'c'], 'fill-opacity': 0.75 } })
       ln('unit-free', 'units', { 'line-color': '#e11d48', 'line-width': 1.4, 'line-dasharray': [2, 1.5] }, { filter: ['<', ['get', 'own'], 0] })
+      // villages moved on their own: filled with their new AC's colour, with a bold edge; invisible fill to pick villages
+      map.addLayer({ id: 'village-moved', type: 'fill', source: 'villages', filter: ['in', ['get', 'id'], ['literal', []]], paint: { 'fill-color': '#ffffff', 'fill-opacity': 0.92 } })
+      map.addLayer({ id: 'village-hit', type: 'fill', source: 'villages', paint: { 'fill-color': '#000000', 'fill-opacity': 0 } })
       ln('village-line', 'villages', { 'line-color': L.lineSoft, 'line-opacity': 0.7, 'line-width': ['interpolate', ['linear'], ['zoom'], 9, 0.4, 13, 1.1] })
+      ln('village-moved-line', 'villages', { 'line-color': '#f8fafc', 'line-width': ['interpolate', ['linear'], ['zoom'], 8, 1, 12, 2.4], 'line-dasharray': [2, 1] }, { filter: ['in', ['get', 'id'], ['literal', []]] })
+      ln('village-hover', 'villages', { 'line-color': '#f59e0b', 'line-width': 3 }, { filter: ['==', ['get', 'id'], ''] })
       ln('mandal-line', 'mandal-lines', { 'line-color': L.lineMandal, 'line-opacity': 0.8, 'line-width': ['interpolate', ['linear'], ['zoom'], 7, 0.6, 10, 1.4, 13, 2.4] })
       ln('district-line', 'district-lines', { 'line-color': L.dark ? '#c3cee2' : '#475569', 'line-dasharray': [3, 2], 'line-width': ['interpolate', ['linear'], ['zoom'], 6, 0.8, 10, 1.8] })
       ln('ac-line', 'ac-lines', { 'line-color': '#0b1220', 'line-width': 1.4 })
       ln('pc-line', 'pc-lines', { 'line-color': ['get', 'lc'], 'line-width': 3 })
-      ln('pc-on', 'pc-sel-lines', { 'line-color': '#0b1220', 'line-width': 5, 'line-opacity': 0.9 })
+      ln('pc-on', 'pc-sel-lines', { 'line-color': L.dark ? '#f8fafc' : '#0b1220', 'line-width': 4.5, 'line-opacity': 0.95 })
       ln('seat-on', 'active-lines', { 'line-color': '#f59e0b', 'line-width': 4, 'line-opacity': 0.95 })
       ln('unit-sel', 'units', { 'line-color': '#000000', 'line-width': 3.2 }, { filter: ['==', ['get', 'i'], -1] })
       map.addLayer({ id: 'village-names', type: 'symbol', source: 'village-names', layout: {
@@ -137,37 +151,50 @@ export function EditMap(p: Props) {
 
     // clicks and Shift + drag strokes
     let painting = false
-    let seen = new Set<number>()
+    let seen = new Set<string>()
     const unitAt = (pt: maplibregl.Point) => {
       const layers = map.getLayoutProperty('unit-3d', 'visibility') === 'visible' ? ['unit-3d', 'unit-fill'] : ['unit-fill']
       const f = map.queryRenderedFeatures(pt, { layers })[0]
       return f ? Number(f.properties?.i) : null
     }
-    const hit = (i: number | null) => { if (i === null || seen.has(i)) return; seen.add(i); live.current.onUnit(i) }
+    const villageAt = (pt: maplibregl.Point) => {
+      if (!live.current.editing || live.current.pick !== 'village') return null
+      const f = map.queryRenderedFeatures(pt, { layers: ['village-hit'] })[0]
+      return f ? String(f.properties?.id) : null
+    }
+    const hit = (i: number | null, v: string | null) => {
+      if (i === null) return
+      if (live.current.pick === 'village' && !v) return
+      const key = v ?? String(i)
+      if (seen.has(key)) return
+      seen.add(key); live.current.onUnit(i, v)
+    }
     map.on('click', (e) => {
       const i = unitAt(e.point)
-      if (live.current.activeSeat === null || e.originalEvent.altKey) { live.current.onPick(i); return }
+      if (!live.current.editing || e.originalEvent.altKey) { live.current.onPick(i); return }
       if (e.originalEvent.shiftKey || i === null) return
       seen = new Set()
-      live.current.onStrokeStart(); hit(i); live.current.onStrokeEnd()
+      live.current.onStrokeStart(); hit(i, villageAt(e.point)); live.current.onStrokeEnd()
     })
     map.on('mousedown', (e) => {
-      if (!e.originalEvent.shiftKey || live.current.activeSeat === null) return
+      if (!e.originalEvent.shiftKey || !live.current.editing) return
       e.preventDefault()
       map.dragPan.disable()
       painting = true
       seen = new Set()
       live.current.onStrokeStart()
-      hit(unitAt(e.point))
+      hit(unitAt(e.point), villageAt(e.point))
     })
     const end = () => { if (!painting) return; painting = false; map.dragPan.enable(); live.current.onStrokeEnd() }
     map.on('mouseup', end)
     window.addEventListener('mouseup', end)
+    let hoverV = ''
     map.on('mousemove', (e) => {
-      const i = unitAt(e.point)
-      if (painting) hit(i)
-      setHover(i !== null ? { x: e.point.x, y: e.point.y, i } : null)
-      map.getCanvas().style.cursor = i !== null ? (live.current.activeSeat !== null ? 'crosshair' : 'pointer') : ''
+      const i = unitAt(e.point), v = villageAt(e.point)
+      if (painting) hit(i, v)
+      setHover(i !== null ? { x: e.point.x, y: e.point.y, i, v } : null)
+      if ((v ?? '') !== hoverV) { hoverV = v ?? ''; map.setFilter('village-hover', ['==', ['get', 'id'], hoverV]) }
+      map.getCanvas().style.cursor = i !== null ? (live.current.editing ? 'crosshair' : 'pointer') : ''
     })
     map.on('mouseout', () => setHover(null))
     map.on('zoom', () => setLevel(levelOf(map.getZoom(), steps.current)))
@@ -196,13 +223,24 @@ export function EditMap(p: Props) {
     if (!ready || !map) return
     map.setFilter('unit-sel', ['==', ['get', 'i'], p.selectedUnit ?? -1])
   }, [ready, p.selectedUnit])
+  // villages moved on their own
+  useEffect(() => {
+    const map = mapRef.current
+    if (!ready || !map) return
+    const ids = Object.keys(p.movedVillages)
+    const f: ExpressionSpecification = ['in', ['get', 'id'], ['literal', ids]]
+    map.setFilter('village-moved', f)
+    map.setFilter('village-moved-line', f)
+    const empty = mapLook().empty
+    map.setPaintProperty('village-moved', 'fill-color', ids.length ? ['match', ['get', 'id'], ...ids.flatMap((id) => [id, p.movedVillages[id] || empty]), empty] as unknown as ExpressionSpecification : empty)
+  }, [ready, p.movedVillages])
   useEffect(() => {
     const map = mapRef.current
     if (!ready || !map || !p.focus) return
     const f = p.focus
     const t = setTimeout(() => {
       map.resize()
-      const padding = { top: 50, bottom: 40, left: 30, right: 30 + (p.padRight ?? 0) }
+      const padding = { top: 50, bottom: 40, left: 30 + (p.padLeft ?? 0), right: 30 + (p.padRight ?? 0) }
       const z = Math.min(map.cameraForBounds(f.box, { padding })?.zoom ?? map.getZoom(), 11.5)
       steps.current = stepsFor(f.kind === 'plan' && p.flat ? 'pc' : f.kind, z)
       setFitZoom(z)
@@ -210,7 +248,7 @@ export function EditMap(p: Props) {
       setLevel(levelOf(z, steps.current))
     }, 120)
     return () => clearTimeout(t)
-  }, [ready, p.focus?.key, p.padRight]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [ready, p.focus?.key, p.padRight, p.padLeft]) // eslint-disable-line react-hooks/exhaustive-deps
   // first view: the whole plan
   useEffect(() => {
     const map = mapRef.current
@@ -239,8 +277,10 @@ export function EditMap(p: Props) {
     map.setPaintProperty('pc-line', 'line-width', ['interpolate', ['linear'], ['zoom'], 6, 0.8 * look.pcWidth, 10, 1.4 * look.pcWidth, 13, 2 * look.pcWidth])
     on('mandal-line', vis.mandalLines)
     on('names', vis.mandalNames)
-    on('village-line', vis.villageLines)
-    on('village-names', vis.villageNames)
+    const pickV = p.editing && p.pick === 'village'
+    on('village-line', vis.villageLines || pickV)
+    on('village-names', vis.villageNames || (pickV && level !== 'state' && level !== 'ac'))
+    on('village-hit', pickV)
     on('district-line', vis.districts)
     const vf: ExpressionSpecification | null = p.focusUnits ? ['in', ['get', 'g'], ['literal', p.focusUnits]] : null
     map.setFilter('village-line', p.isolating ? vf : null)
@@ -254,7 +294,7 @@ export function EditMap(p: Props) {
       map.setPaintProperty('unit-3d', 'fill-extrusion-height', ['case', ['==', ['get', 'own'], p.raised ?? -2], h * 2, h])
       map.setPaintProperty('unit-fill', 'fill-opacity', 0)
     }
-  }, [ready, look, vis.acLines, vis.mandalLines, vis.mandalNames, vis.villageLines, vis.villageNames, vis.districts, p.isolating, p.focusUnits, p.raised, fitZoom])
+  }, [ready, look, vis.acLines, vis.mandalLines, vis.mandalNames, vis.villageLines, vis.villageNames, vis.districts, p.isolating, p.focusUnits, p.raised, fitZoom, p.editing, p.pick, level])
 
   // 3D camera
   useEffect(() => {
@@ -267,13 +307,14 @@ export function EditMap(p: Props) {
   // villages: loaded the first time they are needed (one set per dataset)
   useEffect(() => {
     const map = mapRef.current
-    if (!ready || !map || villagesAsked.current === p.villageKey || !(vis.villageLines || vis.villageNames || level === 'mandal')) return
+    const need = vis.villageLines || vis.villageNames || level === 'mandal' || (p.editing && p.pick === 'village') || Object.keys(p.movedVillages).length > 0
+    if (!ready || !map || villagesAsked.current === p.villageKey || !need) return
     villagesAsked.current = p.villageKey
     loadVillages(p.villageKey, p.villageShapes).then((v) => {
       ;(map.getSource('villages') as maplibregl.GeoJSONSource).setData(v.polys)
       ;(map.getSource('village-names') as maplibregl.GeoJSONSource).setData(v.names)
     }, () => { villagesAsked.current = '' })
-  }, [ready, vis.villageLines, vis.villageNames, level, p.villageKey]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [ready, vis.villageLines, vis.villageNames, level, p.villageKey, p.editing, p.pick, p.movedVillages]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // AC chips (largest first) and PC chips
   useEffect(() => {
@@ -348,7 +389,7 @@ export function EditMap(p: Props) {
       ) : null}
       {hover ? (
         <div className="pointer-events-none absolute z-10 max-w-[300px] rounded-xl bg-white/95 px-3 py-2 text-[11.5px] shadow-lift ring-1 ring-ink-100" style={{ left: Math.min(hover.x + 14, (box.current?.clientWidth ?? 600) - 310), top: hover.y + 14 }}>
-          {p.describe(hover.i)}
+          {p.describe(hover.i, hover.v)}
         </div>
       ) : null}
     </div>

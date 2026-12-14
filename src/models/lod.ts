@@ -54,6 +54,36 @@ export function colourOrder(n: number, pairs: Array<[number, number]>): number[]
   }
   return out
 }
+// ------------------------------------------------------------------ colours: each Assembly seat (AC) its own deep colour
+/** 36 deep, clearly different AC colours (hue steps of 11/36 of the circle, three depths): every one dark enough for white text */
+const AC_HUES = Array.from({ length: 36 }, (_, i) => ((i * 11) % 36) * 10 + 4)
+const AC_TONE: Array<[number, number]> = [[72, 34], [64, 42], [80, 28]]
+export const AC36 = AC_HUES.map((h, i) => hsl(h, AC_TONE[i % 3][0], AC_TONE[i % 3][1]))
+/**
+ * A palette slot for each of n ACs: each AC gets the colour most unlike its touching ACs and the ACs of its own PC
+ * (pairs), using little-used colours first. Same input, same colours.
+ */
+export function acColourOrder(n: number, pairs: Array<[number, number]>): number[] {
+  const nb: Array<Set<number>> = Array.from({ length: n }, () => new Set())
+  for (const [a, b] of pairs) if (a !== b && a < n && b < n && a >= 0 && b >= 0) { nb[a].add(b); nb[b].add(a) }
+  const out = new Array<number>(n).fill(-1)
+  const used = new Array<number>(AC36.length).fill(0)
+  const seq = [...Array(n).keys()].sort((a, b) => nb[b].size - nb[a].size || a - b)
+  for (const i of seq) {
+    let best = 0, bd = -1
+    for (let c = 0; c < AC36.length; c++) {
+      let d = 1e6
+      for (const j of nb[i]) if (out[j] >= 0) d = Math.min(d, out[j] === c ? 0 : dist(AC36[c], AC36[out[j]]))
+      const score = d - used[c] * 25
+      if (score > bd + 1e-9) { bd = score; best = c }
+    }
+    out[i] = best
+    used[best]++
+  }
+  return out
+}
+export const acFill = (slot: number) => AC36[((slot % AC36.length) + AC36.length) % AC36.length]
+
 /** touching PCs from their outlines: PCs that have outline points in the same ~2 km grid cell */
 export function touchingPcs(outlines: Array<Array<[number, number]>>, cell = 0.02): Array<[number, number]> {
   const owners = new Map<string, Set<number>>()
@@ -93,8 +123,8 @@ export interface Look {
   acNameStyle: NameStyle
   acBorder: string
   acWidth: number
-  /** AC fills: shades of their PC's colour, or the PC colour itself */
-  acColors: 'shades' | 'pc'
+  /** AC fills: each AC its own deep colour, shades of their PC's colour, or the PC colour itself */
+  acColors: 'own' | 'shades' | 'pc'
   mandalLines: boolean
   mandalNames: boolean
   villageLines: boolean
@@ -108,13 +138,15 @@ export interface Look {
   raise: number
   /** set once the bold-colour default has been applied to a saved look */
   bold2: boolean
+  /** set once "each AC its own colour" has been made the default for a saved look */
+  acOwn: boolean
 }
 export const DEFAULT_LOOK: Look = {
   basemap: true, fill: 0.85, shade: 'dark', byZoom: true,
   pcNames: true, pcNameSize: 1, pcBorder: 'own', pcWidth: 3,
-  acNames: true, acNameSize: 1, acNameStyle: 'both', acBorder: '#0b1220', acWidth: 1.4, acColors: 'shades',
+  acNames: true, acNameSize: 1, acNameStyle: 'both', acBorder: '#0b1220', acWidth: 1.4, acColors: 'own',
   mandalLines: true, mandalNames: true, villageLines: true, villageNames: true, districts: false,
-  others: 'hide', d3: false, raise: 1, bold2: true,
+  others: 'hide', d3: false, raise: 1, bold2: true, acOwn: true,
 }
 export const LOOK_KEY = 'tsd-models-look-v1'
 export function loadLook(): Look {
@@ -124,6 +156,9 @@ export function loadLook(): Look {
     for (const k of Object.keys(DEFAULT_LOOK) as Array<keyof Look>) if (v[k] !== undefined && typeof v[k] === typeof DEFAULT_LOOK[k]) (out as Record<string, unknown>)[k] = v[k]
     // looks saved before the bold colours: move them to the deep colours once
     if (!v.bold2) { out.shade = 'dark'; out.fill = Math.max(out.fill, 0.85); out.bold2 = true }
+    // looks saved before each AC had its own colour: switch to it once (Customize can go back to shades)
+    if (!v.acOwn) { out.acColors = 'own'; out.acOwn = true }
+    if (!['own', 'shades', 'pc'].includes(out.acColors)) out.acColors = 'own'
     return out
   } catch { return { ...DEFAULT_LOOK } }
 }

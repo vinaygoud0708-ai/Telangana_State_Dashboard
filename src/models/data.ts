@@ -2,7 +2,7 @@ import { feature, merge, mesh } from 'topojson-client'
 import type { GeometryCollection, Topology } from 'topojson-specification'
 import type { FeatureCollection, MultiLineString, MultiPolygon, Polygon } from 'geojson'
 import { acShades } from '../planner/colors'
-import { colourOrder, pcFill, touchingPcs, type Order } from './lod'
+import { acColourOrder, acFill, colourOrder, pcFill, touchingPcs, type Order } from './lod'
 
 /**
  * Finished plans imported from the separate analysis work (branch `mapping-models`, folder imported-models/).
@@ -115,3 +115,23 @@ export function planOrder(plan: ModelPlan, pcs: PcShapes): number[] | null {
   return colourOrder(plan.pcs.length, touchingPcs(outlines))
 }
 export const resLabel = (r: string | null) => (r === null ? '—' : r === 'GEN' ? 'General' : r)
+
+/**
+ * Each Assembly seat its own deep colour: touching seats and seats of the same Parliament seat get clearly different
+ * colours (touching = outlines within ~1 km). Fixed per plan.
+ */
+export function ownSeatColors(plan: ModelPlan, geo: PlanGeo, mix = 0): Map<number, string> {
+  const nos = plan.seats.map((s) => s.no), idx = new Map(nos.map((n, i) => [n, i]))
+  const outlines: Array<Array<[number, number]>> = nos.map(() => [])
+  for (const f of geo.acs.features) {
+    const i = idx.get(f.properties.no)
+    if (i === undefined) continue
+    const polys = f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates
+    for (const p of polys) p[0].forEach((pt, j) => { if (j % 2 === 0) outlines[i].push([pt[0], pt[1]]) })
+  }
+  const pairs = touchingPcs(outlines, 0.01)
+  for (const pc of plan.pcs) for (const a of pc.acs) for (const b of pc.acs) { const x = idx.get(a), y = idx.get(b); if (x !== undefined && y !== undefined && x < y) pairs.push([x, y]) }
+  const order = acColourOrder(nos.length, pairs)
+  return new Map(nos.map((n, i) => [n, lighten(acFill(order[i]), mix)]))
+}
+
