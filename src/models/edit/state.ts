@@ -1,19 +1,23 @@
 import { acShades, isHex } from '../../planner/colors'
 import { lighten } from '../data'
-import { pcFill, pcLine, type Order } from '../lod'
-import type { AcEval, Ctx, PcData, PcEval, PPlan, Prepared, Res } from '../pcedit/logic'
+import { acFill, pcFill, pcLine, type Look, type Order } from '../lod'
+import type { AcEval, Ctx, PcData, PcEval, PPlan, Prepared, PUnit, Res } from '../pcedit/logic'
 import { evaluate, makeCtx, pcRes, prepare } from '../pcedit/logic'
 
 /**
  * Plan editor state. A document is one editable copy of an imported plan: which seat each mandal unit is in
  * (`own`, -1 = not in a seat), and each seat's and Lok Sabha seat's name, Lok Sabha seat and reservation choice
  * (null = by the plan's rule). Seat indexes follow the delivered plan, so the delivered plan is always the baseline.
+ * An AC's Parliament seat 0 means "not in any PC" (taken out of its PC on the map). `vil` holds single villages moved
+ * away from their mandal's AC (village id -> AC index, -1 = not in any seat).
  */
 export interface SeatMeta { name: string; pc: number; res: Res | null }
 export interface PcMeta { no: number; name: string; res: Res | null }
 /** Your own colours (keys: Lok Sabha number / seat index), on top of the default palette. */
 export interface Colors { pc?: Record<string, string>; ac?: Record<string, string> }
-export interface Doc { code: string; own: number[]; acs: SeatMeta[]; pcs: PcMeta[]; colors?: Colors }
+export interface Doc { code: string; own: number[]; acs: SeatMeta[]; pcs: PcMeta[]; colors?: Colors; vil?: Record<string, number> }
+/** "Not in any Parliament seat" */
+export const NO_PC = 0
 /** How strong the default fills are: light pastel, medium, or the full dark colour. */
 export type Shade = 'light' | 'medium' | 'dark'
 const SHADE_MIX: Record<Shade, number> = { light: 0.4, medium: 0.18, dark: 0 }
@@ -41,8 +45,14 @@ export function planNow(plan: PPlan, doc: Doc): PPlan {
 }
 
 export interface PcStat extends PcEval { auto: Res; acs: number[]; one: boolean; dev: number }
+/** A village of the state village map placed in its mandal unit (home), with its Census 2011 figures. */
+export interface VillageInfo { id: string; n: string; home: number; p: number; sc: number; st: number }
+export type VillageIndex = Map<string, VillageInfo>
+/** village moves of a document that can be counted (the village is known and sits in a unit of the plan) */
+export const villageMoves = (doc: Doc, vin: VillageIndex | null, inPlan?: ArrayLike<number>) =>
+  Object.entries(doc.vil ?? {}).filter(([id]) => { const v = vin?.get(id); return !!v && (!inPlan || inPlan[v.home] >= 0) })
 export interface Result {
-  E: AcEval[]
+  E: Array<AcEval & { v: string[] }>
   /** reservation by the plan's rule, before any choice of yours */
   auto: Res[]
   PR: Record<number, PcStat>
@@ -56,15 +66,52 @@ export function connected(ds: Prepared, units: number[]) {
   while (q.length) { const x = q.pop()!; for (const y of ds.nb[x]) if (set.has(y) && !seen.has(y)) { seen.add(y); q.push(y) } }
   return seen.size === set.size
 }
-export function evalDoc(ctx: Ctx, doc: Doc): Result {
-  const P = planNow(ctx.plan, doc), c: Ctx = { ...ctx, plan: P }
+/**
+ * Villages moved on their own become extra units: their figures leave their mandal unit and go to the AC they were
+ * moved to; they touch their mandal and its neighbours (for the one-piece check).
+ */
+function withVillages(ctx: Ctx, doc: Doc, vin: VillageIndex | null): { ds: Prepared; own: Int32Array; vOf: string[] } {
   const own = Int32Array.from(doc.own)
-  const E = evaluate(c, own)
+  const moves = villageMoves(doc, vin, ctx.orig)
+  if (!moves.length) return { ds: ctx.ds, own, vOf: [] }
+  const base = ctx.ds, n = base.units.length
+  const units: PUnit[] = base.units.slice()
+  const nb = base.nb.map((x) => x.slice())
+  const bb = base.bb.slice()
+  const extra: number[] = [], vOf: string[] = []
+  for (const [id, k] of moves) {
+    const v = vin!.get(id)!, h = units[v.home]
+    const share = h.p > 0 ? Math.min(1, v.p / h.p) : 0
+    units[v.home] = { ...h, p: Math.max(0, h.p - v.p), sc: Math.max(0, h.sc - v.sc), st: Math.max(0, h.st - v.st), mu: h.mu != null ? h.mu * (1 - share) : h.mu }
+    if (k < 0) continue
+    const j = units.length
+    units.push({ n: v.n, d: h.d, p: v.p, sc: v.sc, st: v.st, mu: h.mu != null ? h.mu * share : undefined, path: '', cx: h.cx, cy: h.cy })
+    bb.push(base.bb[v.home])
+    const touch = [v.home, ...base.nb[v.home]]
+    nb.push(touch.slice())
+    for (const t of touch) nb[t].push(j)
+    extra.push(k)
+    vOf.push(id)
+  }
+  const all = new Int32Array(units.length)
+  all.set(own)
+  extra.forEach((k, x) => { all[n + x] = k })
+  return { ds: { ...base, units, nb, bb }, own: all, vOf }
+}
+
+export function evalDoc(ctx: Ctx, doc: Doc, vin: VillageIndex | null = null): Result {
+  const P = planNow(ctx.plan, doc)
+  const V = withVillages(ctx, doc, vin), n = ctx.ds.units.length
+  const c: Ctx = { ...ctx, plan: P, ds: V.ds }
+  const E0 = evaluate(c, V.own)
+  // ACs list only the mandal units (moved villages listed apart)
+  const E = E0.map((e) => ({ ...e, v: e.u.filter((i) => i >= n).map((i) => V.vOf[i - n]), u: e.u.filter((i) => i < n) }))
   const auto = E.map((e) => e.res)
   E.forEach((e, k) => { const r = doc.acs[k].res; if (r) { e.res = r; e.maybe = '' } })
   const raw = pcRes(c, E)
   const PR: Record<number, PcStat> = {}
-  const totalP = E.reduce((s, e) => s + e.p, 0), avgPc = totalP / Math.max(P.pcs.length, 1)
+  const totalP = E.reduce((s, e) => s + e.p, 0)
+  const inPcs = P.acs.reduce((s, a, k) => s + (a.pc !== NO_PC ? E[k].p : 0), 0), avgPc = inPcs / Math.max(P.pcs.length, 1)
   for (const pc of P.pcs) {
     const r = raw[pc.no], acs = P.acs.map((a, k) => (a.pc === pc.no ? k : -1)).filter((k) => k >= 0)
     const units = acs.flatMap((k) => E[k].u)
@@ -76,21 +123,28 @@ export function evalDoc(ctx: Ctx, doc: Doc): Result {
   return { E, auto, PR, unassigned, inPlan, total: totalP }
 }
 
-/** Seat colours: each Lok Sabha seat a hue, its Assembly seats shades of it; your own colours win. */
-export function seatPalette(doc: Doc, shade: Shade = 'light', order?: Order): string[] {
+/**
+ * Seat colours. acMode 'own' (default): each Assembly seat its own deep colour (acOrder = palette slot of each seat, so
+ * touching seats differ); 'shades': each Lok Sabha seat a hue, its Assembly seats shades of it; 'pc': the Lok Sabha
+ * seat's colour. Your own colours win.
+ */
+export function seatPalette(doc: Doc, shade: Shade = 'light', order?: Order, acMode: Look['acColors'] = 'shades', acOrder?: number[] | null): string[] {
   const out: string[] = new Array(doc.acs.length).fill('#cbd5e1')
   const mixK = SHADE_MIX[shade]
-  doc.pcs.forEach((pc, i) => {
+  if (acMode === 'own') doc.acs.forEach((_, k) => { out[k] = lighten(acFill(acOrder?.[k] ?? k), mixK) })
+  else if (acMode === 'pc') doc.acs.forEach((a, k) => { out[k] = pcColor(doc, a.pc, shade, order) })
+  else doc.pcs.forEach((pc, i) => {
     const ks = doc.acs.map((a, k) => (a.pc === pc.no ? k : -1)).filter((k) => k >= 0)
     const base = doc.colors?.pc?.[pc.no] ?? pcFill(i, order)
     const sh = acShades(base, Math.max(ks.length, 1)).map((h) => lighten(h, mixK))
     ks.forEach((k, j) => { out[k] = sh[j] })
   })
-  if (!doc.pcs.length) doc.acs.forEach((_, k) => { out[k] = lighten(acShades(pcFill(k, order), 3)[1], mixK) })
+  if (!doc.pcs.length && acMode === 'shades') doc.acs.forEach((_, k) => { out[k] = lighten(acShades(pcFill(k, order), 3)[1], mixK) })
   for (const [k, c] of Object.entries(doc.colors?.ac ?? {})) if (out[+k] !== undefined && isHex(c)) out[+k] = c
   return out
 }
 export const pcColor = (doc: Doc, pc: number, shade: Shade = 'light', order?: Order) => {
+  if (pc === NO_PC) return '#94a3b8'
   const own = doc.colors?.pc?.[pc]
   if (own && isHex(own)) return shade === 'dark' ? own : lighten(own, SHADE_MIX[shade])
   return lighten(pcFill(Math.max(doc.pcs.findIndex((p) => p.no === pc), 0), order), SHADE_MIX[shade])
@@ -129,18 +183,31 @@ export function moveUnits(doc: Doc, units: number[], k: number): Doc {
 }
 export const renameSeat = (doc: Doc, k: number, name: string): Doc => ({ ...doc, acs: doc.acs.map((a, j) => (j === k ? { ...a, name } : a)) })
 export const seatToPc = (doc: Doc, k: number, pc: number): Doc => ({ ...doc, acs: doc.acs.map((a, j) => (j === k ? { ...a, pc } : a)) })
+/** where a village is now: its own move, else its mandal unit's AC */
+export const villageSeat = (doc: Doc, v: VillageInfo) => doc.vil?.[v.id] ?? doc.own[v.home]
+/** put a village in AC k (-1 = no seat); a village put back with its mandal's AC is no longer a move */
+export function moveVillage(doc: Doc, v: VillageInfo, k: number): Doc {
+  const vil = { ...(doc.vil ?? {}) }
+  if (doc.own[v.home] === k) delete vil[v.id]; else vil[v.id] = k
+  const { vil: _old, ...rest } = doc
+  return Object.keys(vil).length ? { ...rest, vil } : rest
+}
 export const seatRes = (doc: Doc, k: number, res: Res | null): Doc => ({ ...doc, acs: doc.acs.map((a, j) => (j === k ? { ...a, res } : a)) })
 export const renamePc = (doc: Doc, no: number, name: string): Doc => ({ ...doc, pcs: doc.pcs.map((p) => (p.no === no ? { ...p, name } : p)) })
 export const pcResChoice = (doc: Doc, no: number, res: Res | null): Doc => ({ ...doc, pcs: doc.pcs.map((p) => (p.no === no ? { ...p, res } : p)) })
 
 /** What differs from the delivered plan, in words. */
-export function changes(ctx: Ctx, doc: Doc): string[] {
+export function changes(ctx: Ctx, doc: Doc, vin: VillageIndex | null = null): string[] {
   const P = ctx.plan, U = ctx.ds.units, out: string[] = []
   const nm = (k: number) => (k < 0 ? 'no seat' : `${P.acs[k].no}`)
   doc.own.forEach((k, i) => { if (k !== ctx.orig[i]) out.push(`${U[i].n}: ${nm(ctx.orig[i])} → ${nm(k)}`) })
+  for (const [id, k] of Object.entries(doc.vil ?? {})) {
+    const v = vin?.get(id)
+    out.push(v ? `Village ${v.n} (${U[v.home].n}): ${nm(doc.own[v.home])} → ${nm(k)}` : `Village ${id} → ${nm(k)}`)
+  }
   doc.acs.forEach((a, k) => {
     const o = P.acs[k]
-    if (a.pc !== o.pc) out.push(`Seat ${o.no} to Lok Sabha ${a.pc} (was ${o.pc})`)
+    if (a.pc !== o.pc) out.push(a.pc === NO_PC ? `Seat ${o.no} taken out of Lok Sabha ${o.pc}` : `Seat ${o.no} to Lok Sabha ${a.pc} (was ${o.pc})`)
     if (a.name !== o.name) out.push(`Seat ${o.no} renamed "${a.name}"`)
     if (a.res) out.push(`Seat ${o.no} reservation set to ${a.res === 'GEN' ? 'General' : a.res}`)
   })
@@ -170,8 +237,9 @@ function writeStore(s: Store) { try { localStorage.setItem(STORE_KEY, JSON.strin
 export function fits(doc: unknown, plan: PPlan, ctx: Ctx): doc is Doc {
   const d = doc as Doc
   return !!d && d.code === plan.code && Array.isArray(d.own) && d.own.length === ctx.orig.length && d.own.every((k) => Number.isInteger(k) && k >= -1 && k < plan.acs.length)
-    && Array.isArray(d.acs) && d.acs.length === plan.acs.length && d.acs.every((a) => a && typeof a.name === 'string' && plan.pcs.some((p) => p.no === a.pc) && (a.res === null || ['GEN', 'SC', 'ST'].includes(a.res)))
+    && Array.isArray(d.acs) && d.acs.length === plan.acs.length && d.acs.every((a) => a && typeof a.name === 'string' && (a.pc === NO_PC || plan.pcs.some((p) => p.no === a.pc)) && (a.res === null || ['GEN', 'SC', 'ST'].includes(a.res)))
     && Array.isArray(d.pcs) && d.pcs.length === plan.pcs.length && d.pcs.every((p, i) => p && p.no === plan.pcs[i].no && typeof p.name === 'string')
+    && (d.vil === undefined || (!!d.vil && typeof d.vil === 'object' && Object.values(d.vil).every((k) => Number.isInteger(k) && k >= -1 && k < plan.acs.length)))
     && (d.colors === undefined || (typeof d.colors === 'object' && [d.colors.pc, d.colors.ac].every((m) => m === undefined || Object.values(m).every(isHex))))
 }
 /** The working copy of a plan: saved edits, else moves made in the earlier Lok Sabha seat editor, else the delivered plan. */
@@ -188,7 +256,7 @@ export function loadWork(plan: PPlan, ctx: Ctx): Doc {
 export function saveWork(doc: Doc, ctx: Ctx) {
   const s = readStore()
   const same = doc.own.every((k, i) => k === ctx.orig[i]) && doc.acs.every((a, k) => a.name === ctx.plan.acs[k].name && a.pc === ctx.plan.acs[k].pc && !a.res)
-    && doc.pcs.every((p, i) => p.name === ctx.plan.pcs[i].name && !p.res) && !hasColors(doc)
+    && doc.pcs.every((p, i) => p.name === ctx.plan.pcs[i].name && !p.res) && !hasColors(doc) && !Object.keys(doc.vil ?? {}).length
   if (same) delete s.work[doc.code]; else s.work[doc.code] = doc
   writeStore(s)
   // the earlier editor's moves are now part of the working copy

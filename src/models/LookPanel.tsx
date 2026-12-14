@@ -56,7 +56,7 @@ export function LookPanel({ look, onChange, onClose, extra, testid = 'look-panel
           {size('acNameSize')}
         </>
       ) : null}
-      <div>AC colours{seg(look.acColors, [['shades', 'Shades of PC'], ['pc', 'Same as PC']], (v) => set({ acColors: v }), 'look-acColors')}</div>
+      <div>AC colours{seg(look.acColors, [['own', 'Own colour'], ['shades', 'Shades of PC'], ['pc', 'Same as PC']], (v) => set({ acColors: v }), 'look-acColors')}</div>
       <label className="flex items-center gap-2">Border colour<input type="color" value={look.acBorder} onChange={(e) => set({ acBorder: e.target.value })} className="h-6 w-9 cursor-pointer rounded border-0 bg-transparent p-0" data-testid="look-acBorder" /></label>
       {width('acWidth', 5)}
 

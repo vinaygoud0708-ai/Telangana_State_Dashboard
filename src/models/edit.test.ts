@@ -6,8 +6,10 @@ import { makeCtx, prepare } from './pcedit/logic'
 import type { FeatureCollection, MultiPolygon } from 'geojson'
 import { buildGeo, linesWhere, polysOf, toLonLat } from './edit/geo'
 import { toPlannerPlan } from './toPlanner'
+import type { VillageIndex } from './edit/state'
+import { acColourOrder, AC36 } from './lod'
 import {
-  changes, clearColors, evalDoc, exportJson, fits, fresh, loadWork, moveUnits, parseImport, pcColor, pcResChoice, readStore, renameSeat, saveVersion, saveWork, seatPalette, seatRes, seatToPc,
+  changes, clearColors, evalDoc, moveVillage, NO_PC, villageSeat, exportJson, fits, fresh, loadWork, moveUnits, parseImport, pcColor, pcResChoice, readStore, renameSeat, saveVersion, saveWork, seatPalette, seatRes, seatToPc,
   setAcColor, setPcColor, STORE_KEY,
 } from './edit/state'
 
@@ -146,3 +148,51 @@ describe('Plan editor documents', () => {
     expect(clearColors(d).colors).toBeUndefined()
   })
 })
+
+describe('Moving on the map: whole ACs, villages, own AC colours', () => {
+  it('takes an AC out of its PC and puts it in another', () => {
+    const c = ctxOf('TSFD179-01'), P = planOf('TSFD179-01'), d0 = fresh(P, c), R0 = evalDoc(c, d0)
+    const from = P.acs[5].pc
+    const d1 = seatToPc(d0, 5, NO_PC), R1 = evalDoc(c, d1)
+    expect(R1.PR[from].acs).not.toContain(5)
+    expect(R0.PR[from].p - R1.PR[from].p).toBe(R0.E[5].p)
+    expect(fits(d1, P, c)).toBe(true)
+    expect(changes(c, d1).join(' ')).toMatch(/taken out of Lok Sabha/)
+    const to = P.pcs.find((p) => p.no !== from)!.no
+    expect(evalDoc(c, seatToPc(d1, 5, to)).PR[to].acs).toContain(5)
+  })
+  it('moves a single village: its figures leave its mandal\'s AC and join the new AC', () => {
+    const c = ctxOf('TSFD179-01'), P = planOf('TSFD179-01'), d0 = fresh(P, c), R0 = evalDoc(c, d0)
+    const home = c.ds.units.findIndex((u, i) => c.orig[i] >= 0 && u.p > 20000)
+    const from = c.orig[home], to = c.orig[c.ds.nb[home].find((j) => c.orig[j] >= 0 && c.orig[j] !== from)!]
+    const v = { id: 'v1', n: 'Test village', home, p: 1500, sc: 300, st: 100 }
+    const vin: VillageIndex = new Map([[v.id, v]])
+    const d1 = moveVillage(d0, v, to), R1 = evalDoc(c, d1, vin)
+    expect(villageSeat(d1, v)).toBe(to)
+    expect(R1.E[to].p - R0.E[to].p).toBe(1500)
+    expect(R0.E[from].p - R1.E[from].p).toBe(1500)
+    expect(R1.E[to].v).toEqual(['v1'])
+    expect(R1.E[to].u).toEqual(R0.E[to].u)
+    expect(R1.E[to].one).toBe(true)
+    expect(fits(d1, P, c)).toBe(true)
+    expect(changes(c, d1, vin)[0]).toMatch(/Village Test village/)
+    // back to its mandal's AC: no longer a move
+    expect(moveVillage(d1, v, from).vil).toBeUndefined()
+    // out of every seat: only leaves
+    const R2 = evalDoc(c, moveVillage(d0, v, -1), vin)
+    expect(R0.E[from].p - R2.E[from].p).toBe(1500)
+    expect(R2.total).toBe(R0.total - 1500)
+    // without the village data the move is not counted yet
+    expect(evalDoc(c, d1).E[to].p).toBe(R0.E[to].p)
+  })
+  it('gives touching ACs different own colours', () => {
+    const c = ctxOf('TSFD179-01'), g = buildGeo(data.datasets.state, edges('state'))
+    const pairs: Array<[number, number]> = []
+    for (const p of g.pieces) if (p.j >= 0) { const a = c.orig[p.i], b = c.orig[p.j]; if (a >= 0 && b >= 0 && a !== b) pairs.push([a, b]) }
+    const o = acColourOrder(179, pairs)
+    expect(o.every((x) => x >= 0 && x < AC36.length)).toBe(true)
+    expect(pairs.filter(([a, b]) => o[a] === o[b])).toHaveLength(0)
+    expect(seatPalette(fresh(planOf('TSFD179-01'), c), 'dark', null, 'own', o)[0]).toBe(AC36[o[0]])
+  })
+})
+

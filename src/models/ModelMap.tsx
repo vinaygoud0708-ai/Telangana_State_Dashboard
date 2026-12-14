@@ -8,7 +8,7 @@ import { Box, Layers } from 'lucide-react'
 import { cx, fmt } from '../lib/format'
 import { inkOn } from '../planner/colors'
 import type { Base, ModelPlan, PcShapes, PlanGeo } from './data'
-import { pcIndexOf, resLabel, seatColors } from './data'
+import { ownSeatColors, pcIndexOf, resLabel, seatColors } from './data'
 import type { Level, Look, Steps } from './lod'
 import { areaOf, LEVEL_NAME, levelOf, pcBorderColor, pcFill, SHADE_MIX, shows, stepsFor } from './lod'
 import { loadVillages } from './villages'
@@ -307,7 +307,7 @@ export function ModelMap(p: Props) {
   }, [])
 
   // plan data
-  const colors = useMemo(() => seatColors(p.plan, SHADE_MIX[look.shade], p.order), [p.plan, look.shade, p.order])
+  const colors = useMemo(() => (look.acColors === 'own' ? ownSeatColors(p.plan, p.geo, SHADE_MIX[look.shade]) : seatColors(p.plan, SHADE_MIX[look.shade], p.order)), [p.plan, p.geo, look.shade, look.acColors, p.order])
   useEffect(() => {
     const map = mapRef.current
     if (!ready || !map) return
