@@ -264,3 +264,8 @@
 :root[lang='te'] .planner-ac-label, :root[lang='te'] .planner-pc-label, :root[lang='te'] .models-pc-label, :root[lang='te'] .map-label {
   font-family: 'Inter Variable', 'Noto Sans Telugu Variable', system-ui, sans-serif;
 }
+
+/* names switched off stay out of layout, so moving the map stays smooth */
+.maplibregl-marker[data-off='1'] { display: none !important; }
+/* whole-state view: full PC names on up to two lines instead of cut off with "…" */
+.planner-z-low .models-pc-label { max-width: calc(124px * var(--pc-scale, 1)); white-space: normal; text-overflow: clip; text-align: center; line-height: 1.15; }

@@ -345,6 +345,7 @@ export default function App() {
               onMandalClick={toggleMandal} onPartClick={togglePart} onVillageClick={toggleVillage} onUnitClick={toggleUnit}
               paint={paint} paintOn={paintOn} paintTool={paintTool} onPaintStart={onPaintStart} onPaintKey={onPaintKey}
               onTogglePaint={togglePaint} onMap={(m) => { mapObj.current = m }}
+              onWholeState={() => { setDistrict('all'); setAcId('all'); setMandalId('all'); setLocateNonce(0) }}
               paintLegend={<PaintLegend state={paint} totals={paintTotals} />}
               paintPanel={
                 <PaintPanel

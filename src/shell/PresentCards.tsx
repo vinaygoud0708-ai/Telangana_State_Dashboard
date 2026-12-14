@@ -8,9 +8,9 @@ import { BrandMark } from './SiteBar'
 export interface BigCard { label: string; value: string; sub?: ReactNode; accent: string; level?: Level | null }
 
 /** 3 or 4 big number cards for presentation mode. */
-export function PresentCards({ cards, className }: { cards: BigCard[]; className?: string }) {
+export function PresentCards({ cards, className, column }: { cards: BigCard[]; className?: string; column?: boolean }) {
   return (
-    <div className={cx('pointer-events-auto grid grid-cols-2 gap-2 sm:flex sm:flex-wrap', className)} data-testid="present-cards">
+    <div className={cx('pointer-events-auto gap-2', column ? 'flex w-[230px] flex-col' : 'grid grid-cols-2 sm:flex sm:flex-wrap', className)} data-testid="present-cards">
       {cards.map((c) => (
         <div key={c.label} className="relative min-w-0 overflow-hidden rounded-2xl bg-[#071022]/90 px-3 py-2 sm:min-w-[150px] sm:px-4 sm:py-2.5 text-white shadow-2xl ring-1 ring-glass/15 backdrop-blur-md">
           <span className="absolute inset-x-0 top-0 h-1" style={{ background: c.accent }} />

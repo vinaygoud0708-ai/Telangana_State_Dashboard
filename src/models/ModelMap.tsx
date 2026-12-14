@@ -37,6 +37,10 @@ interface Props {
   order: number[] | null
   /** extra right padding when fitting (side panel in full screen) */
   padRight?: number
+  /** extra room kept free on each side for things drawn over the map (presentation title, cards, list) */
+  pad?: { top?: number; bottom?: number; left?: number; right?: number }
+  /** one step back: from an AC to its PC, from a PC to the whole map */
+  onBack?: () => void
   onMap?: (m: maplibregl.Map) => void
 }
 const EMPTY: FeatureCollection = { type: 'FeatureCollection', features: [] }
@@ -210,7 +214,7 @@ export function ModelMap(p: Props) {
   useEffect(() => {
     const map = new maplibregl.Map({
       container: box.current!, style: style(), bounds: live.current.geo.bbox, fitBoundsOptions: { padding: 24 },
-      attributionControl: { compact: true }, maxZoom: 15.5, maxPitch: 70, canvasContextAttributes: { preserveDrawingBuffer: true },
+      attributionControl: { compact: true }, maxZoom: 15.5, maxPitch: 70, fadeDuration: 0,
     })
     mapRef.current = map
     live.current.onMap?.(map)
@@ -252,19 +256,30 @@ export function ModelMap(p: Props) {
     }
     map.on('click', (e) => {
       const no = noAt(e.point), P = live.current
-      if (no === null) { P.onSelect(null); return }
+      // a tap outside the picked PC (or on empty ground) goes back to the whole map
+      if (no === null) { if (P.pcPick !== null && P.selected === null && P.onBack) P.onBack(); else P.onSelect(null); return }
       const pcNo = P.plan.seats.find((s) => s.no === no)?.pc ?? null
       // whole-state view: a tap picks the PC; inside the picked PC: a tap selects the AC
       if (P.plan.pcs.length && P.pcPick === null && P.look.byZoom && levelOf(map.getZoom(), steps.current) === 'state') { P.onPickPc(pcNo); return }
-      if (P.pcPick !== null && pcNo !== P.pcPick && P.look.others === 'hide') return
+      if (P.pcPick !== null && pcNo !== P.pcPick && P.look.others !== 'show') { P.onBack?.(); return }
       P.onSelect(no)
     })
+    // hover: at most once a frame, and not while the map moves (keeps panning and zooming smooth)
+    let hoverRaf = 0, lastPt: maplibregl.Point | null = null
     map.on('mousemove', (e) => {
-      const no = noAt(e.point)
-      setHover(no !== null ? { x: e.point.x, y: e.point.y, no } : null)
-      map.getCanvas().style.cursor = no !== null ? 'pointer' : ''
+      lastPt = e.point
+      if (hoverRaf) return
+      hoverRaf = requestAnimationFrame(() => {
+        hoverRaf = 0
+        if (!lastPt || map.isMoving()) return
+        const no = noAt(lastPt)
+        const pt = lastPt
+        setHover((h) => (no === null ? null : h && h.no === no && Math.abs(h.x - pt.x) < 3 && Math.abs(h.y - pt.y) < 3 ? h : { x: pt.x, y: pt.y, no }))
+        map.getCanvas().style.cursor = no !== null ? 'pointer' : ''
+      })
     })
-    map.on('mouseout', () => setHover(null))
+    map.on('movestart', () => setHover(null))
+    map.on('mouseout', () => { lastPt = null; setHover(null) })
     const onZoom = () => setLevel(levelOf(map.getZoom(), steps.current))
     map.on('zoom', onZoom)
     return () => map.remove()
@@ -301,20 +316,29 @@ export function ModelMap(p: Props) {
       for (const f of p.geo.acs.features) if (set.has(f.properties.no)) boxOf(polysOf(f.geometry), bb)
       if (Number.isFinite(bb[0])) b = bb
     }
-    const t = setTimeout(() => {
+    const fit = () => {
       map.resize()
       // phones: the pickers wrap over the top of the map, so leave more room there
       const narrow = (box.current?.clientWidth ?? 800) < 640
-      const padding = { top: narrow ? 150 : 70, bottom: narrow ? 60 : 40, left: 20, right: 20 + (p.padRight ?? 0) }
+      const x = live.current.pad ?? {}
+      const W = box.current?.clientWidth ?? 800, H = box.current?.clientHeight ?? 600
+      const padding = {
+        top: Math.min(x.top ?? (narrow ? 150 : 70), H * 0.4), bottom: Math.min(x.bottom ?? (narrow ? 60 : 40), H * 0.3),
+        left: x.left ?? 20, right: Math.min(20 + (x.right ?? p.padRight ?? 0), W * 0.5),
+      }
       const cam = map.cameraForBounds(b, { padding })
       const z = cam?.zoom ?? map.getZoom()
       steps.current = stepsFor(p.acZoom !== null ? 'ac' : pickedAcs || !p.plan.pcs.length ? 'pc' : 'plan', z)
       setFitZoom(z)
       map.fitBounds(b, { padding, duration: 700, pitch: map.getPitch(), bearing: map.getBearing() })
       setLevel(levelOf(z, steps.current))
-    }, 300)
-    return () => clearTimeout(t)
-  }, [ready, p.geo, pickedAcs, p.acZoom, p.padRight, p.plan.pcs.length])
+    }
+    let t = setTimeout(fit, 120)
+    // refit whenever the map box changes size (entering or leaving full screen takes a moment)
+    const ro = new ResizeObserver(() => { clearTimeout(t); t = setTimeout(fit, 180) })
+    if (box.current) ro.observe(box.current)
+    return () => { clearTimeout(t); ro.disconnect() }
+  }, [ready, p.geo, pickedAcs, p.acZoom, p.padRight, p.plan.pcs.length, p.pad?.top, p.pad?.bottom, p.pad?.right, p.pad?.left]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // what shows: by level and the switches
   const flat = !p.plan.pcs.length
