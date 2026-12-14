@@ -22,6 +22,7 @@ All GeoJSON are **EPSG:4326 (lon/lat)**, simplified at 60 m, 5 decimals. Source 
 | `plans/ADBNST-01_pcs.geojson` | 26 | pc, name, res, sc_pct, st_pct | 0.46 MB |
 | `plans/ADBNST-02_pcs.geojson` | 26 | pc, name, res, sc_pct, st_pct | 0.45 MB |
 | `plans/D33-04_nirmal_acs.geojson` | 4 | seat, code, name, reservation, units, pop, dev_district_pct, sc_pct, st_pct, muslim_est_pct, obc_oc_rest_pct | 0.03 MB |
+| `plans/ADBM-01_acs.geojson` … `ADBM-10_acs.geojson` (10 files, 14 Dec) | 15 each | seat, code (ADI-1…NIR-4), name, district, reservation, certainty_te, reason_te, units, pop, dev_district_pct, sc_pct, st_pct, district_layout | 0.12 MB each |
 | `plans/TS179-01_acs.geojson` | 179 | no, name, pc, ed, res, pop, sc_pct, st_pct | 1.13 MB |
 | `plans/TS179-01_pcs.geojson` | 26 | pc, name, res, sc_pct, st_pct | 0.45 MB |
 | `plans/TSFD179-01_acs.geojson` | 179 | no, name, district, parent, pc, res, pop, sc_pct, st_pct, dev_district_pct, dev_state_pct | 1.05 MB |
@@ -67,3 +68,5 @@ Their seat lists are in the scripts named in README.md section 2.
 * Map: MapLibre GL / react-map-gl or react-leaflet; load a base layer + one plan layer; colour by `seat` or `pc`; outline PCs red, ACs black, mandals blue (user's style).
 * Tooltip/table: read the matching seat from `plans_catalog.json`.
 * Interactive drawing: port `adilabad-dashboard/core.js` (pure functions, no DOM) to a TS module; feed it `adilabad-dashboard/data.json`.
+
+ADBM-xx catalog entries (added 14 Dec by `_tools/export_adbm.py`) also carry `likelihood_pct` (share of 455 weight scenarios won), `district_layouts` and `pc_note`.

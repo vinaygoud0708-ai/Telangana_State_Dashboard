@@ -184,10 +184,16 @@ Bhainsa–Mudhole 1,91,108 SC 16.35; Nirmal Town 1,63,900; **Khanapur SC** 1,61,
   `build.py` (inlines everything into `index.html`), `units2.py` (rebuilds `data.json` from a census xlsx), `units.py` (older roundup version), `agg.py` (roundup xlsx → `newmandal.csv`).
 * **Run:** open `index.html` in a browser. Rebuild data: `python3 units2.py <census.xlsx>` then re-add the Mudhole–Lokeshwaram (Ashta) link edge (units2 overwrites it) and `python3 build.py`.
 * **Known data issue:** V1 census has Naspur 3,024 / Mancherial 1,60,528 (old file 73,617 / 89,935); use the old split (see CONTEXT).
+* **14 Dec 2026 – new tab "పది కూర్పుల మ్యాప్‌లు" (opens first):** the 10 ADBM models (`adilabad-10-models/`) as maps – model picker with likelihood %, seat fills, SC hatch / ST dots, seat codes ADI-1…NIR-4, compass, neighbour districts, Maharashtra label, legend under the map, seat table with reservation reason, PC note.
+  Files: `adbm_data.py` (builds `adbm.json` from `adilabad-10-models/final.pkl` + `adilabad-geography/data/units.gpkg` + `telangana-179-erstwhile/units.gpkg`), `adbm.js` (tab UI), `build.py` now also inlines `adbm.json` + `adbm.js`.
 * **Port to React:** keep `core.js` as a TS module (no DOM), make `data.json` a typed import, rebuild the UI in React; the SVG paths can be replaced by `_web-exports/adilabad_units_2011.geojson`.
 
 ### 2.12b `pc-editor/` – pick a Lok Sabha seat and re-draw its Assembly seats (12 Dec) · NEW TOOL
 * Single page `pc-editor/index.html`: choose any of 16 plans, see which PCs are ST/SC/general on a state map, pick one PC, tap mandals to move them between its ACs; population ±10 %, SC/ST %, reservation and one-piece checks update live. See `pc-editor/README.md`. Good template for the React version.
+
+### 2.12c `adilabad-10-models/` – ADBM-01..10, 10 Commission-likely 179 models for erstwhile Adilabad (13 Dec) · FINAL
+* 15 ACs inside the 33 districts (Adilabad 4, Asifabad 3, Mancherial 4, Nirmal 4), whole mandals (Nirmal Rural one unit), ±10 % of district average. See `adilabad-10-models/README.md`.
+* Maps: tab 1 of `adilabad-dashboard/index.html`; GeoJSON `_web-exports/plans/ADBM-xx_acs.geojson` + `plans_catalog.json` entries (made by `_tools/export_adbm.py`).
 
 ### 2.13 `telangana-179-erstwhile/` – TS179-01 statewide 179 AC / 26 PC on the 10 erstwhile districts (7 Dec) · REF
 * **Inputs:** V1 census, mandal shapefile, GHMC ward 2011 populations (`ghmc_ward_2011.txt`) + OSM ward shapes (`ghmc_wards_osm.geojson`).
