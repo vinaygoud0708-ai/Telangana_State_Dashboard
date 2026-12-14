@@ -11,8 +11,8 @@ const prepared = Object.fromEntries(Object.entries(data.datasets).map(([k, d]) =
 const ctxOf = (code: string) => { const p = data.plans.find((x) => x.code === code)!; return makeCtx(p, prepared[p.ds]) }
 
 describe('Lok Sabha seat editor data', () => {
-  it('has the 16 editable plans, all in English', () => {
-    expect(data.plans).toHaveLength(16)
+  it('has the 4 editable plans, all in English', () => {
+    expect(data.plans).toHaveLength(4)
     expect(data.plans.map((p) => p.code)).not.toContain('TS179-01')
     const text = JSON.stringify([data.plans.map((p) => [p.title, p.acs.map((a) => [a.name, a.d]), p.pcs]), Object.values(data.datasets).map((d) => d.units.map((u) => [u.n, u.d]))])
     expect(text).not.toMatch(/[ఀ-౿]/)
@@ -31,17 +31,15 @@ describe('Lok Sabha seat editor data', () => {
     const d = ctxOf('D33-04')
     expect(evaluate(d, d.orig).map((e) => e.p)).toEqual([193126, 191108, 163900, 161284])
   })
-  it('state plans give 2 ST and 4 SC Lok Sabha seats; Adilabad plans PC 1 general, PC 2 possibly SC', () => {
+  it('state plans give 2 ST and 4 SC Lok Sabha seats', () => {
     for (const code of ['TSFD179-01', 'ADBNST-01', 'ADBNST-02']) {
       const c = ctxOf(code), R = Object.values(pcRes(c, evaluate(c, c.orig)))
       expect(R.filter((r) => r.res === 'ST')).toHaveLength(2)
       expect(R.filter((r) => r.res === 'SC')).toHaveLength(4)
     }
-    const a = ctxOf('ADB179-08'), R = pcRes(a, evaluate(a, a.orig))
-    expect([R[1].res, R[2].res, R[2].note]).toEqual(['GEN', 'SC', 'possible'])
   })
   it('moving a mandal moves its people between two seats and keeps the Lok Sabha total', () => {
-    const c = ctxOf('ADB179-08'), pc = startPc(c.plan), ks = acsOfPc(c.plan, pc), U = c.ds.units
+    const c = ctxOf('TSFD179-01'), pc = startPc(c.plan), ks = acsOfPc(c.plan, pc), U = c.ds.units
     const base = evaluate(c, c.orig)
     // a mandal on the edge of one seat that touches another seat of the same Lok Sabha seat
     let found: [number, number] | null = null
@@ -59,7 +57,7 @@ describe('Lok Sabha seat editor data', () => {
     expect(ks.reduce((s, k) => s + E[k].p, 0)).toBe(ks.reduce((s, k) => s + base[k].p, 0))
   })
   it('flags Basar when it is not with Mudhole', () => {
-    const c = ctxOf('ADB179-08'), U = c.ds.units
+    const c = ctxOf('D33-04'), U = c.ds.units
     const bi = U.findIndex((u) => u.n === 'Basar')
     expect(bi).toBeGreaterThanOrEqual(0)
     expect(evaluate(c, c.orig).some((e) => e.basar)).toBe(false)

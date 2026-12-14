@@ -14,18 +14,16 @@ const read = <T,>(f: string): T => JSON.parse(readFileSync(join(dir, f), 'utf8')
 
 describe('imported plan catalog', () => {
   const cat = read<Catalog>('catalog.json')
-  it('has the 17 exported plans with label points for every seat', () => {
-    expect(cat.plans).toHaveLength(17)
+  it('has the 15 exported plans (old-Adilabad 14-seat plans removed, ADBM-01..10 added) with label points for every seat', () => {
+    expect(cat.plans).toHaveLength(15)
+    expect(cat.plans.some((p) => /^ADB179-|^ADBN-\d/.test(p.code))).toBe(false)
     for (const p of cat.plans) for (const s of p.seats) expect(s.lp).not.toBeNull()
   })
-  it('keeps the delivered numbers (D33-04 and ADB179-08 seat 1)', () => {
+  it('keeps the delivered numbers (D33-04)', () => {
     const d = cat.plans.find((p) => p.code === 'D33-04')!
     expect(d.seats.map((s) => s.pop)).toEqual([193126, 191108, 163900, 161284])
     expect(d.seats.reduce((a, s) => a + s.pop, 0)).toBe(709418)
     expect(d.seats[3].res).toBe('SC')
-    const a = cat.plans.find((p) => p.code === 'ADB179-08')!
-    expect(a.seats[0].pop).toBe(198637)
-    expect(a.seats.reduce((x, s) => x + s.pop, 0)).toBe(2741239)
   })
   it('every statewide PC lists 6 or 7 Assembly seats and each AC is in exactly one PC', () => {
     for (const p of cat.plans.filter((x) => x.group === 'state')) {
