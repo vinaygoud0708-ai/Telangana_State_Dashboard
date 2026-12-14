@@ -38,7 +38,7 @@ describe('Plan editor map geometry', () => {
     expect(p[0]).toHaveLength(2)
   })
   it('has border pieces for every unit, and seat lines only where seats differ', () => {
-    for (const ds of ['state', 'adb', 'nir']) {
+    for (const ds of ['state', 'nir']) {
       const g = buildGeo(data.datasets[ds], edges(ds))
       const has = new Set(g.pieces.map((p) => p.i))
       data.datasets[ds].units.forEach((_, i) => expect(has.has(i)).toBe(true))
@@ -93,7 +93,7 @@ describe('Plan editor documents', () => {
     expect(changes(c, d).join(' ')).toMatch(/renamed "My seat"/)
   })
   it('saves the working copy, versions and files, and refuses a file for another shape', () => {
-    const P = planOf('ADB179-08'), c = ctxOf('ADB179-08')
+    const P = planOf('TSFD179-01'), c = ctxOf('TSFD179-01')
     const d = moveUnits(fresh(P, c), [c.ds.units.findIndex((u, i) => c.orig[i] >= 0)], 3)
     saveWork(d, c)
     expect(loadWork(P, c).own).toEqual(d.own)
@@ -108,7 +108,7 @@ describe('Plan editor documents', () => {
     expect(mem.has(STORE_KEY)).toBe(true)
   })
   it('picks up moves made in the earlier Lok Sabha seat editor', () => {
-    const P = planOf('ADB179-08'), c = ctxOf('ADB179-08')
+    const P = planOf('TSFD179-01'), c = ctxOf('TSFD179-01')
     const i = c.orig.findIndex((k) => k === 0)
     mem.set('tsd-pc-editor-moves-v1', JSON.stringify({ [P.code]: [[i, 1]] }))
     expect(loadWork(P, c).own[i]).toBe(1)

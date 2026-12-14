@@ -16,7 +16,7 @@ export interface Seat {
 }
 export interface ModelPc { no: number; name: string; res: string | null; pop: number | null; sc: number | null; st: number | null; acs: number[] }
 export interface ModelPlan {
-  code: string; group: 'state' | 'erst' | 'nirmal'; groupLabel: string; title: string; status: string
+  code: string; group: 'state' | 'erst' | 'adbm' | 'nirmal'; groupLabel: string; title: string; status: string
   basis: string; level: string; devBasis: string; geo: string; notes: string[]; seats: Seat[]; pcs: ModelPc[]
 }
 export interface Catalog { generatedFrom: string; plans: ModelPlan[] }

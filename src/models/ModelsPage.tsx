@@ -22,7 +22,8 @@ type Tab = 'plans' | 'draw' | 'edit'
 // #/models/pc/... was the Lok Sabha seat editor; it now opens the Plan editor
 const tabOf = (): Tab => { const h = window.location.hash; return h.startsWith('#/models/draw') ? 'draw' : h.startsWith('#/models/edit') || h.startsWith('#/models/pc') ? 'edit' : 'plans' }
 /** Plans the Plan editor has (all except TS179-01, whose seats split villages that the mandal units cannot show). */
-const editable = (code: string) => code !== 'TS179-01'
+// Plans the Plan editor has mandal data for (TS179-01 has none; ADBM-01..10 are not in its data yet)
+const editable = (code: string) => code !== 'TS179-01' && !code.startsWith('ADBM-')
 const spin = <div className="grid h-[60vh] place-items-center"><Loader2 className="h-5 w-5 animate-spin text-ink-500" /></div>
 const codeOf = () => decodeURIComponent(window.location.hash.match(/^#\/models\/plan\/([^/?]+)/)?.[1] ?? '')
 
@@ -206,7 +207,7 @@ function PlanViewer() {
             ))}
           </div>
         ))}
-        <p className="px-2 text-[11px] text-ink-500">Plans from the imported analysis (Census 2011). Studies without map files (Nirmal 90-plan family, ADB179-04, ADB13-01, D33-01/02/03/05 and others) are not shown; D33-01/02 and several ADB plans can be loaded in the seat-drawing tool.</p>
+        <p className="px-2 text-[11px] text-ink-500">Plans from the imported analysis (Census 2011). Studies without map files (Nirmal 90-plan family, D33-01/02/03/05 and others) are not shown; D33-01/02 can be loaded in the seat-drawing tool.</p>
       </aside>
 
       <section className="min-w-0 space-y-3">

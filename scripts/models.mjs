@@ -108,7 +108,7 @@ function pcTotals(seats, nos) {
   return { pop, sc: r1(w('sc')), st: r1(w('st')) }
 }
 
-const GROUP = { state: 'Whole Telangana', erst: 'Old Adilabad district as one unit (14 seats)', nirmal: 'Nirmal district' }
+const GROUP = { state: 'Whole Telangana', erst: 'Old Adilabad district as one unit (14 seats)', adbm: 'Erstwhile Adilabad, 10 likely models (15 seats)', nirmal: 'Nirmal district' }
 const TITLES = {
   'TSFD179-01': 'Full statewide delimitation, 179 seats inside the 33 districts',
   'TS179-01': 'Statewide 179 seats on the 10 old districts',
@@ -120,7 +120,10 @@ const STATUS = {
   'TSFD179-01': 'Final statewide base', 'ADBNST-01': 'Final', 'ADBNST-02': 'Final', 'ADB179-08': 'Recommended',
   'D33-04': 'Final priority plan', 'TS179-01': 'Reference',
 }
-const ORDER = ['TSFD179-01', 'ADBNST-01', 'ADBNST-02', 'TS179-01', 'ADB179-08', 'ADB179-07', 'ADB179-07b', 'ADB179-07c', 'ADB179-05', 'ADB179-06', 'ADB179-01', 'ADB179-02', 'ADB179-03', 'ADBN-01', 'ADBN-02', 'ADBN-03', 'D33-04']
+// The old-Adilabad 14-seat plans (ADB179-01..08, ADBN-01..03) were taken off the Mapping models pages on 14 Dec 2026.
+const ADBM = Array.from({ length: 10 }, (_, i) => `ADBM-${String(i + 1).padStart(2, '0')}`)
+const ORDER = ['TSFD179-01', 'ADBNST-01', 'ADBNST-02', 'TS179-01', ...ADBM, 'D33-04']
+const DROPPED = (code) => /^ADB179-|^ADBN-\d/.test(code)
 
 const STATE_AVG = 35003674 / 179
 for (const code of ORDER) {
@@ -151,6 +154,34 @@ for (const code of ORDER) {
     geo = 'TS179-01'
     devBasis = 'average of the old district (state average shown too)'
     notes.push('Old (pre-2016) districts are the units here, so seats may cross today\'s 33 district lines.')
+  } else if (code.startsWith('ADBM-')) {
+    // ADBM-01..10 (added 14 Dec): 15 seats inside the 33 districts, ranked by likelihood (share of 455 weight scenarios won)
+    group = 'adbm'
+    const RES = { General: 'GEN', 'General (ST borderline)': 'GEN', 'ST (borderline)': 'ST', SC: 'SC', ST: 'ST' }
+    const SURE = { 'నిశ్చయం': 'sure', 'ఎక్కువ అవకాశం': 'likely', 'సరిహద్దు': 'borderline', 'సరిహద్దు (ST వైపు)': 'borderline, ST side',
+      'సరిహద్దు (జనరల్ వైపు)': 'borderline, General side', 'జనరల్': 'General', 'జనరల్ (SC అవకాశం తక్కువ)': 'small SC chance' }
+    const pn = c.pc_note, west = pn.nirmal_mancherial_pc.acs
+    seats = c.seats.map((s) => ({
+      no: s.seat, name: s.name, code: s.code, district: s.district,
+      pc: s.district === 'Adilabad' || s.district === 'Asifabad' ? 1 : west.includes(s.name) ? 2 : null,
+      res: RES[s.reservation] ?? s.reservation, pop: s.pop, dev: r1(s.dev_district_pct), devState: r1((s.pop / STATE_AVG - 1) * 100),
+      sc: r1(s.sc_pct), st: r1(s.st_pct), mu: null, rest: r1(100 - s.sc_pct - s.st_pct),
+      units: String(s.units).split('|').map((x) => x.trim()).filter(Boolean),
+    }))
+    const of = (n) => seats.filter((s) => s.pc === n).map((s) => s.no)
+    pcs = [
+      { no: 1, name: 'Adilabad', res: null, pop: pn.adilabad_asifabad_pc.pop, sc: r1(pn.adilabad_asifabad_pc.sc_pct), st: r1(pn.adilabad_asifabad_pc.st_pct), acs: of(1) },
+      { no: 2, name: 'Nirmal–Mancherial', res: null, pop: pn.nirmal_mancherial_pc.pop, sc: r1(pn.nirmal_mancherial_pc.sc_pct), st: r1(pn.nirmal_mancherial_pc.st_pct), acs: of(2) },
+    ]
+    for (const p of pcs) if (p.pop !== pcTotals(seats, p.acs).pop) console.warn(code, 'PC', p.no, 'population differs from its seats')
+    geo = code
+    devBasis = 'district average (state average shown too)'
+    const doubt = c.seats.filter((s) => !['sure', 'General'].includes(SURE[s.certainty_te] ?? 'sure')).map((s) => `${s.name}: ${s.reservation.replace(/ \(.*\)/, '')}, ${SURE[s.certainty_te] ?? s.certainty_te}`)
+    notes.push(`Likelihood ${c.likelihood_pct}%: best layout in ${c.scenarios_won} of ${c.scenarios_total} weightings of population deviation, compactness, road links and 2008 AC kept. District layouts: ${Object.entries(c.district_layouts).map(([d, l]) => `${d} ${l}`).join(', ')}.`)
+    notes.push('Seats stay inside the 33 districts (Adilabad 4, Asifabad 3, Mancherial 4, Nirmal 4), whole mandals, ±10% of the district average.')
+    if (doubt.length) notes.push(`Reservation not certain: ${doubt.join('; ')}.`)
+    notes.push(`Parliament: PC 1 = the 7 Adilabad and Asifabad seats; PC 2 = ${west.length} Nirmal and Mancherial seats; ${pn.nirmal_mancherial_pc.mancherial_ac_out} goes to a neighbouring PC (no PC number here).`)
+    notes.push('OBC/OC column here = 100 − SC − ST (no Muslim estimate in these models).')
   } else {
     const isD = code === 'D33-04'
     group = isD ? 'nirmal' : 'erst'
@@ -173,7 +204,9 @@ for (const code of ORDER) {
     devBasis = isD ? 'district average 1,77,354' : 'state average 1,95,551'
   }
   plans.push({
-    code, group, groupLabel: GROUP[group], title: TITLES[code] ?? `Old Adilabad district, 14 seats (${code})`, status: STATUS[code] ?? 'Reference',
+    code, group, groupLabel: GROUP[group],
+    title: TITLES[code] ?? (group === 'adbm' ? `Erstwhile Adilabad, 15 seats inside the 33 districts, model ${+code.slice(5)} of 10` : `Old Adilabad district, 14 seats (${code})`),
+    status: STATUS[code] ?? (group === 'adbm' ? `${c.likelihood_pct}% likely` : 'Reference'),
     basis: c.basis, level: c.level, devBasis, geo, notes, seats, pcs,
   })
 }
@@ -190,7 +223,7 @@ for (const g of new Set(plans.map((p) => p.geo))) {
 for (const p of plans) for (const s of p.seats) { s.lp = labels[p.geo][s.no] ?? null; s.name = en(s.name); s.units = s.units.map(en) }
 const left = JSON.stringify(plans).match(/[\u0c00-\u0c7f]+/g)
 if (left) console.warn('Telugu words left untranslated:', [...new Set(left)].join(' '))
-fs.writeFileSync(path.join(out, 'catalog.json'), JSON.stringify({ generatedFrom: 'imported-models/_web-exports (12 Dec 2026)', plans }))
+fs.writeFileSync(path.join(out, 'catalog.json'), JSON.stringify({ generatedFrom: 'imported-models/_web-exports (14 Dec 2026)', plans }))
 console.log('catalog', plans.length, 'plans', fs.statSync(path.join(out, 'catalog.json')).size, 'bytes')
 
 // ------------------------------------------------------------ seat-drawing tool data
@@ -228,6 +261,8 @@ if (fs.existsSync(pcFile)) {
   }
   const tr = (v) => (typeof v === 'string' ? TE_PC[v] ?? en(v) : Array.isArray(v) ? v.map(tr) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, tr(x)])) : v)
   const P = tr(read(pcFile))
+  P.plans = P.plans.filter((p) => !DROPPED(p.code))
+  for (const k of Object.keys(P.datasets)) if (!P.plans.some((p) => p.ds === k)) delete P.datasets[k]
   const txt = JSON.stringify(P)
   const left = txt.match(/[ఀ-౿]+/g)
   if (left) console.warn('pc-editor: Telugu left untranslated:', [...new Set(left)].join(' '))

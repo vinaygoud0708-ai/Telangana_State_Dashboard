@@ -33,6 +33,9 @@ export function toPlannerPlan(m: PlanLike, geo: Pick<PlanGeo, 'acs' | 'bbox'>, n
     return { no: f.properties.no, polys, box: [x0, y0, x1, y1] }
   })
   const groups = m.pcs.length ? m.pcs.map((p) => ({ name: `${p.no}. ${p.name}`, acs: p.acs })) : [{ name: `${m.code} seats`, acs: m.seats.map((s) => s.no) }]
+  // seats that belong to no PC of the plan (e.g. ADBM Chennur, which goes to a neighbouring PC) still come along
+  const loose = m.seats.filter((s) => !m.pcs.some((p) => p.acs.includes(s.no))).map((s) => s.no)
+  if (m.pcs.length && loose.length) groups.push({ name: 'Seats in a neighbouring PC', acs: loose })
   const seatBy = new Map(m.seats.map((s) => [s.no, s]))
   const acId = new Map<number, string>()
   const pcs: PlanPc[] = groups.map((g, i) => {
