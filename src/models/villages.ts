@@ -1,6 +1,4 @@
 import type { FeatureCollection, MultiPolygon, Point, Polygon, Position } from 'geojson'
-import { villageById } from '../lib/data'
-import { loadGeo } from '../planner/geo'
 
 // ------------------------------------------------------------------ villages (the state village map, for the deepest zoom)
 export interface VillageLayer {
@@ -44,6 +42,8 @@ export function loadVillages(key: string, shapes: () => Shape[]): Promise<Villag
   return memo.get(key)!
 }
 async function build(shapes: Shape[]): Promise<VillageLayer> {
+  // the village data and outlines load only when the map first zooms to villages
+  const [{ villageById }, { loadGeo }] = await Promise.all([import('../lib/data'), import('../planner/geo')])
   const geo = await loadGeo()
   const polys: VillageLayer['polys'] = { type: 'FeatureCollection', features: [] }
   const names: VillageLayer['names'] = { type: 'FeatureCollection', features: [] }

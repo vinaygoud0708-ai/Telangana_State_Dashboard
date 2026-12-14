@@ -174,10 +174,31 @@ export function seedFromCurrent(plan: Plan): Plan {
     })
   }
   const assign: Record<string, string> = {}
+  const pop = new Map<string, number>()
   for (const v of data.villages) {
-    const a = v.acId ?? v.acIds[0]
-    const id = a ? acIdOf.get(a) : undefined
-    if (id) assign[v.id] = id
+    const id = v.acId ? acIdOf.get(v.acId) : undefined
+    if (id) { assign[v.id] = id; pop.set(id, (pop.get(id) ?? 0) + v.population) }
+  }
+  // City polygons that span several ACs are not split in the 2011 data. Give each to the AC (of those it touches) that
+  // has the fewest people so far, biggest polygons first, so every city AC gets some area and none is left empty.
+  const shared = data.villages.filter((v) => !v.acId && v.acIds.length).sort((a, b) => b.population - a.population)
+  // first, ACs that have no polygon of their own (most of Hyderabad) each take one shared polygon, the ACs with the
+  // fewest choices first. Charminar and Bahadurpura share a single polygon, so one of the two stays empty.
+  const empties = [...acIdOf.entries()].filter(([, id]) => !pop.get(id))
+    .map(([ac, id]) => ({ id, opts: shared.filter((v) => v.acIds.includes(ac) && v.population > 0) }))
+    .sort((a, b) => a.opts.length - b.opts.length)
+  for (const e of empties) {
+    const v = e.opts.find((x) => !assign[x.id])
+    if (v) { assign[v.id] = e.id; pop.set(e.id, v.population) }
+  }
+  for (const v of shared) {
+    if (assign[v.id]) continue
+    let best: string | undefined
+    for (const a of v.acIds) {
+      const id = acIdOf.get(a)
+      if (id && (best === undefined || (pop.get(id) ?? 0) < (pop.get(best) ?? 0))) best = id
+    }
+    if (best) { assign[v.id] = best; pop.set(best, (pop.get(best) ?? 0) + v.population) }
   }
   return { ...plan, pcs, assign }
 }

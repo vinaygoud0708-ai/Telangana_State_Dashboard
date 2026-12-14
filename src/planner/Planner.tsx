@@ -308,7 +308,7 @@ export default function Planner() {
       <header className="bg-ink-950 text-white">
         <div className="mx-auto flex max-w-[1760px] flex-wrap items-center gap-2 px-4 py-2.5 sm:px-6">
           <div className="mr-2 min-w-0">
-            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-gold-300">Delimitation scenario planner · user-created proposal, not official boundaries</p>
+            <h1 className="text-[10px] font-bold uppercase tracking-[0.2em] text-gold-300">Delimitation scenario planner · user-created proposal, not official boundaries</h1>
             <div className="flex items-center gap-2">
               <input value={plan.name} onChange={(e) => put({ ...plan, name: e.target.value })} aria-label="Plan name" className="w-[200px] min-w-0 rounded-md bg-transparent px-1 font-display text-[18px] font-extrabold tracking-tight hover:bg-glass/10 focus:bg-glass/10 focus:outline-none sm:w-[220px]" />
               <select value={plan.id} onChange={(e) => (e.target.value === '__new' ? newPlan() : switchPlan(e.target.value))} aria-label="Switch plan" className="max-w-[150px] rounded-md bg-glass/10 px-1.5 py-1 text-[12px] text-white ring-1 ring-glass/15">
@@ -496,7 +496,7 @@ export default function Planner() {
             <div className="mt-2 flex items-start gap-1.5 text-[10.5px] leading-4 text-ink-500">
               <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
               <p>
-                All figures are Census 2011, summed from village and urban-area polygons, so population, SC and ST are exact for any area. Muslim figures exist only for whole 2011 tahsils: <b>Exact</b> when every tahsil touched is wholly inside; <b>Partial</b> when a tahsil is split (the count covers only whole tahsils, and the % is of the people it covers); <b>Estimated</b> applies a split tahsil's Muslim share by population (only when switched on); <b>Unavailable</b> means no 2011 figure. Hover a badge for the reason. Hyderabad district is only 16 large polygons, so city ACs cannot be drawn finely.
+                All figures are Census 2011, summed from village and urban-area polygons, so population, SC and ST are exact for any area. Muslim figures exist only for whole 2011 tahsils: <b>Exact</b> when every tahsil touched is wholly inside; <b>Partial</b> when a tahsil is split (the count covers only whole tahsils, and the % is of the people it covers); <b>Estimated</b> applies a split tahsil's Muslim share by population (only when switched on); <b>Unavailable</b> means no 2011 figure. Hover a badge for the reason. Hyderabad district is only 16 large polygons, so city ACs cannot be drawn finely. When today's 119 ACs are copied, each city polygon that several ACs share goes to one of them, so Hyderabad-area AC and PC totals here differ from the Dashboard (which leaves shared polygons out of a single AC). Charminar and Bahadurpura share one polygon, so one of them starts empty.
               </p>
             </div>
           </div>

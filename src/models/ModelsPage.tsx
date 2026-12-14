@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowLeft, Footprints, Presentation, Crosshair, ExternalLink, FileText, Layers, Loader2, Maximize2, Minimize2, PenTool, Shapes, SlidersHorizontal, Split, X } from 'lucide-react'
 import { PresentCards, PresentTitle } from '../shell/PresentCards'
+import { useKept } from '../lib/keep'
 import { Tour } from '../shell/Tour'
 import type { TourStep } from '../shell/Tour'
 import { devLevel, StatusBadge } from '../shell/Status'
@@ -61,6 +62,8 @@ export default function ModelsPage() {
   )
 }
 
+/** Census 2011 state total on the Dashboard (TGRAC polygons) */
+const STATE_TOTAL = 35003674
 const pctf = (n: number | null) => (n === null ? '—' : `${n.toFixed(1)}%`)
 const sgn = (n: number | null) => (n === null ? '—' : `${n > 0 ? '+' : ''}${n.toFixed(1)}%`)
 
@@ -71,9 +74,11 @@ function PlanViewer() {
   const [code, setCode] = useState(codeOf() || 'TSFD179-01')
   const [geo, setGeo] = useState<{ key: string; g: PlanGeo } | null>(null)
   const [pcShapes, setPcShapes] = useState<{ key: string; s: PcShapes } | null>(null)
-  const [selected, setSelected] = useState<number | null>(null)
-  const [pcFocus, setPcFocus] = useState<number | null>(null)
-  const [acZoom, setAcZoom] = useState<number | null>(null)
+  const [selected, setSelected] = useKept<number | null>('models.sel', null)
+  const [pcFocus, setPcFocus] = useKept<number | null>('models.pc', null)
+  const [acZoom, setAcZoom] = useKept<number | null>('models.acZoom', null)
+  /** one AC or one district shown alone on the map (like a picked PC) */
+  const [solo, setSolo] = useKept<{ kind: 'ac'; no: number } | { kind: 'district'; name: string } | null>('models.solo', null)
   const [look, setLook] = useState<Look>(loadLook)
   useEffect(() => saveLook(look), [look])
   const [present, setPresent] = useState(false)
@@ -95,7 +100,13 @@ function PlanViewer() {
     loadPcShapes(plan).then((s) => { if (live) setPcShapes({ key: plan.code, s }) }, (e) => setErr(String(e)))
     return () => { live = false }
   }, [plan?.geo, plan?.code])
-  useEffect(() => { setSelected(null); setPcFocus(null); setAcZoom(null); setNotice(''); if (plan) history.replaceState(null, '', `#/models/plan/${encodeURIComponent(plan.code)}`) }, [plan?.code])
+  // a new plan starts from the whole map (but a rebuild of the page for Dark/Light or Telugu keeps the selection)
+  const [shownCode, setShownCode] = useKept('models.code', '')
+  useEffect(() => {
+    if (!plan) return
+    if (shownCode !== plan.code) { setSelected(null); setPcFocus(null); setAcZoom(null); setSolo(null); setNotice(''); setShownCode(plan.code) }
+    history.replaceState(null, '', `#/models/plan/${encodeURIComponent(plan.code)}`)
+  }, [plan?.code]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     const f = () => { if (!document.fullscreenElement) setPresent(false) }
     const k = (e: KeyboardEvent) => { if (e.key === 'Escape') setPresent(false) }
@@ -106,7 +117,8 @@ function PlanViewer() {
   const exit = () => { setPresent(false); setTourOn(false); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}) }
   // one step back: AC -> its PC -> the whole map
   const back = () => {
-    if (acZoom !== null || selected !== null) { setAcZoom(null); setSelected(null) }
+    if (solo) { setSolo(null); setSelected(null); setAcZoom(null) }
+    else if (acZoom !== null || selected !== null) { setAcZoom(null); setSelected(null) }
     else if (pcFocus !== null) setPcFocus(null)
   }
   const backRef = useRef(back)
@@ -129,7 +141,9 @@ function PlanViewer() {
   const order = useMemo(() => (plan && pcsNow ? planOrder(plan, pcsNow) : null), [plan, pcsNow])
   const colors = useMemo(() => (plan ? seatColors(plan, SHADE_MIX[look.shade], order) : new Map<number, string>()), [plan, look.shade, order])
   const focusPc = plan?.pcs.find((p) => p.no === pcFocus) ?? null
-  const rows = plan ? (focusPc ? plan.seats.filter((s) => focusPc.acs.includes(s.no)) : plan.seats) : []
+  const soloAcs = plan && solo ? (solo.kind === 'ac' ? [solo.no] : plan.seats.filter((s) => s.district === solo.name).map((s) => s.no)) : null
+  const rows = plan ? (soloAcs ? plan.seats.filter((s) => soloAcs.includes(s.no)) : focusPc ? plan.seats.filter((s) => focusPc.acs.includes(s.no)) : plan.seats) : []
+  const districts = plan ? [...new Set(plan.seats.map((s) => s.district))].sort() : []
 
   if (err) return <p className="rounded-xl bg-rose-50 p-4 text-[13px] text-rose-800">Could not load the models ({err}).</p>
   if (!cat || !base || !plan) return <div className="grid h-[60vh] place-items-center"><Loader2 className="h-5 w-5 animate-spin text-ink-500" /></div>
@@ -137,6 +151,7 @@ function PlanViewer() {
   const pcs = pcShapes && pcShapes.key === plan.code ? pcShapes.s : null
   const g = g0 && pcs ? g0 : null
   const pop = rows.reduce((a, s) => a + s.pop, 0)
+  const planTotal = plan.seats.reduce((a, s) => a + s.pop, 0)
   const cnt = (r: string) => rows.filter((s) => s.res === r).length
   const hasRes = rows.some((s) => s.res)
   const edit = async () => {
@@ -159,6 +174,15 @@ function PlanViewer() {
     { label: t('ST share'), value: pctf(wpct('st')), sub: hasRes ? `${cnt('ST')} ST seats` : undefined, accent: '#10b981' },
     { label: t('Seats within ±10%'), value: `${devOk} / ${rows.length}`, sub: `vs ${plan.devBasis}`, accent: '#f2b632', level: (devOk === rows.length ? 'ok' : 'bad') as 'ok' | 'bad' },
   ]
+  if (rows.length === 1) cards[3] = { label: t('vs average'), value: sgn(rows[0].dev), sub: `vs ${plan.devBasis}`, accent: '#f2b632', level: (devLevel(rows[0].dev) === 'bad' ? 'bad' : 'ok') as 'ok' | 'bad' }
+  const soloSeat = solo?.kind === 'ac' ? rows[0] ?? null : null
+  const focusTitle = soloSeat ? `AC ${soloSeat.no}. ${name(soloSeat.name)}` : solo?.kind === 'district' ? `${name(solo.name)} district` : focusPc ? `PC ${focusPc.no}. ${name(focusPc.name)}` : null
+  const focusKicker = soloSeat ? `${t('Assembly (AC)')}${soloSeat.pc !== null && plan.pcs.length ? ` · PC ${soloSeat.pc}` : plan.pcs.length ? ' · not in any PC' : ''} · ${name(soloSeat.district)}` : solo?.kind === 'district' ? `District · ${rows.length} ${t('Assembly seats').toLowerCase()}` : t('Parliament (PC)')
+  const focusFigures: Array<[string, string, string?]> = soloSeat
+    ? [[t('Population'), fmt(soloSeat.pop)], [t('vs average'), sgn(soloSeat.dev), devLevel(soloSeat.dev) ?? undefined], ['Reserved', resLabel(soloSeat.res)], ['SC', pctf(soloSeat.sc)], ['ST', pctf(soloSeat.st)], [t('Mandals'), String(soloSeat.units.length)]]
+    : [[t('Population'), fmt(pop)], [t('Assembly (AC)'), String(rows.length)], ['Average per seat', fmt(Math.round(pop / Math.max(rows.length, 1)))], ['SC', pctf(wpct('sc'))], ['ST', pctf(wpct('st'))], [t('Within ±10%'), `${devOk} / ${rows.length}`, devOk === rows.length ? 'ok' : 'bad'], ...(hasRes ? [['SC / ST / General', `${cnt('SC')} / ${cnt('ST')} / ${cnt('GEN')}`] as [string, string]] : []), ...(focusPc && !solo ? [['Reserved', resLabel(focusPc.res)] as [string, string]] : [])]
+  const showFocusCard = !!focusTitle && !present && !showCustom && !tourOn
+  if (focusTitle) cards[0] = { ...cards[0], sub: `${focusTitle} · ${cards[0].sub}` }
   const tPc = plan.pcs.find((x) => x.no === (tourPc ?? pcFocus)) ?? plan.pcs[0] ?? null
   const tourSteps: TourStep[] = [{
     kicker: t('Whole state'), title: plan.group === 'state' ? name('Telangana State') : plan.code,
@@ -227,34 +251,42 @@ function PlanViewer() {
             </div>
           </div>
           <div className="mt-3 grid grid-cols-2 gap-2 text-[12px] sm:grid-cols-5">
-            {[['Assembly (AC)', String(rows.length)], ['Parliament (PC)', plan.pcs.length ? (focusPc ? `1 of ${plan.pcs.length}` : String(plan.pcs.length)) : '—'], ['Population', fmt(pop)], ['Average per seat', fmt(Math.round(pop / Math.max(rows.length, 1)))], ['SC / ST / General', hasRes ? `${cnt('SC')} / ${cnt('ST')} / ${cnt('GEN')}` : 'not in data']].map(([k, v]) => (
-              <div key={k} className="rounded-xl bg-ink-50 px-3 py-2"><p className="text-[10.5px] text-ink-500">{k}</p><p className="font-display text-[15px] font-extrabold tabular-nums text-ink-950">{v}</p></div>
+            {[['Assembly (AC)', String(rows.length)], ['Parliament (PC)', plan.pcs.length ? (focusPc ? `1 of ${plan.pcs.length}` : String(plan.pcs.length)) : '—'], ['Population', fmt(pop), plan.group === 'state' && rows.length === plan.seats.length ? `${fmt(STATE_TOTAL - pop)} below the Dashboard total (source gap)` : undefined], ['Average per seat', fmt(Math.round(pop / Math.max(rows.length, 1)))], ['SC / ST / General', hasRes ? `${cnt('SC')} / ${cnt('ST')} / ${cnt('GEN')}` : 'not in data']].map(([k, v, note]) => (
+              <div key={k} className="rounded-xl bg-ink-50 px-3 py-2" title={note}><p className="text-[10.5px] text-ink-500">{k}</p><p className="font-display text-[15px] font-extrabold tabular-nums text-ink-950">{v}</p>{note ? <p className="text-[10px] leading-3 text-ink-500">{note}</p> : null}</div>
             ))}
           </div>
           {notice ? <p className="mt-2 rounded-lg bg-teal-50 px-3 py-2 text-[12px] text-teal-900" data-testid="edit-notice">{notice}</p> : null}
         </div>
 
         <div ref={stage} className={cx('relative', present ? 'fixed inset-0 z-[60] bg-ink-50' : 'h-[68vh] min-h-[460px]')} data-testid="model-stage">
-          {g ? <ModelMap base={base} plan={plan} geo={g} pcs={pcs!} selected={selected} onSelect={setSelected} pcPick={pcFocus} onPickPc={(n) => { setPcFocus(n); setAcZoom(null); setSelected(null) }} acZoom={acZoom} look={look} onLook={setLook} order={order} pad={present ? { top: 164, bottom: tourOn ? 190 : 44, right: 400, left: tourOn || showCustom ? 24 : 250 } : undefined} onBack={back} /> : <div className="grid h-full place-items-center rounded-2xl bg-ink-100"><Loader2 className="h-5 w-5 animate-spin text-ink-500" /></div>}
+          {g ? <ModelMap base={base} plan={plan} geo={g} pcs={pcs!} selected={selected} onSelect={setSelected} pcPick={pcFocus} onPickPc={(n) => { setPcFocus(n); setAcZoom(null); setSelected(null) }} acZoom={acZoom} only={soloAcs} look={look} onLook={setLook} order={order} pad={present ? { top: 164, bottom: tourOn ? 190 : 44, right: 400, left: tourOn || showCustom ? 24 : 250 } : showFocusCard ? { top: 110, left: 280 } : undefined} onBack={back} /> : <div className="grid h-full place-items-center rounded-2xl bg-ink-100"><Loader2 className="h-5 w-5 animate-spin text-ink-500" /></div>}
           <div className="absolute left-3 right-14 top-3 z-20 flex flex-wrap items-center gap-2" data-map-overlay>
             {present ? <PresentTitle title={`${plan.code} · ${plan.title}`} sub={plan.basis} warn="Analysis model, not official boundaries" /> : null}
             {plan.pcs.length ? (
               <label className="flex items-center gap-1.5 rounded-xl bg-white py-1 pl-2.5 pr-1 text-[11px] font-bold uppercase tracking-wide text-ink-500 shadow-lift ring-1 ring-ink-200">Parliament (PC)
-                <select value={pcFocus ?? ''} onChange={(e) => { setPcFocus(e.target.value ? +e.target.value : null); setAcZoom(null) }} className="max-w-[220px] rounded-lg bg-white px-1.5 py-1 text-[12px] font-semibold normal-case tracking-normal text-ink-900" data-testid="pc-focus">
+                <select value={pcFocus ?? ''} onChange={(e) => { setPcFocus(e.target.value ? +e.target.value : null); setAcZoom(null); setSolo(null); setSelected(null) }} className="max-w-[220px] rounded-lg bg-white px-1.5 py-1 text-[12px] font-semibold normal-case tracking-normal text-ink-900" data-testid="pc-focus">
                   <option value="">All {plan.pcs.length} PCs</option>
                   {plan.pcs.map((p) => <option key={p.no} value={p.no}>PC {p.no}. {p.name}{p.res && p.res !== 'GEN' ? ` (${p.res})` : ''}</option>)}
                 </select>
               </label>
             ) : null}
             <label className="flex items-center gap-1.5 rounded-xl bg-white py-1 pl-2.5 pr-1 text-[11px] font-bold uppercase tracking-wide text-ink-500 shadow-lift ring-1 ring-ink-200">Assembly (AC)
-              <select value={selected ?? ''} onChange={(e) => { const no = e.target.value ? +e.target.value : null; setSelected(no); setAcZoom(no); const pc = no !== null ? plan.seats.find((x) => x.no === no)?.pc ?? null : null; if (pc !== null && plan.pcs.length) setPcFocus(pc) }} className="max-w-[220px] rounded-lg bg-white px-1.5 py-1 text-[12px] font-semibold normal-case tracking-normal text-ink-900" data-testid="ac-focus">
+              <select value={solo?.kind === 'ac' ? solo.no : ''} onChange={(e) => { const no = e.target.value ? +e.target.value : null; setSelected(no); setAcZoom(null); setSolo(no === null ? null : { kind: 'ac', no }); const pc = no !== null ? plan.seats.find((x) => x.no === no)?.pc ?? null : null; if (plan.pcs.length) setPcFocus(pc) }} className="max-w-[220px] rounded-lg bg-white px-1.5 py-1 text-[12px] font-semibold normal-case tracking-normal text-ink-900" data-testid="ac-focus">
                 <option value="">All {(focusPc ? focusPc.acs.length : plan.seats.length)} ACs{focusPc ? ' in this PC' : ''}</option>
                 {(focusPc ? plan.seats.filter((x) => focusPc.acs.includes(x.no)) : plan.seats).map((x) => <option key={x.no} value={x.no}>AC {x.no}. {x.name}{x.res && x.res !== 'GEN' ? ` (${x.res})` : ''}</option>)}
               </select>
             </label>
-            {pcFocus !== null || acZoom !== null || selected !== null ? <>
+            {districts.length > 1 ? (
+              <label className="flex items-center gap-1.5 rounded-xl bg-white py-1 pl-2.5 pr-1 text-[11px] font-bold uppercase tracking-wide text-ink-500 shadow-lift ring-1 ring-ink-200">District
+                <select value={solo?.kind === 'district' ? solo.name : ''} onChange={(e) => { const d = e.target.value; setSolo(d ? { kind: 'district', name: d } : null); setPcFocus(null); setAcZoom(null); setSelected(null) }} className="max-w-[200px] rounded-lg bg-white px-1.5 py-1 text-[12px] font-semibold normal-case tracking-normal text-ink-900" data-testid="district-focus">
+                  <option value="">All {districts.length} districts</option>
+                  {districts.map((d) => <option key={d} value={d}>{name(d)} ({plan.seats.filter((s) => s.district === d).length})</option>)}
+                </select>
+              </label>
+            ) : null}
+            {pcFocus !== null || acZoom !== null || selected !== null || solo ? <>
               <button onClick={back} title="One step back (Backspace key, or tap outside the seat)" className="flex items-center gap-1.5 rounded-xl bg-[#3d67e6] px-3 py-2 text-[12px] font-bold text-white shadow-lift" data-testid="model-back"><ArrowLeft className="h-4 w-4" />Back</button>
-              {pcFocus !== null ? <button onClick={() => { setPcFocus(null); setAcZoom(null); setSelected(null) }} className="flex items-center gap-1.5 rounded-xl bg-white px-3 py-2 text-[12px] font-bold shadow-lift ring-1 ring-ink-200" data-testid="model-whole"><Crosshair className="h-4 w-4" />{plan.group === 'state' ? 'Whole Telangana' : 'Whole plan'}</button> : null}
+              {pcFocus !== null || solo ? <button onClick={() => { setPcFocus(null); setAcZoom(null); setSelected(null); setSolo(null) }} className="flex items-center gap-1.5 rounded-xl bg-white px-3 py-2 text-[12px] font-bold shadow-lift ring-1 ring-ink-200" data-testid="model-whole"><Crosshair className="h-4 w-4" />{plan.group === 'state' ? 'Whole Telangana' : 'Whole plan'}</button> : null}
             </> : null}
             <button onClick={() => setShowCustom((x) => !x)} className={cx('flex items-center gap-1.5 rounded-xl px-3 py-2 text-[12px] font-bold shadow-lift ring-1 ring-ink-200', showCustom ? 'bg-ink-950 text-white' : 'bg-white')} data-testid="model-customize"><SlidersHorizontal className="h-4 w-4" />Customize</button>
             {present
@@ -269,6 +301,21 @@ function PlanViewer() {
               <LookPanel look={look} onChange={setLook} onClose={() => setShowCustom(false)} />
             </div>
           ) : null}
+          {showFocusCard ? (
+            <div className="pointer-events-none absolute left-3 top-[108px] z-10 w-[256px] rounded-2xl bg-ink-950/55 p-3 text-white shadow-2xl ring-1 ring-white/15 backdrop-blur-md" data-testid="focus-card" data-map-overlay>
+              <p className="text-[9.5px] font-bold uppercase tracking-[0.16em] text-gold-300">{focusKicker}</p>
+              <p className="font-display text-[16px] font-extrabold leading-tight [text-shadow:0_1px_3px_rgba(0,0,0,.6)]">{focusTitle}</p>
+              <div className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1.5 border-t border-white/15 pt-2">
+                {focusFigures.map(([k, v, lvl]) => (
+                  <div key={k} className="min-w-0">
+                    <p className="truncate text-[10px] font-semibold uppercase tracking-wide text-white/65">{k}</p>
+                    <p className={cx('font-display text-[15px] font-extrabold tabular-nums [text-shadow:0_1px_3px_rgba(0,0,0,.5)]', lvl === 'bad' ? 'text-rose-300' : lvl === 'warn' ? 'text-amber-300' : '')}>{v}</p>
+                  </div>
+                ))}
+              </div>
+              <p className="mt-2 text-[10px] text-white/60">Census 2011 · model's own figures</p>
+            </div>
+          ) : null}
           {present && !tourOn && !showCustom ? <div className="pointer-events-none absolute left-3 top-[168px] z-10" data-map-overlay><PresentCards cards={cards} column /></div> : null}
           {tourOn && g ? (
             <div data-map-overlay><Tour steps={tourSteps} map={null} onClose={() => setTourOn(false)} className={present ? 'sm:right-[400px]' : ''}
@@ -277,7 +324,7 @@ function PlanViewer() {
               </select> : null} /></div>
           ) : null}
           {present ? (
-            <div className="absolute bottom-4 right-4 top-16 z-10 w-[380px] overflow-y-auto rounded-xl bg-white/95 p-3 text-[12px] shadow-lift ring-1 ring-ink-200" data-testid="model-present-panel" data-map-overlay>
+            <div tabIndex={0} aria-label="Assembly seats list" className="absolute bottom-4 right-4 top-[150px] z-10 w-[380px] overflow-y-auto rounded-xl bg-white/95 p-3 text-[12px] shadow-lift ring-1 ring-ink-200" data-testid="model-present-panel" data-map-overlay>
               <SeatList plan={plan} rows={rows} colors={colors} selected={selected} onSelect={setSelected} />
             </div>
           ) : null}
@@ -288,7 +335,7 @@ function PlanViewer() {
             <h3 className="font-display text-[15px] font-extrabold">Assembly seats{focusPc ? ` in PC ${focusPc.no}. ${focusPc.name}` : ''}</h3>
             <p className="text-[11px] text-ink-500">Deviation vs {plan.devBasis}. Click a row to outline the seat on the map.</p>
           </div>
-          <div className="max-h-[520px] overflow-auto">
+          <div tabIndex={0} aria-label="Assembly seats table, scrolls" className="max-h-[520px] overflow-auto">
             <table className="w-full min-w-[980px] text-[12px]" data-testid="seat-table">
               <thead className="sticky top-0 bg-ink-950 text-white"><tr>{['No', 'Seat', 'Status', 'District', 'PC', 'Reserved', 'Population', 'Dev.', ...(plan.seats.some((s) => s.devState !== null) ? ['Dev. (state)'] : []), 'SC', 'ST', 'Muslim (est.)', 'OBC/OC (rest)', 'Mandals / units'].map((h) => <th key={h} className="px-2 py-1.5 text-left font-bold">{h}</th>)}</tr></thead>
               <tbody>
@@ -332,7 +379,7 @@ function PlanViewer() {
           <h3 className="mb-1 font-display text-[14px] font-extrabold">About this plan</h3>
           <ul className="list-disc space-y-0.5 pl-5 text-ink-700">
             <li>Numbers are the model's own: Census 2011 (user's V1 village file) summed to mandal units, as delivered with the plan. They are not recomputed on this dashboard's village polygons.</li>
-            {plan.group === 'state' ? <li>The statewide unit file adds up to 3,49,35,444 people, 68,231 fewer than the state total of 3,50,03,674 used for the averages. This gap is in the source model.</li> : null}
+            {plan.group === 'state' ? <li>The statewide unit file adds up to {fmt(planTotal)} people, {fmt(STATE_TOTAL - planTotal)} fewer than the state total of {fmt(STATE_TOTAL)} used for the averages and shown on the Dashboard. This gap is in the source model.</li> : null}
             {plan.notes.map((n) => <li key={n}>{n}</li>)}
           </ul>
         </div>
@@ -350,7 +397,7 @@ function SeatList({ plan, rows, colors, selected, onSelect }: { plan: ModelPlan;
         <tbody>{rows.map((s) => (
           <tr key={s.no} onClick={() => onSelect(s.no === selected ? null : s.no)} className={cx('cursor-pointer border-b border-ink-100 align-top', s.no === selected ? 'bg-gold-500/15' : '')}>
             <td className="py-0.5 pr-1 tabular-nums"><i className="inline-block h-3 w-3 rounded-sm ring-1 ring-ink-300" style={{ background: colors.get(s.no) }} /> {s.no}</td>
-            <td className="py-0.5"><b>{s.name}</b> <span className="text-ink-500">{[s.res ? resLabel(s.res) : '', plan.pcs.length ? `PC ${s.pc}` : ''].filter(Boolean).join(' · ')}</span></td>
+            <td className="py-0.5"><b>{s.name}</b> <span className="text-ink-500">{[s.res ? resLabel(s.res) : '', plan.pcs.length ? (s.pc === null ? 'no PC' : `PC ${s.pc}`) : ''].filter(Boolean).join(' · ')}</span></td>
             <td className="py-0.5 text-right tabular-nums">{fmt(s.pop)}<br /><span className="inline-flex items-center gap-1 text-[10.5px] text-ink-500">{sgn(s.dev)}{devLevel(s.dev) ? <StatusBadge level={devLevel(s.dev)!} /> : null}</span></td>
           </tr>
         ))}</tbody>

@@ -269,3 +269,4 @@ if (fs.existsSync(pcFile)) {
   fs.writeFileSync(path.join(out, 'pc-editor.json'), txt)
   console.log('pc-editor', P.plans.length, 'plans', fs.statSync(path.join(out, 'pc-editor.json')).size, 'bytes')
 }
+await import('./models_sync.mjs')

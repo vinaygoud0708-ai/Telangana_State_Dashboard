@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import { ChevronDown, ChevronUp, Eraser, LocateFixed, Shuffle, Trophy } from 'lucide-react'
 import type { Constituency, Mandal } from '../types'
 import type { Aggregate } from '../lib/aggregate'
-import { acById, acColors, acName, bcGroupLabels, data, partyColors } from '../lib/data'
+import { acById, acColors, acName, acsPopCaveat, bcGroupLabels, data, partyColors } from '../lib/data'
 import { cx, fmt, pct, signed } from '../lib/format'
 import { Badge, Bar, Card, Note, Row, SectionLabel, Stat, StackBar } from './ui'
 
@@ -57,9 +57,10 @@ export function Inspector({ kind, eyebrow, title, agg, ac, mandal, officialAcs, 
     seats.set(k, (seats.get(k) ?? 0) + 1)
   }
   const unreliable = offs ? offs.filter((c) => !c.populationReliable) : []
+  const noPop = kind === 'ac' && !!ac && !ac.populationReliable && !ac.population
   const c = agg.caste
   const seatEq = agg.population / AVG
-  const probable = agg.acShare[0]
+  const probable = agg.acShare.find((s) => s.acId !== 'shared') ?? null
 
   return (
     <Card className="flex flex-col gap-3.5 p-4">
@@ -90,9 +91,11 @@ export function Inspector({ kind, eyebrow, title, agg, ac, mandal, officialAcs, 
         </div>
         <div className="mt-2.5 flex flex-wrap gap-1">
           {agg.districts.map((d) => <Badge key={d} tone="outline">{d}</Badge>)}
-          {agg.acIds.slice(0, 6).map((a) => (
-            <Badge key={a} tone="outline"><span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: acColors[a] }} />{acById.get(a)?.name}</Badge>
-          ))}
+          {agg.acIds.length <= 6
+            ? [...agg.acIds].sort((x, y) => (acById.get(x)?.no ?? 0) - (acById.get(y)?.no ?? 0)).map((a) => (
+              <Badge key={a} tone="outline"><span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: acColors[a] }} />{acById.get(a)?.name}</Badge>
+            ))
+            : <Badge tone="outline">{kind === 'region' ? data.region.acCount : agg.acIds.length} ACs</Badge>}
           <Badge tone="outline">{agg.mandalIds.length} mandal{agg.mandalIds.length === 1 ? '' : 's'}</Badge>
           <Badge tone="outline">Census 2011</Badge>
         </div>
@@ -101,7 +104,7 @@ export function Inspector({ kind, eyebrow, title, agg, ac, mandal, officialAcs, 
       {kind === 'workspace' && probable ? (
         <div className="rounded-xl border border-gold-500/30 bg-gradient-to-br from-gold-500/10 to-transparent p-3">
           <SectionLabel className="text-gold-700">{agg.acShare.length > 2 ? 'Largest constituency in the selection' : 'Probable constituency'}</SectionLabel>
-          <p className="mt-1 font-display text-[16px] font-extrabold text-ink-950">{acName(probable.acId === 'shared' ? null : probable.acId)}</p>
+          <p className="mt-1 font-display text-[16px] font-extrabold text-ink-950">{acName(probable.acId)}</p>
           <p className="text-[11.5px] text-ink-600">
             {pct((probable.population / pop) * 100)} of the selection's population · {acById.get(probable.acId)?.parliamentConstituency ?? 'several'} PC
           </p>
@@ -109,7 +112,7 @@ export function Inspector({ kind, eyebrow, title, agg, ac, mandal, officialAcs, 
             <div className="mt-2 max-h-56 space-y-1 overflow-y-auto pr-1">
               {agg.acShare.map((s) => (
                 <div key={s.acId} className="flex items-center gap-2 text-[11px]">
-                  <span className="w-28 truncate text-ink-600">{acName(s.acId === 'shared' ? null : s.acId)}</span>
+                  <span className="w-28 truncate text-ink-600" title={s.acId === 'shared' ? 'City polygons shared by several ACs, not one constituency' : undefined}>{s.acId === 'shared' ? 'Shared city areas' : acName(s.acId)}</span>
                   <Bar value={(s.population / pop) * 100} color={acColors[s.acId]} height="h-1.5" />
                   <span className="w-20 text-right tabular-nums text-ink-500">{fmt(s.population)}</span>
                 </div>
@@ -119,8 +122,14 @@ export function Inspector({ kind, eyebrow, title, agg, ac, mandal, officialAcs, 
         </div>
       ) : null}
 
+      {unreliable.length && acsPopCaveat(offs ?? []) ? (
+        <Note tone="amber">2011 population is not exact for {unreliable.map((c) => c.name).join(', ')}: city polygons there span several ACs or are tagged to a neighbour. Electors are official.</Note>
+      ) : null}
+      {kind === 'ac' && ac && !ac.populationReliable ? (
+        <Note tone="amber">2011 population for this AC cannot be taken from village data: {ac.sharedPopulation ? `${fmt(ac.sharedPopulation)} people live in city polygons shared with other ACs.` : 'its city polygons are tagged to a neighbouring AC in the GIS layer.'} Electors above are official.</Note>
+      ) : null}
       <div className="grid grid-cols-2 gap-2">
-        <Stat label="Population" value={fmt(agg.population)} sub={`${fmt(agg.households)} households`} />
+        <Stat label="Population" value={noPop ? 'Not available' : fmt(agg.population)} sub={noPop ? 'shared city polygons' : `${fmt(agg.households)} households`} />
         <Stat label="Urban / Rural" value={`${pct(agg.urbanPct)} / ${pct(100 - agg.urbanPct)}`} sub={`${fmt(agg.urban)} urban`} />
         <Stat label="SC" value={fmt(agg.sc)} sub={pct(agg.scPct)} />
         <Stat label="ST" value={fmt(agg.st)} sub={pct(agg.stPct)} />
@@ -159,12 +168,6 @@ export function Inspector({ kind, eyebrow, title, agg, ac, mandal, officialAcs, 
           <p className="mt-1.5 text-[10.5px] leading-4 text-ink-400">Estimates: each village gets its AC's official total × its share of the AC's 2011 population. ECI and CEO publish these only per whole AC.{agg.estCoverage < agg.population ? ` Covers ${pct((agg.estCoverage / pop) * 100, 0)} of this selection: city ACs built from wards are left out.` : ''}</p>
         ) : null}
         {offs ? <p className="mt-1.5 text-[10.5px] leading-4 text-ink-400">Official ECI 2023 and SSR-2025 totals, summed over {offs.length} whole AC{offs.length > 1 ? 's' : ''}.</p> : null}
-        {unreliable.length ? (
-          <Note tone="amber">2011 population is not exact for {unreliable.map((c) => c.name).join(', ')}: city polygons there span several ACs or are tagged to a neighbour. Electors are official.</Note>
-        ) : null}
-        {kind === 'ac' && ac && !ac.populationReliable ? (
-          <Note tone="amber">2011 population for this AC cannot be taken from village data: {ac.sharedPopulation ? `${fmt(ac.sharedPopulation)} people live in city polygons shared with other ACs.` : 'its city polygons are tagged to a neighbouring AC in the GIS layer.'} Electors above are official.</Note>
-        ) : null}
       </Section>
 
       {kind === 'ac' && ac ? (
