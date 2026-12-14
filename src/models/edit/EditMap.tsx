@@ -97,7 +97,7 @@ export function EditMap(p: Props) {
   useEffect(() => {
     const map = new maplibregl.Map({
       container: box.current!, style: style(), bounds: live.current.bbox, fitBoundsOptions: { padding: 24 },
-      attributionControl: { compact: true }, maxZoom: 15.5, maxPitch: 70, boxZoom: false, doubleClickZoom: false, canvasContextAttributes: { preserveDrawingBuffer: true },
+      attributionControl: { compact: true }, maxZoom: 15.5, maxPitch: 70, boxZoom: false, doubleClickZoom: false, fadeDuration: 0,
     })
     mapRef.current = map
     live.current.onMap?.(map)

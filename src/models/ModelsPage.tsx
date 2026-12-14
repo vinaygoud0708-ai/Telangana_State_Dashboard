@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
-import { Footprints, Presentation, Crosshair, ExternalLink, FileText, Layers, Loader2, Maximize2, Minimize2, PenTool, Shapes, SlidersHorizontal, Split, X } from 'lucide-react'
+import { ArrowLeft, Footprints, Presentation, Crosshair, ExternalLink, FileText, Layers, Loader2, Maximize2, Minimize2, PenTool, Shapes, SlidersHorizontal, Split, X } from 'lucide-react'
 import { PresentCards, PresentTitle } from '../shell/PresentCards'
 import { Tour } from '../shell/Tour'
 import type { TourStep } from '../shell/Tour'
@@ -103,6 +103,21 @@ function PlanViewer() {
   }, [])
   const enter = () => { setPresent(true); setShowCustom(false); stage.current?.requestFullscreen?.().catch(() => {}) }
   const exit = () => { setPresent(false); setTourOn(false); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}) }
+  // one step back: AC -> its PC -> the whole map
+  const back = () => {
+    if (acZoom !== null || selected !== null) { setAcZoom(null); setSelected(null) }
+    else if (pcFocus !== null) setPcFocus(null)
+  }
+  const backRef = useRef(back)
+  backRef.current = back
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement | null)?.tagName
+      if (e.key === 'Backspace' && tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT') { e.preventDefault(); backRef.current() }
+    }
+    window.addEventListener('keydown', k)
+    return () => window.removeEventListener('keydown', k)
+  }, [])
 
   const groups = useMemo(() => {
     const m = new Map<string, ModelPlan[]>()
@@ -219,7 +234,7 @@ function PlanViewer() {
         </div>
 
         <div ref={stage} className={cx('relative', present ? 'fixed inset-0 z-[60] bg-ink-50' : 'h-[68vh] min-h-[460px]')} data-testid="model-stage">
-          {g ? <ModelMap base={base} plan={plan} geo={g} pcs={pcs!} selected={selected} onSelect={setSelected} pcPick={pcFocus} onPickPc={(n) => { setPcFocus(n); setAcZoom(null); setSelected(null) }} acZoom={acZoom} look={look} onLook={setLook} order={order} padRight={present ? 400 : 0} /> : <div className="grid h-full place-items-center rounded-2xl bg-ink-100"><Loader2 className="h-5 w-5 animate-spin text-ink-500" /></div>}
+          {g ? <ModelMap base={base} plan={plan} geo={g} pcs={pcs!} selected={selected} onSelect={setSelected} pcPick={pcFocus} onPickPc={(n) => { setPcFocus(n); setAcZoom(null); setSelected(null) }} acZoom={acZoom} look={look} onLook={setLook} order={order} pad={present ? { top: 164, bottom: tourOn ? 190 : 44, right: 400, left: tourOn || showCustom ? 24 : 250 } : undefined} onBack={back} /> : <div className="grid h-full place-items-center rounded-2xl bg-ink-100"><Loader2 className="h-5 w-5 animate-spin text-ink-500" /></div>}
           <div className="absolute left-3 right-14 top-3 z-20 flex flex-wrap items-center gap-2" data-map-overlay>
             {present ? <PresentTitle title={`${plan.code} · ${plan.title}`} sub={plan.basis} warn="Analysis model, not official boundaries" /> : null}
             {plan.pcs.length ? (
@@ -236,7 +251,10 @@ function PlanViewer() {
                 {(focusPc ? plan.seats.filter((x) => focusPc.acs.includes(x.no)) : plan.seats).map((x) => <option key={x.no} value={x.no}>AC {x.no}. {x.name}{x.res && x.res !== 'GEN' ? ` (${x.res})` : ''}</option>)}
               </select>
             </label>
-            {pcFocus !== null || acZoom !== null ? <button onClick={() => { setPcFocus(null); setAcZoom(null); setSelected(null) }} className="flex items-center gap-1.5 rounded-xl bg-white px-3 py-2 text-[12px] font-bold shadow-lift ring-1 ring-ink-200" data-testid="model-whole"><Crosshair className="h-4 w-4" />{plan.group === 'state' ? 'Whole Telangana' : 'Whole plan'}</button> : null}
+            {pcFocus !== null || acZoom !== null || selected !== null ? <>
+              <button onClick={back} title="One step back (Backspace key, or tap outside the seat)" className="flex items-center gap-1.5 rounded-xl bg-[#3d67e6] px-3 py-2 text-[12px] font-bold text-white shadow-lift" data-testid="model-back"><ArrowLeft className="h-4 w-4" />Back</button>
+              {pcFocus !== null ? <button onClick={() => { setPcFocus(null); setAcZoom(null); setSelected(null) }} className="flex items-center gap-1.5 rounded-xl bg-white px-3 py-2 text-[12px] font-bold shadow-lift ring-1 ring-ink-200" data-testid="model-whole"><Crosshair className="h-4 w-4" />{plan.group === 'state' ? 'Whole Telangana' : 'Whole plan'}</button> : null}
+            </> : null}
             <button onClick={() => setShowCustom((x) => !x)} className={cx('flex items-center gap-1.5 rounded-xl px-3 py-2 text-[12px] font-bold shadow-lift ring-1 ring-ink-200', showCustom ? 'bg-ink-950 text-white' : 'bg-white')} data-testid="model-customize"><SlidersHorizontal className="h-4 w-4" />Customize</button>
             {present
               ? <>
@@ -250,7 +268,7 @@ function PlanViewer() {
               <LookPanel look={look} onChange={setLook} onClose={() => setShowCustom(false)} />
             </div>
           ) : null}
-          {present && !tourOn ? <div className="pointer-events-none absolute bottom-12 left-3 z-10 max-w-[calc(100%-420px)] max-sm:max-w-[calc(100%-24px)]" data-map-overlay><PresentCards cards={cards} /></div> : null}
+          {present && !tourOn && !showCustom ? <div className="pointer-events-none absolute left-3 top-[168px] z-10" data-map-overlay><PresentCards cards={cards} column /></div> : null}
           {tourOn && g ? (
             <div data-map-overlay><Tour steps={tourSteps} map={null} onClose={() => setTourOn(false)} className={present ? 'sm:right-[400px]' : ''}
               picker={plan.pcs.length ? <select value={tPc?.no ?? ''} onChange={(e) => setTourPc(+e.target.value)} aria-label="Parliament seat to walk through" className="max-w-[170px] rounded-md bg-glass/10 px-1.5 py-1 text-[11.5px] font-semibold text-white ring-1 ring-glass/15">

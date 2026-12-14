@@ -96,7 +96,7 @@ export function PlannerMap(p: Props) {
     const map = new maplibregl.Map({
       container: box.current!, style: style(), bounds: regionBounds, fitBoundsOptions: { padding: 24 },
       attributionControl: { compact: true }, maxZoom: 16, boxZoom: false, doubleClickZoom: false,
-      canvasContextAttributes: { preserveDrawingBuffer: true },
+      fadeDuration: 0,
     })
     mapRef.current = map
     live.current.onMap?.(map)

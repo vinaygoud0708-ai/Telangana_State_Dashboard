@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import maplibregl from 'maplibre-gl'
 import { mapLook } from '../theme/mapLook'
 import type { ExpressionSpecification, StyleSpecification } from 'maplibre-gl'
-import { BarChart3, Brush, Crosshair, Maximize2, Minimize2 } from 'lucide-react'
+import { BarChart3, Brush, Crosshair, Globe2, Maximize2, Minimize2 } from 'lucide-react'
 import type { PaintState, PaintTool } from '../lib/paint'
 import type { Aggregate } from '../lib/aggregate'
 import type { BasemapMode, LayerVisibility, MixedTab, SelectionMode, Workspace } from '../types'
@@ -38,6 +38,8 @@ interface Props {
   paintPanel: ReactNode
   paintLegend: ReactNode
   onMap?: (m: maplibregl.Map) => void
+  /** clear district / AC / mandal filters: back to the whole state */
+  onWholeState?: () => void
   scopeKicker: string
   scopeName: string
   stats: Aggregate
@@ -365,6 +367,8 @@ export function MapView(p: Props) {
       map.on('touchend', endStroke)
       map.on('mousemove', (e) => {
         const pu = propsRef.current
+        // while the map is being dragged or zoomed, skip the hover lookups: keeps moving smooth
+        if (!pu.paintOn && map.isMoving()) return
         if (pu.paintOn) {
           clearUnitHover()
           if (hovered) { map.setFeatureState({ source: 'villages', id: hovered }, { hover: false }); hovered = null }
@@ -655,6 +659,12 @@ export function MapView(p: Props) {
     map.fitBounds(b ?? p.focusBounds ?? regionBounds, { padding, duration: 700 })
   }
 
+  const wholeState = () => {
+    p.onWholeState?.()
+    const w = box.current?.clientWidth ?? 1200
+    const padding = full && showStats ? { top: 70, bottom: 40, left: 40, right: Math.min(400, w * 0.42) + 30 } : 40
+    mapRef.current?.fitBounds(regionBounds, { padding, duration: 700 })
+  }
   const shell = useRef<HTMLDivElement>(null)
   const [showStats, setShowStats] = useState(true)
   const toggleFull = () => {
@@ -676,14 +686,15 @@ export function MapView(p: Props) {
   useEffect(() => {
     const map = mapRef.current
     if (!map) return
-    const t = setTimeout(() => {
-      map.resize()
-      if (full) fitSelection()
-    }, 150)
+    // fit once now and again when full screen has finished changing the size
+    let t = setTimeout(() => { map.resize(); if (full) fitSelection() }, 120)
+    const onResize = () => { clearTimeout(t); t = setTimeout(() => { if (full) fitSelection() }, 150) }
+    map.on('resize', onResize)
+    const stop = setTimeout(() => map.off('resize', onResize), 1500)
     document.body.style.overflow = full ? 'hidden' : ''
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && !document.fullscreenElement) setFull(false) }
     window.addEventListener('keydown', onKey)
-    return () => { clearTimeout(t); window.removeEventListener('keydown', onKey) }
+    return () => { clearTimeout(t); clearTimeout(stop); map.off('resize', onResize); window.removeEventListener('keydown', onKey) }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [full, showStats])
 
@@ -735,6 +746,11 @@ export function MapView(p: Props) {
         <button onClick={p.onTogglePaint} data-testid="paint-toggle" className={cx(btn, 'shadow-lift ring-1', p.paintOn ? 'bg-gold-500 text-ink-950 ring-gold-500' : 'bg-white/95 text-ink-700 ring-ink-100 hover:bg-white')}>
           <Brush className="h-3.5 w-3.5" /> {p.paintOn ? 'Painting' : 'Paint'}
         </button>
+        {p.onWholeState ? (
+          <button onClick={wholeState} className={cx(btn, 'bg-white/95 text-ink-700 shadow-lift ring-1 ring-ink-100 hover:bg-white')} title="Clear the filters and show the whole state" data-testid="map-whole">
+            <Globe2 className="h-3.5 w-3.5" /> Whole Telangana
+          </button>
+        ) : null}
         <button onClick={fitSelection} className={cx(btn, 'bg-white/95 text-ink-700 shadow-lift ring-1 ring-ink-100 hover:bg-white')}>
           <Crosshair className="h-3.5 w-3.5" /> Fit to selection
         </button>
