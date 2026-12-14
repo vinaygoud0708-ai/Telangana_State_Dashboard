@@ -1,4 +1,4 @@
-import { feature, mesh } from 'topojson-client'
+import { feature, merge, mesh } from 'topojson-client'
 import type { GeometryCollection, Topology } from 'topojson-specification'
 import type { FeatureCollection, MultiLineString, MultiPolygon, Polygon } from 'geojson'
 import { acShades } from '../planner/colors'
@@ -51,6 +51,8 @@ export interface PlanGeo {
   acs: FeatureCollection<Polygon | MultiPolygon, { no: number }>
   /** every AC outline (ACs were simplified one by one, so neighbours draw two near-identical lines) */
   acLines: MultiLineString
+  /** one outline around a set of ACs (neighbours merged along their shared edges), for showing them alone */
+  outline?: (nos: number[]) => MultiPolygon
   bbox: [number, number, number, number]
 }
 export const loadPlanGeo = (geo: string) => once(`g:${geo}`, async (): Promise<PlanGeo> => {
@@ -63,7 +65,8 @@ export const loadPlanGeo = (geo: string) => once(`g:${geo}`, async (): Promise<P
     for (const k of c as unknown[]) walk(k)
   }
   for (const f of acs.features) walk(f.geometry.coordinates)
-  return { acs, bbox: [x0, y0, x1, y1], acLines: mesh(t, o) }
+  const outline = (nos: number[]) => { const set = new Set(nos); return merge(t, o.geometries.filter((g) => set.has((g.properties as { no: number }).no)) as never) }
+  return { acs, bbox: [x0, y0, x1, y1], acLines: mesh(t, o), outline }
 })
 /** Lok Sabha outlines of a plan (built by scripts/models_pcs.py); empty for plans without PCs. */
 export type PcShapes = FeatureCollection<Polygon | MultiPolygon, { no: number }>

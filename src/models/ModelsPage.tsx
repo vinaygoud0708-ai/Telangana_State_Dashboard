@@ -78,7 +78,7 @@ function PlanViewer() {
   const [pcFocus, setPcFocus] = useKept<number | null>('models.pc', null)
   const [acZoom, setAcZoom] = useKept<number | null>('models.acZoom', null)
   /** one AC or one district shown alone on the map (like a picked PC) */
-  const [solo, setSolo] = useKept<{ kind: 'ac'; no: number } | { kind: 'district'; name: string } | null>('models.solo', null)
+  const [solo, setSolo] = useKept<{ kind: 'ac'; no: number; from?: string } | { kind: 'district'; name: string } | null>('models.solo', null)
   const [look, setLook] = useState<Look>(loadLook)
   useEffect(() => saveLook(look), [look])
   const [present, setPresent] = useState(false)
@@ -117,9 +117,17 @@ function PlanViewer() {
   const exit = () => { setPresent(false); setTourOn(false); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}) }
   // one step back: AC -> its PC -> the whole map
   const back = () => {
-    if (solo) { setSolo(null); setSelected(null); setAcZoom(null) }
+    if (solo?.kind === 'ac' && solo.from) { setSolo({ kind: 'district', name: solo.from }); setSelected(null) }
+    else if (solo) { setSolo(null); setSelected(null); setAcZoom(null) }
     else if (acZoom !== null || selected !== null) { setAcZoom(null); setSelected(null) }
     else if (pcFocus !== null) setPcFocus(null)
+  }
+  /** show one seat alone: from the AC menu, or a tap on a seat inside a picked PC or district */
+  const pickAc = (no: number) => {
+    const seat = plan?.seats.find((x) => x.no === no)
+    setSolo({ kind: 'ac', no, from: solo?.kind === 'district' ? solo.name : solo?.kind === 'ac' ? solo.from : undefined })
+    setSelected(no); setAcZoom(null)
+    if (plan?.pcs.length && seat && !(solo?.kind === 'district')) setPcFocus(seat.pc)
   }
   const backRef = useRef(back)
   backRef.current = back
@@ -259,7 +267,7 @@ function PlanViewer() {
         </div>
 
         <div ref={stage} className={cx('relative', present ? 'fixed inset-0 z-[60] bg-ink-50' : 'h-[68vh] min-h-[460px]')} data-testid="model-stage">
-          {g ? <ModelMap base={base} plan={plan} geo={g} pcs={pcs!} selected={selected} onSelect={setSelected} pcPick={pcFocus} onPickPc={(n) => { setPcFocus(n); setAcZoom(null); setSelected(null) }} acZoom={acZoom} only={soloAcs} look={look} onLook={setLook} order={order} pad={present ? { top: 164, bottom: tourOn ? 190 : 44, right: 400, left: tourOn || showCustom ? 24 : 250 } : showFocusCard ? { top: 110, left: 280 } : undefined} onBack={back} /> : <div className="grid h-full place-items-center rounded-2xl bg-ink-100"><Loader2 className="h-5 w-5 animate-spin text-ink-500" /></div>}
+          {g ? <ModelMap base={base} plan={plan} geo={g} pcs={pcs!} selected={selected} onSelect={setSelected} pcPick={pcFocus} onPickPc={(n) => { setPcFocus(n); setAcZoom(null); setSelected(null) }} acZoom={acZoom} only={soloAcs} onPickAc={pickAc} look={look} onLook={setLook} order={order} pad={present ? { top: 164, bottom: tourOn ? 190 : 44, right: 400, left: tourOn || showCustom ? 24 : 250 } : showFocusCard ? { top: 110, left: 280 } : undefined} onBack={back} /> : <div className="grid h-full place-items-center rounded-2xl bg-ink-100"><Loader2 className="h-5 w-5 animate-spin text-ink-500" /></div>}
           <div className="absolute left-3 right-14 top-3 z-20 flex flex-wrap items-center gap-2" data-map-overlay>
             {present ? <PresentTitle title={`${plan.code} · ${plan.title}`} sub={plan.basis} warn="Analysis model, not official boundaries" /> : null}
             {plan.pcs.length ? (

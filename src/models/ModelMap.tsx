@@ -33,6 +33,8 @@ interface Props {
   acZoom: number | null
   /** ACs shown alone (one AC, or the ACs of one district); others hidden like a picked PC */
   only?: number[] | null
+  /** a tap on a seat inside the picked PC or district: show that seat alone */
+  onPickAc?: (no: number) => void
   look: Look
   onLook: (l: Look) => void
   /** palette order of the PCs (touching PCs differ) */
@@ -189,9 +191,12 @@ const boxOf = (polys: Position[][][], b: [number, number, number, number]) => {
 }
 const polysOf = (g: Polygon | MultiPolygon) => (g.type === 'Polygon' ? [g.coordinates] : g.coordinates)
 /** a world-size polygon with the picked PC cut out: everything outside it is hidden or faded */
-function maskForAcs(acs: PlanGeo['acs'], nos: number[]): Feature<Polygon> | null {
+function maskForAcs(geo: PlanGeo, nos: number[]): Feature<Polygon> | null {
+  // a mask with one hole per merged outline: holes that touch each other draw wrongly, so neighbours are merged first
   const set = new Set(nos)
-  const holes = acs.features.filter((f) => set.has(f.properties.no)).flatMap((f) => polysOf(f.geometry).map((p) => p[0]))
+  const holes = geo.outline
+    ? geo.outline(nos).coordinates.map((p) => p[0])
+    : geo.acs.features.filter((f) => set.has(f.properties.no)).flatMap((f) => polysOf(f.geometry).map((p) => p[0]))
   if (!holes.length) return null
   return { type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [[[40, -10], [120, -10], [120, 50], [40, 50], [40, -10]], ...holes] } }
 }
@@ -276,7 +281,9 @@ export function ModelMap(p: Props) {
       // whole-state view: a tap picks the PC; inside the picked PC: a tap selects the AC
       if (P.plan.pcs.length && P.pcPick === null && !P.only?.length && P.look.byZoom && levelOf(map.getZoom(), steps.current) === 'state') { P.onPickPc(pcNo); return }
       if (P.pcPick !== null && pcNo !== P.pcPick && P.look.others !== 'show') { P.onBack?.(); return }
-      P.onSelect(no)
+      // inside a picked PC or district, a tap on a seat shows that seat alone (as a tap on a PC does on the whole map)
+      if (P.onPickAc && !(P.only?.length === 1 && P.only[0] === no)) P.onPickAc(no)
+      else P.onSelect(no)
     })
     // hover: at most once a frame, and not while the map moves (keeps panning and zooming smooth)
     let hoverRaf = 0, lastPt: maplibregl.Point | null = null
@@ -378,7 +385,7 @@ export function ModelMap(p: Props) {
     on('village-line', vis.villageLines)
     on('village-names', vis.villageNames)
     on('district-line', vis.districts)
-    ;(map.getSource('mask') as maplibregl.GeoJSONSource).setData(isolate ? ((only ? maskForAcs(p.geo.acs, only) : maskFor(p.pcs, p.pcPick)) ?? EMPTY) : EMPTY)
+    ;(map.getSource('mask') as maplibregl.GeoJSONSource).setData(isolate ? ((only ? maskForAcs(p.geo, only) : maskFor(p.pcs, p.pcPick)) ?? EMPTY) : EMPTY)
     map.setPaintProperty('mask', 'fill-opacity', look.others === 'fade' ? 0.6 : 0.94)
     // 3D: raised seats; height follows the zoom of what is in view
     const raise = look.d3 && look.raise > 0
