@@ -12,6 +12,8 @@ import { LEVEL_NAME, levelOf, shows, stepsFor } from '../lod'
 import { declutter, pinFor, roomOf } from '../ModelMap'
 import type { Shape } from '../villages'
 import { loadVillages } from '../villages'
+/** map name chips: screen readers read the chip's own text (not the default "Map marker") */
+const named = (el: HTMLElement) => { el.setAttribute('aria-label', el.textContent ?? ''); return el }
 
 /**
  * Map of the Plan editor. Same levels as the Ready plans map: whole state = Parliament seats (PCs) with their colours,
@@ -289,7 +291,7 @@ export function EditMap(p: Props) {
       el.style.color = inkOn(s.color)
       if (s.active) el.style.boxShadow = '0 0 0 2.5px #d6a93b, 0 2px 6px rgba(7,12,22,.3)'
       acMarkers.current.push(el)
-      markers.current.push(new maplibregl.Marker({ element: el }).setLngLat(s.at).addTo(map))
+      markers.current.push(new maplibregl.Marker({ element: named(el) }).setLngLat(s.at).addTo(map))
     }
     for (const s of [...p.pcLabels].sort((a, b) => b.area - a.area)) {
       const el = document.createElement('div')
@@ -302,7 +304,7 @@ export function EditMap(p: Props) {
       el.style.borderColor = s.line
       el.style.color = inkOn(s.fill)
       pcMarkers.current.push(el)
-      markers.current.push(new maplibregl.Marker({ element: el }).setLngLat(s.at).addTo(map), pinFor(map, el, s.at))
+      markers.current.push(new maplibregl.Marker({ element: named(el) }).setLngLat(s.at).addTo(map), pinFor(map, el, s.at))
     }
   }, [ready, p.labels, p.pcLabels])
   useEffect(() => {

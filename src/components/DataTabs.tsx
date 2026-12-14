@@ -34,7 +34,7 @@ function Crosswalk({ scopeVillages, scopeLabel, wsIds }: Omit<Props, 'tab' | 'on
         <span className="text-[11.5px] text-ink-500">Scope: {scopeLabel}</span>
         {level === 'village' ? <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Filter by name or Census code" className="ml-auto w-56 rounded-lg border border-ink-200 px-2.5 py-1 text-[12px]" /> : null}
       </div>
-      <div className="max-h-[420px] overflow-auto">
+      <div tabIndex={0} aria-label="Table, scrolls" className="max-h-[420px] overflow-auto">
         {level === 'mandal' ? (
           <table className="w-full text-[12px]">
             <thead className="sticky top-0 bg-white shadow-[0_1px_0_#edf0f5]"><tr>
@@ -196,7 +196,7 @@ function Audit() {
             <button key={c} onClick={() => setCat(c)} className={cx('rounded-lg px-2.5 py-1 text-[11.5px] font-semibold', cat === c ? 'bg-ink-900 text-white' : 'bg-ink-100 text-ink-600')}>{c} ({n})</button>
           ))}
         </div>
-        <div className="max-h-[420px] overflow-auto rounded-xl border border-ink-100">
+        <div tabIndex={0} aria-label="Table, scrolls" className="max-h-[420px] overflow-auto rounded-xl border border-ink-100">
           <table className="w-full text-[12px]">
             <thead className="sticky top-0 bg-white shadow-[0_1px_0_#edf0f5]"><tr><th className={th}>Severity</th><th className={th}>Where</th><th className={th}>Was</th><th className={th}>Now</th><th className={th}>Evidence</th></tr></thead>
             <tbody>

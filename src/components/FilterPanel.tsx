@@ -3,6 +3,7 @@ import { Check, Download, Eraser, Layers, Minus, Plus, Search, X } from 'lucide-
 import type { LayerKey, LayerVisibility, MixedTab, SelectionMode, Village, Workspace } from '../types'
 import { acColors, coveredBy, data, mandalById, mandalParts, partsOn, pcAcs, unitKey, unitLabel, unitPopulation, wsMandalName } from '../lib/data'
 import { cx, fmt } from '../lib/format'
+import { useT } from '../theme/i18n'
 import { Badge, Card, SectionLabel, Segmented } from './ui'
 
 const LIMIT = 300
@@ -62,6 +63,7 @@ const popOf = (key: string) => {
 }
 
 export function FilterPanel(p: Props) {
+  const t = useT()
   const [query, setQuery] = useState('')
   const [qTab, setQTab] = useState<QuickTab>('ac')
   const [qQuery, setQQuery] = useState('')
@@ -115,7 +117,7 @@ export function FilterPanel(p: Props) {
   return (
     <Card className="flex flex-col gap-4 p-4">
       <div>
-        <SectionLabel>Scope &amp; filters</SectionLabel>
+        <SectionLabel>{t('Scope & filters')}</SectionLabel>
         <div className="mt-2 space-y-2">
           <select className={selectCls} value={p.district} onChange={(e) => p.onDistrict(e.target.value)} aria-label="District">
             <option value="all">All {data.districts.length} districts</option>
@@ -139,7 +141,7 @@ export function FilterPanel(p: Props) {
       </div>
 
       <div>
-        <SectionLabel>Quick select · whole areas</SectionLabel>
+        <SectionLabel>{t('Quick select · whole areas')}</SectionLabel>
         <p className="mt-0.5 text-[10.5px] leading-4 text-ink-400">Tick any number of constituencies or districts. They add up with mandals and villages in the workspace below.</p>
         <div className="mt-2">
           <Segmented
@@ -155,7 +157,7 @@ export function FilterPanel(p: Props) {
         </div>
         <div className="relative mt-2">
           <Search className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-ink-400" />
-          <input value={qQuery} onChange={(e) => setQQuery(e.target.value)} placeholder={qTab === 'ac' ? 'Search AC name, number or PC' : qTab === 'pc' ? 'Search parliamentary constituency' : 'Search district'} className="w-full rounded-xl border border-ink-200 bg-white py-2 pl-8 pr-3 text-[12.5px] placeholder:text-ink-400 focus:border-ink-400 focus:outline-none" />
+          <input value={qQuery} onChange={(e) => setQQuery(e.target.value)} placeholder={qTab === 'ac' ? 'Search AC name, number or PC' : qTab === 'pc' ? 'Search parliamentary constituency' : 'Search district'} aria-label={qTab === 'ac' ? 'Search assembly constituencies' : qTab === 'pc' ? 'Search parliamentary constituencies' : 'Search districts'} className="w-full rounded-xl border border-ink-200 bg-white py-2 pl-8 pr-3 text-[12.5px] placeholder:text-ink-400 focus:border-ink-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-500/70" />
         </div>
         <div className="mt-1.5 flex items-center justify-between text-[11px]">
           <span className="text-ink-400">{quickRows.length} shown · {shownOn} ticked</span>
@@ -275,7 +277,8 @@ export function FilterPanel(p: Props) {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={showMandalList ? 'Search mandals or ACs' : 'Search village, mandal or Census code'}
-            className="w-full rounded-xl border border-ink-200 bg-white py-2 pl-8 pr-3 text-[12.5px] focus:border-ink-400 focus:outline-none"
+            aria-label={showMandalList ? 'Search mandals or ACs' : 'Search villages, mandals or Census codes'}
+            className="w-full rounded-xl border border-ink-200 bg-white py-2 pl-8 pr-3 text-[12.5px] focus:border-ink-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-500/70"
           />
         </div>
         <ul className="mt-2 max-h-[340px] space-y-0.5 overflow-y-auto pr-1">

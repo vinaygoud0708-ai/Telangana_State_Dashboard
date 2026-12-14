@@ -62,7 +62,7 @@ function darkSurface(fam: string): Scale {
 }
 function darkText(fam: string): Scale {
   const c = lightScale(fam)
-  return { ...c, 600: c['400'], 700: c['300'], 800: c['200'], 900: c['100'], 950: c['50'] }
+  return { ...c, 500: c['400'], 600: c['400'], 700: c['300'], 800: c['200'], 900: c['100'], 950: c['50'] }
 }
 
 export interface ThemeVars { [name: string]: string }

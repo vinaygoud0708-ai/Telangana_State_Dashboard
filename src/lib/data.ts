@@ -142,6 +142,37 @@ export function wsOfficialAcs(ws: Workspace): Constituency[] | null {
   return [...out.values()].sort((a, b) => a.no - b.no)
 }
 
+/**
+ * Is the 2011 population of a whole-AC/PC selection exact? City polygons that span several ACs are not split, so a
+ * selection that takes only some of the ACs a shared polygon touches leaves that polygon out ('partial'). A few city
+ * ACs also have their polygons tagged to a neighbour in the GIS layer (no shared population, but not reliable).
+ */
+export function acsPopCaveat(acs: Constituency[]): 'partial' | null {
+  if (!acs.length || acs.length === data.constituencies.length) return null
+  const set = new Set(acs.map((c) => c.id))
+  if (sharedVillages.some((v) => v.acIds.some((a) => set.has(a)) && !v.acIds.every((a) => set.has(a)))) return 'partial'
+  if (acs.some((c) => !c.populationReliable && !c.sharedPopulation)) return 'partial'
+  return null
+}
+/** Population caveat for one AC: 'none' when all of its people live in polygons shared with other ACs. */
+export const acPopCaveat = (c: Constituency): 'none' | 'partial' | null => (c.populationReliable ? null : c.population ? 'partial' : 'none')
+
+/** Bounds of an AC: its own polygons, or its outline when every polygon is shared with other ACs. */
+export function acBounds(c: Constituency): [number, number, number, number] | null {
+  if (c.bbox) return c.bbox
+  const f = acGeo.features.find((x) => (x.properties as { id?: string } | null)?.id === c.id || x.id === c.id)
+  if (!f || !f.geometry) return null
+  let b: [number, number, number, number] | null = null
+  const walk = (x: unknown): void => {
+    if (Array.isArray(x) && typeof x[0] === 'number') {
+      const [lng, lat] = x as number[]
+      b = b ? [Math.min(b[0], lng), Math.min(b[1], lat), Math.max(b[2], lng), Math.max(b[3], lat)] : [lng, lat, lng, lat]
+    } else if (Array.isArray(x)) x.forEach(walk)
+  }
+  walk((f.geometry as { coordinates?: unknown }).coordinates)
+  return b
+}
+
 // 12 well-separated hues; neighbouring AC numbers get different colours
 const PALETTE = ['#2563eb', '#c2410c', '#a21caf', '#0f766e', '#b45309', '#be123c', '#4f46e5', '#0891b2', '#4d7c0f', '#7c3aed', '#db2777', '#0d9488']
 const TINTS = ['#93c5fd', '#fdba74', '#f0abfc', '#5eead4', '#fcd34d', '#fda4af', '#a5b4fc', '#a5f3fc', '#bef264', '#c4b5fd', '#f9a8d4', '#99f6e4']

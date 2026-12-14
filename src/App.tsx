@@ -2,12 +2,13 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type maplibregl from 'maplibre-gl'
 import { Info } from 'lucide-react'
 import type { BasemapMode, DataTabKey, LayerKey, LayerVisibility, MixedTab, SelectionMode, Village, Workspace } from './types'
-import { acById, coveredBy, data, issues, mandalById, villageById, villagesByMandal, mandalParts, partById, partsOn, unitHas, unitLabel, wsMandalName, wsOfficialAcs } from './lib/data'
+import { acBounds, acById, acPopCaveat, acsPopCaveat, coveredBy, data, issues, mandalById, villageById, villagesByMandal, mandalParts, partById, partsOn, unitHas, unitLabel, wsMandalName, wsOfficialAcs } from './lib/data'
 import { aggregate, resolveWorkspace } from './lib/aggregate'
 import { downloadCsv } from './lib/csv'
 import type { CsvColumn } from './lib/csv'
 import { todayStamp } from './lib/format'
 import { Header } from './components/Header'
+import { useKept } from './lib/keep'
 import { KpiStrip } from './components/KpiStrip'
 import { FilterPanel } from './components/FilterPanel'
 import { MapView } from './components/MapView'
@@ -57,15 +58,15 @@ const EMPTY_WS: Workspace = { units: [], mandals: [], excluded: [], extra: [] }
 const initialLayers: LayerVisibility = { mandals: true, villages: true, acBorders: true, districtBoundary: true, labels: true, highways: true, roads: false, forest: false, rivers: true, lakes: true }
 
 export default function App() {
-  const [district, setDistrict] = useState('all')
-  const [acId, setAcId] = useState('all')
-  const [mandalId, setMandalId] = useState('all')
-  const [mode, setMode] = useState<SelectionMode>('mixed')
-  const [mixedTab, setMixedTab] = useState<MixedTab>('mandals')
-  const [ws, setWs] = useState<Workspace>(EMPTY_WS)
-  const [layers, setLayers] = useState<LayerVisibility>(initialLayers)
-  const [basemap, setBasemap] = useState<BasemapMode>('light')
-  const [tab, setTab] = useState<DataTabKey>('crosswalk')
+  const [district, setDistrict] = useKept('dash.district', 'all')
+  const [acId, setAcId] = useKept('dash.ac', 'all')
+  const [mandalId, setMandalId] = useKept('dash.mandal', 'all')
+  const [mode, setMode] = useKept<SelectionMode>('dash.mode', 'mixed')
+  const [mixedTab, setMixedTab] = useKept<MixedTab>('dash.mixedTab', 'mandals')
+  const [ws, setWs] = useKept<Workspace>('dash.ws', EMPTY_WS)
+  const [layers, setLayers] = useKept<LayerVisibility>('dash.layers', initialLayers)
+  const [basemap, setBasemap] = useKept<BasemapMode>('dash.basemap', 'light')
+  const [tab, setTab] = useKept<DataTabKey>('dash.tab', 'crosswalk')
   const [realloc, setRealloc] = useState(false)
   const [locateNonce, setLocateNonce] = useState(0)
 
@@ -277,9 +278,11 @@ export default function App() {
     return { electors, votes, turnout: electors ? (votes / electors) * 100 : null }
   }, [officialAcs])
 
+  const popCaveat = ac ? acPopCaveat(ac) : officialAcs ? acsPopCaveat(officialAcs) : null
+
   const filterBounds = useMemo(() => {
     if (mandalId !== 'all') return mandalById.get(mandalId)!.bbox
-    if (acId !== 'all') return acById.get(acId)!.bbox
+    if (acId !== 'all') return acBounds(acById.get(acId)!)
     if (district !== 'all') return data.districts.find((d) => d.name === district)!.bbox
     return null
   }, [district, acId, mandalId])
@@ -321,6 +324,7 @@ export default function App() {
             turnout: offSum ? offSum.turnout : ac ? ac.election2023.turnoutPct : scope.kind === 'region' ? (data.region.votesPolled2023 / data.region.electors2023) * 100 : null,
             urbanPct: agg.urbanPct,
             urban: agg.urban,
+            popCaveat,
           }}
         />
         <div className="grid grid-cols-[minmax(0,1fr)] gap-4 xl:grid-cols-[330px_minmax(0,1fr)_400px]">
@@ -360,7 +364,7 @@ export default function App() {
                   onClose={() => setPaintOn(false)}
                 />
               }
-              scopeKicker={scope.eyebrow} scopeName={scope.title} stats={agg}
+              scopeKicker={scope.eyebrow} scopeName={scope.title} stats={agg} popCaveat={popCaveat}
               mode={mode} onMode={setMode} mixedTab={mixedTab} onMixedTab={setMixedTab}
             />
           </div>

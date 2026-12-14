@@ -37,6 +37,10 @@ export function acShades(pcColor: string, n: number): string[] {
 export const isHex = (c: unknown): c is string => typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c)
 /** Readable text colour on a fill. */
 export function inkOn(hex: string): string {
-  const [, , l] = hexToHsl(hex)
-  return l > 58 ? '#0b1220' : '#ffffff'
+  // WCAG relative luminance: pick whichever of near-black or white reads better on this fill
+  const ch = (i: number) => { const c = parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16) / 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4 }
+  if (!isHex(hex)) return '#ffffff'
+  const L = 0.2126 * ch(0) + 0.7152 * ch(1) + 0.0722 * ch(2)
+  const onWhite = 1.05 / (L + 0.05), onDark = (L + 0.05) / 0.0632 // #0b1220 has luminance ~0.0132
+  return onDark >= onWhite ? '#0b1220' : '#ffffff'
 }

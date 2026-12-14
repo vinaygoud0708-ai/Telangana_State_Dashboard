@@ -31,6 +31,8 @@ interface Props {
   onPickPc: (no: number | null) => void
   /** AC to zoom to */
   acZoom: number | null
+  /** ACs shown alone (one AC, or the ACs of one district); others hidden like a picked PC */
+  only?: number[] | null
   look: Look
   onLook: (l: Look) => void
   /** palette order of the PCs (touching PCs differ) */
@@ -42,6 +44,8 @@ interface Props {
   /** one step back: from an AC to its PC, from a PC to the whole map */
   onBack?: () => void
   onMap?: (m: maplibregl.Map) => void
+  /** hide the key of PCs shown by number (something else sits in the bottom-right corner) */
+  hideKey?: boolean
 }
 const EMPTY: FeatureCollection = { type: 'FeatureCollection', features: [] }
 function style(): StyleSpecification {
@@ -185,6 +189,12 @@ const boxOf = (polys: Position[][][], b: [number, number, number, number]) => {
 }
 const polysOf = (g: Polygon | MultiPolygon) => (g.type === 'Polygon' ? [g.coordinates] : g.coordinates)
 /** a world-size polygon with the picked PC cut out: everything outside it is hidden or faded */
+function maskForAcs(acs: PlanGeo['acs'], nos: number[]): Feature<Polygon> | null {
+  const set = new Set(nos)
+  const holes = acs.features.filter((f) => set.has(f.properties.no)).flatMap((f) => polysOf(f.geometry).map((p) => p[0]))
+  if (!holes.length) return null
+  return { type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [[[40, -10], [120, -10], [120, 50], [40, 50], [40, -10]], ...holes] } }
+}
 function maskFor(fc: PcShapes, no: number | null): Feature<Polygon> | null {
   if (no === null) return null
   const f = fc.features.find((x) => x.properties.no === no)
@@ -199,6 +209,7 @@ export function ModelMap(p: Props) {
   const mapRef = useRef<maplibregl.Map | null>(null)
   const [ready, setReady] = useState(false)
   const [hover, setHover] = useState<{ x: number; y: number; no: number } | null>(null)
+  const [shortPcs, setShortPcs] = useState<number[]>([])
   const [level, setLevel] = useState<Level>('state')
   const [fitZoom, setFitZoom] = useState(7)
   const steps = useRef<Steps>(stepsFor('plan', 7))
@@ -209,7 +220,9 @@ export function ModelMap(p: Props) {
   live.current = p
   const look = p.look
   const pcIdx = useMemo(() => pcIndexOf(p.plan), [p.plan])
-  const pickedAcs = useMemo(() => p.plan.pcs.find((x) => x.no === p.pcPick)?.acs ?? null, [p.plan, p.pcPick])
+  const onlyKey = p.only ? p.only.join(',') : ''
+  const only = useMemo(() => (p.only && p.only.length ? p.only : null), [onlyKey]) // eslint-disable-line react-hooks/exhaustive-deps
+  const pickedAcs = useMemo(() => only ?? p.plan.pcs.find((x) => x.no === p.pcPick)?.acs ?? null, [p.plan, p.pcPick, only])
 
   useEffect(() => {
     const map = new maplibregl.Map({
@@ -257,10 +270,11 @@ export function ModelMap(p: Props) {
     map.on('click', (e) => {
       const no = noAt(e.point), P = live.current
       // a tap outside the picked PC (or on empty ground) goes back to the whole map
-      if (no === null) { if (P.pcPick !== null && P.selected === null && P.onBack) P.onBack(); else P.onSelect(null); return }
+      if (no === null) { if ((P.pcPick !== null || P.only?.length) && P.selected === null && P.onBack) P.onBack(); else P.onSelect(null); return }
+      if (P.only?.length && !P.only.includes(no) && P.look.others !== 'show') { P.onBack?.(); return }
       const pcNo = P.plan.seats.find((s) => s.no === no)?.pc ?? null
       // whole-state view: a tap picks the PC; inside the picked PC: a tap selects the AC
-      if (P.plan.pcs.length && P.pcPick === null && P.look.byZoom && levelOf(map.getZoom(), steps.current) === 'state') { P.onPickPc(pcNo); return }
+      if (P.plan.pcs.length && P.pcPick === null && !P.only?.length && P.look.byZoom && levelOf(map.getZoom(), steps.current) === 'state') { P.onPickPc(pcNo); return }
       if (P.pcPick !== null && pcNo !== P.pcPick && P.look.others !== 'show') { P.onBack?.(); return }
       P.onSelect(no)
     })
@@ -328,7 +342,7 @@ export function ModelMap(p: Props) {
       }
       const cam = map.cameraForBounds(b, { padding })
       const z = cam?.zoom ?? map.getZoom()
-      steps.current = stepsFor(p.acZoom !== null ? 'ac' : pickedAcs || !p.plan.pcs.length ? 'pc' : 'plan', z)
+      steps.current = stepsFor(p.acZoom !== null || only?.length === 1 ? 'ac' : pickedAcs || !p.plan.pcs.length ? 'pc' : 'plan', z)
       setFitZoom(z)
       map.fitBounds(b, { padding, duration: 700, pitch: map.getPitch(), bearing: map.getBearing() })
       setLevel(levelOf(z, steps.current))
@@ -342,13 +356,13 @@ export function ModelMap(p: Props) {
 
   // what shows: by level and the switches
   const flat = !p.plan.pcs.length
-  const vis = shows(look, level, p.pcPick !== null || flat)
+  const vis = shows(look, level, p.pcPick !== null || flat || !!only)
   useEffect(() => {
     const map = mapRef.current
     if (!ready || !map) return
     const on = (id: string, v: boolean) => map.setLayoutProperty(id, 'visibility', v ? 'visible' : 'none')
-    const isolate = p.pcPick !== null && look.others !== 'show'
-    const inPc: ExpressionSpecification = ['==', ['get', 'pcn'], p.pcPick ?? -2]
+    const isolate = (p.pcPick !== null || !!only) && look.others !== 'show'
+    const inPc: ExpressionSpecification = only ? ['in', ['get', 'no'], ['literal', only]] : ['==', ['get', 'pcn'], p.pcPick ?? -2]
     // fills: PC colour on the whole-state view, AC colours once the ACs show
     map.setPaintProperty('ac-fill', 'fill-color', vis.acLines ? ['get', 'c'] : ['get', 'pc'])
     map.setPaintProperty('ac-fill', 'fill-opacity', look.fill)
@@ -357,14 +371,14 @@ export function ModelMap(p: Props) {
     map.setFilter('ac-line', isolate ? inPc : null)
     map.setPaintProperty('ac-line', 'line-color', look.acBorder)
     map.setPaintProperty('ac-line', 'line-width', ['interpolate', ['linear'], ['zoom'], 6, 0.6 * look.acWidth, 10, 1.3 * look.acWidth, 13, 2 * look.acWidth])
-    map.setFilter('pc-line', isolate ? ['==', ['get', 'no'], p.pcPick ?? -2] : null)
+    map.setFilter('pc-line', isolate ? ['==', ['get', 'no'], only ? -2 : p.pcPick ?? -2] : null)
     map.setPaintProperty('pc-line', 'line-width', ['interpolate', ['linear'], ['zoom'], 6, 0.8 * look.pcWidth, 10, 1.4 * look.pcWidth, 13, 2 * look.pcWidth])
     on('mandal-line', vis.mandalLines)
     on('mandal-names', vis.mandalNames)
     on('village-line', vis.villageLines)
     on('village-names', vis.villageNames)
     on('district-line', vis.districts)
-    ;(map.getSource('mask') as maplibregl.GeoJSONSource).setData(isolate ? (maskFor(p.pcs, p.pcPick) ?? EMPTY) : EMPTY)
+    ;(map.getSource('mask') as maplibregl.GeoJSONSource).setData(isolate ? ((only ? maskForAcs(p.geo.acs, only) : maskFor(p.pcs, p.pcPick)) ?? EMPTY) : EMPTY)
     map.setPaintProperty('mask', 'fill-opacity', look.others === 'fade' ? 0.6 : 0.94)
     // 3D: raised seats; height follows the zoom of what is in view
     const raise = look.d3 && look.raise > 0
@@ -373,10 +387,10 @@ export function ModelMap(p: Props) {
       const h = look.raise * 1000 * 2 ** (11.7 - fitZoom)
       map.setFilter('ac-3d', isolate ? inPc : null)
       map.setPaintProperty('ac-3d', 'fill-extrusion-color', vis.acLines ? ['get', 'c'] : ['get', 'pc'])
-      map.setPaintProperty('ac-3d', 'fill-extrusion-height', ['case', ['==', ['get', 'no'], p.selected ?? -1], h * 2, p.pcPick !== null && !isolate ? ['case', inPc, h * 1.6, h * 0.6] : h])
+      map.setPaintProperty('ac-3d', 'fill-extrusion-height', ['case', ['==', ['get', 'no'], p.selected ?? -1], h * 2, (p.pcPick !== null || only) && !isolate ? ['case', inPc, h * 1.6, h * 0.6] : h])
       map.setPaintProperty('ac-fill', 'fill-opacity', 0)
     }
-  }, [ready, look, vis.acLines, vis.mandalLines, vis.mandalNames, vis.villageLines, vis.villageNames, vis.districts, p.pcPick, p.pcs, p.selected, fitZoom])
+  }, [ready, look, vis.acLines, vis.mandalLines, vis.mandalNames, vis.villageLines, vis.villageNames, vis.districts, p.pcPick, p.pcs, p.geo, only, p.selected, fitZoom])
 
   // 3D camera
   useEffect(() => {
@@ -420,6 +434,7 @@ export function ModelMap(p: Props) {
       const c = look.acColors === 'pc' ? pcFill(pcIdx.get(s.no) ?? 0, p.order) : colors.get(s.no) ?? '#e2e8f0'
       el.style.background = c
       el.style.color = inkOn(c)
+      el.setAttribute('aria-label', el.textContent ?? '')
       acMarkers.current.push({ m: new maplibregl.Marker({ element: el }).setLngLat(s.lp).addTo(map), no: s.no, el })
     }
     p.plan.pcs.forEach((pc, i) => {
@@ -437,6 +452,8 @@ export function ModelMap(p: Props) {
       el.dataset.full = el.innerHTML
       el.dataset.short = `<b>PC ${pc.no}</b>`
       el.dataset.tiny = `<b>${pc.no}</b>`
+      el.dataset.no = String(pc.no)
+      el.setAttribute('aria-label', el.textContent ?? '')
       const shape = p.pcs.features.find((f) => f.properties.no === pc.no)
       const area = shape ? areaOf(polysOf(shape.geometry) as number[][][][]) : 0
       pcMarkers.current.push({ m: new maplibregl.Marker({ element: el }).setLngLat(at).addTo(map), pin: pinFor(map, el, at as [number, number]), el, area })
@@ -451,7 +468,7 @@ export function ModelMap(p: Props) {
     if (!ready || !map) return
     const want = pickedAcs && look.others !== 'show' ? new Set(pickedAcs) : null
     for (const a of acMarkers.current) a.el.dataset.off = vis.acNames && (!want || want.has(a.no)) ? '0' : '1'
-    for (const m of pcMarkers.current) m.el.dataset.off = vis.pcNames ? '0' : '1'
+    for (const m of pcMarkers.current) m.el.dataset.off = vis.pcNames && !(only && look.others !== 'show') ? '0' : '1'
     // phones: names a little smaller, so more of them fit
     const k = (box.current?.clientWidth ?? 800) < 600 ? 0.82 : 1
     box.current?.style.setProperty('--pl-scale', String(look.acNameSize * k))
@@ -463,17 +480,22 @@ export function ModelMap(p: Props) {
         box.current?.classList.toggle('planner-z-low', map.getZoom() < 7.4)
         const taken = declutter(pcMarkers.current.map((m) => m.el), [], box.current ? roomOf(box.current) : undefined)
         declutter(acMarkers.current.map((m) => m.el), taken)
+        // PCs whose badge had to drop its name: listed in a small key so every PC is named somewhere
+        const cut = pcMarkers.current.filter((m) => m.el.dataset.off !== '1' && m.el.style.visibility !== 'hidden' && m.el.dataset.full && m.el.innerHTML !== m.el.dataset.full).map((m) => Number(m.el.dataset.no))
+        setShortPcs((x) => (x.join() === cut.sort((a, b) => a - b).join() ? x : cut))
       })
     }
     tidy()
     map.on('moveend', tidy)
     return () => { map.off('moveend', tidy); cancelAnimationFrame(raf) }
-  }, [ready, p.plan, vis.acNames, vis.pcNames, pickedAcs, look.others, look.acNameSize, look.pcNameSize, look.acNameStyle, look.acColors, look.pcBorder, colors])
+  }, [ready, p.plan, vis.acNames, vis.pcNames, pickedAcs, only, look.others, look.acNameSize, look.pcNameSize, look.acNameStyle, look.acColors, look.pcBorder, colors])
 
+  const noPcSeats = p.plan.seats.filter((s) => s.pc === null)
+  const noPc = noPcSeats.map((s) => s.name)
   const hs = hover ? p.plan.seats.find((s) => s.no === hover.no) : null
   const hpc = hs ? p.plan.pcs.find((x) => x.acs.includes(hs.no)) : null
   const showPc = !!(hpc && !vis.acLines)
-  const lv: Level = level === 'state' && (p.pcPick !== null || flat) ? 'ac' : level
+  const lv: Level = level === 'state' && (p.pcPick !== null || flat || !!only) ? 'ac' : level
   const next = lv === 'state' ? 'Tap a PC or zoom in for its Assembly seats' : lv === 'ac' ? 'Zoom in for mandals' : lv === 'mandal' ? 'Zoom in for villages' : ''
   return (
     <div className="relative h-full w-full overflow-hidden rounded-2xl bg-ink-100 ring-1 ring-ink-100">
@@ -483,6 +505,17 @@ export function ModelMap(p: Props) {
         <div className="pointer-events-none absolute bottom-8 left-3 z-10 flex flex-wrap items-center gap-1.5" data-map-overlay>
           <span className="flex items-center gap-1.5 rounded-lg bg-ink-950/85 px-2.5 py-1 text-[11.5px] font-bold text-white shadow-lift" data-testid="map-level"><Layers className="h-3.5 w-3.5" />Showing: {look.byZoom ? LEVEL_NAME[lv] : 'All lines'}</span>
           {look.byZoom && next ? <span className="hidden rounded-lg bg-white/90 px-2 py-1 text-[11px] font-semibold text-ink-700 shadow-lift sm:inline">{next}</span> : null}
+          {noPc.length && p.plan.pcs.length ? (
+            <span className="flex items-center gap-1.5 rounded-lg bg-ink-950/85 px-2.5 py-1 text-[11.5px] font-semibold text-white shadow-lift" data-testid="no-pc-key">
+              <span className="h-3 w-3 rounded-sm ring-1 ring-white/40" style={{ backgroundColor: (noPcSeats[0] && colors.get(noPcSeats[0].no)) || '#cbd5e1' }} />Not in any PC ({noPc.join(', ')})
+            </span>
+          ) : null}
+        </div>
+      ) : null}
+      {ready && shortPcs.length > 0 && vis.pcNames && !p.hideKey ? (
+        <div style={{ right: 12 + (p.pad?.right ?? 0) }} className={cx('pointer-events-none absolute bottom-8 z-10 rounded-xl', shortPcs.length > 8 ? 'max-w-[470px] [&>div]:columns-2 [&>div]:gap-4' : 'max-w-[260px]', 'bg-ink-950/80 px-3 py-2 text-[11px] leading-[15px] text-white shadow-lift ring-1 ring-white/10 backdrop-blur')} data-testid="pc-number-key" data-map-overlay>
+          <p className="mb-0.5 text-[9.5px] font-bold uppercase tracking-[0.14em] text-gold-300">PCs shown by number</p>
+          <div>{shortPcs.map((n) => { const pc = p.plan.pcs.find((x) => x.no === n); return pc ? <p key={n} className="truncate"><b className="tabular-nums">{n}</b> {labelIn(pc.name)}{pc.res && pc.res !== 'GEN' ? ` (${pc.res})` : ''}</p> : null })}</div>
         </div>
       ) : null}
       {ready ? (
@@ -501,7 +534,7 @@ export function ModelMap(p: Props) {
           ) : (
             <>
               <p className="font-display text-[13px] font-extrabold text-ink-950">AC {hs.no}. {hs.name}</p>
-              <p className="text-ink-500">{hs.district}{hpc ? ` · PC ${hpc.no} ${hpc.name}` : ''} · {resLabel(hs.res)}</p>
+              <p className="text-ink-500">{hs.district}{hpc ? ` · PC ${hpc.no} ${hpc.name}` : p.plan.pcs.length ? ' · not in any PC' : ''} · {resLabel(hs.res)}</p>
               <p className="mt-0.5 tabular-nums text-ink-700">Population {fmt(hs.pop)}{hs.dev !== null ? ` (${hs.dev > 0 ? '+' : ''}${hs.dev.toFixed(1)}%)` : ''}</p>
               <p className="tabular-nums text-ink-700">SC {hs.sc?.toFixed(1) ?? '—'}% · ST {hs.st?.toFixed(1) ?? '—'}%{hs.mu !== null ? ` · Muslim (est.) ${hs.mu.toFixed(1)}%` : ''}</p>
               <p className="mt-1 text-[10.5px] text-ink-500">{hs.units.slice(0, 12).join(', ')}{hs.units.length > 12 ? ` +${hs.units.length - 12} more` : ''}</p>

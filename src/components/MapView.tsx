@@ -1,3 +1,4 @@
+import { useT } from '../theme/i18n'
 import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import maplibregl from 'maplibre-gl'
@@ -43,6 +44,7 @@ interface Props {
   scopeKicker: string
   scopeName: string
   stats: Aggregate
+  popCaveat?: 'none' | 'partial' | null
   mode: SelectionMode
   onMode: (m: SelectionMode) => void
   mixedTab: MixedTab
@@ -179,8 +181,10 @@ const EMPTY: FeatureCollection = { type: 'FeatureCollection', features: [] }
 const VILLAGE_ZOOM = 8.4
 
 export function MapView(p: Props) {
+  const t = useT()
   const box = useRef<HTMLDivElement>(null)
   const mapRef = useRef<maplibregl.Map | null>(null)
+  const padRef = useRef<() => maplibregl.PaddingOptions>(() => ({ top: 150, bottom: 30, left: 30, right: 30 }))
   const [ready, setReady] = useState(false)
   const [googleOk, setGoogleOk] = useState(false)
   const [full, setFull] = useState(false)
@@ -217,7 +221,7 @@ export function MapView(p: Props) {
       container: box.current!,
       style: baseStyle(),
       bounds: regionBounds,
-      fitBoundsOptions: { padding: 30 },
+      fitBoundsOptions: { padding: { top: 150, bottom: 30, left: 30, right: 30 } },
       attributionControl: { compact: true },
       maxZoom: 18,
       canvasContextAttributes: { preserveDrawingBuffer: true },
@@ -488,7 +492,7 @@ export function MapView(p: Props) {
         else pr.onMandalClick(id)
       })
       map.resize()
-      map.fitBounds(regionBounds, { padding: 30, duration: 0 })
+      map.fitBounds(regionBounds, { padding: padRef.current(), duration: 0 })
       setReady(true)
     })
     return () => { window.removeEventListener('mouseup', endStrokeRef.current); map.remove() }
@@ -641,7 +645,7 @@ export function MapView(p: Props) {
   useEffect(() => {
     const map = mapRef.current
     if (!map || !ready) return
-    map.fitBounds(p.focusBounds ?? regionBounds, { padding: 40, duration: 700 })
+    map.fitBounds(p.focusBounds ?? regionBounds, { padding: padRef.current(), duration: 700 })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [p.focusKey, ready])
 
@@ -654,19 +658,23 @@ export function MapView(p: Props) {
       if (!v?.bbox) continue
       b = b ? [Math.min(b[0], v.bbox[0]), Math.min(b[1], v.bbox[1]), Math.max(b[2], v.bbox[2]), Math.max(b[3], v.bbox[3])] : [...v.bbox]
     }
-    const w = box.current?.clientWidth ?? 1200
-    const padding = full && showStats ? { top: 70, bottom: 40, left: 40, right: Math.min(400, w * 0.42) + 30 } : 50
-    map.fitBounds(b ?? p.focusBounds ?? regionBounds, { padding, duration: 700 })
+    map.fitBounds(b ?? p.focusBounds ?? regionBounds, { padding: fitPad(), duration: 700 })
   }
 
   const wholeState = () => {
     p.onWholeState?.()
-    const w = box.current?.clientWidth ?? 1200
-    const padding = full && showStats ? { top: 70, bottom: 40, left: 40, right: Math.min(400, w * 0.42) + 30 } : 40
-    mapRef.current?.fitBounds(regionBounds, { padding, duration: 700 })
+    mapRef.current?.fitBounds(regionBounds, { padding: fitPad(), duration: 700 })
   }
   const shell = useRef<HTMLDivElement>(null)
   const [showStats, setShowStats] = useState(true)
+  /** keep the state clear of the scope card (top left) and, in presentation, the figures card (right) */
+  const fitPad = () => {
+    const w = box.current?.clientWidth ?? 1200
+    const h = box.current?.clientHeight ?? 800
+    const top = Math.min(150, h * 0.22)
+    return full && showStats ? { top: 130, bottom: 40, left: 40, right: Math.min(400, w * 0.42) + 30 } : full ? { top: 130, bottom: 40, left: 40, right: 40 } : { top, bottom: 30, left: 30, right: 30 }
+  }
+  padRef.current = fitPad
   const toggleFull = () => {
     const el = shell.current
     if (!full) {
@@ -744,28 +752,28 @@ export function MapView(p: Props) {
       </div>
       <div className="absolute right-12 top-3 flex gap-1.5">
         <button onClick={p.onTogglePaint} data-testid="paint-toggle" className={cx(btn, 'shadow-lift ring-1', p.paintOn ? 'bg-gold-500 text-ink-950 ring-gold-500' : 'bg-white/95 text-ink-700 ring-ink-100 hover:bg-white')}>
-          <Brush className="h-3.5 w-3.5" /> {p.paintOn ? 'Painting' : 'Paint'}
+          <Brush className="h-3.5 w-3.5" /> {t(p.paintOn ? 'Painting' : 'Paint')}
         </button>
         {p.onWholeState ? (
           <button onClick={wholeState} className={cx(btn, 'bg-white/95 text-ink-700 shadow-lift ring-1 ring-ink-100 hover:bg-white')} title="Clear the filters and show the whole state" data-testid="map-whole">
-            <Globe2 className="h-3.5 w-3.5" /> Whole Telangana
+            <Globe2 className="h-3.5 w-3.5" /> {t('Whole Telangana')}
           </button>
         ) : null}
         <button onClick={fitSelection} className={cx(btn, 'bg-white/95 text-ink-700 shadow-lift ring-1 ring-ink-100 hover:bg-white')}>
-          <Crosshair className="h-3.5 w-3.5" /> Fit to selection
+          <Crosshair className="h-3.5 w-3.5" /> {t('Fit to selection')}
         </button>
         {full ? (
           <button onClick={() => setShowStats((v) => !v)} className={cx(btn, 'bg-white/95 text-ink-700 shadow-lift ring-1 ring-ink-100 hover:bg-white')}>
-            <BarChart3 className="h-3.5 w-3.5" /> {showStats ? 'Hide figures' : 'Show figures'}
+            <BarChart3 className="h-3.5 w-3.5" /> {t(showStats ? 'Hide figures' : 'Show figures')}
           </button>
         ) : null}
         <button onClick={toggleFull} className={cx(btn, 'bg-ink-900 text-white shadow-lift hover:bg-ink-800')}>
-          {full ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />} {full ? 'Exit presentation' : 'Presentation mode'}
+          {full ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />} {t(full ? 'Exit presentation' : 'Presentation mode')}
         </button>
       </div>
       {p.paintLegend}
       {p.paintOn ? <div className="pointer-events-none absolute bottom-10 right-3 top-14 z-[11] flex">{p.paintPanel}</div> : null}
-      {full && showStats && !p.paintOn ? <StatsOverlay a={p.stats} kicker={p.scopeKicker} name={p.scopeName} /> : null}
+      {full && showStats && !p.paintOn ? <StatsOverlay a={p.stats} kicker={p.scopeKicker} name={p.scopeName} caveat={p.popCaveat ?? null} /> : null}
       {hover ? (
         <div className="pointer-events-none absolute z-10 w-[260px] rounded-xl bg-ink-950/95 px-3 py-2.5 text-white shadow-lift" style={{ left: Math.min(hover.x + 14, (box.current?.clientWidth ?? 600) - 270), top: Math.max(hover.y - 10, 8) }}>
           <p className="text-[9.5px] font-bold uppercase tracking-[0.16em] text-gold-300">{hover.html.kicker}</p>
@@ -780,14 +788,15 @@ export function MapView(p: Props) {
   )
 }
 
-function StatsOverlay({ a, kicker, name }: { a: Aggregate; kicker: string; name: string }) {
-  const rows: Array<{ label: string; value: string; pct?: string; note?: string; color: string }> = [
+function StatsOverlay({ a, kicker, name, caveat }: { a: Aggregate; kicker: string; name: string; caveat: 'none' | 'partial' | null }) {
+  const none = caveat === 'none'
+  const rows: Array<{ label: string; value: string; pct?: string; note?: string; color: string }> = none ? [] : [
     { label: 'Scheduled Castes', value: fmt(a.sc), pct: pct(a.scPct), color: '#60a5fa' },
     { label: 'Scheduled Tribes', value: fmt(a.st), pct: pct(a.stPct), color: '#34d399' },
     { label: 'Urban population', value: fmt(a.urban), pct: pct(a.urbanPct), color: '#c4b5fd' },
   ]
   const rollMuslim = a.caste && a.caste.records > 0 ? (a.caste.religion.muslim / a.caste.records) * 100 : null
-  rows.push(
+  if (!none) rows.push(
     a.muslim !== null
       ? { label: 'Muslims', value: fmt(a.muslim), pct: pct(a.muslimPct ?? 0), color: '#4ade80' }
       : { label: 'Muslims', value: 'Not available', note: rollMuslim !== null ? `Census gives Muslims only by whole tahsil. Voter roll: ${pct(rollMuslim)} of electors` : 'Census gives Muslims only by whole tahsil', color: '#4ade80' },
@@ -800,7 +809,14 @@ function StatsOverlay({ a, kicker, name }: { a: Aggregate; kicker: string; name:
         <p className="mt-1 text-[12px] text-white/70">{fmt(a.ids.length)} villages · {a.mandalIds.length} mandal{a.mandalIds.length === 1 ? '' : 's'} · Census 2011</p>
         <div className="mt-4 border-t border-glass/15 pt-4">
           <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-white/70">Total population</p>
-          <p className="font-display text-[40px] font-extrabold leading-none tabular-nums [text-shadow:0_2px_6px_rgba(0,0,0,.55)]">{fmt(a.population)}</p>
+          <p className={cx('font-display font-extrabold leading-none tabular-nums [text-shadow:0_2px_6px_rgba(0,0,0,.55)]', none ? 'text-[28px]' : 'text-[40px]')}>{none ? 'Not available' : fmt(a.population)}</p>
+          {caveat ? (
+            <p className="mt-2 text-[12px] font-semibold leading-4 text-amber-300">
+              {none
+                ? 'Every 2011 city polygon here is shared with neighbouring ACs, so no separate 2011 population, SC or ST figure exists for this AC. 2023 electors are official.'
+                : 'Not exact: some 2011 city polygons are shared with ACs outside this selection and are left out.'}
+            </p>
+          ) : null}
         </div>
         <div className="mt-4 space-y-3">
           {rows.map((r) => (

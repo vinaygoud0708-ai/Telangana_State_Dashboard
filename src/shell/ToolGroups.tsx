@@ -45,7 +45,7 @@ export function ToolButton({ icon, label, hint, onClick, href, disabled, tone = 
     tone === 'gold' ? 'bg-[#f2b632] text-[#1a1204] ring-[#f2b632] hover:bg-[#f6c654]'
       : tone === 'blue' ? 'bg-[#3d67e6] text-white ring-[#3d67e6] hover:bg-[#4f77ee]'
       : tone === 'green' ? 'bg-[#10b981] text-[#04170f] ring-[#10b981] hover:bg-[#34d399]'
-      : tone === 'teal' ? 'bg-[#0d9488] text-white ring-[#0d9488] hover:bg-[#14b8a6]'
+      : tone === 'teal' ? 'bg-[#0f766e] text-white ring-[#0f766e] hover:bg-[#0d9488]'
       : pressed ? 'bg-glass/15 text-white ring-[#f2b632]' : 'bg-glass/5 text-[#eef2fa] ring-glass/15 hover:bg-glass/10',
   )
   const body = (
@@ -53,7 +53,7 @@ export function ToolButton({ icon, label, hint, onClick, href, disabled, tone = 
       <span className="mt-0.5 shrink-0 [&>svg]:h-4 [&>svg]:w-4">{icon}</span>
       <span className="min-w-0">
         <span className="block whitespace-nowrap text-[12.5px] font-bold leading-5">{label}</span>
-        <span className={cx('hidden text-[10.5px] leading-[13px] sm:block', tone === 'plain' ? 'text-[#9babc8]' : 'opacity-80')}>{hint}</span>
+        <span className={cx('hidden text-[10.5px] leading-[13px] sm:block', tone === 'plain' ? 'text-[#9babc8]' : 'opacity-95')}>{hint}</span>
       </span>
     </>
   )

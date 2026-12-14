@@ -6,10 +6,11 @@ import '@fontsource-variable/noto-sans-telugu'
 import './theme/prefs'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import './index.css'
-import App from './App'
 import { SiteBar } from './shell/SiteBar'
 import { usePrefs } from './theme/prefs'
 
+// each page loads on its own: the dashboard's 9 MB village data is not fetched for Mapping models
+const App = lazy(() => import('./App'))
 const Planner = lazy(() => import('./planner/Planner'))
 const Models = lazy(() => import('./models/ModelsPage'))
 type Route = 'app' | 'planner' | 'models'
@@ -28,11 +29,9 @@ function Root() {
     <>
       <SiteBar page={route} />
       <div key={`${theme}-${lang}`}>
-        {route === 'app' ? <App /> : (
-          <Suspense fallback={<div className="grid min-h-screen place-items-center text-sm text-ink-500">{route === 'planner' ? 'Loading scenario planner…' : 'Loading mapping models…'}</div>}>
-            {route === 'planner' ? <Planner /> : <Models />}
-          </Suspense>
-        )}
+        <Suspense fallback={<div className="grid min-h-screen place-items-center text-sm text-ink-500">{route === 'planner' ? 'Loading scenario planner…' : route === 'models' ? 'Loading mapping models…' : 'Loading dashboard…'}</div>}>
+          {route === 'app' ? <App /> : route === 'planner' ? <Planner /> : <Models />}
+        </Suspense>
       </div>
     </>
   )

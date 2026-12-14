@@ -13,6 +13,8 @@ import { acIndex, areaLabel, areaVillages } from './model'
 import type { Rollup } from './rollup'
 import { inkOn } from './colors'
 import { refGeo } from './refLayers'
+/** map name chips: screen readers read the chip's own text (not the default "Map marker") */
+const named = (el: HTMLElement) => { el.setAttribute('aria-label', el.textContent ?? ''); return el }
 
 interface Props {
   geo: Geo
@@ -256,7 +258,7 @@ export function PlannerMap(p: Props) {
       el.className = 'planner-pc-label'
       el.textContent = pc.pc.name ? labelIn(pc.pc.name) : `PC ${pc.no}`
       pcEls.push(el)
-      markers.current.push(new maplibregl.Marker({ element: el, offset: [0, -24] }).setLngLat(pt).addTo(map))
+      markers.current.push(new maplibregl.Marker({ element: named(el), offset: [0, -24] }).setLngLat(pt).addTo(map))
     }
     const acs = p.roll.acs.filter((r) => !r.ac.hidden && !r.pc.hidden && r.ids.length).sort((a, b) => b.t.population - a.t.population)
     for (const r of acs) {
@@ -270,7 +272,7 @@ export function PlannerMap(p: Props) {
       el.style.background = bg
       el.style.color = inkOn(bg)
       els.push(el)
-      markers.current.push(new maplibregl.Marker({ element: el }).setLngLat(pt).addTo(map))
+      markers.current.push(new maplibregl.Marker({ element: named(el) }).setLngLat(pt).addTo(map))
     }
     const all = [...pcEls, ...els]
     let raf = 0

@@ -9,6 +9,7 @@ import type { TourStep } from '../../shell/Tour'
 import { devLevel, StatusBadge } from '../../shell/Status'
 import { useName, useT } from '../../theme/i18n'
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from 'react'
+import { useKept } from '../../lib/keep'
 import {
   ClipboardCheck, Footprints, Presentation, Check, ChevronDown, ChevronRight, Crosshair, Eye, FileDown, FileText, FileUp, FolderOpen, Loader2, Minimize2,
   MousePointerClick, Palette, PenTool, Redo2, RotateCcw, Save, Search, Trash2, Undo2, X,
@@ -105,14 +106,14 @@ function Editor({ loaded, plan, ctx, geo, initial, onPlan, onOpen }: { loaded: L
   const docRef = useRef(doc)
   docRef.current = doc
   const args = useRef(routeArgs())
-  const [pcSel, setPcSel] = useState<number | null>(() => (args.current.code === plan.code && args.current.pc && plan.pcs.some((p) => p.no === args.current.pc) ? args.current.pc : null))
+  const [pcSel, setPcSel] = useKept<number | null>(`edit.${plan.code}.pc`, () => (args.current.code === plan.code && args.current.pc && plan.pcs.some((p) => p.no === args.current.pc) ? args.current.pc : null))
   /** the selected Assembly seat (index); in Edit mode clicks add mandals to it */
-  const [sel, setSel] = useState<number | null>(null)
+  const [sel, setSel] = useKept<number | null>(`edit.${plan.code}.sel`, null, (v) => v === null || v < doc.acs.length)
   const [mode, setMode] = useState<'select' | 'edit'>('select')
   const active = mode === 'edit' ? sel : null
-  const [show, setShow] = useState<'all' | 'pc' | 'ac'>('all')
+  const [show, setShow] = useKept<'all' | 'pc' | 'ac'>(`edit.${plan.code}.show`, 'all')
   const [unitSel, setUnitSel] = useState<number | null>(null)
-  const [tab, setTab] = useState<'seat' | 'pc' | 'plan' | 'changes'>(() => (pcSel ? 'pc' : 'plan'))
+  const [tab, setTab] = useKept<'seat' | 'pc' | 'plan' | 'changes'>(`edit.${plan.code}.tab`, () => (pcSel ? 'pc' : 'plan'))
   const [view, setView] = useState<View>(loadView)
   const [look, setLook] = useState<Look>(loadLook)
   useEffect(() => saveLook(look), [look])
@@ -124,7 +125,7 @@ function Editor({ loaded, plan, ctx, geo, initial, onPlan, onOpen }: { loaded: L
   const closeDialog = useCallback(() => setDialog(null), [])
   const [notice, setNotice] = useState('')
   const [busy, setBusy] = useState(false)
-  const [group, setGroup] = useState<Group>('build')
+  const [group, setGroup] = useKept<Group>('edit.group', 'build')
   const [tourOn, setTourOn] = useState(false)
   const [tourPc, setTourPc] = useState<number | null>(null)
   const t = useT()
@@ -532,7 +533,7 @@ function Editor({ loaded, plan, ctx, geo, initial, onPlan, onOpen }: { loaded: L
                       {open ? <ChevronDown className="h-3.5 w-3.5 shrink-0" /> : <ChevronRight className="h-3.5 w-3.5 shrink-0" />}
                       <i className="h-3 w-3 shrink-0 rounded-sm ring-1 ring-black/10" style={{ background: pcColor(doc, p.no, look.shade, order) }} />
                       <span className="min-w-0 flex-1 truncate font-semibold">PC {p.no}. {p.name}</span>
-                      {st && st.res !== 'GEN' ? <span className="rounded px-1 text-[10px] font-bold text-white" style={{ background: RES_COLOR[st.res] }}>{st.res}</span> : null}
+                      {st && st.res !== 'GEN' ? <span className="rounded px-1 text-[10px] font-bold text-white" style={{ background: st.res === 'ST' ? '#15803d' : RES_COLOR[st.res] }}>{st.res}</span> : null}
                       <span className="text-[10.5px] tabular-nums text-ink-500">{st?.acs.length ?? 0} ACs</span>
                     </button>
                     {open ? (
@@ -663,7 +664,7 @@ function MandalFinder({ ctx, own, inPlan, seatName, active, onPick, onAdd }: { c
     <div className="relative">
       <span className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-gold-300">Mandal</span>
       <div className="mt-0.5 flex items-center gap-1 rounded-lg bg-white px-2 text-ink-900"><Search className="h-4 w-4 text-ink-400" />
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search a mandal or district" className="w-full bg-transparent py-2 text-[13px] outline-none" data-testid="pick-mandal" />
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search a mandal or district" aria-label="Search a mandal or district" className="w-full bg-transparent py-2 text-[13px] outline-none" data-testid="pick-mandal" />
         {q ? <button onClick={() => setQ('')} className="text-ink-400"><X className="h-3.5 w-3.5" /></button> : null}
       </div>
       {hits.length ? (

@@ -54,12 +54,12 @@ export function SiteBar({ page }: { page: Page }) {
         </nav>
         <div className="flex shrink-0 items-center gap-1">
           <button onClick={() => setPrefs({ theme: prefs.theme === 'dark' ? 'light' : 'dark' })} className={cx(chip, 'text-[#cdd6e8] ring-1 ring-glass/15 hover:bg-glass/10')}
-            title={prefs.theme === 'dark' ? 'Switch to light colours' : 'Switch to dark colours'} aria-label="Dark or light colours" data-testid="theme-toggle">
+            title={prefs.theme === 'dark' ? 'Switch to light colours' : 'Switch to dark colours'} aria-label={`${t(prefs.theme === 'dark' ? 'Dark' : 'Light')}: dark or light colours`} data-testid="theme-toggle">
             {prefs.theme === 'dark' ? <Moon className="h-4 w-4 text-[#f2b632]" /> : <Sun className="h-4 w-4 text-[#f2b632]" />}
             <span className="hidden lg:inline">{t(prefs.theme === 'dark' ? 'Dark' : 'Light')}</span>
           </button>
           <button onClick={() => setPrefs({ lang: prefs.lang === 'te' ? 'en' : 'te' })} className={cx(chip, 'text-[#cdd6e8] ring-1 ring-glass/15 hover:bg-glass/10')}
-            title="Labels and seat names in English or Telugu" aria-label="English or Telugu" data-testid="lang-toggle">
+            title="Labels and seat names in English or Telugu" aria-label={prefs.lang === 'te' ? 'తెలుగు: language, English or Telugu' : 'EN: language, English or Telugu'} data-testid="lang-toggle">
             <Languages className="h-4 w-4 text-[#7aa2ff]" />
             <span>{prefs.lang === 'te' ? 'తెలుగు' : 'EN'}</span>
           </button>

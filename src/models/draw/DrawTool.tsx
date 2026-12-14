@@ -293,7 +293,7 @@ function Tool({ D }: { D: DrawData }) {
               <select value={cap} onChange={(e) => setCap(+e.target.value)} className="rounded-lg bg-white px-2 py-1.5 ring-1 ring-ink-200" aria-label="Stop after">{[2000, 5000, 20000, 100000].map((c) => <option key={c} value={c}>Stop after {f0(c)}</option>)}</select>
             </div>
             <div className="mt-2 flex flex-wrap gap-2">
-              <button onClick={() => run()} className="flex items-center gap-1 rounded-lg bg-orange-600 px-3 py-1.5 font-bold text-white" data-testid="draw-run"><Play className="h-3.5 w-3.5" />Draw remaining seats</button>
+              <button onClick={() => run()} className="flex items-center gap-1 rounded-lg bg-orange-700 px-3 py-1.5 font-bold text-white" data-testid="draw-run"><Play className="h-3.5 w-3.5" />Draw remaining seats</button>
               {running ? <button onClick={stop} className="flex items-center gap-1 rounded-lg px-3 py-1.5 font-semibold ring-1 ring-ink-200"><Square className="h-3.5 w-3.5" />Stop</button> : null}
               {!running && searching && RG.list.some((r) => !searching[r.id]?.done) ? <button onClick={more} className="rounded-lg px-3 py-1.5 font-semibold ring-1 ring-ink-200">Find more</button> : null}
             </div>
