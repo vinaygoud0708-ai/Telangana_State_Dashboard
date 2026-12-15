@@ -61,7 +61,7 @@ for m in F['models']:
     models.append(dict(code=m['code'],share=round(m['share'],1),count=m['count'],dsh={D['d']:round(D['pd'],1) for D in m['dists']},
         lcode={D['d']:D['lcode'] for D in m['dists']},avg={D['d']:round(D['avg']) for D in m['dists']},seats=seats,
         pc=dict(out=pc['out'],out_m=pc['out_m'],p=pc['p'],scp=round(pc['scp'],2),stp=round(pc['stp'],2),names=pc['names'])))
-out=dict(W=W,H=H,units=units,dists=dists,dcol=DCOL,nb=nb,ts=lpath(tsb),states=states,models=models,
+out=dict(W=W,H=H,mpu=round(1/S,3),units=units,dists=dists,dcol=DCOL,nb=nb,ts=lpath(tsb),states=states,models=models,
     ncombo=F['ncombo'],nsols=F['nsols'],adbpc=F['adbpc'],top=round(sum(m['share'] for m in F['models']),1))
 json.dump(out,open(sys.argv[1] if len(sys.argv)>1 else 'adbm.json','w'),ensure_ascii=False,separators=(',',':'))
 print(W,H,len(nb),[s['n'] for s in states],len(json.dumps(out)))

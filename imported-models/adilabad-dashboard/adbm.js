@@ -44,6 +44,27 @@ function draw(){
   h+=compass(A.W-48*k,52*k,30*k);
   svg.innerHTML=h;
 }
+
+// one seat drawn alone, zoomed to itself (used by the "15 seats" grid)
+const RFILL={SC:'#fecaca',ST:'#bfdbfe','ST?':'#bfdbfe'};
+function seatFrame(s){const q=bb(s.path);let w=q[2]-q[0],h=q[3]-q[1];const pd=Math.max(w,h)*.08;let b=[q[0]-pd,q[1]-pd,w+2*pd,h+2*pd];if(b[2]<b[3]*1.15){const e=(b[3]*1.15-b[2])/2;b[0]-=e;b[2]=b[3]*1.15}return b}
+function seatSVG(sv,s){const b=seatFrame(s),k=b[2]/(sv.clientWidth||250),inS=new Set(s.mandals),us=A.units.filter(u=>inS.has(u.n));
+  sv.setAttribute('viewBox',b.join(' '));
+  let o=`<rect x="${b[0]}" y="${b[1]}" width="${b[2]}" height="${b[3]}" fill="#fff"/>`;
+  o+=`<path d="${A.dists[s.d]}" fill="none" stroke="${A.dcol[s.d]}" stroke-width="1.5" stroke-opacity=".45" stroke-dasharray="6 4" vector-effect="non-scaling-stroke"/>`;
+  for(const u of us)o+=`<path d="${u.path}" fill="${RFILL[s.res]||'#fde4c4'}"/>`;
+  for(const u of us)o+=`<path d="${u.path}" fill="none" stroke="#1e3a8a" stroke-width="1.2" vector-effect="non-scaling-stroke"/>`;
+  o+=`<path d="${s.path}" fill="none" stroke="#111" stroke-width="2.6" vector-effect="non-scaling-stroke"/>`;
+  for(const u of us)o+=`<text x="${u.c[0]}" y="${u.c[1]}" class="ml me" font-size="${10*k}">${esc(NM(u.n))}</text>`;
+  // 10 km scale bar
+  const km=10000/A.mpu,x0=b[0]+8*k,y0=b[1]+b[3]-10*k;
+  o+=`<path d="M${x0},${y0}h${km}" stroke="#111" stroke-width="2.5" vector-effect="non-scaling-stroke"/><text x="${x0+km/2}" y="${y0-6*k}" text-anchor="middle" font-size="${9*k}" font-family="sans-serif" fill="#111">10 కి.మీ</text>`;
+  o+=compass(b[0]+b[2]-20*k,b[1]+20*k,11*k);
+  sv.innerHTML=o}
+function grid15(){const m=A.models[cur],el=$('#a15');if(!el)return;
+  el.innerHTML=m.seats.map((s,i)=>`<figure class="op1"><figcaption><b>${code(s)} ${esc(s.name)}</b> · <b style="color:${RC[s.res]||'inherit'}">${RL(s.res)}</b></figcaption><svg data-i="${i}" role="img" aria-label="${esc(s.name)}"></svg><div class="o1f">జనాభా <b>${f0(s.p)}</b> (${s.dev>0?'+':''}${f1(s.dev)}%) · SC ${f2(s.scp)}% · ST ${f2(s.stp)}%<br>${s.mandals.length} మండలాలు · ${f0(s.area)} చ.కి.మీ · ఆకారం ${f2(s.pp)}</div></figure>`).join('');
+  el.querySelectorAll('svg').forEach(sv=>seatSVG(sv,m.seats[+sv.dataset.i]));G15W=el.clientWidth}
+let G15W=0;
 function info(){
   const m=A.models[cur],n=t=>m.seats.filter(s=>s.res==t).length;
   $('#akpi').innerHTML=`<div><small>కూర్పు కోడ్</small><b>${m.code}</b></div><div><small>సంభావ్యత</small><b>${f1(m.share)}%</b></div><div><small>SC సీట్లు</small><b>${n('SC')}</b></div><div><small>ST సీట్లు</small><b>${n('ST')}${n('ST?')?' +'+n('ST?')+'?':''}</b></div><div><small>జనరల్</small><b>${n('GEN')+n('GEN?')}</b></div>`;
@@ -56,7 +77,7 @@ function info(){
   $('#apc').innerHTML=`<p><b>ఆదిలాబాద్ + ఆసిఫాబాద్ (7 సీట్లు) పార్లమెంటు:</b> జనాభా ${f0(A.adbpc.p)}, ST ${f2(A.adbpc.st/A.adbpc.p*100)}%, SC ${f2(A.adbpc.sc/A.adbpc.p*100)}%. ఈ 7 సీట్లు ఏ కూర్పులోనైనా ఇవే, కాబట్టి ఈ శాతాలు పది కూర్పుల్లో మారవు.</p>
   <p><b>నిర్మల్ 4 + మంచిర్యాల 3 పార్లమెంటు (ఈ కూర్పులో):</b> ${m.pc.names.map(esc).join(', ')}. జనాభా ${f0(m.pc.p)}, SC ${f2(m.pc.scp)}%, ST ${f2(m.pc.stp)}%. బయటకు వెళ్లే మంచిర్యాల సీటు: <b>${esc(m.pc.out)}</b> (${m.pc.out_m.map(esc).join(', ')}), ఇది పక్క పార్లమెంటు (పెద్దపల్లి వైపు)లో కలుస్తుంది.</p>`;
   document.querySelectorAll('#apick button').forEach((b,j)=>b.setAttribute('aria-pressed',j===cur));
-  seatInfo();
+  seatInfo();grid15();
 }
 function seatInfo(){
   const m=A.models[cur],el=$('#aseat');
@@ -141,6 +162,7 @@ const osel=$('#osel');
 osel.innerHTML='<optgroup label="సీటు పేరుతో">'+SEATS.map(x=>`<option value="${esc(x.key)}">${esc(x.lab)} (${DT[x.d]})</option>`).join('')+'</optgroup><optgroup label="మండలం ఉన్న సీటు">'+A.units.map(u=>u.n).sort().map(n=>`<option value="mandal:${esc(n)}">${esc(NM(n))} మండలం</option>`).join('')+'</optgroup>';
 osel.value=oneSel;osel.onchange=()=>{oneSel=osel.value;try{localStorage.setItem('adbOne',oneSel)}catch(e){}oneDraw()};
 try{const v=localStorage.getItem('adbOne');if(v&&[...osel.options].some(o=>o.value===v)){oneSel=v;osel.value=v}}catch(e){}
+const g15=new ResizeObserver(()=>{const el=$('#a15');if(el&&!$('#adbm').hidden&&el.clientWidth!==G15W)grid15()});g15.observe($('#a15'));
 const ogr=new ResizeObserver(()=>{if(!$('#aone').hidden&&$('#ogrid').clientWidth!==OW)panels()});ogr.observe($('#ogrid'));
 // tabs
 const tabs=document.querySelectorAll('#tabs button');

@@ -57,6 +57,7 @@ pre,.scroll{overflow-x:auto}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 [hidden]{display:none!important}
 #aone{padding:14px max(4vw,14px) 30px;display:grid;gap:14px}
+.g15{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:10px}
 #ogrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px}
 .op1{margin:0;border:1px solid var(--line);border-radius:12px;padding:8px;background:var(--card)}
 .op1 figcaption{font-size:14px;line-height:1.35;margin-bottom:4px}.op1 svg{display:block;width:100%;height:auto;border-radius:8px;border:1px solid #ddd;background:#fff}
@@ -95,6 +96,7 @@ svg .ml.me{fill:#111;font-weight:700}
 <div id="amapbox"><svg id="amap" role="img" aria-label="ఎంచుకున్న కూర్పు మ్యాప్"></svg></div>
 <div class="alg"><span><i style="background:repeating-linear-gradient(45deg,#c6282888 0 3px,#fff 3px 8px)"></i>SC సీటు</span><span><i style="background:radial-gradient(#1565c099 30%,#fff 35%) 0 0/7px 7px"></i>ST సీటు (“ST అవకాశం” = అంచున)</span><span><i style="background:#ffd59e"></i><i style="background:#b9dcff"></i><i style="background:#c4ecb3"></i><i style="background:#ecc8f5"></i>జనరల్ / సీట్ల రంగులు</span><span><i style="border:0;border-top:3px solid #111;height:0"></i>అసెంబ్లీ సరిహద్దు</span><span><i style="border:0;border-top:2px solid #4a7bd0;height:0"></i>మండల సరిహద్దు</span><span><i style="border:0;border-top:4px solid #ff7f00;height:0"></i>ఆదిలాబాద్ జిల్లా</span><span><i style="border:0;border-top:4px solid #00a651;height:0"></i>ఆసిఫాబాద్</span><span><i style="border:0;border-top:4px solid #8b4513;height:0"></i>మంచిర్యాల</span><span><i style="border:0;border-top:4px solid #e600e6;height:0"></i>నిర్మల్</span><span><i style="background:#eee"></i>పక్క జిల్లాలు</span><span><i style="border:0;border-top:2px dashed #666;height:0"></i>రాష్ట్ర సరిహద్దు</span></div>
 <div id="aseat"></div></div>
+<div class="card"><h2>ఈ కూర్పులోని 15 సీట్లు పక్కపక్కన</h2><p class="mut" style="margin:0 0 8px;font-size:14px">ప్రతి సీటును దాని మండలాలతో మాత్రమే, విడిగా జూమ్ చేసి చూపించాం (ప్రతి మ్యాప్ స్కేల్ వేరు; 10 కి.మీ గీత చూడండి). రంగు: ఎరుపు = SC, నీలం = ST, లేత నారింజ = జనరల్.</p><div id="a15" class="g15"></div></div>
 <div class="card"><h2>సీట్ల వివరాలు</h2><p class="mut" style="margin:0 0 8px;font-size:14px">సీటు కోడ్: జిల్లా పేరు మొదటి 3 అక్షరాలు + ఉత్తరం నుండి దక్షిణానికి వరుస సంఖ్య (ADI = ఆదిలాబాద్, ASI = ఆసిఫాబాద్, MAN = మంచిర్యాల, NIR = నిర్మల్). Excel, PDF లోనూ ఇవే కోడ్‌లు.</p>
 <div class="scroll"><table id="atab" class="stack"><thead><tr><th>సీటు</th><th>రిజర్వేషన్</th><th>జనాభా</th><th>జిల్లా సగటు కంటే తేడా</th><th>SC %</th><th>ST %</th><th>మండలాలు</th></tr></thead><tbody></tbody></table></div></div>
 <div class="card"><h2>పార్లమెంటు సీట్లు</h2><div id="apc"></div></div>
