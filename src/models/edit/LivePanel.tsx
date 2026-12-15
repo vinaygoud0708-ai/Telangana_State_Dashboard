@@ -18,6 +18,8 @@ const LOCKS: Array<[Lock, string, string]> = [
   ['mandals', 'Village → mandal', 'Move villages into another mandal'],
 ]
 const WHAT: Record<MoveLevel, string> = { pcs: 'whole ACs', acs: 'mandals', villages: 'villages', mandals: 'villages into another mandal' }
+const f1 = (n: number) => (Math.round(n * 10) / 10).toFixed(1)
+const RES_TONE: Record<string, string> = { SC: '#2563eb', ST: '#16a34a' }
 const sg = (n: number) => `${n >= 0 ? '+' : ''}${(Math.round(n * 10) / 10).toFixed(1)}`
 const TONE = { ok: '#16a34a', warn: '#d97706', bad: '#dc2626' } as const
 
@@ -28,7 +30,7 @@ export function LivePanel(p: {
   more: { shown: number; total: number; all: boolean; onAll: (v: boolean) => void } | null
   mandal: MandalTarget | null; mandalChoosing: boolean; onMandalHome: () => void; onMandalChoose: () => void
   villagesReady: boolean
-  ok: number; one: number; n: number; changes: number; unassigned: number; last: string
+  resSeats: string; ok: number; one: number; n: number; changes: number; unassigned: number; last: string
   dragPaint: boolean; onDragPaint: (v: boolean) => void
   canUndo: boolean; canRedo: boolean; onUndo: () => void; onRedo: () => void
   onDetails: () => void; big: boolean
@@ -54,6 +56,7 @@ export function LivePanel(p: {
         <p className={cx('mt-1.5 text-ink-600', p.big ? 'text-[13px]' : 'text-[11.5px]')} data-testid="live-what">
           A click moves <b className="text-ink-950">{WHAT[p.level]}</b>{p.lock === 'auto' ? ' (set by zoom)' : ''}.
           {(p.level === 'villages' || intoMandal) && !p.villagesReady ? ' Loading villages…' : ''}
+          {' '}Click it again to take it back out.
         </p>
       </div>
 
@@ -68,7 +71,6 @@ export function LivePanel(p: {
               </div>
               <div className="mt-2 flex flex-wrap gap-1">
                 <button onClick={p.onMandalChoose} className="rounded-md px-2 py-1 text-[11.5px] font-semibold ring-1 ring-ink-200 hover:bg-ink-50" data-testid="mandal-choose">Choose another mandal</button>
-                <button onClick={p.onMandalHome} className="rounded-md px-2 py-1 text-[11.5px] font-semibold ring-1 ring-ink-200 hover:bg-ink-50" data-testid="mandal-home">Click sends villages back home</button>
               </div>
             </>
           ) : <p className="rounded-lg bg-amber-50 p-2 text-amber-900 ring-1 ring-amber-200">Click the mandal on the map that villages should go into. Then click the villages.</p>}
@@ -83,6 +85,7 @@ export function LivePanel(p: {
             </p>
             <button onClick={p.onPick} aria-pressed={p.picking} title="Take the colour of a seat on the map" className={cx('flex items-center gap-1 rounded-md px-1.5 py-1 text-[11px] font-semibold ring-1', p.picking ? 'bg-amber-100 ring-amber-300' : 'ring-ink-200 hover:bg-ink-50')} data-testid="live-from-map"><Pipette className="h-3.5 w-3.5" />From map</button>
           </div>
+          {brushName && typeof brushName !== 'string' && brushName.scp !== undefined ? <Figures s={brushName} pcs={pcs} big={p.big} /> : null}
           <div ref={list} className="min-h-0 flex-1 overflow-y-auto px-1.5 py-1" data-testid="live-seats">
             {p.swatches.map((s) => {
               const on = !p.erase && p.brush === s.key, lv = devLevel(s.dev) ?? 'ok'
@@ -94,6 +97,13 @@ export function LivePanel(p: {
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-semibold text-ink-950">{s.no}. {s.name}</span>
                     <span className="mt-0.5 block h-1 rounded-full bg-ink-100"><span className="block h-1 rounded-full bg-ink-400" style={{ width: `${(s.pop / max) * 100}%` }} /></span>
+                    {s.scp !== undefined ? (
+                      <span className={cx('mt-0.5 flex flex-wrap items-center gap-x-2 tabular-nums text-ink-600', p.big ? 'text-[12px]' : 'text-[10.5px]')} data-testid="live-seat-figs">
+                        <span>SC {f1(s.scp)}%</span><span>ST {f1(s.stp ?? 0)}%</span>{s.mup != null ? <span>Mus {f1(s.mup)}%</span> : null}
+                        {s.res && s.res !== 'GEN' ? <b className="rounded px-1 text-white" style={{ background: RES_TONE[s.res] }}>{s.res}</b> : null}
+                        {s.one === false ? <b className="text-rose-600">2+ pieces</b> : null}
+                      </span>
+                    ) : null}
                   </span>
                   <span className="shrink-0 text-right tabular-nums">
                     <span className="block font-semibold text-ink-900">{fmt(s.pop)}</span>
@@ -102,10 +112,6 @@ export function LivePanel(p: {
                 </button>
               )
             })}
-            <button onClick={p.onErase} aria-pressed={p.erase} className={cx('mt-1 flex w-full items-center gap-2 rounded-lg px-2 text-left', row, p.erase ? 'bg-[#f2b632]/15 ring-2 ring-[#f2b632]' : 'hover:bg-ink-50')} data-testid="live-erase">
-              <i className={cx('shrink-0 rounded border border-dashed border-ink-400 bg-white', p.big ? 'h-5 w-5' : 'h-4 w-4')} />
-              <span className="font-semibold text-ink-700">{pcs ? 'Take out of every PC' : 'Take out of every seat'}</span>
-            </button>
             {p.more ? <button onClick={() => p.more!.onAll(!p.more!.all)} className="mt-1 w-full rounded-lg px-2 py-1 text-left text-[11.5px] font-semibold text-ink-600 hover:bg-ink-50" data-testid="live-all">{p.more.all ? 'Only this PC and its neighbours' : `Show all ${p.more.total} ACs`}</button> : null}
           </div>
         </>
@@ -114,7 +120,8 @@ export function LivePanel(p: {
       {/* the whole plan at a glance, undo, and the way to the full details */}
       <div className="border-t border-ink-100 p-2">
         {p.last ? <p className={cx('mb-1.5 rounded-md bg-ink-50 px-2 py-1 text-ink-700', p.big ? 'text-[13px]' : 'text-[11.5px]')} data-testid="live-last">{p.last}</p> : null}
-        <div className="grid grid-cols-3 gap-1 text-center">
+        <div className="grid grid-cols-4 gap-1 text-center">
+          <Tile big={p.big} label="ST / SC seats" value={p.resSeats} good />
           <Tile big={p.big} label="Within ±10%" value={`${p.ok}/${p.n}`} good={p.ok === p.n} />
           <Tile big={p.big} label="In one piece" value={`${p.one}/${p.n}`} good={p.one === p.n} />
           <Tile big={p.big} label={p.unassigned ? 'Not in a seat' : 'Changes'} value={String(p.unassigned || p.changes)} good={!p.unassigned} />
@@ -138,3 +145,30 @@ const Tile = ({ label, value, good, big }: { label: string; value: string; good:
     <p className="text-[10px] text-ink-500">{label}</p>
   </div>
 )
+
+/** every figure of the seat being painted, updated with each click (two rows, so the seat list keeps its room) */
+function Figures({ s, pcs, big }: { s: Swatch; pcs: boolean; big: boolean }) {
+  const rest = 100 - (s.scp ?? 0) - (s.stp ?? 0) - (s.mup ?? 0)
+  const lv = devLevel(s.dev) ?? 'ok'
+  const cell = (k: string, v: string, sub?: string, tone?: string) => (
+    <div className="rounded-md bg-ink-50 px-1.5 py-1">
+      <p className={cx('truncate text-ink-500', big ? 'text-[11px]' : 'text-[9.5px]')}>{k}</p>
+      <p className={cx('font-display font-extrabold leading-tight tabular-nums', big ? 'text-[15px]' : 'text-[12.5px]')} style={tone ? { color: tone } : undefined}>{v}</p>
+      {sub ? <p className={cx('truncate tabular-nums text-ink-500', big ? 'text-[11px]' : 'text-[9.5px]')}>{sub}</p> : null}
+    </div>
+  )
+  return (
+    <div className="border-b border-ink-100 px-2 py-1.5" data-testid="live-figures">
+      <div className="grid grid-cols-4 gap-1">
+        {cell('Population', fmt(s.pop), `${sg(s.dev)}% vs avg`, TONE[lv])}
+        {cell('SC', `${f1(s.scp ?? 0)}%`, `${fmt(s.sc ?? 0)} people`)}
+        {cell('ST', `${f1(s.stp ?? 0)}%`, `${fmt(s.st ?? 0)} people`)}
+        {cell('Reserved', s.res === 'GEN' || !s.res ? 'General' : s.res, undefined, s.res && s.res !== 'GEN' ? RES_TONE[s.res] : undefined)}
+        {s.mup != null ? cell('Muslim (est.)', `${f1(s.mup)}%`) : null}
+        {cell('Rest (OBC+OC)', `${f1(rest)}%`)}
+        {cell(pcs ? 'ACs' : 'Mandals', String(pcs ? s.seats ?? 0 : s.units ?? 0), `${s.districts ?? 0} district${s.districts === 1 ? '' : 's'}`, (s.districts ?? 0) > 1 && !pcs ? TONE.warn : undefined)}
+        {cell('One piece', s.one ? 'Yes' : 'No', undefined, s.one ? TONE.ok : TONE.bad)}
+      </div>
+    </div>
+  )
+}

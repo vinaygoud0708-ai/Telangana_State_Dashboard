@@ -3,7 +3,11 @@ import { cx, fmt } from '../../lib/format'
 import { devLevel } from '../../shell/Status'
 
 /** One colour of the bar: an Assembly seat (AC) when mandals or villages are moved, a Parliament seat (PC) for whole ACs. */
-export interface Swatch { key: number; no: string; name: string; color: string; pop: number; dev: number; extra?: string }
+export interface Swatch {
+  key: number; no: string; name: string; color: string; pop: number; dev: number; extra?: string
+  /** full figures for the live seat list: SC / ST / Muslim share (null = no data), people, reservation, one piece, mandals, districts */
+  scp?: number; stp?: number; mup?: number | null; sc?: number; st?: number; res?: string; one?: boolean; units?: number; districts?: number; seats?: number
+}
 export type MoveWhat = 'mandal' | 'village' | 'ac'
 /** the four move levels: PCs (whole ACs between PCs), ACs (mandals between ACs), Mandals (villages between mandals), Villages (villages between ACs) */
 export type MoveLevel = 'pcs' | 'acs' | 'mandals' | 'villages'
