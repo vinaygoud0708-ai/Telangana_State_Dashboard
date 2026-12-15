@@ -32,7 +32,7 @@ export function LiveCard(p: {
   const showPc = !showAc && p.pc !== null && R.PR[p.pc]
   if (showAc) {
     const k = p.ac!, s = E[k]
-    kicker = p.editing ? `Painting this colour · tap ${p.pick === 'village' ? 'villages' : 'mandals'}` : 'Assembly seat (AC)'
+    kicker = p.editing ? 'Seat being filled' : 'Assembly seat (AC)'
     title = `AC ${p.seatNo(k)}. ${doc.acs[k].name}`
     swatch = p.palette[k]
     figs = [
@@ -47,7 +47,7 @@ export function LiveCard(p: {
     ]
   } else if (showPc) {
     const no = p.pc!, st = R.PR[no]
-    kicker = p.editing ? 'Painting this colour · tap ACs' : 'Parliament seat (PC)'
+    kicker = p.editing ? 'Parliament seat being filled' : 'Parliament seat (PC)'
     title = `PC ${no}. ${doc.pcs.find((x) => x.no === no)?.name ?? ''}`
     swatch = p.pcFill(no)
     const okIn = st.acs.filter((k) => E[k].ok).length
@@ -69,15 +69,14 @@ export function LiveCard(p: {
       ['ST / SC ACs', `${E.filter((x) => x.res === 'ST').length} / ${E.filter((x) => x.res === 'SC').length}`],
     ]
   }
-  const hint = p.editing && !showAc && !showPc
-    ? (p.pick === 'ac' ? 'Tap a Parliament seat colour in the bar under the map, then tap ACs.' : 'Tap a seat colour in the bar under the map, then tap ' + (p.pick === 'village' ? 'villages.' : 'mandals.'))
-    : ''
+  // while moving, the colour bar under the map says what to do
+  const hint = ''
   return (
-    <div className={cx('pointer-events-none rounded-2xl bg-ink-950/50 text-white shadow-2xl ring-1 ring-white/15 backdrop-blur-md', p.big ? 'w-[360px] p-3.5' : 'w-[300px] p-2.5')} data-testid="live-card" data-map-overlay>
+    <div className={cx('pointer-events-none rounded-xl bg-ink-950/60 text-white shadow-lift ring-1 ring-white/10 backdrop-blur-sm', p.big ? 'w-[360px] p-3.5' : 'w-[300px] p-2.5')} data-testid="live-card" data-map-overlay>
       <div className="flex items-start gap-2">
         {swatch ? <i className="mt-1 h-4 w-4 shrink-0 rounded ring-2 ring-white/70" style={{ background: swatch }} /> : null}
         <div className="min-w-0 flex-1">
-          <p className={cx('text-[9.5px] font-bold uppercase tracking-[0.16em]', p.editing ? 'text-gold-300' : 'text-white/70')}>{kicker}</p>
+          <p className={cx('text-[11px] font-medium', p.editing ? 'text-gold-300' : 'text-white/70')}>{kicker}</p>
           <p className={cx('font-display font-extrabold leading-tight [text-shadow:0_1px_3px_rgba(0,0,0,.6)]', p.big ? 'text-[18px]' : 'text-[15px]')} data-testid="live-title">{title}</p>
         </div>
         <button onClick={p.onClose} aria-label="Hide the figures card" className="pointer-events-auto rounded p-0.5 text-white/60 hover:bg-white/10 hover:text-white"><X className="h-3.5 w-3.5" /></button>
@@ -86,7 +85,7 @@ export function LiveCard(p: {
       <div className="mt-1.5 grid grid-cols-3 gap-x-2.5 gap-y-1 border-t border-white/15 pt-1.5" data-testid="live-figures">
         {figs.map(([k, v, lvl]) => (
           <div key={k} className="min-w-0">
-            <p className="truncate text-[9.5px] font-semibold uppercase tracking-wide text-white/65">{k}</p>
+            <p className="truncate text-[10.5px] text-white/65">{k}</p>
             <p className={cx('font-display font-extrabold tabular-nums [text-shadow:0_1px_3px_rgba(0,0,0,.5)]', p.big ? 'text-[17px]' : 'text-[13.5px]', lvl ? TONE[lvl] : '')}>{v}</p>
           </div>
         ))}

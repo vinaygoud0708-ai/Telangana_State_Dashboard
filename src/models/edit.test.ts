@@ -9,7 +9,7 @@ import { toPlannerPlan } from './toPlanner'
 import type { VillageIndex } from './edit/state'
 import { acColourOrder, AC36 } from './lod'
 import {
-  changes, clearColors, evalDoc, moveVillage, NO_PC, villageSeat, exportJson, fits, fresh, loadWork, moveUnits, parseImport, pcColor, pcResChoice, readStore, renameSeat, saveVersion, saveWork, seatPalette, seatRes, seatToPc,
+  changes, clearColors, evalDoc, moveVillage, moveVillageToMandal, mandalPops, villageMandal, NO_PC, villageSeat, exportJson, fits, fresh, loadWork, moveUnits, parseImport, pcColor, pcResChoice, readStore, renameSeat, saveVersion, saveWork, seatPalette, seatRes, seatToPc,
   setAcColor, setPcColor, STORE_KEY,
 } from './edit/state'
 
@@ -184,6 +184,27 @@ describe('Moving on the map: whole ACs, villages, own AC colours', () => {
     expect(R2.total).toBe(R0.total - 1500)
     // without the village data the move is not counted yet
     expect(evalDoc(c, d1).E[to].p).toBe(R0.E[to].p)
+  })
+  it('moves a village into another mandal: it follows that mandal\'s AC, and back home is no longer a move', () => {
+    const c = ctxOf('TSFD179-01'), P = planOf('TSFD179-01'), d0 = fresh(P, c), R0 = evalDoc(c, d0)
+    const home = c.ds.units.findIndex((u, i) => c.orig[i] >= 0 && u.p > 20000)
+    const from = c.orig[home], m = c.ds.nb[home].find((j) => c.orig[j] >= 0 && c.orig[j] !== from)!, to = c.orig[m]
+    const v = { id: 'v2', n: 'Test village', home, p: 1200, sc: 200, st: 50 }
+    const vin: VillageIndex = new Map([[v.id, v]])
+    const d1 = moveVillageToMandal(d0, v, m), R1 = evalDoc(c, d1, vin)
+    expect(villageMandal(d1, v)).toBe(m)
+    expect(villageSeat(d1, v)).toBe(to)
+    expect(R1.E[to].p - R0.E[to].p).toBe(1200)
+    expect(R0.E[from].p - R1.E[from].p).toBe(1200)
+    expect(mandalPops(d1, vin, c.ds.units).get(m)).toBe(c.ds.units[m].p + 1200)
+    expect(fits(d1, P, c)).toBe(true)
+    expect(changes(c, d1, vin).join(' ')).toMatch(/mandal .* → mandal/)
+    // the mandal moves to another AC: the village goes with it
+    const d2 = moveUnits(d1, [m], from)
+    expect(evalDoc(c, d2, vin).E[from].p).toBe(R0.E[from].p + c.ds.units[m].p)
+    // moving it into a seat replaces the mandal move; home again removes it
+    expect(moveVillage(d1, v, from).vmd).toBeUndefined()
+    expect(moveVillageToMandal(d1, v, home).vmd).toBeUndefined()
   })
   it('gives touching ACs different own colours', () => {
     const c = ctxOf('TSFD179-01'), g = buildGeo(data.datasets.state, edges('state'))

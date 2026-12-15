@@ -21,14 +21,34 @@ export function shapeOf(key: number, g: Polygon | MultiPolygon): Shape {
   for (const p of polys) for (const [x, y] of p[0]) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y) }
   return { key, polys, box: [x0, y0, x1, y1] }
 }
-/** the shape (key) a point falls in, or the nearest shape centre within ~2 km for points on simplified edges */
-export function placePoint(x: number, y: number, shapes: Shape[]): number {
-  let best = -1, bd = Infinity
+/** shapes by 0.1° grid cell, so placing ten thousand villages checks only the few shapes near each one */
+const CELL = 0.1
+const grids = new WeakMap<Shape[], Map<string, Shape[]>>()
+function gridOf(shapes: Shape[]) {
+  let g = grids.get(shapes)
+  if (g) return g
+  g = new Map()
   for (const s of shapes) {
     const [x0, y0, x1, y1] = s.box
-    if (x >= x0 && x <= x1 && y >= y0 && y <= y1 && inPolys(x, y, s.polys)) return s.key
-    const dx = Math.max(x0 - x, 0, x - x1), dy = Math.max(y0 - y, 0, y - y1), d = dx * dx + dy * dy
-    if (d < bd) { bd = d; best = s.key }
+    for (let cx = Math.floor(x0 / CELL); cx <= Math.floor(x1 / CELL); cx++) for (let cy = Math.floor(y0 / CELL); cy <= Math.floor(y1 / CELL); cy++) {
+      const k = `${cx},${cy}`; const l = g.get(k); if (l) l.push(s); else g.set(k, [s])
+    }
+  }
+  grids.set(shapes, g)
+  return g
+}
+/** the shape (key) a point falls in, or the nearest shape within ~2 km for points on simplified edges */
+export function placePoint(x: number, y: number, shapes: Shape[]): number {
+  const g = gridOf(shapes), cx = Math.floor(x / CELL), cy = Math.floor(y / CELL)
+  let best = -1, bd = Infinity
+  // the point's own cell, then its neighbours (2 km is well inside one 0.1° cell)
+  for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) {
+    for (const s of g.get(`${cx + dx},${cy + dy}`) ?? []) {
+      const [x0, y0, x1, y1] = s.box
+      if (x >= x0 && x <= x1 && y >= y0 && y <= y1 && inPolys(x, y, s.polys)) return s.key
+      const ex = Math.max(x0 - x, 0, x - x1), ey = Math.max(y0 - y, 0, y - y1), d = ex * ex + ey * ey
+      if (d < bd) { bd = d; best = s.key }
+    }
   }
   return bd < 0.0004 ? best : -1
 }

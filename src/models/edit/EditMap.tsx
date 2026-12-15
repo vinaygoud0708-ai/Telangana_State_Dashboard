@@ -64,12 +64,16 @@ interface Props {
   focusUnits: number[] | null
   villageKey: string
   villageShapes: () => Shape[]
+  /** villages to draw, by the mandal unit they sit in (default: all) */
+  villageKeep?: (g: number) => boolean
   look: Look
   onLook: (l: Look) => void
   onLevel?: (l: Level) => void
   padRight?: number
   /** room kept on the left (figures card) when the map fits a seat */
   padLeft?: number
+  /** room kept at the bottom (colour bar) when the map fits a seat */
+  padBottom?: number
   describe: (i: number, village: string | null) => ReactNode
   onStrokeStart: () => void
   /** a mandal unit (and the village there, when villages are picked) under a click or a Shift + drag stroke */
@@ -116,6 +120,7 @@ export function EditMap(p: Props) {
     })
     mapRef.current = map
     live.current.onMap?.(map)
+    if (import.meta.env.DEV) (window as unknown as { __editMap?: maplibregl.Map }).__editMap = map
     map.addControl(new maplibregl.NavigationControl({ showCompass: true, visualizePitch: true }), 'top-right')
     map.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'bottom-left')
     map.on('load', () => {
@@ -125,8 +130,9 @@ export function EditMap(p: Props) {
       for (const s of ['mandal-lines', 'district-lines', 'ac-lines', 'active-lines', 'pc-sel-lines']) map.addSource(s, { type: 'geojson', data: line(NONE) })
       map.addSource('pc-lines', { type: 'geojson', data: EMPTY })
       map.addSource('names', { type: 'geojson', data: EMPTY })
-      map.addSource('villages', { type: 'geojson', data: EMPTY })
-      map.addSource('village-names', { type: 'geojson', data: EMPTY })
+      // village outlines: simplified a little more and cut at zoom 12 (drawn larger from there), so panning stays smooth
+      map.addSource('villages', { type: 'geojson', data: EMPTY, tolerance: 0.6, maxzoom: 12, buffer: 32 })
+      map.addSource('village-names', { type: 'geojson', data: EMPTY, maxzoom: 12 })
       map.addLayer({ id: 'unit-fill', type: 'fill', source: 'units', paint: { 'fill-color': ['get', 'c'], 'fill-opacity': 0.75 } })
       ln('unit-free', 'units', { 'line-color': '#e11d48', 'line-width': 1.4, 'line-dasharray': [2, 1.5] }, { filter: ['<', ['get', 'own'], 0] })
       // villages moved on their own: filled with their new AC's colour, with a bold edge; invisible fill to pick villages
@@ -267,7 +273,9 @@ export function EditMap(p: Props) {
     const f = p.focus
     const t = setTimeout(() => {
       map.resize()
-      const padding = { top: 50, bottom: 40, left: 30 + (p.padLeft ?? 0), right: 30 + (p.padRight ?? 0) }
+      // side panels over the map only take room on a wide map (on a phone they would squeeze the map into a strip)
+      const wide = (box.current?.clientWidth ?? 0) >= 760
+      const padding = { top: 50, bottom: 40 + (wide ? p.padBottom ?? 0 : 0), left: 30 + (wide ? p.padLeft ?? 0 : 0), right: 30 + (wide ? p.padRight ?? 0 : 0) }
       const z = Math.min(map.cameraForBounds(f.box, { padding })?.zoom ?? map.getZoom(), 11.5)
       steps.current = stepsFor(f.kind === 'plan' && p.flat ? 'pc' : f.kind, z)
       setFitZoom(z)
@@ -275,7 +283,7 @@ export function EditMap(p: Props) {
       setLevel(levelOf(z, steps.current))
     }, 120)
     return () => clearTimeout(t)
-  }, [ready, p.focus?.key, p.padRight, p.padLeft]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [ready, p.focus?.key, p.padRight, p.padLeft, p.padBottom]) // eslint-disable-line react-hooks/exhaustive-deps
   // first view: the whole plan
   useEffect(() => {
     const map = mapRef.current
@@ -338,8 +346,12 @@ export function EditMap(p: Props) {
     if (!ready || !map || villagesAsked.current === p.villageKey || !need) return
     villagesAsked.current = p.villageKey
     loadVillages(p.villageKey, p.villageShapes).then((v) => {
-      ;(map.getSource('villages') as maplibregl.GeoJSONSource).setData(v.polys)
-      ;(map.getSource('village-names') as maplibregl.GeoJSONSource).setData(v.names)
+      // only the villages of the plan's own mandals (a plan of part of the state does not carry the whole state's)
+      const keep = live.current.villageKeep
+      const polys = keep ? { ...v.polys, features: v.polys.features.filter((f) => keep(f.properties.g)) } : v.polys
+      const names = keep ? { ...v.names, features: v.names.features.filter((f) => keep(f.properties.g)) } : v.names
+      ;(map.getSource('villages') as maplibregl.GeoJSONSource).setData(polys)
+      ;(map.getSource('village-names') as maplibregl.GeoJSONSource).setData(names)
     }, () => { villagesAsked.current = '' })
   }, [ready, vis.villageLines, vis.villageNames, level, p.villageKey, p.editing, p.pick, p.movedVillages]) // eslint-disable-line react-hooks/exhaustive-deps
 
