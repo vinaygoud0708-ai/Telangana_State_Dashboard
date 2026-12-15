@@ -26,7 +26,7 @@ import { boxOf, buildGeo, linesWhere, toLonLat, unitFeatures } from './geo'
 import type { Doc, Loaded, Result, Shade, Version, VillageIndex } from './state'
 import {
   changes, clearColors, ctxFor, deleteVersion, evalDoc, exportJson, fresh, listVersions, loadEditorData, loadWork, moveUnits, moveVillage, NO_PC, parseImport, pcBase, pcColor, pcEdge, pcResChoice,
-  RES_COLOR, renamePc, renameSeat, resWord, saveVersion, saveWork, seatPalette, seatRes, seatToPc, setAcColor, setPcColor, villageSeat,
+  RES_COLOR, renamePc, renameSeat, resWord, saveVersion, saveWork, seatPalette, seatRes, seatToPc, setAcColor, setPcColor, villageSeat, villageMandal, moveVillageToMandal, mandalPops,
 } from './state'
 import { loadVillageIndex } from './villageIndex'
 import { LiveCard, type LastMove } from './LiveCard'
@@ -123,6 +123,10 @@ function Editor({ loaded, plan, ctx, geo, initial, onPlan, onOpen }: { loaded: L
   /** Move by colour: list every AC, not only those of the PC in view and next to it */
   const [allSwatches, setAllSwatches] = useState(false)
   const [dragPaint, setDragPaint] = useKept<boolean>('edit.dragPaint', false)
+  /** Move by colour, villages: into a seat (its colour) or into another mandal */
+  const [villageInto, setVillageInto] = useKept<'seat' | 'mandal'>('edit.villageInto', 'seat', (v) => v === 'seat' || v === 'mandal')
+  /** the mandal villages go into (villageInto 'mandal') */
+  const [mandalTarget, setMandalTarget] = useState<number | null>(null)
   const [cardOn, setCardOn] = useKept<boolean>('edit.card', true)
   /** presentation: hide the seat lists beside the map */
   const [mapOnly, setMapOnly] = useKept<boolean>('edit.mapOnly', false)
@@ -141,7 +145,8 @@ function Editor({ loaded, plan, ctx, geo, initial, onPlan, onOpen }: { loaded: L
   const pcTarget = mode === 'edit' && pick === 'ac' ? pcSel : null
   // villages: their mandal unit and figures, loaded when villages are moved or about to be
   const [vin, setVin] = useState<VillageIndex | null>(null)
-  const needVin = (mode === 'edit' && pick === 'village') || Object.keys(doc.vil ?? {}).length > 0
+  const needVin = (mode === 'edit' && pick === 'village') || Object.keys(doc.vil ?? {}).length > 0 || Object.keys(doc.vmd ?? {}).length > 0
+  const intoMandal = mode === 'edit' && pick === 'village' && villageInto === 'mandal'
   useEffect(() => {
     if (!needVin || vin) return
     let live = true
@@ -169,10 +174,18 @@ function Editor({ loaded, plan, ctx, geo, initial, onPlan, onOpen }: { loaded: L
   /** the seat the first thing of a stroke came from (its figures are shown when taking out) */
   const strokeFrom = useRef<number | null>(null)
   /** what a tap does: paint into ac (AC index, -1 = no seat) or pc (PC no, NO_PC = none); null = pick that seat first */
-  const target = useRef({ pick, ac: erase ? -1 : active, pc: erase ? NO_PC : pcTarget, picking })
-  target.current = { pick, ac: erase ? -1 : active, pc: erase ? NO_PC : pcTarget, picking }
+  const target = useRef({ pick, ac: erase ? -1 : active, pc: erase ? NO_PC : pcTarget, picking, mandal: null as number | null })
+  target.current = { pick, ac: erase ? -1 : active, pc: erase ? NO_PC : pcTarget, picking, mandal: intoMandal ? (erase ? -1 : mandalTarget ?? -2) : null }
 
-  const R: Result = useMemo(() => evalDoc(ctx, doc, vin), [ctx, doc, vin])
+  // figures of a document, worked out once per document (the map, the lists and the last-move line share them)
+  const evalCache = useRef<{ vin: VillageIndex | null; m: WeakMap<Doc, Result> }>({ vin: null, m: new WeakMap() })
+  const evalOf = useCallback((d: Doc, v: VillageIndex | null) => {
+    if (evalCache.current.vin !== v) evalCache.current = { vin: v, m: new WeakMap() }
+    let r = evalCache.current.m.get(d)
+    if (!r) { r = evalDoc(ctx, d, v); evalCache.current.m.set(d, r) }
+    return r
+  }, [ctx])
+  const R: Result = useMemo(() => evalOf(doc, vin), [evalOf, doc, vin])
   const B: Result = useMemo(() => evalDoc(ctx, fresh(plan, ctx)), [ctx, plan])
   // touching PCs of the delivered plan get clearly different colours (fixed per plan, so colours do not jump while editing)
   const order = useMemo(() => {
@@ -200,6 +213,7 @@ function Editor({ loaded, plan, ctx, geo, initial, onPlan, onOpen }: { loaded: L
   const pcName = (no: number) => doc.pcs.find((p) => p.no === no)?.name ?? `PC ${no}`
   const seatsOfPc = (no: number) => doc.acs.map((a, k) => (a.pc === no ? k : -1)).filter((k) => k >= 0)
   const changeList = useMemo(() => changes(ctx, doc, vin), [ctx, doc, vin])
+  const mpop = useMemo(() => mandalPops(doc, vin, U), [doc, vin, U])
 
   // URL, saving, view settings, keys, full screen
   useEffect(() => { history.replaceState(null, '', `#/models/edit/${encodeURIComponent(plan.code)}${pcSel ? `/${pcSel}` : ''}`) }, [plan.code, pcSel])
@@ -278,6 +292,17 @@ function Editor({ loaded, plan, ctx, geo, initial, onPlan, onOpen }: { loaded: L
     const T = target.current, d = docRef.current
     if (ctx.orig[i] < 0) return
     const what = strokeWhat.current
+    if (T.pick === 'village' && T.mandal !== null) {
+      // villages into another mandal: -2 = choose the mandal first (the one under the tap), -1 = back to their own mandal
+      if (T.mandal === -2 || T.picking) { setMandalTarget(i); setPicking(false); setErase(false); strokeBase.current = null; return }
+      const v = vid ? vinRef.current?.get(vid) : null
+      if (!v) return
+      const to = T.mandal === -1 ? v.home : T.mandal, cur = villageMandal(d, v)
+      if (cur === to && d.vil?.[v.id] === undefined) return
+      if (strokeFrom.current === null) strokeFrom.current = villageSeat(d, v)
+      live(moveVillageToMandal(d, v, to)); what.push(`village ${v.n} into ${U[to].n} mandal`)
+      return
+    }
     if (T.picking) { takeColour(T, d, i); return }
     if (T.pick === 'ac') {
       const k = d.own[i]
@@ -315,9 +340,10 @@ function Editor({ loaded, plan, ctx, geo, initial, onPlan, onOpen }: { loaded: L
     dispatch({ t: 'commit', base })
     const what = strokeWhat.current, T = target.current, from = strokeFrom.current
     // figures of the seat being filled (or, when taking out, the seat things left), before and after this tap / stroke
-    const before = evalDoc(ctx, base, vinRef.current), after = evalDoc(ctx, docRef.current, vinRef.current)
+    const before = evalOf(base, vinRef.current), after = evalOf(docRef.current, vinRef.current)
     const pcNo = T.pc !== null && T.pc !== NO_PC ? T.pc : from !== null && from !== NO_PC ? from : null
-    const acK = T.ac !== null && T.ac >= 0 ? T.ac : from !== null && from >= 0 ? from : null
+    const mk = T.mandal !== null && T.mandal >= 0 ? docRef.current.own[T.mandal] : -1
+    const acK = mk >= 0 ? mk : T.mandal === null && T.ac !== null && T.ac >= 0 ? T.ac : from !== null && from >= 0 ? from : null
     const fig = T.pick === 'ac'
       ? (pcNo !== null && before.PR[pcNo] && after.PR[pcNo] ? { label: `PC ${pcNo}`, b: before.PR[pcNo], a: after.PR[pcNo] } : null)
       : acK !== null ? { label: `AC ${plan.acs[acK].no}`, b: before.E[acK], a: after.E[acK] } : null
@@ -325,7 +351,7 @@ function Editor({ loaded, plan, ctx, geo, initial, onPlan, onOpen }: { loaded: L
       text: what.length > 2 ? `${what.length} moves: ${what.slice(0, 2).join(', ')}…` : what.join(', '),
       seat: fig?.label ?? '', p0: fig?.b.p ?? 0, p1: fig?.a.p ?? 0, d0: fig?.b.dev ?? 0, d1: fig?.a.dev ?? 0,
     })
-  }, [ctx, plan])
+  }, [ctx, plan, evalOf])
   const apply = (d: Doc) => dispatch({ t: 'apply', doc: d })
   // colour pickers fire while dragging: show at once, keep one undo step
   const colorBase = useRef<Doc | null>(null)
@@ -339,9 +365,18 @@ function Editor({ loaded, plan, ctx, geo, initial, onPlan, onOpen }: { loaded: L
   }
 
   // ---- Move by colour: the map shows seat colours, the bar under the map lists them
+  const selectBar = useRef<HTMLDivElement>(null)
+  const mapBox = useRef<HTMLElement>(null)
   useEffect(() => {
     if (mode !== 'edit') { setErase(false); setPicking(false); return }
     if (view.color !== 'seat' && view.color !== 'pc') setView({ ...view, color: 'seat' })
+    // bring the whole map (and the colour bar) into view: desktop from the seat bar down, phone the map itself
+    if (!full) {
+      const wide = window.innerWidth >= 1024
+      const el = wide ? selectBar.current : mapBox.current
+      const t = setTimeout(() => el?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 150)
+      return () => clearTimeout(t)
+    }
   }, [mode]) // eslint-disable-line react-hooks/exhaustive-deps
   /** ACs of a PC and the ACs touching them */
   const nearAcs = useMemo(() => {
@@ -388,7 +423,10 @@ function Editor({ loaded, plan, ctx, geo, initial, onPlan, onOpen }: { loaded: L
     }
   }, [R, view.color, look.shade, doc, palette, order])
   const fills = useCallback((i: number) => seatFill(own[i]), [seatFill, own])
-  const movedVillages = useMemo(() => Object.fromEntries(Object.entries(doc.vil ?? {}).map(([id, k]) => [id, k >= 0 ? seatFill(k) : ''])), [doc.vil, seatFill])
+  const movedVillages = useMemo(() => ({
+    ...Object.fromEntries(Object.entries(doc.vmd ?? {}).map(([id, m]) => [id, own[m] >= 0 ? seatFill(own[m]) : ''])),
+    ...Object.fromEntries(Object.entries(doc.vil ?? {}).map(([id, k]) => [id, k >= 0 ? seatFill(k) : ''])),
+  }), [doc.vil, doc.vmd, own, seatFill])
   // whole-state view: one colour per PC (seat colouring), else the same as the seat colour
   const pcFillOf = useCallback((i: number) => (own[i] < 0 ? themeLook().empty : view.color === 'seat' || view.color === 'pc' ? pcColor(doc, doc.acs[own[i]].pc, look.shade, order) : fills(i)), [own, view.color, doc, look.shade, order, fills])
   const pairs = useMemo(() => new Set(geo.pieces.map((p) => `${p.i},${p.j}`)), [geo])
@@ -437,6 +475,7 @@ function Editor({ loaded, plan, ctx, geo, initial, onPlan, onOpen }: { loaded: L
     return { no: pc.no, full, at: geo.centre[at] as [number, number], fill: pcColor(doc, pc.no, look.shade, order), line: look.pcBorder === 'own' ? pcEdge(doc, pc.no, order) : look.pcBorder === 'red' ? '#dc2626' : '#0b1220', area }
   }).filter((x): x is PcLabel => !!x)), [doc, R, U, geo, unitArea, look.shade, look.pcBorder, order]) // eslint-disable-line react-hooks/exhaustive-deps
   const focusUnits = useMemo(() => (isolating ? U.map((_, i) => i).filter((i) => inF[i]) : null), [isolating, U, inF])
+  const villageKeep = useCallback((g: number) => g >= 0 && ctx.orig[g] >= 0, [ctx])
   const villageShapes = useCallback(() => geo.polys.map((polys, i) => ({ key: i, polys, box: geo.box[i] })), [geo])
 
   const describe = (i: number, vid: string | null): ReactNode => {
@@ -448,10 +487,10 @@ function Editor({ loaded, plan, ctx, geo, initial, onPlan, onOpen }: { loaded: L
       return (
         <>
           <p className="font-display text-[13px] font-extrabold text-ink-950">{v.n}</p>
-          <p className="text-ink-500">Village in {u.n} mandal</p>
+          <p className="text-ink-500">Village in {U[villageMandal(doc, v)].n} mandal{villageMandal(doc, v) !== v.home ? ` (moved from ${U[v.home].n})` : ''}</p>
           <p className="mt-0.5 tabular-nums text-ink-700">Population {fmt(v.p)} · SC {f1((v.sc / Math.max(v.p, 1)) * 100)}% · ST {f1((v.st / Math.max(v.p, 1)) * 100)}%</p>
           <p className="mt-0.5 text-ink-700">{cur >= 0 ? <>AC <b>{seatName(cur)}</b></> : <b className="text-rose-700">Not in any seat</b>}{doc.vil?.[v.id] !== undefined ? ' (moved)' : ''}</p>
-          <p className="mt-1 text-[10.5px] font-semibold text-amber-700">{picking ? 'Tap: take this colour' : erase ? (cur < 0 ? 'Already in no seat' : 'Tap: take out of every seat') : active !== null ? (cur === active ? `Already in AC ${seatName(active)}` : `Tap: move into AC ${seatName(active)}`) : 'Tap: take this colour'}</p>
+          <p className="mt-1 text-[10.5px] font-semibold text-amber-700">{intoMandal ? (picking || mandalTarget === null ? `Tap: move villages into ${u.n} mandal` : erase ? (villageMandal(doc, v) === v.home ? 'Already in its own mandal' : `Tap: back to ${U[v.home].n} mandal`) : villageMandal(doc, v) === mandalTarget ? `Already in ${U[mandalTarget].n} mandal` : `Tap: move into ${U[mandalTarget].n} mandal`) : picking ? 'Tap: take this colour' : erase ? (cur < 0 ? 'Already in no seat' : 'Tap: take out of every seat') : active !== null ? (cur === active ? `Already in AC ${seatName(active)}` : `Tap: move into AC ${seatName(active)}`) : 'Tap: take this colour'}</p>
         </>
       )
     }
@@ -474,6 +513,8 @@ function Editor({ loaded, plan, ctx, geo, initial, onPlan, onOpen }: { loaded: L
   const lastText = lastMove && lastMove.text ? `Last: ${lastMove.text}${lastMove.seat ? ` · ${lastMove.seat}: ${fmt(lastMove.p0)} (${sg(lastMove.d0)}%) → ${fmt(lastMove.p1)} (${sg(lastMove.d1)}%)` : ''}` : ''
   const colourBar = (
     <ColourBar what={pick} canWholeAc={doc.pcs.length > 1} onWhat={(w) => { setMoveWhat(w); setErase(false); setPicking(false) }}
+      into={villageInto} onInto={(v) => { setVillageInto(v); setErase(false); setPicking(false) }}
+      mandal={mandalTarget !== null ? { name: U[mandalTarget].n, seat: own[mandalTarget] >= 0 ? `AC ${seatName(own[mandalTarget])}` : 'no seat', color: own[mandalTarget] >= 0 ? seatFill(own[mandalTarget]) : '#94a3b8', pop: mpop.get(mandalTarget) ?? U[mandalTarget].p } : null}
       swatches={swatches} brush={pick === 'ac' ? pcTarget : active} erase={erase} picking={picking}
       onBrush={chooseBrush} onErase={() => { setErase(true); setPicking(false) }} onPickFromMap={() => setPicking(!picking)}
       more={pick !== 'ac' && nearAcs ? { shown: swatches.length, total: doc.acs.length, all: allSwatches, onAll: setAllSwatches } : null}
@@ -576,33 +617,33 @@ function Editor({ loaded, plan, ctx, geo, initial, onPlan, onOpen }: { loaded: L
   return (
     <div className="space-y-2" data-testid="plan-editor">
       {/* toolbar: Build / Check / Present */}
-      <div className="flex flex-wrap items-start gap-x-4 gap-y-2 rounded-2xl bg-ink-950 p-2.5 text-white ring-1 ring-glass/10" data-testid="edit-toolbar">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl bg-ink-950 p-2 text-white ring-1 ring-glass/10" data-testid="edit-toolbar">
         <label className="flex items-center gap-2 pl-1 text-[12px] font-bold text-[#f2d27a]">Plan
           <select value={plan.code} onChange={(e) => onPlan(e.target.value)} className="max-w-[260px] rounded-lg bg-glass/10 px-2 py-1.5 text-[12px] font-semibold text-white ring-1 ring-glass/15" data-testid="edit-plan">
             {loaded.data.plans.map((p) => <option key={p.code} value={p.code}>{p.code} · {p.title}</option>)}
           </select>
         </label>
-        <ToolTabs value={group} onChange={setGroup} className="w-full xl:w-auto xl:flex-1">
+        <ToolTabs compact value={group} onChange={setGroup} className="w-full xl:w-auto xl:flex-1">
           {group === 'build' ? (
             <>
-              <ToolButton icon={<Undo2 />} label="Undo" hint="Take back the last change (Ctrl+Z)" onClick={() => dispatch({ t: 'undo' })} disabled={!hist.past.length} testid="edit-undo" />
-              <ToolButton icon={<Redo2 />} label="Redo" hint="Put it back (Ctrl+Shift+Z)" onClick={() => dispatch({ t: 'redo' })} disabled={!hist.future.length} testid="edit-redo" />
-              <ToolButton icon={<Save />} label="Save version" hint="Keep a named copy in this browser" onClick={() => { const n = window.prompt('Name for this version', `${plan.code} – my version`); if (n !== null) { saveVersion(doc, n); setNotice(`Saved "${n || 'My version'}" in this browser. Find it under My versions.`) } }} testid="edit-save-version" />
-              <ToolButton icon={<FolderOpen />} label="My versions" hint="Open a copy you saved earlier" onClick={() => setDialog('versions')} testid="edit-versions" />
-              <ToolButton icon={<FileDown />} label="Save file" hint="Download this plan as a file" onClick={saveFile} />
-              <ToolButton icon={<FileUp />} label="Open file" hint="Open a plan file saved from here" onClick={() => file.current?.click()} />
-              <ToolButton icon={<PenTool />} label="Open in Scenario planner" hint="Change single villages (new tab)" onClick={toPlanner} tone="teal" testid="edit-to-planner" />
+              <ToolButton compact icon={<Undo2 />} label="Undo" hint="Take back the last change (Ctrl+Z)" onClick={() => dispatch({ t: 'undo' })} disabled={!hist.past.length} testid="edit-undo" />
+              <ToolButton compact icon={<Redo2 />} label="Redo" hint="Put it back (Ctrl+Shift+Z)" onClick={() => dispatch({ t: 'redo' })} disabled={!hist.future.length} testid="edit-redo" />
+              <ToolButton compact icon={<Save />} label="Save version" hint="Keep a named copy in this browser" onClick={() => { const n = window.prompt('Name for this version', `${plan.code} – my version`); if (n !== null) { saveVersion(doc, n); setNotice(`Saved "${n || 'My version'}" in this browser. Find it under My versions.`) } }} testid="edit-save-version" />
+              <ToolButton compact icon={<FolderOpen />} label="My versions" hint="Open a copy you saved earlier" onClick={() => setDialog('versions')} testid="edit-versions" />
+              <ToolButton compact icon={<FileDown />} label="Save file" hint="Download this plan as a file" onClick={saveFile} />
+              <ToolButton compact icon={<FileUp />} label="Open file" hint="Open a plan file saved from here" onClick={() => file.current?.click()} />
+              <ToolButton compact icon={<PenTool />} label="Open in Scenario planner" hint="Change single villages (new tab)" onClick={toPlanner} tone="teal" testid="edit-to-planner" />
             </>
           ) : group === 'check' ? (
             <>
-              <ToolButton icon={<ClipboardCheck />} label="Seat checks" hint={`${problems} seat${problems === 1 ? '' : 's'} to check: ±10% and one piece`} onClick={() => setTab('plan')} tone="green" testid="edit-checks" />
-              <ToolButton icon={<FileDown />} label="CSV" hint="AC table as a spreadsheet" onClick={csv} />
+              <ToolButton compact icon={<ClipboardCheck />} label="Seat checks" hint={`${problems} seat${problems === 1 ? '' : 's'} to check: ±10% and one piece`} onClick={() => setTab('plan')} tone="green" testid="edit-checks" />
+              <ToolButton compact icon={<FileDown />} label="CSV" hint="AC table as a spreadsheet" onClick={csv} />
             </>
           ) : (
             <>
-              <ToolButton icon={<Presentation />} label="Presentation mode" hint="Full screen with big figures for clients" onClick={enterFull} tone="gold" testid="edit-full" />
-              <ToolButton icon={<Footprints />} label="Walkthrough" hint="Step from the state to a PC, its ACs and mandals" onClick={() => { if (!full) enterFull(); setTourOn(true) }} tone="blue" disabled={doc.pcs.length < 1} testid="edit-tour" />
-              <ToolButton icon={<FileText />} label="Download PDF" hint="Branded report: cover, summary, maps and tables" onClick={() => setDialog('pdf')} testid="edit-pdf" />
+              <ToolButton compact icon={<Presentation />} label="Presentation mode" hint="Full screen with big figures for clients" onClick={enterFull} tone="gold" testid="edit-full" />
+              <ToolButton compact icon={<Footprints />} label="Walkthrough" hint="Step from the state to a PC, its ACs and mandals" onClick={() => { if (!full) enterFull(); setTourOn(true) }} tone="blue" disabled={doc.pcs.length < 1} testid="edit-tour" />
+              <ToolButton compact icon={<FileText />} label="Download PDF" hint="Branded report: cover, summary, maps and tables" onClick={() => setDialog('pdf')} testid="edit-pdf" />
             </>
           )}
           <input ref={file} type="file" accept=".json,application/json" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) openFile(f); e.target.value = '' }} />
@@ -637,15 +678,15 @@ function Editor({ loaded, plan, ctx, geo, initial, onPlan, onOpen }: { loaded: L
         ) : null}
 
         {/* ---------------- selection bar: always above the map (desktop, phone, full screen) */}
-        <div className="mb-2 rounded-2xl bg-ink-950 p-2.5 text-white shadow-lift" data-testid="select-bar">
+        <div ref={selectBar} className="mb-2 scroll-mt-2 rounded-2xl bg-ink-950 p-2.5 text-white shadow-lift" data-testid="select-bar">
           <div className="grid grid-cols-2 items-end gap-2 sm:flex sm:flex-wrap">
-            <label className="min-w-0 sm:min-w-[200px] sm:max-w-[300px] sm:flex-1"><span className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-gold-300">Parliament (PC)</span>
+            <label className="min-w-0 sm:min-w-[200px] sm:max-w-[300px] sm:flex-1"><span className="text-[11.5px] font-medium text-ink-300">Parliament (PC)</span>
               <select value={pcSel ?? ''} onChange={(e) => pickPc(e.target.value ? +e.target.value : null)} className="mt-0.5 w-full rounded-lg bg-white px-2 py-2 text-[13px] font-semibold text-ink-900" data-testid="pick-pc">
                 <option value="">All {doc.pcs.length} Parliament seats</option>
                 {doc.pcs.map((p) => <option key={p.no} value={p.no}>PC {p.no}. {p.name}{R.PR[p.no] && R.PR[p.no].res !== 'GEN' ? ` (${R.PR[p.no].res})` : ''}</option>)}
               </select>
             </label>
-            <label className="min-w-0 sm:min-w-[200px] sm:max-w-[300px] sm:flex-1"><span className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-gold-300">Assembly (AC)</span>
+            <label className="min-w-0 sm:min-w-[200px] sm:max-w-[300px] sm:flex-1"><span className="text-[11.5px] font-medium text-ink-300">Assembly (AC)</span>
               <select value={sel ?? ''} onChange={(e) => pickSeat(e.target.value === '' ? null : +e.target.value)} className="mt-0.5 w-full rounded-lg bg-white px-2 py-2 text-[13px] font-semibold text-ink-900" data-testid="pick-ac">
                 <option value="">{pcSel ? `Choose one of ${seatsOfPc(pcSel).length} ACs in PC ${pcSel}…` : `Choose one of ${doc.acs.length} ACs…`}</option>
                 {pcList.map((no) => (
@@ -659,13 +700,13 @@ function Editor({ loaded, plan, ctx, geo, initial, onPlan, onOpen }: { loaded: L
               <MandalFinder ctx={ctx} own={own} inPlan={inPlan} seatName={seatName} active={active} onPick={(i) => pickUnit(i, true)} onAdd={(i) => { if (active !== null) apply(moveUnits(doc, [i], active)); pickUnit(i, true) }} />
             </div>
             <div className="col-span-2 sm:col-span-1">
-              <span className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-gold-300">Tap on map</span>
+              <span className="text-[11.5px] font-medium text-ink-300">Tap on map</span>
               <div className="mt-0.5 grid grid-cols-2 rounded-lg bg-glass/10 p-0.5 sm:flex" role="radiogroup" aria-label="What a click on the map does">
                 <button role="radio" aria-checked={mode === 'select'} onClick={() => setMode('select')} className={cx('flex items-center justify-center gap-1 rounded-md px-3 py-1.5 text-[12.5px] font-bold', mode === 'select' ? 'bg-white text-ink-950' : 'text-ink-200 hover:bg-glass/10')} data-testid="mode-select"><MousePointerClick className="h-4 w-4" />Select</button>
                 <button role="radio" aria-checked={mode === 'edit'} onClick={() => setMode('edit')} title="Move mandals, villages or whole ACs by colour: tap a colour, then tap the map (M)" className={cx('flex items-center justify-center gap-1 rounded-md px-3 py-1.5 text-[12.5px] font-bold', mode === 'edit' ? 'bg-gold-500 text-ink-950' : 'text-ink-200 hover:bg-glass/10')} data-testid="mode-edit"><Paintbrush className="h-4 w-4" />Move by colour</button>
               </div>
             </div>
-            <label className="min-w-0"><span className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-gold-300">Show</span>
+            <label className="min-w-0"><span className="text-[11.5px] font-medium text-ink-300">Show</span>
               <select value={show} onChange={(e) => { const v = e.target.value as 'all' | 'pc' | 'ac'; setShow(v); if (v === 'all') setFocus({ box: planBox, key: `all:${Date.now()}`, kind: 'plan' }); else if (v === 'pc' && pcSel) zoomTo(seatsOfPc(pcSel).flatMap((k) => R.E[k].u), `s${pcSel}`, 'pc'); else if (v === 'ac' && sel !== null) zoomTo(R.E[sel].u, `s${sel}`) }} className="mt-0.5 block w-full rounded-lg bg-white px-2 py-2 text-[13px] font-semibold text-ink-900 sm:w-auto" data-testid="show-select">
                 <option value="all">Whole plan</option>
                 <option value="pc" disabled={!pcSel}>Only the selected PC</option>
@@ -676,7 +717,7 @@ function Editor({ loaded, plan, ctx, geo, initial, onPlan, onOpen }: { loaded: L
           </div>
           <p className="mt-1.5 text-[11.5px] text-ink-200" data-testid="edit-status">
             {mode === 'edit'
-              ? <><b className="text-gold-300">Move by colour</b>: use the colour bar under the map. Tap a colour, then tap {pick === 'ac' ? 'ACs' : pick === 'village' ? 'villages' : 'mandals'} to move them into that seat; "No seat" takes them out. Every tap is one Undo step. <button onClick={() => setMode('select')} className="ml-1 rounded bg-glass/15 px-1.5 font-bold text-white hover:bg-glass/25" data-testid="edit-stop">Stop moving (Esc)</button></>
+              ? <>Moving by colour: use the bar under the map. <button onClick={() => setMode('select')} className="ml-1 rounded bg-glass/15 px-1.5 font-semibold text-white hover:bg-glass/25" data-testid="edit-stop">Stop (Esc)</button></>
               : sel !== null
                 ? <>Selected AC <b className="text-white">{seatName(sel)}</b> in PC {doc.acs[sel].pc}. {pcName(doc.acs[sel].pc)}. Press <b>Move by colour</b> (or M) to move mandals, villages or whole ACs: tap a colour, then tap the map.</>
                 : pcSel !== null
@@ -685,10 +726,10 @@ function Editor({ loaded, plan, ctx, geo, initial, onPlan, onOpen }: { loaded: L
           </p>
         </div>
 
-        <div className={cx('grid min-h-0 grid-cols-[minmax(0,1fr)] gap-2', full && mapOnly ? 'lg:grid-cols-1 [&>aside]:hidden' : 'lg:grid-cols-[280px_minmax(0,1fr)_380px]', full ? 'lg:h-[calc(100vh-190px)]' : 'lg:h-[calc(100vh-250px)] lg:min-h-[540px]')}>
+        <div className={cx('grid min-h-0 grid-cols-[minmax(0,1fr)] gap-2', full && mapOnly ? 'lg:grid-cols-1 [&>aside]:hidden' : 'lg:grid-cols-[280px_minmax(0,1fr)_380px]', full ? 'lg:h-[calc(100vh-190px)]' : 'lg:h-[calc(100vh-130px)] lg:min-h-[540px]')}>
           {/* ---------------- tree of PCs and ACs */}
           <aside className="order-3 flex max-h-[70vh] min-h-0 flex-col overflow-hidden rounded-2xl bg-white ring-1 ring-ink-100 lg:order-none lg:max-h-none" data-testid="edit-pickers">
-            <p className="border-b border-ink-100 px-3 py-2 text-[10.5px] font-bold uppercase tracking-[0.14em] text-ink-500">All Parliament (PC) and Assembly (AC) seats</p>
+            <p className="border-b border-ink-100 px-3 py-2 text-[11.5px] font-semibold text-ink-600">All Parliament (PC) and Assembly (AC) seats</p>
             <div className="min-h-0 flex-1 overflow-y-auto p-2" data-testid="edit-tree">
               {doc.pcs.map((p) => {
                 const st = R.PR[p.no], open = pcSel === p.no
@@ -742,10 +783,10 @@ function Editor({ loaded, plan, ctx, geo, initial, onPlan, onOpen }: { loaded: L
           </aside>
 
           {/* ---------------- map */}
-          <section className={cx('relative order-1 h-[68vh] min-h-[380px] lg:order-none lg:h-auto')}>
+          <section ref={mapBox} className={cx('relative order-1 scroll-mt-1 h-[68vh] min-h-[380px] lg:order-none lg:h-auto')}>
             <EditMap units={unitsFc} acLines={acLines} pcLines={pcLines} activeLines={activeLines} pcSelLines={pcSelLines} mandalLines={mandalLines} districtLines={districtLines} names={names} labels={labels} pcLabels={pcLabels}
-              bbox={planBox} focus={focus} activeSeat={active} editing={mode === 'edit'} pick={pick} dragPaint={dragPaint} paintBy={mode === 'edit' ? (pick === 'ac' ? 'pc' : 'ac') : null} movedVillages={movedVillages} selectedUnit={unitSel} raised={sel} pcPicked={pcSel !== null || mode === 'edit'} flat={doc.pcs.length < 2} isolating={isolating} focusUnits={isoLines ? focusUnits : null} villageKey={`edit-${plan.ds}`} villageShapes={villageShapes}
-              look={mapLook} onLook={(l) => setLook({ ...l, others: look.others })} onLevel={setLevel} padRight={showView ? 300 : 0} padLeft={cardOn && !showView ? (full ? 370 : 310) : 0}
+              bbox={planBox} focus={focus} activeSeat={active} editing={mode === 'edit'} pick={pick} dragPaint={dragPaint} paintBy={mode === 'edit' ? (pick === 'ac' ? 'pc' : 'ac') : null} movedVillages={movedVillages} selectedUnit={intoMandal && mandalTarget !== null ? mandalTarget : unitSel} raised={sel} pcPicked={pcSel !== null || mode === 'edit'} flat={doc.pcs.length < 2} isolating={isolating} focusUnits={isoLines ? focusUnits : null} villageKey={`edit-${plan.ds}`} villageShapes={villageShapes} villageKeep={villageKeep}
+              look={mapLook} onLook={(l) => setLook({ ...l, others: look.others })} onLevel={setLevel} padRight={showView ? 300 : 0} padLeft={cardOn && !showView ? (full ? 370 : 310) : 0} padBottom={mode === 'edit' && !showView ? 150 : 0}
               describe={describe} onStrokeStart={onStrokeStart} onUnit={onUnit} onStrokeEnd={onStrokeEnd} onPick={(i) => pickUnit(i)} />
             <div className="absolute left-3 top-3 z-10 flex flex-wrap items-center gap-1.5">
               <label className="flex items-center gap-1 rounded-xl bg-white/95 px-2 py-1 text-[11.5px] font-semibold shadow-lift ring-1 ring-ink-200">Colour by
@@ -757,7 +798,7 @@ function Editor({ loaded, plan, ctx, geo, initial, onPlan, onOpen }: { loaded: L
               {!cardOn ? <button onClick={() => setCardOn(true)} className="flex items-center gap-1 rounded-xl bg-ink-950/80 px-2 py-1 text-[11.5px] font-semibold text-white shadow-lift ring-1 ring-white/15" data-testid="live-card-show"><Eye className="h-3.5 w-3.5" />Figures</button> : null}
             </div>
             {cardOn && !showView ? (
-              <div className={cx('pointer-events-none absolute left-3 top-12 z-10', mode === 'edit' && 'hidden sm:block')}>
+              <div className="pointer-events-none absolute left-3 top-12 z-10 hidden sm:block">
                 <LiveCard doc={doc} R={R} seatNo={seatNo} palette={palette} pcFill={(no) => pcColor(doc, no, look.shade, order)} editing={mode === 'edit'} pick={pick}
                   ac={mode === 'edit' ? active : sel} pc={mode === 'edit' ? pcTarget : pcSel} last={mode === 'edit' ? lastMove : null} big={full} onClose={() => setCardOn(false)} />
               </div>
@@ -767,7 +808,7 @@ function Editor({ loaded, plan, ctx, geo, initial, onPlan, onOpen }: { loaded: L
               <div className="absolute bottom-3 left-3 top-12 z-20" data-testid="colour-panel">
                 <LookPanel look={look} onChange={setLook} onClose={() => setShowView(false)} testid="edit-look" extra={
                   <>
-                    <p className="pt-1 text-[10.5px] font-bold uppercase tracking-[0.12em] text-ink-500">Your colour for each PC</p>
+                    <p className="pt-1 text-[11.5px] font-semibold text-ink-600">Your colour for each PC</p>
                     <p className="text-[10.5px] text-ink-500">Its ACs get shades of it. Pick one AC's own colour in the AC tab. Saved with the plan.</p>
                     <div className="mt-1 max-h-[220px] space-y-0.5 overflow-y-auto pr-1">
                       {doc.pcs.map((p) => (
@@ -797,7 +838,7 @@ function Editor({ loaded, plan, ctx, geo, initial, onPlan, onOpen }: { loaded: L
             </div>
             <div className="min-h-0 flex-1 overflow-y-auto p-3 text-[12px]">
               {tab === 'seat' ? (
-                <SeatTab ctx={ctx} plan={plan} doc={doc} R={R} B={B} k={sel ?? (unitSel !== null && own[unitSel] >= 0 ? own[unitSel] : null)} unit={unitSel} palette={palette} active={active} vin={vin}
+                <SeatTab mpop={mpop} ctx={ctx} plan={plan} doc={doc} R={R} B={B} k={sel ?? (unitSel !== null && own[unitSel] >= 0 ? own[unitSel] : null)} unit={unitSel} palette={palette} active={active} vin={vin}
                   seatName={seatName} pcName={pcName} onApply={apply} onLiveColor={liveColor} onEdit={(k) => (k === null ? setMode('select') : startEdit(k))} onZoom={(k) => zoomTo(R.E[k].u, `z${k}`)} onUnit={(i) => pickUnit(i, true)} />
               ) : tab === 'pc' ? (
                 <PcTab order={order} doc={doc} R={R} B={B} pc={pcSel ?? (sel !== null ? doc.acs[sel].pc : null)} plan={plan} palette={palette} active={sel} seatName={seatName} onApply={apply} onLiveColor={liveColor} onSeat={(k) => pickSeat(k)} />
@@ -851,7 +892,7 @@ function MandalFinder({ ctx, own, inPlan, seatName, active, onPick, onAdd }: { c
   }, [q, U, inPlan])
   return (
     <div className="relative">
-      <span className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-gold-300">Mandal</span>
+      <span className="text-[11.5px] font-medium text-ink-300">Mandal</span>
       <div className="mt-0.5 flex items-center gap-1 rounded-lg bg-white px-2 text-ink-900"><Search className="h-4 w-4 text-ink-400" />
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search a mandal or district" aria-label="Search a mandal or district" className="w-full bg-transparent py-2 text-[13px] outline-none" data-testid="pick-mandal" />
         {q ? <button onClick={() => setQ('')} className="text-ink-400"><X className="h-3.5 w-3.5" /></button> : null}
@@ -884,8 +925,8 @@ function NameInput({ value, onCommit, testid }: { value: string; onCommit: (v: s
   return <input value={v} onChange={(e) => setV(e.target.value)} onBlur={done} onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur() }} className="w-full rounded-lg px-2 py-1.5 font-semibold ring-1 ring-ink-200" data-testid={testid} />
 }
 
-function SeatTab({ ctx, plan, doc, R, B, k, unit, palette, active, vin, seatName, pcName, onApply, onLiveColor, onEdit, onZoom, onUnit }: {
-  ctx: Ctx; plan: PPlan; doc: Doc; R: Result; B: Result; k: number | null; unit: number | null; palette: string[]; active: number | null; vin: VillageIndex | null
+function SeatTab({ mpop, ctx, plan, doc, R, B, k, unit, palette, active, vin, seatName, pcName, onApply, onLiveColor, onEdit, onZoom, onUnit }: {
+  mpop: Map<number, number>; ctx: Ctx; plan: PPlan; doc: Doc; R: Result; B: Result; k: number | null; unit: number | null; palette: string[]; active: number | null; vin: VillageIndex | null
   seatName: (k: number) => string; pcName: (n: number) => string; onApply: (d: Doc) => void; onLiveColor: (d: Doc) => void; onEdit: (k: number | null) => void; onZoom: (k: number) => void; onUnit: (i: number) => void
 }) {
   const U = ctx.ds.units
@@ -957,13 +998,13 @@ function SeatTab({ ctx, plan, doc, R, B, k, unit, palette, active, vin, seatName
       {s.p !== b.p || s.res !== b.res ? <p className="text-[11px] text-ink-500">Delivered plan: population {fmt(b.p)} ({sg(b.dev)}%), {resWord(b.res)}{b.maybe ? ` (${b.maybe} possible)` : ''}.</p> : null}
       {ds.length > 1 ? <p className="text-[11px] text-ink-600">Districts: {ds.map(([d, p]) => `${d} ${fmt(p)}`).join(' · ')}</p> : null}
       <div>
-        <p className="mb-1 text-[10.5px] font-bold uppercase tracking-[0.14em] text-ink-500">Mandals ({s.u.length})</p>
+        <p className="mb-1 text-[11.5px] font-semibold text-ink-600">Mandals ({s.u.length})</p>
         <table className="w-full text-[11.5px]" data-testid="seat-mandals">
           <tbody>
             {[...s.u].sort((x, y) => U[y].p - U[x].p).map((i) => (
               <tr key={i} className="border-b border-ink-100">
                 <td className="py-0.5"><button onClick={() => onUnit(i)} className="text-left hover:underline">{U[i].n}</button>{ctx.orig[i] !== k ? <span className="ml-1 rounded bg-orange-100 px-1 text-[10px] font-bold text-orange-800">added</span> : null}</td>
-                <td className="text-right tabular-nums">{fmt(U[i].p)}</td>
+                <td className="text-right tabular-nums">{fmt(mpop.get(i) ?? U[i].p)}{mpop.has(i) ? <span className="ml-1 text-[10px] text-ink-500" title="Villages moved in or out">({sg(((mpop.get(i)! - U[i].p) / Math.max(U[i].p, 1)) * 100)}%)</span> : null}</td>
                 <td className="w-7 text-right"><button onClick={() => onApply(moveUnits(doc, [i], -1))} title="Take out of this AC" className="rounded p-0.5 text-ink-400 hover:bg-rose-50 hover:text-rose-700"><X className="h-3.5 w-3.5" /></button></td>
               </tr>
             ))}
@@ -971,12 +1012,25 @@ function SeatTab({ ctx, plan, doc, R, B, k, unit, palette, active, vin, seatName
         </table>
         {(() => { const gone = B.E[k].u.filter((i) => doc.own[i] !== k); return gone.length ? <p className="mt-1 text-[11px] text-ink-500">Moved out: {gone.map((i) => U[i].n).join(', ')}</p> : null })()}
         {(() => {
+          // villages moved into another mandal that touch this seat
+          const mv = Object.entries(doc.vmd ?? {}).filter(([id]) => doc.vil?.[id] === undefined).map(([id, m]) => ({ v: vin?.get(id), m })).filter((x): x is { v: NonNullable<typeof x.v>; m: number } => !!x.v && (doc.own[x.m] === k || doc.own[x.v.home] === k))
+          if (!mv.length) return null
+          return (
+            <div className="mt-2" data-testid="seat-village-mandals">
+              <p className="mb-1 text-[11px] font-semibold text-ink-600">Villages moved to another mandal</p>
+              <ul className="space-y-0.5 text-[11.5px]">
+                {mv.map(({ v, m }) => <li key={v.id} className="flex items-center gap-1 rounded bg-ink-50 px-1.5 py-0.5"><span className="flex-1">{v.n} <span className="text-ink-500">{U[v.home].n} → {U[m].n} ({fmt(v.p)})</span></span><button onClick={() => onApply(moveVillageToMandal(doc, v, v.home))} title="Back to its own mandal" className="rounded p-0.5 text-ink-400 hover:text-rose-700"><RotateCcw className="h-3.5 w-3.5" /></button></li>)}
+              </ul>
+            </div>
+          )
+        })()}
+        {(() => {
           const moves = Object.entries(doc.vil ?? {}).map(([id, to]) => ({ v: vin?.get(id), to })).filter((x): x is { v: NonNullable<typeof x.v>; to: number } => !!x.v)
           const inn = moves.filter((x) => x.to === k), out = moves.filter((x) => x.to !== k && doc.own[x.v.home] === k)
           if (!inn.length && !out.length) return null
           return (
             <div className="mt-2" data-testid="seat-villages">
-              <p className="mb-1 text-[10.5px] font-bold uppercase tracking-[0.14em] text-ink-500">Villages moved on their own</p>
+              <p className="mb-1 text-[11.5px] font-semibold text-ink-600">Villages moved on their own</p>
               <ul className="space-y-0.5 text-[11.5px]">
                 {inn.map(({ v }) => <li key={v.id} className="flex items-center gap-1 rounded bg-emerald-50 px-1.5 py-0.5"><span className="flex-1">+ {v.n} <span className="text-ink-500">({U[v.home].n}, {fmt(v.p)})</span></span><button onClick={() => onApply(moveVillage(doc, v, doc.own[v.home]))} title="Back to its mandal's AC" className="rounded p-0.5 text-ink-400 hover:text-rose-700"><X className="h-3.5 w-3.5" /></button></li>)}
                 {out.map(({ v, to }) => <li key={v.id} className="flex items-center gap-1 rounded bg-rose-50 px-1.5 py-0.5"><span className="flex-1">− {v.n} <span className="text-ink-500">to {to >= 0 ? seatName(to) : 'no seat'} ({fmt(v.p)})</span></span><button onClick={() => onApply(moveVillage(doc, v, k))} title="Bring it back" className="rounded p-0.5 text-ink-400 hover:text-emerald-700"><RotateCcw className="h-3.5 w-3.5" /></button></li>)}
@@ -1068,7 +1122,7 @@ function PlanTab({ ctx, doc, R, plan, palette, shade, order, seatName, problems,
       ) : <p className="rounded-xl bg-emerald-50 p-2 text-[11.5px] text-emerald-900 ring-1 ring-emerald-200">Every seat is within ±10%, in one piece, and every mandal is in a seat.</p>}
       {plan.pcs.length > 1 ? (
         <div>
-          <p className="mb-1 text-[10.5px] font-bold uppercase tracking-[0.14em] text-ink-500">Parliament (PC) seats</p>
+          <p className="mb-1 text-[11.5px] font-semibold text-ink-600">Parliament (PC) seats</p>
           <table className="w-full text-[11.5px]" data-testid="plan-pcs">
             <thead><tr className="border-b border-ink-200 text-left text-[10.5px] text-ink-500"><th className="py-1">PC</th><th className="text-right">ACs</th><th className="text-right">Population</th><th className="text-right">SC</th><th className="text-right">ST</th><th className="pl-1">Res.</th></tr></thead>
             <tbody>{pcs.map((p) => (
@@ -1082,7 +1136,7 @@ function PlanTab({ ctx, doc, R, plan, palette, shade, order, seatName, problems,
         </div>
       ) : null}
       <div>
-        <div className="mb-1 flex items-center gap-2"><p className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-ink-500">Assembly (AC) seats</p>
+        <div className="mb-1 flex items-center gap-2"><p className="text-[11.5px] font-semibold text-ink-600">Assembly (AC) seats</p>
           <label className="ml-auto flex items-center gap-1 text-[11px]"><input type="checkbox" checked={onlyBad} onChange={(e) => setOnlyBad(e.target.checked)} />only seats to check</label></div>
         <table className="w-full text-[11.5px]" data-testid="plan-acs">
           <thead><tr className="border-b border-ink-200 text-left text-[10.5px] text-ink-500"><th className="py-1">AC</th><th className="text-right">PC</th><th className="text-right">Population</th><th className="text-right">Dev.</th><th className="text-right">SC</th><th className="text-right">ST</th><th className="pl-1">Res.</th></tr></thead>
