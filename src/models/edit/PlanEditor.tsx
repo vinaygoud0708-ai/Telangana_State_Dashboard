@@ -399,11 +399,24 @@ function Editor({ loaded, plan, ctx, geo, initial, savedAs, onSaved, onPlan, onO
   const swatches = useMemo<Swatch[]>(() => {
     if (pick === 'ac') return doc.pcs.map((p) => {
       const st = R.PR[p.no]
-      return { key: p.no, no: `PC ${p.no}`, name: p.name, color: pcColor(doc, p.no, look.shade, order), pop: st?.p ?? 0, dev: st?.dev ?? 0, extra: `${st?.acs.length ?? 0} ACs` }
+      const ks = st?.acs ?? []
+      const mu = ctx.ds.muslim ? ks.reduce((a, k) => a + R.E[k].mu, 0) : 0
+      return {
+        key: p.no, no: `PC ${p.no}`, name: p.name, color: pcColor(doc, p.no, look.shade, order), pop: st?.p ?? 0, dev: st?.dev ?? 0, extra: `${ks.length} ACs`,
+        scp: st?.scp ?? 0, stp: st?.stp ?? 0, mup: ctx.ds.muslim && st?.p ? (mu / st.p) * 100 : null, sc: ks.reduce((a, k) => a + R.E[k].sc, 0), st: ks.reduce((a, k) => a + R.E[k].st, 0),
+        res: st?.res ?? 'GEN', one: st?.one ?? true, units: ks.reduce((a, k) => a + R.E[k].u.length, 0), seats: ks.length,
+        districts: new Set(ks.flatMap((k) => Object.keys(R.E[k].ds))).size,
+      }
     })
     const ks = doc.acs.map((_, k) => k).filter((k) => allSwatches || !nearAcs || nearAcs.out.has(k) || k === sel)
     if (nearAcs) ks.sort((a, b) => Number(nearAcs.mine.has(b)) - Number(nearAcs.mine.has(a)) || a - b)
-    return ks.map((k) => ({ key: k, no: String(seatNo(k)), name: doc.acs[k].name, color: palette[k], pop: R.E[k].p, dev: R.E[k].dev, extra: doc.acs[k].pc === NO_PC ? 'no PC' : `PC ${doc.acs[k].pc}` }))
+    return ks.map((k) => {
+      const e = R.E[k]
+      return {
+        key: k, no: String(seatNo(k)), name: doc.acs[k].name, color: palette[k], pop: e.p, dev: e.dev, extra: doc.acs[k].pc === NO_PC ? 'no PC' : `PC ${doc.acs[k].pc}`,
+        scp: e.scp, stp: e.stp, mup: ctx.ds.muslim ? e.mup : null, sc: e.sc, st: e.st, res: e.res, one: e.one, units: e.u.length, districts: Object.keys(e.ds).length,
+      }
+    })
   }, [pick, doc, R, look.shade, order, allSwatches, nearAcs, sel, palette]) // eslint-disable-line react-hooks/exhaustive-deps
   const chooseBrush = (key: number) => {
     setErase(false); setPicking(false)
@@ -530,7 +543,7 @@ function Editor({ loaded, plan, ctx, geo, initial, savedAs, onSaved, onPlan, onO
       mandal={mandalTarget !== null ? { name: U[mandalTarget].n, seat: own[mandalTarget] >= 0 ? `AC ${seatName(own[mandalTarget])}` : 'no seat', color: own[mandalTarget] >= 0 ? seatFill(own[mandalTarget]) : '#94a3b8', pop: mpop.get(mandalTarget) ?? U[mandalTarget].p } : null}
       mandalChoosing={picking || mandalTarget === null} onMandalChoose={() => { setPicking(true); setErase(false) }} onMandalHome={() => { setErase(true); setPicking(false) }}
       villagesReady={!!vin}
-      ok={R.E.filter((x) => x.ok).length} one={R.E.filter((x) => x.one).length} n={R.E.length} changes={changeList.length} unassigned={R.unassigned.length} last={lastText}
+      resSeats={`${R.E.filter((x) => x.res === 'ST').length} / ${R.E.filter((x) => x.res === 'SC').length}`} ok={R.E.filter((x) => x.ok).length} one={R.E.filter((x) => x.one).length} n={R.E.length} changes={changeList.length} unassigned={R.unassigned.length} last={lastText}
       dragPaint={dragPaint} onDragPaint={setDragPaint}
       canUndo={hist.past.length > 0} canRedo={hist.future.length > 0} onUndo={() => dispatch({ t: 'undo' })} onRedo={() => dispatch({ t: 'redo' })}
       onDetails={() => { setDetails(true); setTab(pick === 'ac' ? 'pc' : 'seat') }} big={full} />
