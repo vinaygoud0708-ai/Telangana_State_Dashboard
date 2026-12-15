@@ -56,6 +56,14 @@ pre,.scroll{overflow-x:auto}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td.n{text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 [hidden]{display:none!important}
+#aone{padding:14px max(4vw,14px) 30px;display:grid;gap:14px}
+#ogrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px}
+.op1{margin:0;border:1px solid var(--line);border-radius:12px;padding:8px;background:var(--card)}
+.op1 figcaption{font-size:14px;line-height:1.35;margin-bottom:4px}.op1 svg{display:block;width:100%;height:auto;border-radius:8px;border:1px solid #ddd;background:#fff}
+.o1f{font-size:13px;margin-top:4px;line-height:1.4}
+svg .ml{text-anchor:middle;dominant-baseline:central;fill:#555;paint-order:stroke;stroke:#fff;stroke-width:3px;font-family:sans-serif;pointer-events:none}
+svg .ml.me{fill:#111;font-weight:700}
+#osel{max-width:100%}
 #tabs{margin:4px 0 10px}#tabs button{font-weight:600}
 #adbm{padding:14px max(4vw,14px) 30px;display:grid;gap:14px}
 #apick{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}#apick button{line-height:1.2;padding:6px 4px}#apick small{font-size:12px;opacity:.8}
@@ -73,7 +81,7 @@ pre,.scroll{overflow-x:auto}
 <header class="top">
 <h1>ఉమ్మడి ఆదిలాబాద్: సీట్ల కూర్పు డ్యాష్‌బోర్డ్</h1>
 <p class="drawui">మీరు మండలాలు ఎంచుకుని ఒకటో, రెండో సీట్లు ఖరారు చేయండి. మిగతా మండలాలు ఎన్ని విధాలుగా సీట్లుగా ఏర్పడతాయో, ప్రతి సీటు రిజర్వేషన్ ఏమవుతుందో, ఎందుకో, పార్లమెంటు సీట్లు ఎలా ఏర్పడవచ్చో ఇక్కడే చూడవచ్చు.</p>
-<div class="seg" id="tabs" role="group" aria-label="చూపు"><button data-t="m">పది కూర్పుల మ్యాప్‌లు (ADBM-01 నుండి 10)</button><button data-t="d">సీట్లు మీరే గీయండి</button></div>
+<div class="seg" id="tabs" role="group" aria-label="చూపు"><button data-t="m">పది కూర్పుల మ్యాప్‌లు (ADBM-01 నుండి 10)</button><button data-t="o">ఒక సీటు: పది కూర్పుల్లో</button><button data-t="d">సీట్లు మీరే గీయండి</button></div>
 <div class="seg drawui" id="bases" role="group" aria-label="పద్ధతి"><button data-b="E179">179 • ఉమ్మడి జిల్లా ఒకే యూనిట్ (14 సీట్లు)</button><button data-b="D179">179 • 33 జిల్లాల లోపలే (15)</button><button data-b="D182">182 • 33 జిల్లాల లోపలే (15)</button>
 <select id="tol" aria-label="జనాభా అనుమతి"><option value="0.1">జనాభా తేడా ±10%</option><option value="0.15">±15%</option><option value="0.2">±20%</option></select></div>
 </header>
@@ -96,6 +104,17 @@ pre,.scroll{overflow-x:auto}
 <p><b>SC సీటు:</b> జిల్లాకు వచ్చే SC కోటా (మంచిర్యాల 1, నిర్మల్ 1; ఆదిలాబాద్, ఆసిఫాబాద్‌కు రాదు) ప్రకారం, ST కాని సీట్లలో SC శాతం ఎక్కువ ఉన్న సీటు. రెండో సీటు కంటే 2 పాయింట్లు పైన ఉంటే “నిశ్చయం”, 0.5 నుండి 2 అయితే “ఎక్కువ అవకాశం”, 0.5 కంటే తక్కువ అయితే “అంచున”.</p>
 <p><b>ST సీటు:</b> ఆదిలాబాద్‌లో ST శాతం ఎక్కువ ఉన్న 2 సీట్లు, ఆసిఫాబాద్‌లో 1 సీటు నిశ్చయం. మిగతా సీట్లను రాష్ట్ర కట్‌ఆఫ్ (~26% ST) తో పోల్చాం.</p>
 <p><b>డేటా:</b> 2011 జనగణన (మీ Telangana_2011_Census V1 గ్రామాల ఫైల్; నస్పూర్ 73,617 గా సరిచేశాం). నిర్మల్ రూరల్ ఇక్కడ ఒకే మండలంగా. మ్యాప్ గీతలు దగ్గరగా గీసినవి, అధికారిక సరిహద్దులు కావు.</p></details></div>
+</main>
+<main id="aone" hidden>
+<div class="card"><h2>ఒక అసెంబ్లీ సీటు పది కూర్పుల్లో ఎలా ఏర్పడిందో</h2>
+<p class="mut" style="margin:4px 0 10px">సీటును ఎంచుకోండి. పది కూర్పుల్లో ఆ సీటు మ్యాప్‌లు ఒకే ఫ్రేమ్‌లో, ఒకే స్కేల్‌లో కనిపిస్తాయి, కాబట్టి ఆకారం, పరిమాణం నేరుగా పోల్చుకోవచ్చు. ఆదిలాబాద్ రూరల్ / మావల, భైంసా / సారంగాపూర్ కూర్పును బట్టి పేరు మారే ఒకే సీటు, అందుకే వాటిని ఒకే ఎంపికగా కలిపాం. కింద “మండలం ఉన్న సీటు” ఎంచుకుంటే, ఆ మండలం ప్రతి కూర్పులో ఏ సీటులో ఉందో చూడవచ్చు.</p>
+<label style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">సీటు: <select id="osel" aria-label="సీటు ఎంచుకోండి"></select></label>
+<div id="osum" class="sum" style="margin-top:10px"></div></div>
+<div class="card"><div id="ogrid"></div>
+<div class="alg"><span><i style="background:#fed7aa"></i>ఎంచుకున్న సీటు (జనరల్)</span><span><i style="background:#fecaca"></i>SC అయితే</span><span><i style="background:#bfdbfe"></i>ST అయితే</span><span><i style="border:0;border-top:3px solid #111;height:0"></i>ఈ సీటు సరిహద్దు</span><span><i style="border:0;border-top:2px dashed #777;height:0"></i>అదే జిల్లాలో మిగతా సీట్లు</span><span><i style="border:0;border-top:2px solid #1d4ed8;height:0"></i>మండల సరిహద్దు</span><span><i style="border:0;border-top:4px solid #ff7f00;height:0"></i>ఆదిలాబాద్ జిల్లా</span><span><i style="border:0;border-top:4px solid #00a651;height:0"></i>ఆసిఫాబాద్</span><span><i style="border:0;border-top:4px solid #8b4513;height:0"></i>మంచిర్యాల</span><span><i style="border:0;border-top:4px solid #e600e6;height:0"></i>నిర్మల్</span><span><i style="background:#ececec"></i>పక్క జిల్లాలు</span></div>
+<p class="mut" style="font-size:13px;margin:8px 0 0"><b>ఆకారం</b> = సీటు ఎంత గుండ్రంగా ఉందో (1 = వృత్తం; 0.3 పైన బాగుంది, 0.2 కంటే తక్కువ = పొడవుగా/వంకరగా). లెక్క: 4 × π × వైశాల్యం ÷ (చుట్టుకొలత)². జనాభా పక్కన % = జిల్లా సగటు కంటే తేడా.</p></div>
+<div class="card"><h2>రకాల పోలిక</h2><p class="mut" style="margin:0 0 8px;font-size:14px">ఒకే మండలాలతో వచ్చిన కూర్పులను ఒకే “రకం”గా కలిపాం. మొదటి రకం కంటే కొత్తగా వచ్చిన మండలాలు <b class="warn">ముదురు రంగులో</b>.</p>
+<div class="scroll"><table id="otab" class="stack"><thead><tr><th>రకం</th><th>కూర్పులు</th><th>సంభావ్యత (కలిపి)</th><th>జనాభా</th><th>రిజర్వేషన్</th><th>SC / ST</th><th>మండలాలు</th></tr></thead><tbody></tbody></table></div></div>
 </main>
 <div class="wrap drawui">
 <div id="mapwrap">

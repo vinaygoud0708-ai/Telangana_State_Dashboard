@@ -56,7 +56,7 @@ for m in F['models']:
             G=unary_union([GEO[n].buffer(30) for n in s['mandals']]).buffer(-30)
             r=s['res']
             seats.append(dict(d=D['d'],no=s['no'],name=s['name'],mandals=s['mandals'],p=s['p'],sc=s['sc'],st=s['st'],scp=round(s['scp'],2),stp=round(s['stp'],2),
-                dev=round(s['dev'],1),res=r[0],how=r[1],why=r[2],path=path(G,100),c=xy(G.representative_point())))
+                dev=round(s['dev'],1),area=round(G.area/1e6),pp=round(4*3.14159265*G.area/G.length**2,3),res=r[0],how=r[1],why=r[2],path=path(G,100),c=xy(G.representative_point())))
     pc=m['pc']
     models.append(dict(code=m['code'],share=round(m['share'],1),count=m['count'],dsh={D['d']:round(D['pd'],1) for D in m['dists']},
         lcode={D['d']:D['lcode'] for D in m['dists']},avg={D['d']:round(D['avg']) for D in m['dists']},seats=seats,

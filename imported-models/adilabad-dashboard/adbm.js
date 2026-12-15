@@ -75,10 +75,82 @@ const setZ=z=>{zoom=Math.max(1,Math.min(4,z));svg.style.width=(zoom*100)+'%';dra
 $('#azin').onclick=()=>setZ(zoom*1.5);$('#azout').onclick=()=>setZ(zoom/1.5);$('#anm').onchange=draw;
 $('#atop').textContent=`పది కూర్పులు కలిపి ${f1(A.top)}% సందర్భాల్లో గెలిచాయి (మొత్తం ${A.ncombo} రకాల కూర్పులు గెలిచాయి).`;
 new ResizeObserver(()=>draw()).observe(svg);
+
+// ---------- one seat across the 10 models ----------
+const ANCH={'Adilabad':'Adilabad Urban','Adilabad Rural':'Adilabad Rural','Mavala':'Mavala','Boath':'Boath','Utnoor':'Utnur','Asifabad':'Asifabad','Kagaznagar':'Kagaznagar','Sirpur':'Sirpur T','Bellampalli':'Bellampalle','Chennur':'Chennur','Luxettipet':'Luxettipet','Mancherial':'Mancherial','Bhainsa':'Bhainsa','Khanapur':'Khanapur','Mudhole':'Mudhole','Nirmal':'Nirmal','Sarangapur':'Sarangapur'};
+const SNT={Adilabad:'ఆదిలాబాద్','Adilabad Rural':'ఆదిలాబాద్ రూరల్',Mavala:'మావల',Boath:'బోథ్',Utnoor:'ఉట్నూర్',Asifabad:'ఆసిఫాబాద్',Kagaznagar:'కాగజ్‌నగర్',Sirpur:'సిర్పూర్',Bellampalli:'బెల్లంపల్లి',Chennur:'చెన్నూర్',Luxettipet:'లక్సెట్టిపేట',Mancherial:'మంచిర్యాల',Bhainsa:'భైంసా',Khanapur:'ఖానాపూర్',Mudhole:'ముధోల్',Nirmal:'నిర్మల్',Sarangapur:'సారంగాపూర్'};
+const MERGE={'Adilabad Rural':'Adilabad','Mavala':'Adilabad','Bhainsa':'Nirmal','Sarangapur':'Nirmal'};
+const REST={Adilabad:['ఆదిలాబాద్ రూరల్ / మావల సీటు',['Adilabad Rural','Mavala']],Nirmal:['భైంసా / సారంగాపూర్ సీటు',['Bhainsa','Sarangapur']]};
+const SEATS=[];{const seen=new Set();for(const d of ['Adilabad','Asifabad','Mancherial','Nirmal'])for(const m of A.models)for(const s of m.seats)if(s.d===d){const key=MERGE[s.name]?'rest:'+d:'seat:'+s.name;if(!seen.has(key)){seen.add(key);SEATS.push({d,key,lab:MERGE[s.name]?REST[d][0]:(SNT[s.name]||s.name)})}}}
+const UD={};A.units.forEach(u=>UD[u.n]=u);
+function bbox(p){const n=p.match(/-?\d+(\.\d+)?/g).map(Number);let a=[1e9,1e9,-1e9,-1e9];for(let i=0;i<n.length;i+=2){a[0]=Math.min(a[0],n[i]);a[1]=Math.min(a[1],n[i+1]);a[2]=Math.max(a[2],n[i]);a[3]=Math.max(a[3],n[i+1])}return a}
+const BB=new Map();const bb=p=>{if(!BB.has(p))BB.set(p,bbox(p));return BB.get(p)};
+function versions(v){ // v = 'seat:Name' or 'mandal:Name'
+  const [kind,key]=v.split(/:(.*)/s);
+  return A.models.map(m=>{let s,note='';
+    if(kind==='seat'){s=m.seats.find(x=>x.name===key);if(!s){s=m.seats.find(x=>x.mandals.includes(ANCH[key]));note=`ఈ కూర్పులో ఈ సీటు పేరు “${s.name}” (${NM(ANCH[key])} మండలం ఉన్న సీటు)`}}
+    else if(kind==='rest')s=m.seats.find(x=>REST[key][1].includes(x.name));
+    else s=m.seats.find(x=>x.mandals.includes(key));
+    return {m,s,note}})}
+let oneSel='seat:Boath';
+function oneDraw(){
+  const V=versions(oneSel),keys=V.map(x=>[...x.s.mandals].sort().join('|'));
+  const kinds=[];keys.forEach((k,i)=>{let g=kinds.find(x=>x.k===k);if(!g)kinds.push(g={k,idx:[],share:0});g.idx.push(i);g.share+=V[i].m.share});
+  const LET='ABCDEFGHIJ';
+  // common frame for all 10 panels: union of all versions, padded
+  let b=[1e9,1e9,-1e9,-1e9];V.forEach(x=>{const q=bb(x.s.path);b=[Math.min(b[0],q[0]),Math.min(b[1],q[1]),Math.max(b[2],q[2]),Math.max(b[3],q[3])]});
+  const w0=b[2]-b[0],h0=b[3]-b[1],pd=Math.max(w0,h0)*.12;b=[b[0]-pd,b[1]-pd,b[2]+pd,b[3]+pd];
+  let w=b[2]-b[0],h=b[3]-b[1];if(w<h*1.15){const e=(h*1.15-w)/2;b[0]-=e;b[2]+=e;w=h*1.15}
+  const vb=`${b[0]} ${b[1]} ${w} ${h}`;
+  // summary
+  const tot=A.models.reduce((a,m)=>a+m.share,0),cnt={};V.forEach(x=>x.s.mandals.forEach(n=>{cnt[n]=cnt[n]||{c:0,sh:0};cnt[n].c++;cnt[n].sh+=x.m.share}));
+  const ms=Object.entries(cnt).sort((a,b)=>b[1].c-a[1].c||a[0].localeCompare(b[0]));
+  const name=oneSel.startsWith('seat:')?(SNT[oneSel.slice(5)]||oneSel.slice(5))+' సీటు':oneSel.startsWith('rest:')?REST[oneSel.slice(5)][0]:NM(oneSel.slice(7))+' మండలం ఉన్న సీటు';
+  $('#osum').innerHTML=`<h3>${esc(name)}: పది కూర్పుల్లో <b>${kinds.length}</b> రకాలుగా ఏర్పడింది</h3>
+  <p class="mut" style="margin:4px 0 8px">ప్రతి మండలం ఈ సీటులో ఎన్ని కూర్పుల్లో ఉంది (బార్ = 10 లో ఎన్ని):</p>
+  ${ms.map(([n,o])=>`<div class="bar"><span>${esc(NM(n))}</span><i style="width:${o.c*10}%;background:${o.c===10?'#15803d':'#ea6a0c'}"></i><em>${o.c}/10</em></div>`).join('')}
+  <p class="mut" style="font-size:13px;margin-top:6px">ఆకుపచ్చ = పది కూర్పుల్లోనూ ఈ సీటులోనే ఉండే మండలం (స్థిరం). నారింజ = కొన్ని కూర్పుల్లోనే (మారే మండలం).</p>`;
+  // panels
+  let h1='';
+  V.forEach((x,i)=>{const s=x.s,g=kinds.findIndex(k=>k.idx.includes(i)),c=RC[s.res]||'#222';
+    h1+=`<figure class="op1"><figcaption><b>${x.m.code}</b> <span class="mut">(${f1(x.m.share)}%)</span> · రకం ${LET[g]}<br><b style="color:${c}">${RL(s.res)}</b> · ${code(s)} ${esc(s.name)}</figcaption>
+    <svg viewBox="${vb}" data-i="${i}" role="img" aria-label="${x.m.code} లో ఈ సీటు"></svg>
+    <div class="o1f">జనాభా <b>${f0(s.p)}</b> (${s.dev>0?'+':''}${f1(s.dev)}%) · SC ${f2(s.scp)}% · ST ${f2(s.stp)}%<br>వైశాల్యం ${f0(s.area)} చ.కి.మీ · ఆకారం ${f2(s.pp)}${x.note?`<br><small class="mut">${esc(x.note)}</small>`:''}</div></figure>`});
+  $('#ogrid').innerHTML=h1;
+  OL={V,b,w,h};panels();
+  // variants table
+  $('#otab tbody').innerHTML=kinds.map((k,j)=>{const s=V[k.idx[0]].s;const base=new Set(V[kinds[0].idx[0]].s.mandals);
+    return `<tr><td><b>రకం ${LET[j]}</b></td><td>${k.idx.map(i=>V[i].m.code).join(', ')}</td><td class="n">${f1(k.share)}%</td><td class="n">${f0(s.p)}</td><td><b style="color:${RC[s.res]||'inherit'}">${RL(s.res)}</b></td><td class="n">${f2(s.scp)}% / ${f2(s.stp)}%</td><td>${s.mandals.map(n=>j&&!base.has(n)?`<b class="warn">${esc(NM(n))}</b>`:esc(NM(n))).join(', ')}</td></tr>`}).join('');
+}
+let OL=null,OW=0;function panels(){if(!OL)return;OW=$('#ogrid').clientWidth;document.querySelectorAll('#ogrid svg').forEach(sv=>panel(sv,OL.V[+sv.dataset.i],OL.b,OL.w,OL.h))}
+function panel(sv,x,b,w,h){
+  const m=x.m,s=x.s,px=(sv.clientWidth||300)/w,k=1/px,inS=new Set(s.mandals),inv=p=>{const q=bb(p);return q[2]>b[0]&&q[0]<b[0]+w&&q[3]>b[1]&&q[1]<b[1]+h};
+  const FILL={SC:'#fecaca',ST:'#bfdbfe','ST?':'#bfdbfe'};
+  let o=`<rect x="${b[0]}" y="${b[1]}" width="${w}" height="${h}" fill="#fff"/>`;
+  for(const n of A.nb)if(inv(n.path))o+=`<path d="${n.path}" fill="#ececec" stroke="#aaa" stroke-width="1" vector-effect="non-scaling-stroke"/>`;
+  for(const u of A.units)if(inv(u.path)){const me=inS.has(u.n),sd=u.d===s.d;o+=`<path d="${u.path}" fill="${me?(FILL[s.res]||'#fed7aa'):sd?'#fff':'#f3f3f3'}"/>`}
+  for(const t of m.seats)if(t!==s&&t.d===s.d&&inv(t.path))o+=`<path d="${t.path}" fill="none" stroke="#777" stroke-width="1.6" stroke-dasharray="5 3" vector-effect="non-scaling-stroke"/>`;
+  for(const u of A.units)if(inv(u.path))o+=`<path d="${u.path}" fill="none" stroke="#1d4ed8" stroke-width="${inS.has(u.n)?1.3:.8}" stroke-opacity="${inS.has(u.n)?1:.6}" vector-effect="non-scaling-stroke"/>`;
+  for(const d in A.dists)o+=`<path d="${A.dists[d]}" fill="none" stroke="${A.dcol[d]}" stroke-width="3" stroke-opacity=".85" vector-effect="non-scaling-stroke"/>`;
+  o+=`<path d="${A.ts}" fill="none" stroke="#666" stroke-width="2" stroke-dasharray="6 4" vector-effect="non-scaling-stroke"/>`;
+  o+=`<path d="${s.path}" fill="none" stroke="#111" stroke-width="3" vector-effect="non-scaling-stroke"/>`;
+  const vis=c=>c[0]>b[0]+w*.04&&c[0]<b[0]+w*.96&&c[1]>b[1]+h*.05&&c[1]<b[1]+h*.95;
+  for(const n of A.nb)if(vis(n.c))o+=`<text x="${n.c[0]}" y="${n.c[1]}" class="nbl" font-size="${9*k}">${esc(NBT[n.n]||n.n)} (జిల్లా)</text>`;
+  for(const st of A.states)if(vis(st.c))o+=`<text x="${st.c[0]}" y="${st.c[1]}" class="stl" font-size="${10*k}">MAHARASHTRA</text>`;
+  for(const u of A.units)if(vis(u.c)){const me=inS.has(u.n);if(me||u.d===s.d)o+=`<text x="${u.c[0]}" y="${u.c[1]}" class="ml${me?' me':''}" font-size="${(me?10:8.5)*k}">${esc(NM(u.n))}</text>`}
+  o+=compass(b[0]+w-26*k,b[1]+26*k,15*k);
+  sv.innerHTML=o;
+}
+const osel=$('#osel');
+osel.innerHTML='<optgroup label="సీటు పేరుతో">'+SEATS.map(x=>`<option value="${esc(x.key)}">${esc(x.lab)} (${DT[x.d]})</option>`).join('')+'</optgroup><optgroup label="మండలం ఉన్న సీటు">'+A.units.map(u=>u.n).sort().map(n=>`<option value="mandal:${esc(n)}">${esc(NM(n))} మండలం</option>`).join('')+'</optgroup>';
+osel.value=oneSel;osel.onchange=()=>{oneSel=osel.value;try{localStorage.setItem('adbOne',oneSel)}catch(e){}oneDraw()};
+try{const v=localStorage.getItem('adbOne');if(v&&[...osel.options].some(o=>o.value===v)){oneSel=v;osel.value=v}}catch(e){}
+const ogr=new ResizeObserver(()=>{if(!$('#aone').hidden&&$('#ogrid').clientWidth!==OW)panels()});ogr.observe($('#ogrid'));
 // tabs
 const tabs=document.querySelectorAll('#tabs button');
-function tab(t){tabs.forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));$('#adbm').hidden=t!=='m';document.querySelectorAll('.drawui').forEach(x=>x.hidden=t!=='d');window.dispatchEvent(new Event('resize'));try{localStorage.setItem('adbTab',t)}catch(e){}}
+function tab(t){tabs.forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));$('#adbm').hidden=t!=='m';$('#aone').hidden=t!=='o';if(t==='o')oneDraw();document.querySelectorAll('.drawui').forEach(x=>x.hidden=t!=='d');window.dispatchEvent(new Event('resize'));try{localStorage.setItem('adbTab',t)}catch(e){}}
 tabs.forEach(b=>b.onclick=()=>tab(b.dataset.t));
 let t0='m';try{t0=localStorage.getItem('adbTab')||'m'}catch(e){}
+if(location.hash==='#one-seat')t0='o';
 tab(t0);go(0);
 })();
