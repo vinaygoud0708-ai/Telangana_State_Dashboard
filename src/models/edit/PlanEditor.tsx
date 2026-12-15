@@ -1,18 +1,14 @@
 import { labelIn } from '../../theme/i18n'
 import { mapLook as themeLook } from '../../theme/mapLook'
-import { ToolButton, ToolTabs } from '../../shell/ToolGroups'
-import type { Group } from '../../shell/ToolGroups'
-import { PresentCards, PresentTitle } from '../../shell/PresentCards'
-import type { BigCard } from '../../shell/PresentCards'
 import { Tour } from '../../shell/Tour'
 import type { TourStep } from '../../shell/Tour'
-import { devLevel, StatusBadge } from '../../shell/Status'
+import { devLevel } from '../../shell/Status'
 import { useName, useT } from '../../theme/i18n'
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from 'react'
 import { useKept } from '../../lib/keep'
 import {
-  ClipboardCheck, Footprints, Presentation, Check, ChevronDown, ChevronRight, Crosshair, Eye, FileDown, FileText, FileUp, FolderOpen, Loader2, Minimize2,
-  MousePointerClick, Paintbrush, Palette, PenTool, Redo2, RotateCcw, Save, Search, Trash2, Undo2, X,
+  Footprints, Presentation, Check, ChevronDown, Crosshair, FileDown, FileText, FileUp, FolderOpen, Loader2, Minimize2,
+  Palette, PenTool, RotateCcw, Save, Search, Trash2, X,
 } from 'lucide-react'
 import type { FeatureCollection, MultiLineString, MultiPolygon, Polygon, Position } from 'geojson'
 import { cx, fmt } from '../../lib/format'
@@ -29,8 +25,9 @@ import {
   RES_COLOR, renamePc, renameSeat, resWord, saveVersion, saveWork, seatPalette, seatRes, seatToPc, setAcColor, setPcColor, villageSeat, villageMandal, moveVillageToMandal, mandalPops,
 } from './state'
 import { loadVillageIndex } from './villageIndex'
-import { LiveCard, type LastMove } from './LiveCard'
-import { ColourBar, LEVELS, type MoveLevel, type MoveWhat, type Swatch } from './ColourBar'
+import type { LastMove } from './LiveCard'
+import type { MoveLevel, MoveWhat, Swatch } from './ColourBar'
+import { LivePanel, type Lock } from './LivePanel'
 
 /**
  * Plan editor (#/models/edit/<plan>[/<PC no>]): every imported plan, freely editable at mandal level, in the same way as
@@ -48,10 +45,12 @@ const VIEW_KEY = 'tsd-model-edit-view-v1'
 const DEFAULT_VIEW: View = { color: 'seat' }
 const loadView = (): View => { try { const v = JSON.parse(localStorage.getItem(VIEW_KEY) ?? '{}'); return { color: COLOR_MODES.some(([m]) => m === v.color) ? v.color : 'seat' } } catch { return DEFAULT_VIEW } }
 
-/** #/models/edit/<plan>[/<PC no>][/move]: "/move" opens straight in Move by colour */
+/** #/models/edit/<plan>[/<PC no>][/move][/v/<saved id>]: "/v/<id>" opens a plan saved under a name */
 const routeArgs = () => {
-  const m = window.location.hash.match(/^#\/models\/(?:edit|pc)\/([^/?]+)(?:\/(\d+))?(\/move)?/)
-  return { code: m ? decodeURIComponent(m[1]) : '', pc: m?.[2] ? +m[2] : null, move: !!m?.[3] }
+  const h = window.location.hash
+  const m = h.match(/^#\/models\/(?:edit|pc)\/([^/?]+)(?:\/(\d+))?(\/move)?/)
+  const v = h.match(/\/v\/([\w-]+)/)
+  return { code: m ? decodeURIComponent(m[1]) : '', pc: m?.[2] ? +m[2] : null, move: !!m?.[3], version: v ? v[1] : null }
 }
 const geoCache = new Map<string, Promise<UnitGeo>>()
 function loadGeo(ds: string, loaded: Loaded) {
@@ -76,18 +75,21 @@ export default function PlanEditor() {
 
 function Shell({ loaded }: { loaded: Loaded }) {
   const plans = loaded.data.plans
-  const [code, setCode] = useState(() => { const c = routeArgs().code; return plans.some((p) => p.code === c) ? c : plans[0].code })
-  const [pending, setPending] = useState<Doc | null>(null)
+  // a saved plan opened from Mapping models
+  const opened = useMemo(() => { const id = routeArgs().version; return id ? listVersions().find((v) => v.id === id) ?? null : null }, [])
+  const [code, setCode] = useState(() => { const c = opened?.code ?? routeArgs().code; return plans.some((p) => p.code === c) ? c : plans[0].code })
+  const [pending, setPending] = useState<Doc | null>(() => opened?.doc ?? null)
+  const [savedAs, setSavedAs] = useState<{ id: string; name: string } | null>(() => (opened ? { id: opened.id, name: opened.name } : null))
   const [seq, setSeq] = useState(0)
   const plan = plans.find((p) => p.code === code)!
   const ctx = useMemo(() => ctxFor(loaded, plan), [loaded, plan])
   const [geo, setGeo] = useState<{ ds: string; g: UnitGeo } | null>(null)
   const [geoErr, setGeoErr] = useState('')
   useEffect(() => { loadGeo(plan.ds, loaded).then((g) => setGeo({ ds: plan.ds, g }), (e) => setGeoErr(String(e))) }, [plan.ds, loaded])
-  const open = (doc: Doc) => { setPending(doc); setCode(doc.code); setSeq((n) => n + 1) }
+  const open = (doc: Doc, as: { id: string; name: string } | null = null) => { setPending(doc); setCode(doc.code); setSavedAs(as); setSeq((n) => n + 1) }
   if (geoErr) return <p className="rounded-xl bg-rose-50 p-4 text-[13px] text-rose-800">Could not load the map ({geoErr}).</p>
   if (!geo || geo.ds !== plan.ds) return <div className="grid h-[60vh] place-items-center"><Loader2 className="h-5 w-5 animate-spin text-ink-500" /></div>
-  return <Editor key={`${code}:${seq}`} loaded={loaded} plan={plan} ctx={ctx} geo={geo.g} initial={pending} onPlan={(c) => { setPending(null); setCode(c) }} onOpen={open} />
+  return <Editor key={`${code}:${seq}`} loaded={loaded} plan={plan} ctx={ctx} geo={geo.g} initial={pending} savedAs={savedAs} onSaved={setSavedAs} onPlan={(c) => { setPending(null); setSavedAs(null); setCode(c) }} onOpen={open} />
 }
 
 // ------------------------------------------------------------------ history
@@ -103,7 +105,10 @@ function reduce(h: Hist, a: Act): Hist {
   }
 }
 
-function Editor({ loaded, plan, ctx, geo, initial, onPlan, onOpen }: { loaded: Loaded; plan: PPlan; ctx: Ctx; geo: UnitGeo; initial: Doc | null; onPlan: (c: string) => void; onOpen: (d: Doc) => void }) {
+function Editor({ loaded, plan, ctx, geo, initial, savedAs, onSaved, onPlan, onOpen }: {
+  loaded: Loaded; plan: PPlan; ctx: Ctx; geo: UnitGeo; initial: Doc | null; savedAs: { id: string; name: string } | null
+  onSaved: (v: { id: string; name: string }) => void; onPlan: (c: string) => void; onOpen: (d: Doc, as?: { id: string; name: string } | null) => void
+}) {
   const U = ctx.ds.units
   const [hist, dispatch] = useReducer(reduce, null, () => ({ past: initial ? [loadWork(plan, ctx)] : [], now: initial ?? loadWork(plan, ctx), future: [] }))
   const doc = hist.now
@@ -113,9 +118,8 @@ function Editor({ loaded, plan, ctx, geo, initial, onPlan, onOpen }: { loaded: L
   const [pcSel, setPcSel] = useKept<number | null>(`edit.${plan.code}.pc`, () => (args.current.code === plan.code && args.current.pc && plan.pcs.some((p) => p.no === args.current.pc) ? args.current.pc : null))
   /** the selected Assembly seat (index); in Edit mode clicks add mandals to it */
   const [sel, setSel] = useKept<number | null>(`edit.${plan.code}.sel`, null, (v) => v === null || v < doc.acs.length)
-  const [mode, setMode] = useState<'select' | 'edit'>(() => (args.current.move && args.current.code === plan.code ? 'edit' : 'select'))
-  /** Move by colour: what a tap moves (mandals, villages, or whole ACs into a PC) */
-  const [moveWhat, setMoveWhat] = useKept<MoveWhat>('edit.move', 'mandal', (v) => v === 'mandal' || v === 'village' || v === 'ac')
+  /** the map is always ready to edit: pick a seat (list or map), then click or Shift+drag */
+  const [mode, setMode] = useState<'select' | 'edit'>('edit')
   /** Move by colour: the "No seat" / "No PC" colour (take out) */
   const [erase, setErase] = useState(false)
   /** Move by colour: the next tap on the map takes the colour of the seat there */
@@ -123,13 +127,8 @@ function Editor({ loaded, plan, ctx, geo, initial, onPlan, onOpen }: { loaded: L
   /** Move by colour: list every AC, not only those of the PC in view and next to it */
   const [allSwatches, setAllSwatches] = useState(false)
   const [dragPaint, setDragPaint] = useKept<boolean>('edit.dragPaint', false)
-  /** Move by colour, villages: into a seat (its colour) or into another mandal */
-  const [villageInto, setVillageInto] = useKept<'seat' | 'mandal'>('edit.villageInto', 'seat', (v) => v === 'seat' || v === 'mandal')
   /** the mandal villages go into (villageInto 'mandal') */
   const [mandalTarget, setMandalTarget] = useState<number | null>(null)
-  const [cardOn, setCardOn] = useKept<boolean>('edit.card', true)
-  /** presentation: hide the seat lists beside the map */
-  const [mapOnly, setMapOnly] = useKept<boolean>('edit.mapOnly', false)
   const [lastMove, setLastMove] = useState<LastMove | null>(null)
   const [show, setShow] = useKept<'all' | 'pc' | 'ac'>(`edit.${plan.code}.show`, 'all')
   const [unitSel, setUnitSel] = useState<number | null>(null)
@@ -138,6 +137,15 @@ function Editor({ loaded, plan, ctx, geo, initial, onPlan, onOpen }: { loaded: L
   const [look, setLook] = useState<Look>(loadLook)
   useEffect(() => saveLook(look), [look])
   const [level, setLevel] = useState<Level>('state')
+  /** what a click moves: by zoom (whole state = whole ACs between PCs, closer = mandals, closest = villages) or fixed */
+  const [lock, setLock] = useKept<Lock>('edit.lock', 'auto', (v) => ['auto', 'pcs', 'acs', 'mandals', 'villages'].includes(v as string))
+  const autoLevel: MoveLevel = level === 'state' && doc.pcs.length > 1 ? 'pcs' : level === 'village' ? 'villages' : 'acs'
+  const lv: MoveLevel = lock === 'auto' ? autoLevel : lock === 'pcs' && doc.pcs.length < 2 ? 'acs' : lock
+  const moveWhat: MoveWhat = lv === 'pcs' ? 'ac' : lv === 'acs' ? 'mandal' : 'village'
+  const villageInto: 'seat' | 'mandal' = lv === 'mandals' ? 'mandal' : 'seat'
+  /** seats whose figures changed in the last stroke (lit up in the list for a moment) */
+  const [touched, setTouched] = useState<Set<number>>(() => new Set())
+  const [details, setDetails] = useState(false)
   /** what a tap moves now */
   const pick: MoveWhat = moveWhat === 'ac' && doc.pcs.length < 2 ? 'mandal' : moveWhat
   /** Move mode: the AC that mandals / villages go into, or the PC that whole ACs go into (the colour picked) */
@@ -162,7 +170,6 @@ function Editor({ loaded, plan, ctx, geo, initial, onPlan, onOpen }: { loaded: L
   const closeDialog = useCallback(() => setDialog(null), [])
   const [notice, setNotice] = useState('')
   const [busy, setBusy] = useState(false)
-  const [group, setGroup] = useKept<Group>('edit.group', 'build')
   const [tourOn, setTourOn] = useState(false)
   const [tourPc, setTourPc] = useState<number | null>(null)
   const t = useT()
@@ -216,7 +223,7 @@ function Editor({ loaded, plan, ctx, geo, initial, onPlan, onOpen }: { loaded: L
   const mpop = useMemo(() => mandalPops(doc, vin, U), [doc, vin, U])
 
   // URL, saving, view settings, keys, full screen
-  useEffect(() => { history.replaceState(null, '', `#/models/edit/${encodeURIComponent(plan.code)}${pcSel ? `/${pcSel}` : ''}`) }, [plan.code, pcSel])
+  useEffect(() => { history.replaceState(null, '', `#/models/edit/${encodeURIComponent(plan.code)}${pcSel ? `/${pcSel}` : ''}${savedAs ? `/v/${savedAs.id}` : ''}`) }, [plan.code, pcSel, savedAs])
   // opened on a Parliament seat (link from a ready plan): zoom to it once
   useEffect(() => { if (pcSel) { setShow(look.others === 'show' ? 'all' : 'pc'); zoomTo(seatsOfPc(pcSel).flatMap((k) => R.E[k].u), `start${pcSel}`, 'pc') } }, []) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { const t = setTimeout(() => saveWork(doc, ctx), 250); return () => clearTimeout(t) }, [doc, ctx])
@@ -227,8 +234,8 @@ function Editor({ loaded, plan, ctx, geo, initial, onPlan, onOpen }: { loaded: L
       if (el && (el.tagName === 'INPUT' || el.tagName === 'SELECT' || el.tagName === 'TEXTAREA')) return
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); dispatch({ t: e.shiftKey ? 'redo' : 'undo' }) }
       else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); dispatch({ t: 'redo' }) }
-      else if (e.key === 'Escape') setMode('select')
-      else if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 'm') setMode((m) => (m === 'edit' ? 'select' : 'edit'))
+      else if (e.key === 'Escape') { setPicking(false); setFull(false); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}) }
+      else if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 'p') presentKey.current()
     }
     const f = () => { if (!document.fullscreenElement) setFull(false) }
     window.addEventListener('keydown', k)
@@ -271,17 +278,14 @@ function Editor({ loaded, plan, ctx, geo, initial, onPlan, onOpen }: { loaded: L
     setMode('edit')
     if (k === null) return
     setSel(k); setPcSel(pcOrNull(doc.acs[k].pc)); setTab('seat'); setErase(false); setPicking(false)
-    if (pick === 'ac') setMoveWhat('mandal')
+    if (pick === 'ac') setLock('acs')
   }
 
   /** the Move buttons beside the map: PCs (whole ACs between PCs), ACs (mandals), Mandals (villages into another mandal), Villages (villages into another AC) */
-  const moveLevel = (v: MoveLevel) => {
-    setMode('edit'); setErase(false); setPicking(false)
-    if (v === 'pcs') { setMoveWhat('ac'); setTab('pc') }
-    else if (v === 'acs') { setMoveWhat('mandal'); setTab('seat') }
-    else { setMoveWhat('village'); setVillageInto(v === 'mandals' ? 'mandal' : 'seat'); setTab('seat') }
-  }
+  const moveLevel = (v: Lock) => { setLock(v); setErase(false); setPicking(false) }
   // ---- editing (Move by colour): a tap or a drag stroke is one undo step; everything it touches takes the colour picked
+  const touchTimer = useRef(0)
+  const presentKey = useRef(() => {})
   const onStrokeStart = useCallback(() => { strokeBase.current = docRef.current; strokeWhat.current = []; strokeFrom.current = null }, [])
   const live = (n: Doc) => { docRef.current = n; dispatch({ t: 'live', doc: n }) }
   /** take the colour of the seat under a tap (no colour picked yet, or "From map") */
@@ -351,6 +355,13 @@ function Editor({ loaded, plan, ctx, geo, initial, onPlan, onOpen }: { loaded: L
     const pcNo = T.pc !== null && T.pc !== NO_PC ? T.pc : from !== null && from !== NO_PC ? from : null
     const mk = T.mandal !== null && T.mandal >= 0 ? docRef.current.own[T.mandal] : -1
     const acK = mk >= 0 ? mk : T.mandal === null && T.ac !== null && T.ac >= 0 ? T.ac : from !== null && from >= 0 ? from : null
+    // light up the seats whose population changed
+    const ch = new Set<number>()
+    if (T.pick === 'ac') { for (const k of Object.keys(after.PR)) if ((before.PR[+k]?.p ?? 0) !== after.PR[+k].p) ch.add(+k) }
+    else after.E.forEach((x, k) => { if (x.p !== before.E[k].p) ch.add(k) })
+    setTouched(ch)
+    clearTimeout(touchTimer.current)
+    touchTimer.current = window.setTimeout(() => setTouched(new Set()), 2200)
     const fig = T.pick === 'ac'
       ? (pcNo !== null && before.PR[pcNo] && after.PR[pcNo] ? { label: `PC ${pcNo}`, b: before.PR[pcNo], a: after.PR[pcNo] } : null)
       : acK !== null ? { label: `AC ${plan.acs[acK].no}`, b: before.E[acK], a: after.E[acK] } : null
@@ -372,26 +383,19 @@ function Editor({ loaded, plan, ctx, geo, initial, onPlan, onOpen }: { loaded: L
   }
 
   // ---- Move by colour: the map shows seat colours, the bar under the map lists them
-  const selectBar = useRef<HTMLDivElement>(null)
   const mapBox = useRef<HTMLElement>(null)
   useEffect(() => {
     if (mode !== 'edit') { setErase(false); setPicking(false); return }
     if (view.color !== 'seat' && view.color !== 'pc') setView({ ...view, color: 'seat' })
-    // bring the whole map (and the colour bar) into view: desktop from the seat bar down, phone the map itself
-    if (!full) {
-      const wide = window.innerWidth >= 1024
-      const el = wide ? selectBar.current : mapBox.current
-      const t = setTimeout(() => el?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 150)
-      return () => clearTimeout(t)
-    }
   }, [mode]) // eslint-disable-line react-hooks/exhaustive-deps
   /** ACs of a PC and the ACs touching them */
+  const nearPc = pcSel ?? (sel !== null && doc.acs[sel].pc !== NO_PC ? doc.acs[sel].pc : null)
   const nearAcs = useMemo(() => {
-    if (pcSel === null) return null
-    const mine = new Set(seatsOfPc(pcSel)), out = new Set(mine)
+    if (nearPc === null) return null
+    const mine = new Set(seatsOfPc(nearPc)), out = new Set(mine)
     doc.own.forEach((k, i) => { if (k >= 0 && mine.has(k)) for (const j of ctx.ds.nb[i]) if (own[j] >= 0) out.add(own[j]) })
     return { mine, out }
-  }, [pcSel, doc, ctx, own]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [nearPc, doc, ctx, own]) // eslint-disable-line react-hooks/exhaustive-deps
   const swatches = useMemo<Swatch[]>(() => {
     if (pick === 'ac') return doc.pcs.map((p) => {
       const st = R.PR[p.no]
@@ -518,27 +522,24 @@ function Editor({ loaded, plan, ctx, geo, initial, onPlan, onOpen }: { loaded: L
   }
 
   const lastText = lastMove && lastMove.text ? `Last: ${lastMove.text}${lastMove.seat ? ` · ${lastMove.seat}: ${fmt(lastMove.p0)} (${sg(lastMove.d0)}%) → ${fmt(lastMove.p1)} (${sg(lastMove.d1)}%)` : ''}` : ''
-  const colourBar = (
-    <ColourBar what={pick} canWholeAc={doc.pcs.length > 1} onLevel={moveLevel} into={villageInto}
-      mandal={mandalTarget !== null ? { name: U[mandalTarget].n, seat: own[mandalTarget] >= 0 ? `AC ${seatName(own[mandalTarget])}` : 'no seat', color: own[mandalTarget] >= 0 ? seatFill(own[mandalTarget]) : '#94a3b8', pop: mpop.get(mandalTarget) ?? U[mandalTarget].p } : null}
-      swatches={swatches} brush={pick === 'ac' ? pcTarget : active} erase={erase} picking={picking}
-      onBrush={chooseBrush} onErase={() => { setErase(true); setPicking(false) }} onPickFromMap={() => setPicking(!picking)}
+  const livePanel = (
+    <LivePanel lock={lock} level={lv} canPcs={doc.pcs.length > 1} onLock={moveLevel}
+      swatches={swatches} brush={pick === 'ac' ? pcTarget : active} erase={erase} picking={picking} touched={touched}
+      onBrush={chooseBrush} onErase={() => { setErase(true); setPicking(false) }} onPick={() => setPicking(!picking)}
       more={pick !== 'ac' && nearAcs ? { shown: swatches.length, total: doc.acs.length, all: allSwatches, onAll: setAllSwatches } : null}
-      dragPaint={dragPaint} onDragPaint={setDragPaint} last={lastText}
-      canUndo={hist.past.length > 0} canRedo={hist.future.length > 0} onUndo={() => dispatch({ t: 'undo' })} onRedo={() => dispatch({ t: 'redo' })} onDone={() => setMode('select')}
-      villagesReady={!!vin} villageZoom={level === 'village' || level === 'mandal'} />
+      mandal={mandalTarget !== null ? { name: U[mandalTarget].n, seat: own[mandalTarget] >= 0 ? `AC ${seatName(own[mandalTarget])}` : 'no seat', color: own[mandalTarget] >= 0 ? seatFill(own[mandalTarget]) : '#94a3b8', pop: mpop.get(mandalTarget) ?? U[mandalTarget].p } : null}
+      mandalChoosing={picking || mandalTarget === null} onMandalChoose={() => { setPicking(true); setErase(false) }} onMandalHome={() => { setErase(true); setPicking(false) }}
+      villagesReady={!!vin}
+      ok={R.E.filter((x) => x.ok).length} one={R.E.filter((x) => x.one).length} n={R.E.length} changes={changeList.length} unassigned={R.unassigned.length} last={lastText}
+      dragPaint={dragPaint} onDragPaint={setDragPaint}
+      canUndo={hist.past.length > 0} canRedo={hist.future.length > 0} onUndo={() => dispatch({ t: 'undo' })} onRedo={() => dispatch({ t: 'redo' })}
+      onDetails={() => { setDetails(true); setTab(pick === 'ac' ? 'pc' : 'seat') }} big={full} />
   )
 
   // ---- actions
   const enterFull = () => { setFull(true); stage.current?.requestFullscreen?.().catch(() => {}) }
-  // the map's size changes with presentation mode and "Map only": fit what is shown again, after the layout settles
-  const refitSoon = () => setTimeout(() => {
-    if (show === 'ac' && sel !== null) zoomTo(R.E[sel].u, `rf${sel}`)
-    else if (show === 'pc' && pcSel !== null) zoomTo(seatsOfPc(pcSel).flatMap((k) => R.E[k].u), `rf${pcSel}`, 'pc')
-    else setFocus({ box: planBox, key: `rf:${Date.now()}`, kind: 'plan' })
-  }, 350)
-  useEffect(() => { refitSoon() }, [full, mapOnly]) // eslint-disable-line react-hooks/exhaustive-deps
   const exitFull = () => { setFull(false); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}) }
+  presentKey.current = () => (full ? exitFull() : enterFull())
   const download = (name: string, text: string, type = 'application/json') => {
     const a = document.createElement('a')
     a.href = URL.createObjectURL(new Blob([text], { type }))
@@ -584,15 +585,8 @@ function Editor({ loaded, plan, ctx, geo, initial, onPlan, onOpen }: { loaded: L
     } finally { setBusy(false) }
   }
 
-  const unassigned = R.unassigned
-  const okN = R.E.filter((x) => x.ok).length, oneN = R.E.filter((x) => x.one).length
+  const okN = R.E.filter((x) => x.ok).length
   const totP = R.E.reduce((a, x) => a + x.p, 0)
-  const bigCards: BigCard[] = [
-    { label: t('Population'), value: fmt(totP), sub: t('Census 2011'), accent: '#3d67e6' },
-    { label: t('Seats within ±10%'), value: `${okN} / ${R.E.length}`, accent: '#f2b632', level: okN === R.E.length ? 'ok' : 'bad' },
-    { label: 'In one piece', value: `${oneN} / ${R.E.length}`, accent: '#10b981', level: oneN === R.E.length ? 'ok' : 'bad' },
-    { label: 'ST / SC seats', value: `${R.E.filter((x) => x.res === 'ST').length} / ${R.E.filter((x) => x.res === 'SC').length}`, accent: '#a78bfa' },
-  ]
   const tPc = doc.pcs.find((x) => x.no === (tourPc ?? pcSel)) ?? doc.pcs[0]
   const tourSteps: TourStep[] = [{
     kicker: t('Whole state'), title: `${plan.code}`, caption: <>{plan.title}. {doc.acs.length} Assembly seats in {doc.pcs.length} Parliament seats.</>, bounds: null,
@@ -624,43 +618,106 @@ function Editor({ loaded, plan, ctx, geo, initial, onPlan, onOpen }: { loaded: L
     })
   }
   const problems = R.E.filter((s) => !s.ok || !s.one).length
-  const hdr = 'flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[12px] font-semibold ring-1 ring-ink-200 bg-white text-ink-800 hover:bg-ink-50 disabled:opacity-40'
-  const pcList = [...(pcSel ? [pcSel, ...doc.pcs.map((p) => p.no).filter((n) => n !== pcSel)] : doc.pcs.map((p) => p.no)), ...(doc.acs.some((a) => a.pc === NO_PC) ? [NO_PC] : [])]
+
+  const save = () => {
+    const n = window.prompt('Name for this plan', savedAs?.name ?? `${plan.code} – my plan`)
+    if (n === null) return
+    const v = saveVersion(doc, n, savedAs && n.trim() === savedAs.name ? savedAs.id : undefined)
+    onSaved({ id: v.id, name: v.name })
+    setNotice(`Saved "${v.name}" in this browser. Find it under Mapping models → My saved plans.`)
+  }
+  const reset = () => { if (window.confirm('Go back to the plan as delivered? (You can undo this.)')) apply(fresh(plan, ctx)) }
+  const menuItem = 'flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-[12.5px] text-ink-900 hover:bg-ink-50'
+  const closeMenu = (e: React.MouseEvent) => { (e.currentTarget.closest('details') as HTMLDetailsElement | null)?.removeAttribute('open') }
+
+  const detailsBody = (
+    <>
+      <div className="flex items-center gap-1 border-b border-ink-100 p-1.5">
+        <button onClick={() => setDetails(false)} className="rounded-md px-2 py-1.5 text-[11.5px] font-bold ring-1 ring-ink-200 hover:bg-ink-50" data-testid="details-back">← Seats</button>
+        {([['seat', 'AC'], ['pc', 'PC'], ['plan', 'Whole plan'], ['changes', `Changes${changeList.length ? ` (${changeList.length})` : ''}`]] as const).map(([v, l]) => (
+          <button key={v} onClick={() => setTab(v)} className={cx('flex-1 rounded-md px-1 py-1.5 text-[11px] font-bold', tab === v ? 'bg-[#f2b632] text-[#1a1204]' : 'text-ink-600 hover:bg-ink-50')} data-testid={`edit-tab-${v}`}>{l}</button>
+        ))}
+      </div>
+      <div className="min-h-0 flex-1 overflow-y-auto p-3 text-[12px]">
+        {tab === 'seat' ? (
+          <SeatTab mpop={mpop} ctx={ctx} plan={plan} doc={doc} R={R} B={B} k={sel ?? (unitSel !== null && own[unitSel] >= 0 ? own[unitSel] : null)} unit={unitSel} palette={palette} active={active} vin={vin}
+            seatName={seatName} pcName={pcName} onApply={apply} onLiveColor={liveColor} onEdit={(k) => { if (k !== null) startEdit(k); setDetails(false) }} onZoom={(k) => zoomTo(R.E[k].u, `z${k}`)} onUnit={(i) => pickUnit(i, true)} />
+        ) : tab === 'pc' ? (
+          <PcTab order={order} doc={doc} R={R} B={B} pc={pcSel ?? (sel !== null ? doc.acs[sel].pc : null)} plan={plan} palette={palette} active={sel} seatName={seatName} onApply={apply} onLiveColor={liveColor} onSeat={(k) => pickSeat(k)} />
+        ) : tab === 'plan' ? (
+          <PlanTab ctx={ctx} doc={doc} R={R} plan={plan} palette={palette} shade={look.shade} order={order} seatName={seatName} problems={problems} onSeat={(k) => pickSeat(k)} onPc={(n) => pickPc(n)} onUnit={(i) => pickUnit(i, true)} />
+        ) : (
+          <div data-testid="edit-changes">
+            {changeList.length ? (
+              <>
+                <ul className="space-y-0.5">{changeList.map((c, i) => <li key={i} className="rounded bg-ink-50 px-2 py-1">{c}</li>)}</ul>
+                <button onClick={reset} className="mt-3 flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 font-semibold text-rose-700 ring-1 ring-rose-200 hover:bg-rose-50" data-testid="edit-reset"><RotateCcw className="h-4 w-4" />Back to the delivered plan</button>
+              </>
+            ) : <p className="text-ink-500">No changes yet. The map shows the plan as delivered.</p>}
+          </div>
+        )}
+      </div>
+    </>
+  )
 
   return (
-    <div className="space-y-2" data-testid="plan-editor">
-      {/* toolbar: Build / Check / Present */}
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl bg-ink-950 p-2 text-white ring-1 ring-glass/10" data-testid="edit-toolbar">
-        <label className="flex items-center gap-2 pl-1 text-[12px] font-bold text-[#f2d27a]">Plan
-          <select value={plan.code} onChange={(e) => onPlan(e.target.value)} className="max-w-[260px] rounded-lg bg-glass/10 px-2 py-1.5 text-[12px] font-semibold text-white ring-1 ring-glass/15" data-testid="edit-plan">
-            {loaded.data.plans.map((p) => <option key={p.code} value={p.code}>{p.code} · {p.title}</option>)}
-          </select>
-        </label>
-        <ToolTabs compact value={group} onChange={setGroup} className="w-full xl:w-auto xl:flex-1">
-          {group === 'build' ? (
-            <>
-              <ToolButton compact icon={<Undo2 />} label="Undo" hint="Take back the last change (Ctrl+Z)" onClick={() => dispatch({ t: 'undo' })} disabled={!hist.past.length} testid="edit-undo" />
-              <ToolButton compact icon={<Redo2 />} label="Redo" hint="Put it back (Ctrl+Shift+Z)" onClick={() => dispatch({ t: 'redo' })} disabled={!hist.future.length} testid="edit-redo" />
-              <ToolButton compact icon={<Save />} label="Save version" hint="Keep a named copy in this browser" onClick={() => { const n = window.prompt('Name for this version', `${plan.code} – my version`); if (n !== null) { saveVersion(doc, n); setNotice(`Saved "${n || 'My version'}" in this browser. Find it under My versions.`) } }} testid="edit-save-version" />
-              <ToolButton compact icon={<FolderOpen />} label="My versions" hint="Open a copy you saved earlier" onClick={() => setDialog('versions')} testid="edit-versions" />
-              <ToolButton compact icon={<FileDown />} label="Save file" hint="Download this plan as a file" onClick={saveFile} />
-              <ToolButton compact icon={<FileUp />} label="Open file" hint="Open a plan file saved from here" onClick={() => file.current?.click()} />
-              <ToolButton compact icon={<PenTool />} label="Open in Scenario planner" hint="Change single villages (new tab)" onClick={toPlanner} tone="teal" testid="edit-to-planner" />
-            </>
-          ) : group === 'check' ? (
-            <>
-              <ToolButton compact icon={<ClipboardCheck />} label="Seat checks" hint={`${problems} seat${problems === 1 ? '' : 's'} to check: ±10% and one piece`} onClick={() => setTab('plan')} tone="green" testid="edit-checks" />
-              <ToolButton compact icon={<FileDown />} label="CSV" hint="AC table as a spreadsheet" onClick={csv} />
-            </>
-          ) : (
-            <>
-              <ToolButton compact icon={<Presentation />} label="Presentation mode" hint="Full screen with big figures for clients" onClick={enterFull} tone="gold" testid="edit-full" />
-              <ToolButton compact icon={<Footprints />} label="Walkthrough" hint="Step from the state to a PC, its ACs and mandals" onClick={() => { if (!full) enterFull(); setTourOn(true) }} tone="blue" disabled={doc.pcs.length < 1} testid="edit-tour" />
-              <ToolButton compact icon={<FileText />} label="Download PDF" hint="Branded report: cover, summary, maps and tables" onClick={() => setDialog('pdf')} testid="edit-pdf" />
-            </>
-          )}
+    <div ref={stage} className={cx(full ? 'fixed inset-0 z-[60] flex flex-col gap-2 overflow-hidden bg-ink-50 p-2' : 'space-y-2')} data-testid="plan-editor">
+      {tourOn ? (
+        <Tour steps={tourSteps} map={null} onClose={() => setTourOn(false)} className="!fixed z-[80] lg:left-[20px] lg:right-[400px]"
+          picker={<select value={tPc?.no ?? ''} onChange={(e) => setTourPc(+e.target.value)} aria-label="Parliament seat to walk through" className="max-w-[170px] rounded-md bg-glass/10 px-1.5 py-1 text-[11.5px] font-semibold text-white ring-1 ring-glass/15">
+            {doc.pcs.map((x) => <option key={x.no} value={x.no}>PC {x.no}. {nm(x.name)}</option>)}
+          </select>} />
+      ) : null}
+
+      {/* one plain bar: plan, Parliament seat, mandal search, save, present, more */}
+      <div className="flex flex-wrap items-end gap-2 rounded-xl bg-ink-950 px-2.5 py-2 text-white" data-testid="edit-toolbar">
+        {full ? (
+          <div className="mr-2 min-w-0 self-center">
+            <p className="truncate font-display text-[17px] font-extrabold leading-tight">{savedAs?.name ?? `${plan.code} · ${plan.title}`}</p>
+            <p className="text-[11.5px] text-ink-300">{doc.pcs.length} Parliament · {doc.acs.length} Assembly seats · Census 2011 · analysis model, not official boundaries</p>
+          </div>
+        ) : (
+          <label className="min-w-0"><span className="text-[11.5px] font-medium text-ink-300">Plan{savedAs ? <> · saved as <b className="text-[#f2d27a]">{savedAs.name}</b></> : null}</span>
+            <select value={plan.code} onChange={(e) => onPlan(e.target.value)} className="mt-0.5 block max-w-[300px] rounded-lg bg-white px-2 py-2 text-[13px] font-semibold text-ink-900" data-testid="edit-plan">
+              {loaded.data.plans.map((p) => <option key={p.code} value={p.code}>{p.code} · {p.title}</option>)}
+            </select>
+          </label>
+        )}
+        {doc.pcs.length > 1 ? (
+          <label className="min-w-0"><span className="text-[11.5px] font-medium text-ink-300">Parliament (PC)</span>
+            <select value={pcSel ?? ''} onChange={(e) => pickPc(e.target.value ? +e.target.value : null)} className="mt-0.5 block max-w-[260px] rounded-lg bg-white px-2 py-2 text-[13px] font-semibold text-ink-900" data-testid="pick-pc">
+              <option value="">All {doc.pcs.length} Parliament seats</option>
+              {doc.pcs.map((p) => <option key={p.no} value={p.no}>PC {p.no}. {p.name}{R.PR[p.no] && R.PR[p.no].res !== 'GEN' ? ` (${R.PR[p.no].res})` : ''}</option>)}
+            </select>
+          </label>
+        ) : null}
+        <div className="w-[230px]">
+          <MandalFinder ctx={ctx} own={own} inPlan={inPlan} seatName={seatName} active={active} onPick={(i) => pickUnit(i, true)} onAdd={(i) => { if (active !== null) apply(moveUnits(doc, [i], active)); pickUnit(i, true) }} />
+        </div>
+        <div className="ml-auto flex items-center gap-1.5">
+          <button onClick={save} className="flex items-center gap-1.5 rounded-lg bg-white px-3 py-2 text-[12.5px] font-bold text-ink-950 hover:bg-ink-100" title="Save this plan under a name; it appears in Mapping models" data-testid="edit-save"><Save className="h-4 w-4" />Save</button>
+          {full
+            ? <button onClick={exitFull} className="flex items-center gap-1.5 rounded-lg bg-gold-500 px-3 py-2 text-[12.5px] font-bold text-ink-950" data-testid="edit-exit-full"><Minimize2 className="h-4 w-4" />Exit (Esc)</button>
+            : <button onClick={enterFull} className="flex items-center gap-1.5 rounded-lg bg-gold-500 px-3 py-2 text-[12.5px] font-bold text-ink-950" title="Full screen for clients; editing keeps working (P)" data-testid="edit-full"><Presentation className="h-4 w-4" />Present (P)</button>}
+          <details className="relative" data-testid="edit-more">
+            <summary className="flex cursor-pointer list-none items-center gap-1 rounded-lg bg-glass/10 px-3 py-2 text-[12.5px] font-bold text-white hover:bg-glass/20">More<ChevronDown className="h-4 w-4" /></summary>
+            <div className="absolute right-0 z-50 mt-1 w-[250px] rounded-xl bg-white p-1 shadow-lift ring-1 ring-ink-200" onClick={closeMenu}>
+              <button className={menuItem} onClick={() => setDialog('versions')} data-testid="edit-versions"><FolderOpen className="h-4 w-4" />My saved plans</button>
+              <button className={menuItem} onClick={() => { const n = window.prompt('Name for the copy', `${savedAs?.name ?? plan.code} (copy)`); if (n !== null) { const v = saveVersion(doc, n); onSaved({ id: v.id, name: v.name }); setNotice(`Saved a copy as "${v.name}".`) } }} data-testid="edit-save-copy"><Save className="h-4 w-4" />Save as a new copy</button>
+              <button className={menuItem} onClick={saveFile}><FileDown className="h-4 w-4" />Download plan file</button>
+              <button className={menuItem} onClick={() => file.current?.click()}><FileUp className="h-4 w-4" />Open plan file</button>
+              <hr className="my-1 border-ink-100" />
+              <button className={menuItem} onClick={() => setDialog('pdf')} data-testid="edit-pdf"><FileText className="h-4 w-4" />Download PDF</button>
+              <button className={menuItem} onClick={csv}><FileDown className="h-4 w-4" />Seat table (CSV)</button>
+              <button className={menuItem} onClick={() => { if (!full) enterFull(); setTourOn(true) }} disabled={doc.pcs.length < 1} data-testid="edit-tour"><Footprints className="h-4 w-4" />Walkthrough</button>
+              <button className={menuItem} onClick={() => setShowView(true)} data-testid="edit-customize"><Palette className="h-4 w-4" />Colours and labels</button>
+              <button className={menuItem} onClick={toPlanner} data-testid="edit-to-planner"><PenTool className="h-4 w-4" />Open in Scenario planner</button>
+              <hr className="my-1 border-ink-100" />
+              <button className={cx(menuItem, 'text-rose-700')} onClick={reset} disabled={!changeList.length}><RotateCcw className="h-4 w-4" />Back to the delivered plan</button>
+            </div>
+          </details>
           <input ref={file} type="file" accept=".json,application/json" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) openFile(f); e.target.value = '' }} />
-        </ToolTabs>
+        </div>
       </div>
       {notice ? (
         <div className="flex items-start gap-2 text-[12px] text-ink-700">
@@ -669,228 +726,53 @@ function Editor({ loaded, plan, ctx, geo, initial, onPlan, onOpen }: { loaded: L
         </div>
       ) : null}
 
-      <div ref={stage} className={cx(full ? 'fixed inset-0 z-[60] flex flex-col overflow-hidden bg-ink-50 p-2' : '')} data-testid="edit-stage">
-        {tourOn ? (
-          <Tour steps={tourSteps} map={null} onClose={() => setTourOn(false)} className="!fixed z-[80] lg:left-[290px] lg:right-[390px]"
-            picker={<select value={tPc?.no ?? ''} onChange={(e) => setTourPc(+e.target.value)} aria-label="Parliament seat to walk through" className="max-w-[170px] rounded-md bg-glass/10 px-1.5 py-1 text-[11.5px] font-semibold text-white ring-1 ring-glass/15">
-              {doc.pcs.map((x) => <option key={x.no} value={x.no}>PC {x.no}. {nm(x.name)}</option>)}
-            </select>} />
-        ) : null}
-        {full ? (
-          <div className="mb-2 flex flex-wrap items-center gap-2">
-            <PresentTitle title={`${plan.code} · ${plan.title}`} sub={`${doc.pcs.length} Parliament · ${doc.acs.length} Assembly seats · Census 2011`} warn="Analysis model, not official boundaries" />
-            <PresentCards cards={bigCards} />
-            <div className="ml-auto flex flex-wrap items-center gap-1.5">
-              <button onClick={() => setMapOnly((v) => !v)} aria-pressed={mapOnly} className={cx(hdr, mapOnly && '!bg-gold-500 !text-ink-950')} title="Hide the seat lists beside the map, for a bigger map" data-testid="edit-map-only"><Eye className="h-4 w-4" />{mapOnly ? 'Show side panels' : 'Map only'}</button>
-              <button onClick={() => setTourOn((v) => !v)} aria-pressed={tourOn} className={cx(hdr, tourOn && '!bg-[#3d67e6] !text-white')} data-testid="edit-present-tour"><Footprints className="h-4 w-4" />{t('Walkthrough')}</button>
-              <button onClick={() => dispatch({ t: 'undo' })} disabled={!hist.past.length} className={hdr}><Undo2 className="h-4 w-4" />Undo</button>
-              <button onClick={() => dispatch({ t: 'redo' })} disabled={!hist.future.length} className={hdr}><Redo2 className="h-4 w-4" />Redo</button>
-              <button onClick={exitFull} className="flex items-center gap-1.5 rounded-lg bg-gold-500 px-2.5 py-1.5 text-[12px] font-bold text-ink-950" data-testid="edit-exit-full"><Minimize2 className="h-4 w-4" />{t('Exit presentation')}</button>
-            </div>
+      {/* the map and the live seat list: nothing else */}
+      <div className={cx('grid min-h-0 grid-cols-[minmax(0,1fr)] gap-2', full ? 'flex-1 lg:grid-cols-[minmax(0,1fr)_400px]' : 'h-[calc(100vh-150px)] min-h-[560px] lg:grid-cols-[minmax(0,1fr)_350px]')} data-testid="edit-stage">
+        <section ref={mapBox} className="relative min-h-[420px] overflow-hidden rounded-2xl">
+          <EditMap units={unitsFc} acLines={acLines} pcLines={pcLines} activeLines={activeLines} pcSelLines={pcSelLines} mandalLines={mandalLines} districtLines={districtLines} names={names} labels={labels} pcLabels={pcLabels}
+            bbox={planBox} focus={focus} activeSeat={active} editing pick={pick} dragPaint={dragPaint} paintBy={pick === 'ac' ? 'pc' : 'ac'} movedVillages={movedVillages} selectedUnit={intoMandal && mandalTarget !== null ? mandalTarget : unitSel} raised={sel} pcPicked flat={doc.pcs.length < 2} isolating={isolating} focusUnits={isoLines ? focusUnits : null} villageKey={`edit-${plan.ds}`} villageShapes={villageShapes} villageKeep={villageKeep}
+            look={mapLook} onLook={(l) => setLook({ ...l, others: look.others })} onLevel={setLevel} padRight={showView ? 300 : 0} padLeft={0} padBottom={0}
+            describe={describe} onStrokeStart={onStrokeStart} onUnit={onUnit} onStrokeEnd={onStrokeEnd} onPick={(i) => pickUnit(i)} />
+          <div className="absolute left-3 top-3 z-10 flex flex-wrap items-center gap-1.5">
+            <button onClick={wholePlan} className="flex items-center gap-1 rounded-lg bg-white/95 px-2 py-1 text-[11.5px] font-semibold text-ink-900 shadow-lift ring-1 ring-ink-200" title="Show the whole plan" data-testid="edit-whole"><Crosshair className="h-3.5 w-3.5" />{plan.ds === 'state' && !plan.approx ? 'Whole Telangana' : 'Whole plan'}</button>
+            <label className="flex items-center gap-1 rounded-lg bg-white/95 px-2 py-1 text-[11.5px] font-semibold text-ink-900 shadow-lift ring-1 ring-ink-200">Colour by
+              <select value={view.color} onChange={(e) => setView({ ...view, color: e.target.value as ColorMode })} className="rounded bg-transparent font-normal" data-testid="edit-color">
+                {COLOR_MODES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+              </select>
+            </label>
           </div>
-        ) : null}
-
-        {/* ---------------- selection bar: always above the map (desktop, phone, full screen) */}
-        <div ref={selectBar} className="mb-2 scroll-mt-2 rounded-2xl bg-ink-950 p-2.5 text-white shadow-lift" data-testid="select-bar">
-          <div className="grid grid-cols-2 items-end gap-2 sm:flex sm:flex-wrap">
-            <label className="min-w-0 sm:min-w-[200px] sm:max-w-[300px] sm:flex-1"><span className="text-[11.5px] font-medium text-ink-300">Parliament (PC)</span>
-              <select value={pcSel ?? ''} onChange={(e) => pickPc(e.target.value ? +e.target.value : null)} className="mt-0.5 w-full rounded-lg bg-white px-2 py-2 text-[13px] font-semibold text-ink-900" data-testid="pick-pc">
-                <option value="">All {doc.pcs.length} Parliament seats</option>
-                {doc.pcs.map((p) => <option key={p.no} value={p.no}>PC {p.no}. {p.name}{R.PR[p.no] && R.PR[p.no].res !== 'GEN' ? ` (${R.PR[p.no].res})` : ''}</option>)}
-              </select>
-            </label>
-            <label className="min-w-0 sm:min-w-[200px] sm:max-w-[300px] sm:flex-1"><span className="text-[11.5px] font-medium text-ink-300">Assembly (AC)</span>
-              <select value={sel ?? ''} onChange={(e) => pickSeat(e.target.value === '' ? null : +e.target.value)} className="mt-0.5 w-full rounded-lg bg-white px-2 py-2 text-[13px] font-semibold text-ink-900" data-testid="pick-ac">
-                <option value="">{pcSel ? `Choose one of ${seatsOfPc(pcSel).length} ACs in PC ${pcSel}…` : `Choose one of ${doc.acs.length} ACs…`}</option>
-                {pcList.map((no) => (
-                  <optgroup key={no} label={no === NO_PC ? 'Not in any PC' : `PC ${no}. ${pcName(no)}`}>
-                    {seatsOfPc(no).map((k) => <option key={k} value={k}>AC {seatName(k)}{R.E[k].res !== 'GEN' ? ` (${R.E[k].res})` : ''}</option>)}
-                  </optgroup>
-                ))}
-              </select>
-            </label>
-            <div className="col-span-2 sm:min-w-[200px] sm:max-w-[260px] sm:flex-1">
-              <MandalFinder ctx={ctx} own={own} inPlan={inPlan} seatName={seatName} active={active} onPick={(i) => pickUnit(i, true)} onAdd={(i) => { if (active !== null) apply(moveUnits(doc, [i], active)); pickUnit(i, true) }} />
-            </div>
-            <div className="col-span-2 sm:col-span-1">
-              <span className="text-[11.5px] font-medium text-ink-300">Tap on map</span>
-              <div className="mt-0.5 grid grid-cols-2 rounded-lg bg-glass/10 p-0.5 sm:flex" role="radiogroup" aria-label="What a click on the map does">
-                <button role="radio" aria-checked={mode === 'select'} onClick={() => setMode('select')} className={cx('flex items-center justify-center gap-1 rounded-md px-3 py-1.5 text-[12.5px] font-bold', mode === 'select' ? 'bg-white text-ink-950' : 'text-ink-200 hover:bg-glass/10')} data-testid="mode-select"><MousePointerClick className="h-4 w-4" />Select</button>
-                <button role="radio" aria-checked={mode === 'edit'} onClick={() => setMode('edit')} title="Move mandals, villages or whole ACs by colour: tap a colour, then tap the map (M)" className={cx('flex items-center justify-center gap-1 rounded-md px-3 py-1.5 text-[12.5px] font-bold', mode === 'edit' ? 'bg-gold-500 text-ink-950' : 'text-ink-200 hover:bg-glass/10')} data-testid="mode-edit"><Paintbrush className="h-4 w-4" />Move by colour</button>
-              </div>
-            </div>
-            <label className="min-w-0"><span className="text-[11.5px] font-medium text-ink-300">Show</span>
-              <select value={show} onChange={(e) => { const v = e.target.value as 'all' | 'pc' | 'ac'; setShow(v); if (v === 'all') setFocus({ box: planBox, key: `all:${Date.now()}`, kind: 'plan' }); else if (v === 'pc' && pcSel) zoomTo(seatsOfPc(pcSel).flatMap((k) => R.E[k].u), `s${pcSel}`, 'pc'); else if (v === 'ac' && sel !== null) zoomTo(R.E[sel].u, `s${sel}`) }} className="mt-0.5 block w-full rounded-lg bg-white px-2 py-2 text-[13px] font-semibold text-ink-900 sm:w-auto" data-testid="show-select">
-                <option value="all">Whole plan</option>
-                <option value="pc" disabled={!pcSel}>Only the selected PC</option>
-                <option value="ac" disabled={sel === null}>Only the selected AC</option>
-              </select>
-            </label>
-            <button onClick={() => setShowView(!showView)} className={cx('flex items-center justify-center gap-1.5 self-end rounded-lg px-3 py-2 text-[12.5px] font-bold', showView ? 'bg-gold-500 text-ink-950' : 'bg-glass/10 text-white hover:bg-glass/20')} data-testid="edit-customize"><Palette className="h-4 w-4" />Colours</button>
-          </div>
-          <p className={cx('mt-1.5 text-[11.5px] text-ink-200', full && 'hidden')} data-testid="edit-status">
-            {mode === 'edit'
-              ? <>Moving by colour: use the bar under the map. <button onClick={() => setMode('select')} className="ml-1 rounded bg-glass/15 px-1.5 font-semibold text-white hover:bg-glass/25" data-testid="edit-stop">Stop (Esc)</button></>
-              : sel !== null
-                ? <>Selected AC <b className="text-white">{seatName(sel)}</b> in PC {doc.acs[sel].pc}. {pcName(doc.acs[sel].pc)}. Press <b>Move by colour</b> (or M) to move mandals, villages or whole ACs: tap a colour, then tap the map.</>
-                : pcSel !== null
-                  ? <>Selected PC <b className="text-white">{pcSel}. {pcName(pcSel)}</b>. Choose an AC above or click one on the map.</>
-                  : <><Eye className="mr-1 inline h-3.5 w-3.5" />Choose a Parliament (PC) or Assembly (AC) seat above, or click any seat on the map to select it.</>}
-          </p>
-        </div>
-
-        <div className={cx('grid min-h-0 grid-cols-[minmax(0,1fr)] gap-2', full && mapOnly ? 'lg:grid-cols-1 [&>aside]:hidden' : 'lg:grid-cols-[280px_minmax(0,1fr)_380px]', full ? 'min-h-0 flex-1' : 'lg:h-[calc(100vh-130px)] lg:min-h-[540px]')}>
-          {/* ---------------- tree of PCs and ACs */}
-          <aside className="order-3 flex max-h-[70vh] min-h-0 flex-col overflow-hidden rounded-2xl bg-white ring-1 ring-ink-100 lg:order-none lg:max-h-none" data-testid="edit-pickers">
-            <p className="border-b border-ink-100 px-3 py-2 text-[11.5px] font-semibold text-ink-600">All Parliament (PC) and Assembly (AC) seats</p>
-            <div className="min-h-0 flex-1 overflow-y-auto p-2" data-testid="edit-tree">
-              {doc.pcs.map((p) => {
-                const st = R.PR[p.no], open = pcSel === p.no
-                return (
-                  <div key={p.no} className={cx('mb-1 rounded-xl', open ? 'bg-ink-50 ring-1 ring-ink-200' : '')}>
-                    <button onClick={() => pickPc(open ? null : p.no)} className="flex w-full items-center gap-1.5 rounded-xl px-2 py-1.5 text-left text-[12px] hover:bg-ink-50" data-testid="tree-pc">
-                      {open ? <ChevronDown className="h-3.5 w-3.5 shrink-0" /> : <ChevronRight className="h-3.5 w-3.5 shrink-0" />}
-                      <i className="h-3 w-3 shrink-0 rounded-sm ring-1 ring-black/10" style={{ background: pcColor(doc, p.no, look.shade, order) }} />
-                      <span className="min-w-0 flex-1 truncate font-semibold">PC {p.no}. {p.name}</span>
-                      {st && st.res !== 'GEN' ? <span className="rounded px-1 text-[10px] font-bold text-white" style={{ background: st.res === 'ST' ? '#15803d' : RES_COLOR[st.res] }}>{st.res}</span> : null}
-                      <span className="text-[10.5px] tabular-nums text-ink-500">{st?.acs.length ?? 0} ACs</span>
-                    </button>
-                    {open ? (
-                      <div className="pb-1 pl-5 pr-1">
-                        {seatsOfPc(p.no).map((k) => {
-                          const s = R.E[k]
-                          return (
-                            <button key={k} onClick={() => pickSeat(k)} className={cx('flex w-full items-center gap-1.5 rounded-lg px-1.5 py-1 text-left text-[11.5px]', sel === k ? (mode === 'edit' ? 'bg-amber-100 ring-1 ring-amber-300' : 'bg-sky-100 ring-1 ring-sky-300') : 'hover:bg-white')} data-testid="tree-ac">
-                              <i className="h-2.5 w-2.5 shrink-0 rounded-sm ring-1 ring-black/10" style={{ background: palette[k] }} />
-                              <span className="min-w-0 flex-1 truncate">AC {seatName(k)}</span>
-                              {s.res !== 'GEN' ? <span className="text-[10px] font-bold" style={{ color: RES_COLOR[s.res] }}>{s.res}</span> : null}
-                              <span className={cx('w-12 text-right text-[10.5px] tabular-nums', s.ok ? 'text-emerald-700' : 'font-bold text-rose-700')}>{sg(s.dev)}%</span>
-                              {devLevel(s.dev) ? <StatusBadge level={devLevel(s.dev)!} title={`${sg(s.dev)}% vs the average seat`} /> : null}
-                              {!s.one ? <StatusBadge level="bad" title="Not in one piece" /> : null}
-                            </button>
-                          )
-                        })}
-                      </div>
-                    ) : null}
-                  </div>
-                )
-              })}
-              {seatsOfPc(NO_PC).length ? (
-                <div className="mb-1 rounded-xl bg-rose-50 ring-1 ring-rose-200" data-testid="tree-no-pc">
-                  <p className="px-2 py-1.5 text-[12px] font-semibold text-rose-800">Not in any PC ({seatsOfPc(NO_PC).length})</p>
-                  <div className="pb-1 pl-5 pr-1">
-                    {seatsOfPc(NO_PC).map((k) => (
-                      <button key={k} onClick={() => pickSeat(k)} className={cx('flex w-full items-center gap-1.5 rounded-lg px-1.5 py-1 text-left text-[11.5px]', sel === k ? 'bg-sky-100 ring-1 ring-sky-300' : 'hover:bg-white')}>
-                        <i className="h-2.5 w-2.5 shrink-0 rounded-sm ring-1 ring-black/10" style={{ background: palette[k] }} />
-                        <span className="min-w-0 flex-1 truncate">AC {seatName(k)}</span>
-                      </button>
+          {showView ? (
+            <div className="absolute bottom-3 right-3 top-3 z-20" data-testid="colour-panel">
+              <LookPanel look={look} onChange={setLook} onClose={() => setShowView(false)} testid="edit-look" extra={
+                <>
+                  <p className="pt-1 text-[11.5px] font-semibold text-ink-600">Your colour for each PC</p>
+                  <p className="text-[10.5px] text-ink-500">Its ACs get shades of it. Pick one AC's own colour under Details → AC. Saved with the plan.</p>
+                  <div className="mt-1 max-h-[220px] space-y-0.5 overflow-y-auto pr-1">
+                    {doc.pcs.map((p) => (
+                      <label key={p.no} className="flex items-center gap-2 rounded px-1 py-0.5 hover:bg-ink-50">
+                        <input type="color" value={pcBase(doc, p.no, order)} onChange={(e) => liveColor(setPcColor(docRef.current, p.no, e.target.value))} className="h-6 w-8 cursor-pointer rounded border-0 bg-transparent p-0" data-testid="pc-color" />
+                        <span className="min-w-0 flex-1 truncate">PC {p.no}. {p.name}</span>
+                      </label>
                     ))}
                   </div>
-                </div>
-              ) : null}
+                  <button onClick={() => apply(clearColors(doc))} disabled={!doc.colors} className="mt-1 rounded-lg px-2 py-1 text-[11.5px] font-semibold ring-1 ring-ink-200 hover:bg-ink-50 disabled:opacity-40">Back to default PC colours</button>
+                  <Legend mode={view.color} />
+                </>
+              } />
             </div>
-            <div className="border-t border-ink-100 p-2.5 text-[11px] text-ink-600">
-              <p>{fmt(R.inPlan.filter(Boolean).length - unassigned.length)} of {fmt(R.inPlan.filter(Boolean).length)} mandal units in a seat{unassigned.length ? <b className="text-rose-700"> · {unassigned.length} not in any seat</b> : null}</p>
-              <p>{changeList.length ? `${changeList.length} change(s) from the delivered plan` : 'No changes yet: this is the plan as delivered.'}</p>
-            </div>
-          </aside>
+          ) : null}
+        </section>
 
-          {/* ---------------- map */}
-          <section ref={mapBox} className={cx('relative order-1 scroll-mt-1 h-[68vh] min-h-[380px] lg:order-none lg:h-auto')}>
-            <EditMap units={unitsFc} acLines={acLines} pcLines={pcLines} activeLines={activeLines} pcSelLines={pcSelLines} mandalLines={mandalLines} districtLines={districtLines} names={names} labels={labels} pcLabels={pcLabels}
-              bbox={planBox} focus={focus} activeSeat={active} editing={mode === 'edit'} pick={pick} dragPaint={dragPaint} paintBy={mode === 'edit' ? (pick === 'ac' ? 'pc' : 'ac') : null} movedVillages={movedVillages} selectedUnit={intoMandal && mandalTarget !== null ? mandalTarget : unitSel} raised={sel} pcPicked={pcSel !== null || mode === 'edit'} flat={doc.pcs.length < 2} isolating={isolating} focusUnits={isoLines ? focusUnits : null} villageKey={`edit-${plan.ds}`} villageShapes={villageShapes} villageKeep={villageKeep}
-              look={mapLook} onLook={(l) => setLook({ ...l, others: look.others })} onLevel={setLevel} padRight={showView ? 300 : 0} padLeft={cardOn && !showView ? (full ? 370 : 310) : 0} padBottom={mode === 'edit' && !showView ? 150 : 0}
-              describe={describe} onStrokeStart={onStrokeStart} onUnit={onUnit} onStrokeEnd={onStrokeEnd} onPick={(i) => pickUnit(i)} />
-            <div className="absolute left-3 top-3 z-10 flex flex-wrap items-center gap-1.5">
-              <label className="flex items-center gap-1 rounded-xl bg-white/95 px-2 py-1 text-[11.5px] font-semibold shadow-lift ring-1 ring-ink-200">Colour by
-                <select value={view.color} onChange={(e) => setView({ ...view, color: e.target.value as ColorMode })} className="rounded bg-transparent font-normal" data-testid="edit-color">
-                  {COLOR_MODES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-                </select>
-              </label>
-              <button onClick={wholePlan} className="flex items-center gap-1 rounded-xl bg-white/95 px-2 py-1 text-[11.5px] font-semibold shadow-lift ring-1 ring-ink-200" title="Show the whole plan" data-testid="edit-whole"><Crosshair className="h-3.5 w-3.5" />{plan.ds === 'state' && !plan.approx ? 'Whole Telangana' : 'Whole plan'}</button>
-              {!cardOn ? <button onClick={() => setCardOn(true)} className="flex items-center gap-1 rounded-xl bg-ink-950/80 px-2 py-1 text-[11.5px] font-semibold text-white shadow-lift ring-1 ring-white/15" data-testid="live-card-show"><Eye className="h-3.5 w-3.5" />Figures</button> : null}
-            </div>
-            {cardOn && !showView ? (
-              <div className="pointer-events-none absolute left-3 top-12 z-10 hidden sm:block">
-                <LiveCard doc={doc} R={R} seatNo={seatNo} palette={palette} pcFill={(no) => pcColor(doc, no, look.shade, order)} editing={mode === 'edit'} pick={pick}
-                  ac={mode === 'edit' ? active : sel} pc={mode === 'edit' ? pcTarget : pcSel} last={mode === 'edit' ? lastMove : null} big={full} onClose={() => setCardOn(false)} />
-              </div>
-            ) : null}
-            {mode === 'edit' && !showView ? <div className="pointer-events-none absolute inset-x-2 bottom-7 z-20 hidden sm:left-3 sm:right-14 sm:block">{colourBar}</div> : null}
-            {showView ? (
-              <div className="absolute bottom-3 left-3 top-12 z-20" data-testid="colour-panel">
-                <LookPanel look={look} onChange={setLook} onClose={() => setShowView(false)} testid="edit-look" extra={
-                  <>
-                    <p className="pt-1 text-[11.5px] font-semibold text-ink-600">Your colour for each PC</p>
-                    <p className="text-[10.5px] text-ink-500">Its ACs get shades of it. Pick one AC's own colour in the AC tab. Saved with the plan.</p>
-                    <div className="mt-1 max-h-[220px] space-y-0.5 overflow-y-auto pr-1">
-                      {doc.pcs.map((p) => (
-                        <label key={p.no} className="flex items-center gap-2 rounded px-1 py-0.5 hover:bg-ink-50">
-                          <input type="color" value={pcBase(doc, p.no, order)} onChange={(e) => liveColor(setPcColor(docRef.current, p.no, e.target.value))} className="h-6 w-8 cursor-pointer rounded border-0 bg-transparent p-0" data-testid="pc-color" />
-                          <span className="min-w-0 flex-1 truncate">PC {p.no}. {p.name}</span>
-                        </label>
-                      ))}
-                    </div>
-                    <button onClick={() => apply(clearColors(doc))} disabled={!doc.colors} className="mt-1 rounded-lg px-2 py-1 text-[11.5px] font-semibold ring-1 ring-ink-200 hover:bg-ink-50 disabled:opacity-40">Back to default PC colours</button>
-                    <Legend mode={view.color} />
-                  </>
-                } />
-              </div>
-            ) : null}
-          </section>
-
-          {/* phone: the colour bar sits under the map, so the map stays free to tap */}
-          {mode === 'edit' ? <div className="order-1 min-w-0 sm:hidden">{colourBar}</div> : null}
-
-          {/* ---------------- details */}
-          <aside className="order-2 flex h-[75vh] min-h-[420px] flex-col overflow-hidden rounded-2xl bg-white ring-1 ring-ink-100 lg:order-none lg:h-auto lg:min-h-0" data-testid="edit-details">
-            {/* Move first: pick a level and the map is ready to move it (the colour bar does the rest) */}
-            <div className="border-b border-ink-100 p-1.5" data-testid="move-levels">
-              <p className="px-1 pb-1 text-[11.5px] font-semibold text-ink-600">Move</p>
-              <div className={cx('grid gap-1', doc.pcs.length > 1 ? 'grid-cols-4' : 'grid-cols-3')}>
-                {(LEVELS
-                  .filter(([v]) => v !== 'pcs' || doc.pcs.length > 1)).map(([v, l, h]) => {
-                  const on = mode === 'edit' && (v === 'pcs' ? pick === 'ac' : v === 'acs' ? pick === 'mandal' : v === 'mandals' ? pick === 'village' && villageInto === 'mandal' : pick === 'village' && villageInto === 'seat')
-                  return (
-                    <button key={v} onClick={() => moveLevel(v)} aria-pressed={on} title={`Move ${h}`} className={cx('rounded-lg px-1 py-1.5 text-center leading-tight ring-1', on ? 'bg-gold-500 text-ink-950 ring-gold-500' : 'bg-white text-ink-800 ring-ink-200 hover:bg-ink-50')} data-testid={`move-level-${v}`}>
-                      <span className="block text-[12.5px] font-bold">{l}</span>
-                      <span className={cx('block text-[10px]', on ? 'text-ink-900' : 'text-ink-500')}>{h}</span>
-                    </button>
-                  )
-                })}
-              </div>
-            </div>
-            <div className="flex gap-0.5 border-b border-ink-100 p-1.5">
-              {([['seat', 'Assembly (AC)'], ['pc', 'Parliament (PC)'], ['plan', 'Whole plan'], ['changes', `Changes${changeList.length ? ` (${changeList.length})` : ''}`]] as const).map(([v, l]) => (
-                <button key={v} onClick={() => setTab(v)} className={cx('flex-1 rounded-lg px-1 py-1.5 text-[11px] font-bold', tab === v ? 'bg-ink-950 text-white' : 'text-ink-600 hover:bg-ink-50')} data-testid={`edit-tab-${v}`}>{l}</button>
-              ))}
-            </div>
-            <div className="min-h-0 flex-1 overflow-y-auto p-3 text-[12px]">
-              {tab === 'seat' ? (
-                <SeatTab mpop={mpop} ctx={ctx} plan={plan} doc={doc} R={R} B={B} k={sel ?? (unitSel !== null && own[unitSel] >= 0 ? own[unitSel] : null)} unit={unitSel} palette={palette} active={active} vin={vin}
-                  seatName={seatName} pcName={pcName} onApply={apply} onLiveColor={liveColor} onEdit={(k) => (k === null ? setMode('select') : startEdit(k))} onZoom={(k) => zoomTo(R.E[k].u, `z${k}`)} onUnit={(i) => pickUnit(i, true)} />
-              ) : tab === 'pc' ? (
-                <PcTab order={order} doc={doc} R={R} B={B} pc={pcSel ?? (sel !== null ? doc.acs[sel].pc : null)} plan={plan} palette={palette} active={sel} seatName={seatName} onApply={apply} onLiveColor={liveColor} onSeat={(k) => pickSeat(k)} />
-              ) : tab === 'plan' ? (
-                <PlanTab ctx={ctx} doc={doc} R={R} plan={plan} palette={palette} shade={look.shade} order={order} seatName={seatName} problems={problems} onSeat={(k) => pickSeat(k)} onPc={(n) => pickPc(n)} onUnit={(i) => pickUnit(i, true)} />
-              ) : (
-                <div data-testid="edit-changes">
-                  {changeList.length ? (
-                    <>
-                      <ul className="space-y-0.5">{changeList.map((c, i) => <li key={i} className="rounded bg-ink-50 px-2 py-1">{c}</li>)}</ul>
-                      <button onClick={() => { if (window.confirm('Go back to the plan as delivered? (You can undo this.)')) apply(fresh(plan, ctx)) }} className="mt-3 flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 font-semibold text-rose-700 ring-1 ring-rose-200 hover:bg-rose-50" data-testid="edit-reset"><RotateCcw className="h-4 w-4" />Back to the delivered plan</button>
-                    </>
-                  ) : <p className="text-ink-500">No changes yet. The map shows the plan as delivered.</p>}
-                </div>
-              )}
-            </div>
-          </aside>
-        </div>
+        <aside className="flex min-h-[420px] flex-col overflow-hidden rounded-2xl bg-white ring-1 ring-ink-100" data-testid="edit-details">
+          {details ? detailsBody : livePanel}
+        </aside>
       </div>
-      <p className="px-1 text-[11px] text-ink-500">
-        Data: Census 2011 on the model's mandal units (as delivered). Muslim % is an estimate where shown. "One piece" uses mandal border contacts. Reservation "by the rule": {plan.approx ? `ST = the ${plan.rule.st_total} ACs with the highest ST % in this model; SC = each district's share (as in the model) to its highest-SC % ACs; Parliament seats are not reserved by a rule here. Seats sit on the state mandal map, where Mancherial town and Naspur are cut a little differently from the model's own Census units` : plan.rule.sc === 'district_quota' ? 'ST = the 16 ACs with the highest ST % statewide; SC = each district\'s share to its highest-SC % ACs; Parliament: 2 highest ST % are ST, then 4 highest SC % are SC' : plan.rule.st ? 'ST 2 (3rd possible), SC 2 (3rd possible), SC ACs should not touch; PC 1 general, PC 2 possibly SC' : 'the highest-SC % AC is SC'}. Your edits are kept in this browser; save a version or a file to keep copies.
-      </p>
-      {dialog === 'versions' ? <VersionsDialog plans={loaded.data.plans} onClose={closeDialog} onOpen={(v) => { setDialog(null); setNotice(`Opened version "${v.name}".`); onOpen(v.doc) }} onExport={(v) => download(`${v.code}-${v.name.replace(/[^a-z0-9]+/gi, '-')}.json`, exportJson(v.doc, v.name))} /> : null}
+      {!full ? (
+        <p className="px-1 text-[11px] text-ink-500">
+          Click a seat in the list, then click the map (Shift+drag paints many). Alt+click looks at a mandal without moving it. Ctrl+Z undoes. Data: Census 2011 on the model's mandal units (as delivered). Muslim % is an estimate where shown. "One piece" uses mandal border contacts. Reservation "by the rule": {plan.approx ? `ST = the ${plan.rule.st_total} ACs with the highest ST % in this model; SC = each district's share (as in the model) to its highest-SC % ACs; Parliament seats are not reserved by a rule here. Seats sit on the state mandal map, where Mancherial town and Naspur are cut a little differently from the model's own Census units` : plan.rule.sc === 'district_quota' ? 'ST = the 16 ACs with the highest ST % statewide; SC = each district\'s share to its highest-SC % ACs; Parliament: 2 highest ST % are ST, then 4 highest SC % are SC' : plan.rule.st ? 'ST 2 (3rd possible), SC 2 (3rd possible), SC ACs should not touch; PC 1 general, PC 2 possibly SC' : 'the highest-SC % AC is SC'}. Your edits are kept in this browser; Save keeps a named copy that Mapping models lists.
+        </p>
+      ) : null}
+      {dialog === 'versions' ? <VersionsDialog plans={loaded.data.plans} onClose={closeDialog} onOpen={(v) => { setDialog(null); setNotice(`Opened "${v.name}".`); onOpen(v.doc, { id: v.id, name: v.name }) }} onExport={(v) => download(`${v.code}-${v.name.replace(/[^a-z0-9]+/gi, '-')}.json`, exportJson(v.doc, v.name))} /> : null}
       {dialog === 'pdf' ? <PdfDialog busy={busy} pc={pcSel} pcLabel={pcSel ? `${pcSel}. ${pcName(pcSel)}` : ''} onClose={closeDialog} onDownload={pdf} /> : null}
     </div>
   )

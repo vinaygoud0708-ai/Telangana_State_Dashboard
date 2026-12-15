@@ -291,9 +291,11 @@ export function saveWork(doc: Doc, ctx: Ctx) {
   // the earlier editor's moves are now part of the working copy
   try { const o = JSON.parse(localStorage.getItem(OLD_MOVES_KEY) ?? '{}'); if (o[doc.code]) { delete o[doc.code]; localStorage.setItem(OLD_MOVES_KEY, JSON.stringify(o)) } } catch { /* ignore */ }
 }
-export function saveVersion(doc: Doc, name: string): Version {
+/** Save a named copy; with the id of a saved copy, that copy is replaced (and moves to the top of the list). */
+export function saveVersion(doc: Doc, name: string, id?: string): Version {
   const s = readStore()
-  const v: Version = { id: `v${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, name: name.trim().slice(0, 80) || 'My version', code: doc.code, saved: new Date().toISOString(), doc }
+  const v: Version = { id: id ?? `v${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, name: name.trim().slice(0, 80) || 'My version', code: doc.code, saved: new Date().toISOString(), doc }
+  s.versions = s.versions.filter((x) => x.id !== v.id)
   s.versions.unshift(v)
   writeStore(s)
   return v
