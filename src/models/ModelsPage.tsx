@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowLeft, Footprints, Presentation, Crosshair, ExternalLink, FileText, Layers, Loader2, Maximize2, Minimize2, Paintbrush, PenTool, Shapes, SlidersHorizontal, Split, X } from 'lucide-react'
+import { ArrowLeft, Footprints, Presentation, Crosshair, ExternalLink, FileText, Layers, Loader2, FolderOpen, Maximize2, Minimize2, PenTool, Trash2, Shapes, SlidersHorizontal, Split, X } from 'lucide-react'
 import { PresentCards, PresentTitle } from '../shell/PresentCards'
 import { useKept } from '../lib/keep'
 import { Tour } from '../shell/Tour'
@@ -229,6 +229,7 @@ function PlanViewer() {
         </select>
       </label>
       <aside className="hidden space-y-3 lg:block" data-testid="plan-list">
+        <MySaved />
         {groups.map(([label, ps]) => (
           <div key={label} className="rounded-2xl bg-white p-2 ring-1 ring-ink-100">
             <p className="px-2 pb-1 pt-1 text-[10px] font-bold uppercase tracking-[0.14em] text-ink-500">{label}</p>
@@ -254,7 +255,6 @@ function PlanViewer() {
             <div className="flex flex-wrap gap-2">
               <button onClick={edit} disabled={!g} className="flex items-center gap-1.5 rounded-xl bg-teal-500 px-3 py-2 text-[12px] font-bold text-white hover:bg-teal-400 disabled:opacity-50" data-testid="edit-in-planner"><PenTool className="h-4 w-4" />Edit in Scenario planner</button>
               {editable(plan.code) ? <a href={`#/models/edit/${encodeURIComponent(plan.code)}${pcFocus ? `/${pcFocus}` : ''}`} className="flex items-center gap-1.5 rounded-xl bg-gold-500 px-3 py-2 text-[12px] font-bold text-ink-950 hover:bg-gold-400" data-testid="edit-plan-button"><Split className="h-4 w-4" />Edit this plan</a> : null}
-              {editable(plan.code) ? <a href={`#/models/edit/${encodeURIComponent(plan.code)}${pcFocus ? `/${pcFocus}` : ''}/move`} title="Opens this plan in the Plan editor: tap a seat colour, then tap mandals or villages on the map to move them" className="flex items-center gap-1.5 rounded-xl bg-rose-600 px-3 py-2 text-[12px] font-bold text-white hover:bg-rose-500" data-testid="move-by-colour"><Paintbrush className="h-4 w-4" />Move mandals & villages</a> : null}
               <button onClick={() => setShowPdf(true)} disabled={!g} className="flex items-center gap-1.5 rounded-xl bg-ink-900 px-3 py-2 text-[12px] font-bold text-white disabled:opacity-50" data-testid="model-pdf"><FileText className="h-4 w-4" />Download PDF</button>
               <button onClick={enter} disabled={!g} className="flex items-center gap-1.5 rounded-xl bg-[#f2b632] px-3 py-2 text-[12px] font-bold text-[#1a1204] disabled:opacity-50" data-testid="model-present"><Presentation className="h-4 w-4" />{t('Presentation mode')}</button>
               <button onClick={startTour} disabled={!g} className="flex items-center gap-1.5 rounded-xl bg-[#3d67e6] px-3 py-2 text-[12px] font-bold text-white disabled:opacity-50" data-testid="model-tour"><Footprints className="h-4 w-4" />{t('Walkthrough')}</button>
@@ -443,6 +443,40 @@ function PdfDialog({ plan, initialPc, onClose, onDownload }: { plan: ModelPlan; 
           {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileText className="h-4 w-4" />}Download PDF
         </button>
       </div>
+    </div>
+  )
+}
+
+// ------------------------------------------------------------------ plans saved in the Plan editor (this browser)
+interface SavedPlan { id: string; name: string; code: string; saved: string }
+const STORE_KEY = 'tsd-model-edit-v1'
+function readSaved(): SavedPlan[] {
+  try {
+    const s = JSON.parse(localStorage.getItem(STORE_KEY) ?? 'null') as { versions?: SavedPlan[] } | null
+    return Array.isArray(s?.versions) ? s!.versions.map(({ id, name, code, saved }) => ({ id, name, code, saved })) : []
+  } catch { return [] }
+}
+function dropSaved(id: string) {
+  try {
+    const s = JSON.parse(localStorage.getItem(STORE_KEY) ?? 'null') as { versions?: SavedPlan[] } | null
+    if (s && Array.isArray(s.versions)) { s.versions = s.versions.filter((v) => v.id !== id); localStorage.setItem(STORE_KEY, JSON.stringify(s)) }
+  } catch { /* ignore */ }
+}
+/** "My saved plans": every plan saved under a name in the Plan editor, one click opens it ready to show or edit */
+function MySaved() {
+  const [list, setList] = useState(readSaved)
+  return (
+    <div className="rounded-2xl bg-white p-2 ring-1 ring-ink-100" data-testid="my-saved">
+      <p className="flex items-center gap-1.5 px-2 pb-1 pt-1 text-[12px] font-bold text-ink-800"><FolderOpen className="h-4 w-4" />My saved plans</p>
+      {list.length ? list.map((v) => (
+        <div key={v.id} className="group flex items-center gap-1 rounded-xl hover:bg-ink-50">
+          <a href={`#/models/edit/${encodeURIComponent(v.code)}/v/${v.id}`} className="min-w-0 flex-1 px-2 py-1.5 text-[12px]" data-testid="my-saved-open">
+            <b className="block truncate text-ink-950">{v.name}</b>
+            <span className="block truncate text-[11px] text-ink-500">{v.code} · {new Date(v.saved).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span>
+          </a>
+          <button onClick={() => { if (window.confirm(`Delete "${v.name}" from this browser?`)) { dropSaved(v.id); setList(readSaved()) } }} title="Delete" className="mr-1 rounded-lg p-1 text-ink-400 opacity-0 hover:bg-rose-50 hover:text-rose-700 group-hover:opacity-100"><Trash2 className="h-3.5 w-3.5" /></button>
+        </div>
+      )) : <p className="px-2 pb-1.5 text-[11.5px] text-ink-500">None yet. In the Plan editor, press Save and the plan shows up here.</p>}
     </div>
   )
 }

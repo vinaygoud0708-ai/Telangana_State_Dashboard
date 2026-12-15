@@ -286,6 +286,19 @@ export function EditMap(p: Props) {
     }, 120)
     return () => clearTimeout(t)
   }, [ready, p.focus?.key, p.padRight, p.padLeft, p.padBottom]) // eslint-disable-line react-hooks/exhaustive-deps
+  // the map box changes size (presentation, side panels): keep the same view, only resize
+  useEffect(() => {
+    const map = mapRef.current, el = box.current
+    if (!ready || !map || !el || typeof ResizeObserver === 'undefined') return
+    let raf = 0, w = el.clientWidth, h = el.clientHeight
+    const ro = new ResizeObserver(() => {
+      if (el.clientWidth === w && el.clientHeight === h) return
+      w = el.clientWidth; h = el.clientHeight
+      cancelAnimationFrame(raf); raf = requestAnimationFrame(() => map.resize())
+    })
+    ro.observe(el)
+    return () => { cancelAnimationFrame(raf); ro.disconnect() }
+  }, [ready])
   // first view: the whole plan
   useEffect(() => {
     const map = mapRef.current
