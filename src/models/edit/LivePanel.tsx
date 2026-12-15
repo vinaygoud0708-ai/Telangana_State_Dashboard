@@ -56,6 +56,7 @@ export function LivePanel(p: {
         <p className={cx('mt-1.5 text-ink-600', p.big ? 'text-[13px]' : 'text-[11.5px]')} data-testid="live-what">
           A click moves <b className="text-ink-950">{WHAT[p.level]}</b>{p.lock === 'auto' ? ' (set by zoom)' : ''}.
           {(p.level === 'villages' || intoMandal) && !p.villagesReady ? ' Loading villages…' : ''}
+          {' '}Click it again to take it back out.
         </p>
       </div>
 
@@ -70,7 +71,6 @@ export function LivePanel(p: {
               </div>
               <div className="mt-2 flex flex-wrap gap-1">
                 <button onClick={p.onMandalChoose} className="rounded-md px-2 py-1 text-[11.5px] font-semibold ring-1 ring-ink-200 hover:bg-ink-50" data-testid="mandal-choose">Choose another mandal</button>
-                <button onClick={p.onMandalHome} className="rounded-md px-2 py-1 text-[11.5px] font-semibold ring-1 ring-ink-200 hover:bg-ink-50" data-testid="mandal-home">Click sends villages back home</button>
               </div>
             </>
           ) : <p className="rounded-lg bg-amber-50 p-2 text-amber-900 ring-1 ring-amber-200">Click the mandal on the map that villages should go into. Then click the villages.</p>}
@@ -112,10 +112,6 @@ export function LivePanel(p: {
                 </button>
               )
             })}
-            <button onClick={p.onErase} aria-pressed={p.erase} className={cx('mt-1 flex w-full items-center gap-2 rounded-lg px-2 text-left', row, p.erase ? 'bg-[#f2b632]/15 ring-2 ring-[#f2b632]' : 'hover:bg-ink-50')} data-testid="live-erase">
-              <i className={cx('shrink-0 rounded border border-dashed border-ink-400 bg-white', p.big ? 'h-5 w-5' : 'h-4 w-4')} />
-              <span className="font-semibold text-ink-700">{pcs ? 'Take out of every PC' : 'Take out of every seat'}</span>
-            </button>
             {p.more ? <button onClick={() => p.more!.onAll(!p.more!.all)} className="mt-1 w-full rounded-lg px-2 py-1 text-left text-[11.5px] font-semibold text-ink-600 hover:bg-ink-50" data-testid="live-all">{p.more.all ? 'Only this PC and its neighbours' : `Show all ${p.more.total} ACs`}</button> : null}
           </div>
         </>

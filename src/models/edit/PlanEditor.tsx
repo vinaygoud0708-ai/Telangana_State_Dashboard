@@ -286,7 +286,10 @@ function Editor({ loaded, plan, ctx, geo, initial, savedAs, onSaved, onPlan, onO
   // ---- editing (Move by colour): a tap or a drag stroke is one undo step; everything it touches takes the colour picked
   const touchTimer = useRef(0)
   const presentKey = useRef(() => {})
-  const onStrokeStart = useCallback(() => { strokeBase.current = docRef.current; strokeWhat.current = []; strokeFrom.current = null }, [])
+  /** one option for select and deselect: the first thing a click or stroke touches decides: not in the seat = add, already in it = take out */
+  const strokeWay = useRef<'add' | 'remove' | null>(null)
+  const wayFor = (inIt: boolean) => { if (strokeWay.current === null) strokeWay.current = inIt ? 'remove' : 'add'; return strokeWay.current }
+  const onStrokeStart = useCallback(() => { strokeBase.current = docRef.current; strokeWhat.current = []; strokeFrom.current = null; strokeWay.current = null }, [])
   const live = (n: Doc) => { docRef.current = n; dispatch({ t: 'live', doc: n }) }
   /** take the colour of the seat under a tap (no colour picked yet, or "From map") */
   const takeColour = (T: typeof target.current, d: Doc, i: number) => {
@@ -308,7 +311,12 @@ function Editor({ loaded, plan, ctx, geo, initial, savedAs, onSaved, onPlan, onO
       if (T.mandal === -2 || T.picking) { setMandalTarget(i); setPicking(false); setErase(false); strokeBase.current = null; return }
       const v = vid ? vinRef.current?.get(vid) : null
       if (!v) return
-      const to = T.mandal === -1 ? v.home : T.mandal, cur = villageMandal(d, v)
+      const cur = villageMandal(d, v)
+      // a village already in the chosen mandal goes back to its own mandal
+      const way = T.mandal === -1 ? 'add' : wayFor(cur === T.mandal && v.home !== T.mandal)
+      if (way === 'remove' && cur !== T.mandal) return
+      if (way === 'add' && cur === T.mandal) return
+      const to = T.mandal === -1 || way === 'remove' ? v.home : T.mandal
       if (cur === to && d.vil?.[v.id] === undefined) return
       if (strokeFrom.current === null) strokeFrom.current = villageSeat(d, v)
       live(moveVillageToMandal(d, v, to)); what.push(`village ${v.n} into ${U[to].n} mandal`)
@@ -319,11 +327,13 @@ function Editor({ loaded, plan, ctx, geo, initial, savedAs, onSaved, onPlan, onO
       const k = d.own[i]
       if (k < 0) return
       if (T.pc === null) { takeColour(T, d, i); return }
-      if (d.acs[k].pc === T.pc) return
+      const way = T.pc === NO_PC ? 'add' : wayFor(d.acs[k].pc === T.pc)
+      if ((way === 'add') === (d.acs[k].pc === T.pc)) return
+      const to = way === 'remove' ? (plan.acs[k].pc !== T.pc ? plan.acs[k].pc : NO_PC) : T.pc
       if (strokeFrom.current === null) strokeFrom.current = d.acs[k].pc
       const name = `AC ${plan.acs[k].no}. ${d.acs[k].name}`
-      live(seatToPc(d, k, T.pc))
-      what.push(T.pc === NO_PC ? `${name} taken out of PC ${d.acs[k].pc}` : `${name} into PC ${T.pc}`)
+      live(seatToPc(d, k, to))
+      what.push(to === NO_PC ? `${name} taken out of PC ${d.acs[k].pc}` : `${name} into PC ${to}`)
       return
     }
     const k = T.ac
@@ -334,15 +344,21 @@ function Editor({ loaded, plan, ctx, geo, initial, savedAs, onSaved, onPlan, onO
       if (!v) return
       const cur = villageSeat(d, v)
       setUnitSel(i)
-      if (cur === k) return
+      const way = k < 0 ? 'add' : wayFor(cur === k)
+      if ((way === 'add') === (cur === k)) return
+      // taken out: back to its mandal's seat, or out of every seat when that is this seat
+      const to = way === 'remove' ? (d.own[v.home] !== k ? d.own[v.home] : -1) : k
       if (strokeFrom.current === null) strokeFrom.current = cur
-      live(moveVillage(d, v, k)); what.push(`village ${v.n} into ${into(k)}`)
+      live(moveVillage(d, v, to)); what.push(way === 'remove' ? `village ${v.n} taken out of AC ${plan.acs[k].no}${to >= 0 ? `, back to AC ${plan.acs[to].no}` : ''}` : `village ${v.n} into ${into(to)}`)
       return
     }
     setUnitSel(i)
-    if (d.own[i] === k) return
+    const way = k < 0 ? 'add' : wayFor(d.own[i] === k)
+    if ((way === 'add') === (d.own[i] === k)) return
+    // taken out: back to the seat it had in the delivered plan, or out of every seat when that is this seat
+    const to = way === 'remove' ? (ctx.orig[i] !== k ? ctx.orig[i] : -1) : k
     if (strokeFrom.current === null) strokeFrom.current = d.own[i]
-    live(moveUnits(d, [i], k)); what.push(`${U[i].n} into ${into(k)}`)
+    live(moveUnits(d, [i], to)); what.push(way === 'remove' ? `${U[i].n} taken out of AC ${plan.acs[k].no}${to >= 0 ? `, back to AC ${plan.acs[to].no}` : ''}` : `${U[i].n} into ${into(to)}`)
   }, [ctx, plan, U]) // eslint-disable-line react-hooks/exhaustive-deps
   const onStrokeEnd = useCallback(() => {
     const base = strokeBase.current
