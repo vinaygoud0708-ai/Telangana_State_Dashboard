@@ -30,7 +30,7 @@ import {
 } from './state'
 import { loadVillageIndex } from './villageIndex'
 import { LiveCard, type LastMove } from './LiveCard'
-import { ColourBar, type MoveWhat, type Swatch } from './ColourBar'
+import { ColourBar, LEVELS, type MoveLevel, type MoveWhat, type Swatch } from './ColourBar'
 
 /**
  * Plan editor (#/models/edit/<plan>[/<PC no>]): every imported plan, freely editable at mandal level, in the same way as
@@ -274,6 +274,13 @@ function Editor({ loaded, plan, ctx, geo, initial, onPlan, onOpen }: { loaded: L
     if (pick === 'ac') setMoveWhat('mandal')
   }
 
+  /** the Move buttons beside the map: PCs (whole ACs between PCs), ACs (mandals), Mandals (villages into another mandal), Villages (villages into another AC) */
+  const moveLevel = (v: MoveLevel) => {
+    setMode('edit'); setErase(false); setPicking(false)
+    if (v === 'pcs') { setMoveWhat('ac'); setTab('pc') }
+    else if (v === 'acs') { setMoveWhat('mandal'); setTab('seat') }
+    else { setMoveWhat('village'); setVillageInto(v === 'mandals' ? 'mandal' : 'seat'); setTab('seat') }
+  }
   // ---- editing (Move by colour): a tap or a drag stroke is one undo step; everything it touches takes the colour picked
   const onStrokeStart = useCallback(() => { strokeBase.current = docRef.current; strokeWhat.current = []; strokeFrom.current = null }, [])
   const live = (n: Doc) => { docRef.current = n; dispatch({ t: 'live', doc: n }) }
@@ -512,8 +519,7 @@ function Editor({ loaded, plan, ctx, geo, initial, onPlan, onOpen }: { loaded: L
 
   const lastText = lastMove && lastMove.text ? `Last: ${lastMove.text}${lastMove.seat ? ` · ${lastMove.seat}: ${fmt(lastMove.p0)} (${sg(lastMove.d0)}%) → ${fmt(lastMove.p1)} (${sg(lastMove.d1)}%)` : ''}` : ''
   const colourBar = (
-    <ColourBar what={pick} canWholeAc={doc.pcs.length > 1} onWhat={(w) => { setMoveWhat(w); setErase(false); setPicking(false) }}
-      into={villageInto} onInto={(v) => { setVillageInto(v); setErase(false); setPicking(false) }}
+    <ColourBar what={pick} canWholeAc={doc.pcs.length > 1} onLevel={moveLevel} into={villageInto}
       mandal={mandalTarget !== null ? { name: U[mandalTarget].n, seat: own[mandalTarget] >= 0 ? `AC ${seatName(own[mandalTarget])}` : 'no seat', color: own[mandalTarget] >= 0 ? seatFill(own[mandalTarget]) : '#94a3b8', pop: mpop.get(mandalTarget) ?? U[mandalTarget].p } : null}
       swatches={swatches} brush={pick === 'ac' ? pcTarget : active} erase={erase} picking={picking}
       onBrush={chooseBrush} onErase={() => { setErase(true); setPicking(false) }} onPickFromMap={() => setPicking(!picking)}
@@ -525,6 +531,13 @@ function Editor({ loaded, plan, ctx, geo, initial, onPlan, onOpen }: { loaded: L
 
   // ---- actions
   const enterFull = () => { setFull(true); stage.current?.requestFullscreen?.().catch(() => {}) }
+  // the map's size changes with presentation mode and "Map only": fit what is shown again, after the layout settles
+  const refitSoon = () => setTimeout(() => {
+    if (show === 'ac' && sel !== null) zoomTo(R.E[sel].u, `rf${sel}`)
+    else if (show === 'pc' && pcSel !== null) zoomTo(seatsOfPc(pcSel).flatMap((k) => R.E[k].u), `rf${pcSel}`, 'pc')
+    else setFocus({ box: planBox, key: `rf:${Date.now()}`, kind: 'plan' })
+  }, 350)
+  useEffect(() => { refitSoon() }, [full, mapOnly]) // eslint-disable-line react-hooks/exhaustive-deps
   const exitFull = () => { setFull(false); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}) }
   const download = (name: string, text: string, type = 'application/json') => {
     const a = document.createElement('a')
@@ -656,7 +669,7 @@ function Editor({ loaded, plan, ctx, geo, initial, onPlan, onOpen }: { loaded: L
         </div>
       ) : null}
 
-      <div ref={stage} className={cx(full ? 'fixed inset-0 z-[60] overflow-auto bg-ink-50 p-2' : '')} data-testid="edit-stage">
+      <div ref={stage} className={cx(full ? 'fixed inset-0 z-[60] flex flex-col overflow-hidden bg-ink-50 p-2' : '')} data-testid="edit-stage">
         {tourOn ? (
           <Tour steps={tourSteps} map={null} onClose={() => setTourOn(false)} className="!fixed z-[80] lg:left-[290px] lg:right-[390px]"
             picker={<select value={tPc?.no ?? ''} onChange={(e) => setTourPc(+e.target.value)} aria-label="Parliament seat to walk through" className="max-w-[170px] rounded-md bg-glass/10 px-1.5 py-1 text-[11.5px] font-semibold text-white ring-1 ring-glass/15">
@@ -715,7 +728,7 @@ function Editor({ loaded, plan, ctx, geo, initial, onPlan, onOpen }: { loaded: L
             </label>
             <button onClick={() => setShowView(!showView)} className={cx('flex items-center justify-center gap-1.5 self-end rounded-lg px-3 py-2 text-[12.5px] font-bold', showView ? 'bg-gold-500 text-ink-950' : 'bg-glass/10 text-white hover:bg-glass/20')} data-testid="edit-customize"><Palette className="h-4 w-4" />Colours</button>
           </div>
-          <p className="mt-1.5 text-[11.5px] text-ink-200" data-testid="edit-status">
+          <p className={cx('mt-1.5 text-[11.5px] text-ink-200', full && 'hidden')} data-testid="edit-status">
             {mode === 'edit'
               ? <>Moving by colour: use the bar under the map. <button onClick={() => setMode('select')} className="ml-1 rounded bg-glass/15 px-1.5 font-semibold text-white hover:bg-glass/25" data-testid="edit-stop">Stop (Esc)</button></>
               : sel !== null
@@ -726,7 +739,7 @@ function Editor({ loaded, plan, ctx, geo, initial, onPlan, onOpen }: { loaded: L
           </p>
         </div>
 
-        <div className={cx('grid min-h-0 grid-cols-[minmax(0,1fr)] gap-2', full && mapOnly ? 'lg:grid-cols-1 [&>aside]:hidden' : 'lg:grid-cols-[280px_minmax(0,1fr)_380px]', full ? 'lg:h-[calc(100vh-190px)]' : 'lg:h-[calc(100vh-130px)] lg:min-h-[540px]')}>
+        <div className={cx('grid min-h-0 grid-cols-[minmax(0,1fr)] gap-2', full && mapOnly ? 'lg:grid-cols-1 [&>aside]:hidden' : 'lg:grid-cols-[280px_minmax(0,1fr)_380px]', full ? 'min-h-0 flex-1' : 'lg:h-[calc(100vh-130px)] lg:min-h-[540px]')}>
           {/* ---------------- tree of PCs and ACs */}
           <aside className="order-3 flex max-h-[70vh] min-h-0 flex-col overflow-hidden rounded-2xl bg-white ring-1 ring-ink-100 lg:order-none lg:max-h-none" data-testid="edit-pickers">
             <p className="border-b border-ink-100 px-3 py-2 text-[11.5px] font-semibold text-ink-600">All Parliament (PC) and Assembly (AC) seats</p>
@@ -831,6 +844,22 @@ function Editor({ loaded, plan, ctx, geo, initial, onPlan, onOpen }: { loaded: L
 
           {/* ---------------- details */}
           <aside className="order-2 flex h-[75vh] min-h-[420px] flex-col overflow-hidden rounded-2xl bg-white ring-1 ring-ink-100 lg:order-none lg:h-auto lg:min-h-0" data-testid="edit-details">
+            {/* Move first: pick a level and the map is ready to move it (the colour bar does the rest) */}
+            <div className="border-b border-ink-100 p-1.5" data-testid="move-levels">
+              <p className="px-1 pb-1 text-[11.5px] font-semibold text-ink-600">Move</p>
+              <div className={cx('grid gap-1', doc.pcs.length > 1 ? 'grid-cols-4' : 'grid-cols-3')}>
+                {(LEVELS
+                  .filter(([v]) => v !== 'pcs' || doc.pcs.length > 1)).map(([v, l, h]) => {
+                  const on = mode === 'edit' && (v === 'pcs' ? pick === 'ac' : v === 'acs' ? pick === 'mandal' : v === 'mandals' ? pick === 'village' && villageInto === 'mandal' : pick === 'village' && villageInto === 'seat')
+                  return (
+                    <button key={v} onClick={() => moveLevel(v)} aria-pressed={on} title={`Move ${h}`} className={cx('rounded-lg px-1 py-1.5 text-center leading-tight ring-1', on ? 'bg-gold-500 text-ink-950 ring-gold-500' : 'bg-white text-ink-800 ring-ink-200 hover:bg-ink-50')} data-testid={`move-level-${v}`}>
+                      <span className="block text-[12.5px] font-bold">{l}</span>
+                      <span className={cx('block text-[10px]', on ? 'text-ink-900' : 'text-ink-500')}>{h}</span>
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
             <div className="flex gap-0.5 border-b border-ink-100 p-1.5">
               {([['seat', 'Assembly (AC)'], ['pc', 'Parliament (PC)'], ['plan', 'Whole plan'], ['changes', `Changes${changeList.length ? ` (${changeList.length})` : ''}`]] as const).map(([v, l]) => (
                 <button key={v} onClick={() => setTab(v)} className={cx('flex-1 rounded-lg px-1 py-1.5 text-[11px] font-bold', tab === v ? 'bg-ink-950 text-white' : 'text-ink-600 hover:bg-ink-50')} data-testid={`edit-tab-${v}`}>{l}</button>
