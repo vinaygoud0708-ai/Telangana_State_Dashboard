@@ -5,6 +5,9 @@ import { devLevel } from '../../shell/Status'
 /** One colour of the bar: an Assembly seat (AC) when mandals or villages are moved, a Parliament seat (PC) for whole ACs. */
 export interface Swatch { key: number; no: string; name: string; color: string; pop: number; dev: number; extra?: string }
 export type MoveWhat = 'mandal' | 'village' | 'ac'
+/** the four move levels: PCs (whole ACs between PCs), ACs (mandals between ACs), Mandals (villages between mandals), Villages (villages between ACs) */
+export type MoveLevel = 'pcs' | 'acs' | 'mandals' | 'villages'
+export const LEVELS: Array<[MoveLevel, string, string]> = [['pcs', 'PCs', 'ACs between PCs'], ['acs', 'ACs', 'mandals between ACs'], ['mandals', 'Mandals', 'villages between mandals'], ['villages', 'Villages', 'villages between ACs']]
 /** the mandal villages are being moved into */
 export interface MandalTarget { name: string; seat: string; color: string; pop: number }
 
@@ -21,8 +24,8 @@ const icon = 'grid h-8 w-8 place-items-center rounded-md text-ink-200 hover:bg-w
  * "Drag" makes one finger (or the mouse) paint instead of moving the map; two fingers still zoom.
  */
 export function ColourBar(p: {
-  what: MoveWhat; canWholeAc: boolean; onWhat: (w: MoveWhat) => void
-  into: 'seat' | 'mandal'; onInto: (v: 'seat' | 'mandal') => void; mandal: MandalTarget | null
+  what: MoveWhat; canWholeAc: boolean; onLevel: (l: MoveLevel) => void
+  into: 'seat' | 'mandal'; mandal: MandalTarget | null
   swatches: Swatch[]; brush: number | null; erase: boolean; picking: boolean
   onBrush: (key: number) => void; onErase: () => void; onPickFromMap: () => void
   more: { shown: number; total: number; all: boolean; onAll: (v: boolean) => void } | null
@@ -48,9 +51,10 @@ export function ColourBar(p: {
     <div className="pointer-events-auto rounded-xl bg-ink-950 p-2 text-white shadow-lift ring-1 ring-white/10" data-testid="colour-bar">
       <div className="flex flex-wrap items-center gap-1.5">
         <div className="flex rounded-lg bg-white/[0.06] p-0.5" role="radiogroup" aria-label="What to move" data-testid="move-what">
-          {([['mandal', 'Mandals'], ['village', 'Villages'], ...(p.canWholeAc ? [['ac', 'Whole ACs']] : [])] as Array<[MoveWhat, string]>).map(([v, l]) => (
-            <button key={v} role="radio" aria-checked={p.what === v} onClick={() => p.onWhat(v)} className={seg(p.what === v)} data-testid={`move-${v}`}>{l}</button>
-          ))}
+          {LEVELS.filter(([v]) => v !== 'pcs' || p.canWholeAc).map(([v, l, h]) => {
+            const on = v === 'pcs' ? p.what === 'ac' : v === 'acs' ? p.what === 'mandal' : v === 'mandals' ? toMandal : p.what === 'village' && !toMandal
+            return <button key={v} role="radio" aria-checked={on} title={`Move ${h}`} onClick={() => p.onLevel(v)} className={seg(on)} data-testid={`move-${v}`}>{l}</button>
+          })}
         </div>
         <div className="ml-auto flex items-center gap-0.5">
           <button onClick={() => p.onDragPaint(!p.dragPaint)} aria-pressed={p.dragPaint} title="Paint by dragging: one finger (or the mouse) paints, two fingers move the map" className={cx('flex h-8 items-center gap-1 rounded-md px-2 text-[12px] font-semibold', p.dragPaint ? 'bg-gold-500 text-ink-950' : 'text-ink-200 hover:bg-white/10')} data-testid="drag-paint"><Hand className="h-4 w-4" />Drag</button>
@@ -59,13 +63,6 @@ export function ColourBar(p: {
           <button onClick={p.onDone} title="Stop moving (Esc)" className="h-8 rounded-md bg-white/10 px-3 text-[12px] font-semibold hover:bg-white/20" data-testid="bar-done">Done</button>
         </div>
       </div>
-      {p.what === 'village' ? (
-        <div className="mt-1.5 inline-flex items-center gap-1 rounded-lg bg-white/[0.06] p-0.5 pl-2 text-[12px] text-ink-300" role="radiogroup" aria-label="Move villages into" data-testid="village-into">
-          Into
-          <button role="radio" aria-checked={!toMandal} onClick={() => p.onInto('seat')} className={seg(!toMandal)} data-testid="into-seat">a seat</button>
-          <button role="radio" aria-checked={toMandal} onClick={() => p.onInto('mandal')} className={seg(toMandal)} data-testid="into-mandal">another mandal</button>
-        </div>
-        ) : null}
       <p className="mt-1.5 px-0.5 text-[12px] text-ink-200" data-testid="bar-step">{step}{wait}</p>
       {p.last ? <p className="truncate px-0.5 text-[11px] text-ink-400" title={p.last} data-testid="bar-last">{p.last}</p> : null}
       <div className="mt-1.5 flex gap-1 overflow-x-auto pb-0.5 [scrollbar-width:thin]" role="radiogroup" aria-label="Colours" data-testid="swatches">

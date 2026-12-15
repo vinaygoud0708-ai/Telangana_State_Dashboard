@@ -274,8 +274,10 @@ export function EditMap(p: Props) {
     const t = setTimeout(() => {
       map.resize()
       // side panels over the map only take room on a wide map (on a phone they would squeeze the map into a strip)
-      const wide = (box.current?.clientWidth ?? 0) >= 760
-      const padding = { top: 50, bottom: 40 + (wide ? p.padBottom ?? 0 : 0), left: 30 + (wide ? p.padLeft ?? 0 : 0), right: 30 + (wide ? p.padRight ?? 0 : 0) }
+      // and never more than a share of the map, so a small screen still shows the plan large
+      const W = box.current?.clientWidth ?? 0, H = box.current?.clientHeight ?? 0, wide = W >= 760
+      const side = (v?: number) => (wide ? Math.min(v ?? 0, W * 0.22) : 0)
+      const padding = { top: 50, bottom: 40 + (wide ? Math.min(p.padBottom ?? 0, H * 0.18) : 0), left: 30 + side(p.padLeft), right: 30 + side(p.padRight) }
       const z = Math.min(map.cameraForBounds(f.box, { padding })?.zoom ?? map.getZoom(), 11.5)
       steps.current = stepsFor(f.kind === 'plan' && p.flat ? 'pc' : f.kind, z)
       setFitZoom(z)
