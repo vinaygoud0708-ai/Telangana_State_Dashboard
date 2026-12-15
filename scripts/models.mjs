@@ -269,4 +269,17 @@ if (fs.existsSync(pcFile)) {
   fs.writeFileSync(path.join(out, 'pc-editor.json'), txt)
   console.log('pc-editor', P.plans.length, 'plans', fs.statSync(path.join(out, 'pc-editor.json')).size, 'bytes')
 }
+// One seat across the 10 ADBM models (15 Dec, mapping-models aa7f9f1): the standalone page's adbm.json, trimmed to what
+// the "One seat across the 10 models" section reads. Paths are in that page's own SVG frame (W x H), not lon/lat.
+{
+  const a = read(path.join(src, 'adilabad-dashboard', 'adbm.json'))
+  const pick = (o, ks) => Object.fromEntries(ks.map((k) => [k, o[k]]))
+  const one = {
+    W: a.W, H: a.H, ts: a.ts, dists: a.dists, dcol: a.dcol, nb: a.nb, states: a.states,
+    units: a.units.map((u) => pick(u, ['n', 'd', 'path', 'c'])),
+    models: a.models.map((m) => ({ code: m.code, share: m.share, seats: m.seats.map((x) => pick(x, ['d', 'no', 'name', 'mandals', 'p', 'scp', 'stp', 'dev', 'area', 'pp', 'res', 'path'])) })),
+  }
+  fs.writeFileSync(path.join(out, 'adbm-one-seat.json'), JSON.stringify(one))
+}
+
 await import('./models_sync.mjs')

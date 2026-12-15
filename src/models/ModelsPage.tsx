@@ -17,6 +17,7 @@ import { downloadModelPdf } from './modelPdf'
 
 const DrawTool = lazy(() => import('./draw/DrawTool'))
 const PlanEditor = lazy(() => import('./edit/PlanEditor'))
+const OneSeat = lazy(() => import('./OneSeat'))
 
 /** "Mapping models": finished plans from the imported analysis, the Plan editor and the Adilabad seat-drawing tool. Route #/models. */
 type Tab = 'plans' | 'draw' | 'edit'
@@ -392,6 +393,9 @@ function PlanViewer() {
             {plan.notes.map((n) => <li key={n}>{n}</li>)}
           </ul>
         </div>
+
+        {/* below the plans: one ADBM seat across all 10 models (from the other chat's standalone page, 15 Dec) */}
+        <Suspense fallback={spin}><OneSeat /></Suspense>
       </section>
       {showPdf && g ? <PdfDialog plan={plan} onClose={() => setShowPdf(false)} onDownload={(o) => { downloadModelPdf(plan, g, pcs!, base, o); setShowPdf(false) }} initialPc={pcFocus} /> : null}
     </div>
