@@ -282,4 +282,5 @@ if (fs.existsSync(pcFile)) {
   fs.writeFileSync(path.join(out, 'adbm-one-seat.json'), JSON.stringify(one))
 }
 
+await import('./models_adbm_edit.mjs')
 await import('./models_sync.mjs')
