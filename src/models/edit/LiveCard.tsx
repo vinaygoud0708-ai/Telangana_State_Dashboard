@@ -32,7 +32,7 @@ export function LiveCard(p: {
   const showPc = !showAc && p.pc !== null && R.PR[p.pc]
   if (showAc) {
     const k = p.ac!, s = E[k]
-    kicker = p.editing ? `Filling Assembly seat · click ${p.pick === 'village' ? 'villages' : 'mandals'}` : 'Assembly seat (AC)'
+    kicker = p.editing ? `Painting this colour · tap ${p.pick === 'village' ? 'villages' : 'mandals'}` : 'Assembly seat (AC)'
     title = `AC ${p.seatNo(k)}. ${doc.acs[k].name}`
     swatch = p.palette[k]
     figs = [
@@ -47,7 +47,7 @@ export function LiveCard(p: {
     ]
   } else if (showPc) {
     const no = p.pc!, st = R.PR[no]
-    kicker = p.editing ? 'Filling Parliament seat · click ACs' : 'Parliament seat (PC)'
+    kicker = p.editing ? 'Painting this colour · tap ACs' : 'Parliament seat (PC)'
     title = `PC ${no}. ${doc.pcs.find((x) => x.no === no)?.name ?? ''}`
     swatch = p.pcFill(no)
     const okIn = st.acs.filter((k) => E[k].ok).length
@@ -70,7 +70,7 @@ export function LiveCard(p: {
     ]
   }
   const hint = p.editing && !showAc && !showPc
-    ? (p.pick === 'ac' ? 'Click an AC of the Parliament seat you want to fill, or choose the PC above.' : 'Click the Assembly seat you want to fill, or choose the AC above.')
+    ? (p.pick === 'ac' ? 'Tap a Parliament seat colour in the bar under the map, then tap ACs.' : 'Tap a seat colour in the bar under the map, then tap ' + (p.pick === 'village' ? 'villages.' : 'mandals.'))
     : ''
   return (
     <div className={cx('pointer-events-none rounded-2xl bg-ink-950/50 text-white shadow-2xl ring-1 ring-white/15 backdrop-blur-md', p.big ? 'w-[360px] p-3.5' : 'w-[300px] p-2.5')} data-testid="live-card" data-map-overlay>
@@ -102,7 +102,7 @@ export function LiveCard(p: {
           {p.last.seat ? <p className="tabular-nums">{p.last.seat}: {lakh(p.last.p0)} <span className={devLevel(p.last.d0) ? TONE[devLevel(p.last.d0)!] : ''}>({sg(p.last.d0)}%)</span> → <b>{lakh(p.last.p1)}</b> <b className={devLevel(p.last.d1) ? TONE[devLevel(p.last.d1)!] : ''}>({sg(p.last.d1)}%)</b></p> : null}
         </div>
       ) : null}
-      <p className="mt-1 text-[9px] text-white/50">Census 2011 · model's own figures · updates with every click</p>
+      <p className="mt-1 text-[9px] text-white/50">Census 2011 · model's own figures · updates with every tap</p>
     </div>
   )
 }

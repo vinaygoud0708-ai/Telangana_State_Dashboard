@@ -11,8 +11,9 @@ const prepared = Object.fromEntries(Object.entries(data.datasets).map(([k, d]) =
 const ctxOf = (code: string) => { const p = data.plans.find((x) => x.code === code)!; return makeCtx(p, prepared[p.ds]) }
 
 describe('Lok Sabha seat editor data', () => {
-  it('has the 4 editable plans, all in English', () => {
-    expect(data.plans).toHaveLength(4)
+  it('has the 14 editable plans (4 + ADBM-01..10), all in English', () => {
+    expect(data.plans).toHaveLength(14)
+    expect(data.plans.filter((p) => p.code.startsWith('ADBM-'))).toHaveLength(10)
     expect(data.plans.map((p) => p.code)).not.toContain('TS179-01')
     const text = JSON.stringify([data.plans.map((p) => [p.title, p.acs.map((a) => [a.name, a.d]), p.pcs]), Object.values(data.datasets).map((d) => d.units.map((u) => [u.n, u.d]))])
     expect(text).not.toMatch(/[ఀ-౿]/)
@@ -30,6 +31,15 @@ describe('Lok Sabha seat editor data', () => {
     }
     const d = ctxOf('D33-04')
     expect(evaluate(d, d.orig).map((e) => e.p)).toEqual([193126, 191108, 163900, 161284])
+  })
+  it('ADBM models: 15 seats on the state mandals, populations as in Ready plans (ADBM-05 Mancherial town cut differently)', () => {
+    for (const p of data.plans.filter((x) => x.code.startsWith('ADBM-'))) {
+      expect(p.acs).toHaveLength(15)
+      expect(p.approx).toBe(true)
+      const c = ctxOf(p.code), E = evaluate(c, c.orig), m = cat.plans.find((x) => x.code === p.code)!
+      E.forEach((e, k) => { if (p.code !== 'ADBM-05' || !['Mancherial', 'Chennur'].includes(p.acs[k].name)) expect(e.p).toBe(m.seats[k].pop) })
+      expect(p.acs.filter((a) => a.pc === 0)).toHaveLength(1)
+    }
   })
   it('state plans give 2 ST and 4 SC Lok Sabha seats', () => {
     for (const code of ['TSFD179-01', 'ADBNST-01', 'ADBNST-02']) {

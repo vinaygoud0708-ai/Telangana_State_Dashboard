@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowLeft, Footprints, Presentation, Crosshair, ExternalLink, FileText, Layers, Loader2, Maximize2, Minimize2, PenTool, Shapes, SlidersHorizontal, Split, X } from 'lucide-react'
+import { ArrowLeft, Footprints, Presentation, Crosshair, ExternalLink, FileText, Layers, Loader2, Maximize2, Minimize2, Paintbrush, PenTool, Shapes, SlidersHorizontal, Split, X } from 'lucide-react'
 import { PresentCards, PresentTitle } from '../shell/PresentCards'
 import { useKept } from '../lib/keep'
 import { Tour } from '../shell/Tour'
@@ -23,9 +23,8 @@ const OneSeat = lazy(() => import('./OneSeat'))
 type Tab = 'plans' | 'draw' | 'edit'
 // #/models/pc/... was the Lok Sabha seat editor; it now opens the Plan editor
 const tabOf = (): Tab => { const h = window.location.hash; return h.startsWith('#/models/draw') ? 'draw' : h.startsWith('#/models/edit') || h.startsWith('#/models/pc') ? 'edit' : 'plans' }
-/** Plans the Plan editor has (all except TS179-01, whose seats split villages that the mandal units cannot show). */
-// Plans the Plan editor has mandal data for (TS179-01 has none; ADBM-01..10 are not in its data yet)
-const editable = (code: string) => code !== 'TS179-01' && !code.startsWith('ADBM-')
+/** Plans the Plan editor has mandal data for (all except TS179-01, whose seats split villages the mandal units cannot show). */
+const editable = (code: string) => code !== 'TS179-01'
 const spin = <div className="grid h-[60vh] place-items-center"><Loader2 className="h-5 w-5 animate-spin text-ink-500" /></div>
 const codeOf = () => decodeURIComponent(window.location.hash.match(/^#\/models\/plan\/([^/?]+)/)?.[1] ?? '')
 
@@ -255,6 +254,7 @@ function PlanViewer() {
             <div className="flex flex-wrap gap-2">
               <button onClick={edit} disabled={!g} className="flex items-center gap-1.5 rounded-xl bg-teal-500 px-3 py-2 text-[12px] font-bold text-white hover:bg-teal-400 disabled:opacity-50" data-testid="edit-in-planner"><PenTool className="h-4 w-4" />Edit in Scenario planner</button>
               {editable(plan.code) ? <a href={`#/models/edit/${encodeURIComponent(plan.code)}${pcFocus ? `/${pcFocus}` : ''}`} className="flex items-center gap-1.5 rounded-xl bg-gold-500 px-3 py-2 text-[12px] font-bold text-ink-950 hover:bg-gold-400" data-testid="edit-plan-button"><Split className="h-4 w-4" />Edit this plan</a> : null}
+              {editable(plan.code) ? <a href={`#/models/edit/${encodeURIComponent(plan.code)}${pcFocus ? `/${pcFocus}` : ''}/move`} title="Opens this plan in the Plan editor: tap a seat colour, then tap mandals or villages on the map to move them" className="flex items-center gap-1.5 rounded-xl bg-rose-600 px-3 py-2 text-[12px] font-bold text-white hover:bg-rose-500" data-testid="move-by-colour"><Paintbrush className="h-4 w-4" />Move mandals & villages</a> : null}
               <button onClick={() => setShowPdf(true)} disabled={!g} className="flex items-center gap-1.5 rounded-xl bg-ink-900 px-3 py-2 text-[12px] font-bold text-white disabled:opacity-50" data-testid="model-pdf"><FileText className="h-4 w-4" />Download PDF</button>
               <button onClick={enter} disabled={!g} className="flex items-center gap-1.5 rounded-xl bg-[#f2b632] px-3 py-2 text-[12px] font-bold text-[#1a1204] disabled:opacity-50" data-testid="model-present"><Presentation className="h-4 w-4" />{t('Presentation mode')}</button>
               <button onClick={startTour} disabled={!g} className="flex items-center gap-1.5 rounded-xl bg-[#3d67e6] px-3 py-2 text-[12px] font-bold text-white disabled:opacity-50" data-testid="model-tour"><Footprints className="h-4 w-4" />{t('Walkthrough')}</button>

@@ -47,6 +47,10 @@ interface Props {
   editing: boolean
   /** what a click picks while editing: a whole AC, a mandal, or a village */
   pick: 'ac' | 'mandal' | 'village'
+  /** Move mode, "Drag to paint": one finger (or the mouse) paints as it drags instead of moving the map */
+  dragPaint?: boolean
+  /** Move mode: fill the map with AC colours (moving mandals / villages) or PC colours (moving whole ACs) */
+  paintBy?: 'ac' | 'pc' | null
   /** villages moved on their own: id -> fill colour ('' = not in any seat) */
   movedVillages: Record<string, string>
   selectedUnit: number | null
@@ -172,12 +176,12 @@ export function EditMap(p: Props) {
     map.on('click', (e) => {
       const i = unitAt(e.point)
       if (!live.current.editing || e.originalEvent.altKey) { live.current.onPick(i); return }
-      if (e.originalEvent.shiftKey || i === null) return
+      if (e.originalEvent.shiftKey || i === null || live.current.dragPaint) return
       seen = new Set()
       live.current.onStrokeStart(); hit(i, villageAt(e.point)); live.current.onStrokeEnd()
     })
     map.on('mousedown', (e) => {
-      if (!e.originalEvent.shiftKey || !live.current.editing) return
+      if (!live.current.editing || e.originalEvent.altKey || !(e.originalEvent.shiftKey || live.current.dragPaint)) return
       e.preventDefault()
       map.dragPan.disable()
       painting = true
@@ -185,9 +189,25 @@ export function EditMap(p: Props) {
       live.current.onStrokeStart()
       hit(unitAt(e.point), villageAt(e.point))
     })
-    const end = () => { if (!painting) return; painting = false; map.dragPan.enable(); live.current.onStrokeEnd() }
+    const end = () => { if (!painting) return; painting = false; if (!live.current.dragPaint) map.dragPan.enable(); live.current.onStrokeEnd() }
     map.on('mouseup', end)
     window.addEventListener('mouseup', end)
+    // touch: with "Drag to paint" one finger paints (a tap paints one); a second finger stops painting so the map zooms
+    map.on('touchstart', (e) => {
+      if (!live.current.editing || !live.current.dragPaint) return
+      if (e.originalEvent.touches.length !== 1) { end(); return }
+      painting = true
+      seen = new Set()
+      live.current.onStrokeStart()
+      hit(unitAt(e.point), villageAt(e.point))
+    })
+    map.on('touchmove', (e) => {
+      if (!painting) return
+      if (e.originalEvent.touches.length !== 1) { end(); return }
+      hit(unitAt(e.point), villageAt(e.point))
+    })
+    map.on('touchend', end)
+    map.on('touchcancel', end)
     let hoverV = ''
     map.on('mousemove', (e) => {
       const i = unitAt(e.point), v = villageAt(e.point)
@@ -201,6 +221,13 @@ export function EditMap(p: Props) {
     return () => { window.removeEventListener('mouseup', end); map.remove() }
   }, [])
   useEffect(() => { p.onLevel?.(level) }, [level]) // eslint-disable-line react-hooks/exhaustive-deps
+  // "Drag to paint": one finger / the mouse paints, so it does not move the map
+  useEffect(() => {
+    const map = mapRef.current
+    if (!ready || !map) return
+    if (p.editing && p.dragPaint) map.dragPan.disable(); else map.dragPan.enable()
+    map.getCanvas().style.touchAction = p.editing && p.dragPaint ? 'none' : ''
+  }, [ready, p.editing, p.dragPaint])
 
   useEffect(() => {
     const map = mapRef.current
@@ -267,7 +294,7 @@ export function EditMap(p: Props) {
     const on = (id: string, v: boolean) => map.setLayoutProperty(id, 'visibility', v ? 'visible' : 'none')
     const inside: ExpressionSpecification = ['==', ['get', 'in'], 1]
     const hide = p.isolating && look.others === 'hide', fade = p.isolating && look.others === 'fade'
-    const base: ExpressionSpecification = vis.acLines ? ['get', 'c'] : ['get', 'pcc']
+    const base: ExpressionSpecification = p.paintBy ? ['get', p.paintBy === 'pc' ? 'pcc' : 'c'] : vis.acLines ? ['get', 'c'] : ['get', 'pcc']
     map.setPaintProperty('unit-fill', 'fill-color', hide ? ['case', inside, base, mapLook().mask] : base)
     map.setPaintProperty('unit-fill', 'fill-opacity', hide ? ['case', inside, look.fill, 0.94] : fade ? ['case', inside, look.fill, 0.22] : look.fill)
     on('light', look.basemap)
@@ -294,7 +321,7 @@ export function EditMap(p: Props) {
       map.setPaintProperty('unit-3d', 'fill-extrusion-height', ['case', ['==', ['get', 'own'], p.raised ?? -2], h * 2, h])
       map.setPaintProperty('unit-fill', 'fill-opacity', 0)
     }
-  }, [ready, look, vis.acLines, vis.mandalLines, vis.mandalNames, vis.villageLines, vis.villageNames, vis.districts, p.isolating, p.focusUnits, p.raised, fitZoom, p.editing, p.pick, level])
+  }, [ready, look, vis.acLines, vis.mandalLines, vis.mandalNames, vis.villageLines, vis.villageNames, vis.districts, p.isolating, p.focusUnits, p.raised, fitZoom, p.editing, p.pick, p.paintBy, level])
 
   // 3D camera
   useEffect(() => {

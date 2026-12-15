@@ -15,7 +15,8 @@ const cat = JSON.parse(fs.readFileSync(catFile, 'utf8'))
 const ed = fs.existsSync(path.join(dir, 'pc-editor.json')) ? JSON.parse(fs.readFileSync(path.join(dir, 'pc-editor.json'), 'utf8')) : { plans: [], datasets: {} }
 let changed = 0
 for (const plan of cat.plans) {
-  const e = ed.plans.find((p) => p.code === plan.code)
+  // approx: the editor's mandal frame differs a little from the plan's own units (ADBM); keep the plan's figures
+  const e = ed.plans.find((p) => p.code === plan.code && !p.approx)
   const units = e ? ed.datasets[e.ds]?.units : null
   for (const s of plan.seats) {
     const a = e && units ? e.acs.find((x) => x.no === s.no) : null

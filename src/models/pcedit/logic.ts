@@ -11,7 +11,7 @@ export interface Rule {
   st_total?: number; sc?: 'district_quota' | [number, number]; st?: [number, number]; sc_apart?: boolean
   pcres?: 'rank' | Record<string, [string, string]>
 }
-export interface PPlan { code: string; title: string; ds: string; acs: PAc[]; pcs: Array<{ no: number; name: string }>; rule: Rule }
+export interface PPlan { code: string; title: string; ds: string; acs: PAc[]; pcs: Array<{ no: number; name: string }>; rule: Rule; approx?: boolean }
 export interface PcData { datasets: Record<string, Dataset>; plans: PPlan[] }
 
 export interface Prepared extends Dataset { nb: number[][]; bb: Array<[number, number, number, number]> }
