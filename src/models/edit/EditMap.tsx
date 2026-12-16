@@ -145,9 +145,11 @@ export function EditMap(p: Props) {
       map.addLayer({ id: 'village-moved', type: 'fill', source: 'villages', filter: ['in', ['get', 'id'], ['literal', []]], paint: { 'fill-color': '#ffffff', 'fill-opacity': 0.92 } })
       map.addLayer({ id: 'village-hit', type: 'fill', source: 'villages', paint: { 'fill-color': '#000000', 'fill-opacity': 0 } })
       ln('village-line', 'villages', { 'line-color': L.lineSoft, 'line-opacity': 0.7, 'line-width': ['interpolate', ['linear'], ['zoom'], 9, 0.4, 13, 1.1] })
-      ln('village-moved-line', 'villages', { 'line-color': '#f8fafc', 'line-width': ['interpolate', ['linear'], ['zoom'], 8, 1, 12, 2.4], 'line-dasharray': [2, 1] }, { filter: ['in', ['get', 'id'], ['literal', []]] })
+      // a moved village takes its new seat's colour with no border of its own (only shown while picking villages)
+      ln('village-moved-line', 'villages', { 'line-color': '#f8fafc', 'line-opacity': 0, 'line-width': 1 }, { filter: ['in', ['get', 'id'], ['literal', []]] })
       ln('village-hover', 'villages', { 'line-color': '#f59e0b', 'line-width': 3 }, { filter: ['==', ['get', 'id'], ''] })
-      ln('mandal-line', 'mandal-lines', { 'line-color': L.lineMandal, 'line-opacity': 0.8, 'line-width': ['interpolate', ['linear'], ['zoom'], 7, 0.6, 10, 1.4, 13, 2.4] })
+      // mandal lines: faint and dotted, so they never read as a seat border (a mandal added to a seat shows no border of its own)
+      ln('mandal-line', 'mandal-lines', { 'line-color': L.dark ? '#e2e8f0' : '#334155', 'line-opacity': 0.35, 'line-dasharray': [1, 2], 'line-width': ['interpolate', ['linear'], ['zoom'], 7, 0.5, 10, 0.9, 13, 1.4] })
       ln('district-line', 'district-lines', { 'line-color': L.dark ? '#c3cee2' : '#475569', 'line-dasharray': [3, 2], 'line-width': ['interpolate', ['linear'], ['zoom'], 6, 0.8, 10, 1.8] })
       // what the next click takes: the mandal (or, in Edit PCs, the whole AC) under the pointer, lit up
       map.addLayer({ id: 'unit-hover', type: 'fill', source: 'units', filter: ['in', ['get', 'i'], ['literal', []]], paint: { 'fill-color': '#ffffff', 'fill-opacity': 0.3 } })

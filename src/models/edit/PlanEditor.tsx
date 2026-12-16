@@ -351,7 +351,6 @@ function Editor({ loaded, plan, ctx, geo, initial, savedAs, onSaved, onPlan, onO
       const v = vid ? vinRef.current?.get(vid) : null
       if (!v) return
       const cur = villageSeat(d, v)
-      setUnitSel(i)
       const way = k < 0 ? 'add' : wayFor(cur === k)
       if ((way === 'add') === (cur === k)) return
       // taken out: back to its mandal's seat, or out of every seat when that is this seat
@@ -360,7 +359,6 @@ function Editor({ loaded, plan, ctx, geo, initial, savedAs, onSaved, onPlan, onO
       live(moveVillage(d, v, to)); what.push(way === 'remove' ? `village ${v.n} taken out of AC ${plan.acs[k].no}${to >= 0 ? `, back to AC ${plan.acs[to].no}` : ''}` : `village ${v.n} into ${into(to)}`)
       return
     }
-    setUnitSel(i)
     const way = k < 0 ? 'add' : wayFor(d.own[i] === k)
     if ((way === 'add') === (d.own[i] === k)) return
     // taken out: back to the seat it had in the delivered plan, or out of every seat when that is this seat
