@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { Pipette, Redo2, Undo2 } from 'lucide-react'
+import { Redo2, Undo2 } from 'lucide-react'
 import { cx, fmt } from '../../lib/format'
 import { devLevel } from '../../shell/Status'
 import type { MandalTarget, MoveLevel, Swatch } from './ColourBar'
@@ -9,15 +9,19 @@ import type { MandalTarget, MoveLevel, Swatch } from './ColourBar'
  * figures at the same time (population and distance from the average seat, updated with every stroke). The same panel
  * is used in presentation mode, only with bigger type.
  */
-export type Lock = 'auto' | MoveLevel
-const LOCKS: Array<[Lock, string, string]> = [
-  ['auto', 'Auto', 'Follows the zoom: whole state = whole ACs, closer = mandals, closest = villages'],
-  ['pcs', 'Whole ACs', 'Move whole ACs between Parliament seats'],
-  ['acs', 'Mandals', 'Move mandals between Assembly seats'],
-  ['villages', 'Villages', 'Move single villages between Assembly seats'],
-  ['mandals', 'Village → mandal', 'Move villages into another mandal'],
+export type Lock = MoveLevel
+/** inside Edit ACs: what a click on the map moves */
+const AC_PARTS: Array<[Lock, string, string]> = [
+  ['acs', 'Mandals', 'Click a mandal to add it to the AC (click again to take it out)'],
+  ['villages', 'Villages', 'Click a village to add it to the AC (click again to take it out)'],
+  ['mandals', 'Village to mandal', 'Move villages into another mandal'],
 ]
-const WHAT: Record<MoveLevel, string> = { pcs: 'whole ACs', acs: 'mandals', villages: 'villages', mandals: 'villages into another mandal' }
+const HOW: Record<MoveLevel, string> = {
+  pcs: 'Pick a PC below. Click an AC on the map to add it to that PC; click one of its own ACs to take it out.',
+  acs: 'Pick an AC below. Click a mandal on the map to add it to that AC; click one of its own mandals to take it out.',
+  villages: 'Pick an AC below, then zoom in. Click a village to add it to that AC; click one of its own villages to take it out.',
+  mandals: 'Click the mandal that villages should go into, then click the villages.',
+}
 const f1 = (n: number) => (Math.round(n * 10) / 10).toFixed(1)
 const RES_TONE: Record<string, string> = { SC: '#2563eb', ST: '#16a34a' }
 const sg = (n: number) => `${n >= 0 ? '+' : ''}${(Math.round(n * 10) / 10).toFixed(1)}`
@@ -25,6 +29,8 @@ const TONE = { ok: '#16a34a', warn: '#d97706', bad: '#dc2626' } as const
 
 export function LivePanel(p: {
   lock: Lock; level: MoveLevel; canPcs: boolean; onLock: (l: Lock) => void
+  /** the Edit ACs choice last used (Mandals / Villages / Village to mandal), restored when going back to Edit ACs */
+  lastAcPart: Lock
   swatches: Swatch[]; brush: number | null; erase: boolean; picking: boolean; touched: Set<number>
   onBrush: (key: number) => void; onErase: () => void; onPick: () => void
   more: { shown: number; total: number; all: boolean; onAll: (v: boolean) => void } | null
@@ -44,19 +50,35 @@ export function LivePanel(p: {
   const row = p.big ? 'py-2 text-[14px]' : 'py-1.5 text-[12.5px]'
   return (
     <div className={cx('flex h-full min-h-0 flex-col', p.big && 'text-[14px]')} data-testid="live-panel">
-      {/* what a click moves: follows the zoom unless fixed here */}
+      {/* the one choice that matters: edit Parliament seats (move whole ACs) or Assembly seats (move mandals / villages) */}
       <div className="border-b border-ink-100 p-2">
-        <div className="flex flex-wrap gap-1" role="radiogroup" aria-label="What a click on the map moves">
-          {LOCKS.filter(([l]) => l !== 'pcs' || p.canPcs).map(([l, label, hint]) => (
-            <button key={l} role="radio" aria-checked={p.lock === l} title={hint} onClick={() => p.onLock(l)}
-              className={cx('rounded-md px-2 py-1 font-semibold ring-1', p.big ? 'text-[13px]' : 'text-[11.5px]', p.lock === l ? 'bg-[#f2b632] text-[#1a1204] ring-[#f2b632]' : 'text-ink-700 ring-ink-200 hover:bg-ink-50')}
-              data-testid={`lock-${l}`}>{label}</button>
-          ))}
-        </div>
+        {p.canPcs ? (
+          <div className="grid grid-cols-2 gap-1 rounded-lg bg-ink-100 p-1" role="radiogroup" aria-label="What you are editing">
+            {([['pcs', 'Edit PCs', 'Parliament seats: move whole ACs'], ['acs', 'Edit ACs', 'Assembly seats: move mandals and villages']] as const).map(([l, label, sub]) => {
+              const on = l === 'pcs' ? pcs : !pcs
+              return (
+                <button key={l} role="radio" aria-checked={on} onClick={() => p.onLock(l === 'pcs' ? 'pcs' : p.lastAcPart)}
+                  className={cx('rounded-md px-2 py-1.5 text-left', on ? 'bg-[#f2b632] text-[#1a1204] shadow-sm' : 'hover:bg-ink-50')} data-testid={`mode-${l}`}>
+                  <span className={cx('block font-bold', on ? 'text-[#1a1204]' : 'text-ink-950', p.big ? 'text-[15px]' : 'text-[13.5px]')}>{label}</span>
+                  <span className={cx('block', on ? 'text-[#1a1204]/75' : 'text-ink-500', p.big ? 'text-[12px]' : 'text-[10.5px]')}>{sub}</span>
+                </button>
+              )
+            })}
+          </div>
+        ) : null}
+        {!pcs ? (
+          <div className="mt-1.5 flex items-center gap-1" role="radiogroup" aria-label="What a click on the map moves">
+            <span className={cx('mr-1 text-ink-500', p.big ? 'text-[12.5px]' : 'text-[11px]')}>Click moves</span>
+            {AC_PARTS.map(([l, label, hint]) => (
+              <button key={l} role="radio" aria-checked={p.lock === l} title={hint} onClick={() => p.onLock(l)}
+                className={cx('rounded-md px-2 py-0.5 font-semibold ring-1', p.big ? 'text-[13px]' : 'text-[11.5px]', p.lock === l ? 'bg-ink-900 text-white ring-ink-900' : 'text-ink-700 ring-ink-200 hover:bg-ink-50')}
+                data-testid={`lock-${l}`}>{label}</button>
+            ))}
+          </div>
+        ) : null}
         <p className={cx('mt-1.5 text-ink-600', p.big ? 'text-[13px]' : 'text-[11.5px]')} data-testid="live-what">
-          A click moves <b className="text-ink-950">{WHAT[p.level]}</b>{p.lock === 'auto' ? ' (set by zoom)' : ''}.
+          {HOW[p.level]}
           {(p.level === 'villages' || intoMandal) && !p.villagesReady ? ' Loading villages…' : ''}
-          {' '}Click it again to take it back out.
         </p>
       </div>
 
@@ -78,12 +100,11 @@ export function LivePanel(p: {
       ) : (
         <>
           <div className="flex items-center gap-1.5 border-b border-ink-100 px-2.5 py-1.5">
-            <p className="min-w-0 flex-1 truncate text-ink-600" data-testid="live-brush">
-              {p.picking ? <b className="text-amber-700">Click the map to take a seat's colour</b>
-                : brushName ? <>Painting: <b className="text-ink-950">{typeof brushName === 'string' ? brushName : `${pcs ? '' : 'AC '}${brushName.no}. ${brushName.name}`}</b></>
-                  : <b className="text-amber-700">Click a seat below (or on the map) to start</b>}
+            {brushName && typeof brushName !== 'string' ? <i className="h-4 w-4 shrink-0 rounded ring-1 ring-black/15" style={{ background: brushName.color }} /> : null}
+            <p className={cx('min-w-0 flex-1 truncate text-ink-600', p.big ? 'text-[14px]' : 'text-[12.5px]')} data-testid="live-brush">
+              {brushName && typeof brushName !== 'string' ? <>Editing <b className="text-ink-950">{pcs ? '' : 'AC '}{brushName.no}. {brushName.name}</b></>
+                : <b className="text-amber-700">Pick the {pcs ? 'PC' : 'AC'} to edit below, or right-click it on the map</b>}
             </p>
-            <button onClick={p.onPick} aria-pressed={p.picking} title="Take the colour of a seat on the map" className={cx('flex items-center gap-1 rounded-md px-1.5 py-1 text-[11px] font-semibold ring-1', p.picking ? 'bg-amber-100 ring-amber-300' : 'ring-ink-200 hover:bg-ink-50')} data-testid="live-from-map"><Pipette className="h-3.5 w-3.5" />From map</button>
           </div>
           {brushName && typeof brushName !== 'string' && brushName.scp !== undefined ? <Figures s={brushName} pcs={pcs} big={p.big} /> : null}
           <div ref={list} className="min-h-0 flex-1 overflow-y-auto px-1.5 py-1" data-testid="live-seats">

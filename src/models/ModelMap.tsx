@@ -122,12 +122,13 @@ export function declutter(els: HTMLElement[], shown: Rect[] = [], room?: Room) {
     ;(el as Badge).pin?.replaceChildren()
   }
   const later: HTMLElement[] = []
-  for (const el of els) {
-    if (el.dataset.off === '1') continue
-    const r = el.getBoundingClientRect()
-    if (!r.width) continue
+  // read every box first, then write: reading after each write would lay the page out once per label
+  const boxes = els.map((el) => (el.dataset.off === '1' ? null : el.getBoundingClientRect()))
+  els.forEach((el, n) => {
+    const r = boxes[n]
+    if (!r || !r.width) return
     if (!hit(r)) { el.style.visibility = 'visible'; shown.push(r) } else if (el.dataset.short) later.push(el)
-  }
+  })
   const last: HTMLElement[] = []
   for (const el of later) {
     el.innerHTML = el.dataset.short!
