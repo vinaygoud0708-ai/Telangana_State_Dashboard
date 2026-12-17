@@ -13,6 +13,7 @@ import {
 import type { FeatureCollection, MultiLineString, MultiPolygon, Polygon, Position } from 'geojson'
 import { cx, fmt } from '../../lib/format'
 import type { Ctx, PPlan, Res } from '../pcedit/logic'
+import { avgOf as seatQuota } from '../pcedit/logic'
 import { EditMap, type FocusKind, type PcLabel, type SeatLabel, type UnitState } from './EditMap'
 import { LookPanel } from '../LookPanel'
 import type { Level, Look } from '../lod'
@@ -26,6 +27,7 @@ import {
 } from './state'
 import { loadVillageIndex } from './villageIndex'
 import type { LastMove } from './LiveCard'
+import { MapFigures, type Changed } from './MapFigures'
 import type { MoveLevel, MoveWhat, Swatch } from './ColourBar'
 import { LivePanel, type Lock } from './LivePanel'
 
@@ -134,6 +136,8 @@ function Editor({ loaded, plan, ctx, geo, initial, savedAs, onSaved, onDeleted, 
   /** the mandal villages go into (villageInto 'mandal') */
   const [mandalTarget, setMandalTarget] = useState<number | null>(null)
   const [lastMove, setLastMove] = useState<LastMove | null>(null)
+  /** seats the last click or stroke changed (figures on the map) */
+  const [changed, setChanged] = useState<Changed[]>([])
   const [show, setShow] = useKept<'all' | 'pc' | 'ac'>(`edit.${plan.code}.show`, 'all')
   const [unitSel, setUnitSel] = useState<number | null>(null)
   const [tab, setTab] = useKept<'seat' | 'pc' | 'plan' | 'changes'>(`edit.${plan.code}.tab`, () => (pcSel ? 'pc' : 'plan'))
@@ -218,6 +222,10 @@ function Editor({ loaded, plan, ctx, geo, initial, savedAs, onSaved, onDeleted, 
     return acColourOrder(plan.acs.length, pairs)
   }, [plan, ctx, geo])
   const palette = useMemo(() => seatPalette(doc, EDIT_SHADE, order, look.acColors, acOrder), [doc, EDIT_SHADE, order, look.acColors, acOrder])
+  const seatPaletteRef = useRef(palette)
+  seatPaletteRef.current = palette
+  const orderRef = useRef(order)
+  orderRef.current = order
   /** units in the plan: fixed per plan (R.inPlan is a new array with every edit) */
   const inPlan = useMemo(() => Array.from(ctx.orig, (k) => k >= 0), [ctx])
   const own = useMemo(() => Int32Array.from(doc.own), [doc.own])
@@ -393,6 +401,13 @@ function Editor({ loaded, plan, ctx, geo, initial, savedAs, onSaved, onDeleted, 
     const fig = T.pick === 'ac'
       ? (pcNo !== null && before.PR[pcNo] && after.PR[pcNo] ? { label: `PC ${pcNo}`, b: before.PR[pcNo], a: after.PR[pcNo] } : null)
       : acK !== null ? { label: `AC ${plan.acs[acK].no}`, b: before.E[acK], a: after.E[acK] } : null
+    // every seat the change touched, the one being edited first
+    const first = T.pick === 'ac' ? pcNo : acK
+    const order2 = [...ch].sort((a, b) => Number(b === first) - Number(a === first))
+    const pal = seatPaletteRef.current
+    setChanged(order2.map((k) => T.pick === 'ac'
+      ? { label: `PC ${k}. ${docRef.current.pcs.find((x) => x.no === k)?.name ?? ''}`, color: pcColor(docRef.current, k, EDIT_SHADE, orderRef.current), p0: before.PR[k]?.p ?? 0, p1: after.PR[k]?.p ?? 0, d0: before.PR[k]?.dev ?? 0, d1: after.PR[k]?.dev ?? 0 }
+      : { label: `AC ${plan.acs[k].no}. ${docRef.current.acs[k].name}`, color: pal[k] ?? '#94a3b8', p0: before.E[k].p, p1: after.E[k].p, d0: before.E[k].dev, d1: after.E[k].dev }))
     setLastMove({
       text: what.length > 2 ? `${what.length} moves: ${what.slice(0, 2).join(', ')}…` : what.join(', '),
       seat: fig?.label ?? '', p0: fig?.b.p ?? 0, p1: fig?.a.p ?? 0, d0: fig?.b.dev ?? 0, d1: fig?.a.dev ?? 0,
@@ -596,7 +611,7 @@ function Editor({ loaded, plan, ctx, geo, initial, savedAs, onSaved, onDeleted, 
         )
       }
       if (pick === 'mandal' && active !== null) {
-        const e = R.E[active], avg = avgOf(R.E), mine = k === active, p0 = mpop.get(i) ?? u.p
+        const e = R.E[active], avg = seatQuota(ctx, active), mine = k === active, p0 = mpop.get(i) ?? u.p
         const back = mine ? (ctx.orig[i] !== active && ctx.orig[i] >= 0 ? `back to AC ${seatNo(ctx.orig[i])}` : 'out of every AC') : ''
         return (
           <>
@@ -854,6 +869,8 @@ function Editor({ loaded, plan, ctx, geo, initial, savedAs, onSaved, onDeleted, 
               </select>
             </label>
           </div>
+          <MapFigures doc={doc} R={R} seatNo={seatNo} palette={palette} pcFill={(no) => pcColor(doc, no, EDIT_SHADE, order)} pick={pick} ac={active} pc={pcTarget} changed={changed} big={full}
+            acQuota={active !== null && active >= 0 ? seatQuota(ctx, active) : 0} tol={plan.rule.tol * 100} quotaWord={plan.rule.band === 'district' ? 'District quota' : 'Quota'} />
           {showView ? (
             <div className="absolute bottom-3 right-3 top-3 z-20" data-testid="colour-panel">
               <LookPanel look={look} onChange={setLook} onClose={() => setShowView(false)} testid="edit-look" extra={
