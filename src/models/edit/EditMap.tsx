@@ -1,7 +1,7 @@
 import { labelIn } from '../../theme/i18n'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import maplibregl from 'maplibre-gl'
-import { mapLook } from '../../theme/mapLook'
+import { baseLayers, baseSource, mapLook, showBase } from '../../theme/mapLook'
 import type { ExpressionSpecification, StyleSpecification } from 'maplibre-gl'
 import type { FeatureCollection, MultiLineString, MultiPolygon } from 'geojson'
 import { Box, Layers } from 'lucide-react'
@@ -99,8 +99,8 @@ function style(): StyleSpecification {
   return {
     version: 8,
     glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
-    sources: { light: { type: 'raster', tiles: L.tiles, tileSize: 256, maxzoom: 19, attribution: '© OpenStreetMap contributors © CARTO' } },
-    layers: [{ id: 'bg', type: 'background', paint: { 'background-color': L.bg } }, { id: 'light', type: 'raster', source: 'light', paint: { 'raster-opacity': 0.9 } }],
+    sources: { base: baseSource() },
+    layers: [{ id: 'bg', type: 'background', paint: { 'background-color': L.bg } }, ...baseLayers(L, 'base')],
   }
 }
 const line = (g: MultiLineString) => ({ type: 'Feature' as const, properties: {}, geometry: g })
@@ -395,7 +395,7 @@ export function EditMap(p: Props) {
     const base: ExpressionSpecification = ['to-color', fs(p.paintBy ? (p.paintBy === 'pc' ? 'pcc' : 'c') : vis.acFill ? 'c' : 'pcc', '#94a3b8')]
     map.setPaintProperty('unit-fill', 'fill-color', hide ? ['case', inside, base, mapLook().mask] : base)
     map.setPaintProperty('unit-fill', 'fill-opacity', hide ? ['case', inside, look.fill, 0.94] : fade ? ['case', inside, look.fill, 0.22] : look.fill)
-    on('light', look.basemap)
+    showBase(map, look.basemap)
     on('ac-line', vis.acLines)
     map.setPaintProperty('ac-line', 'line-color', look.acBorder)
     map.setPaintProperty('ac-line', 'line-width', ['interpolate', ['linear'], ['zoom'], 6, 0.75 * look.acWidth, 10, 1.3 * look.acWidth, 13, 2 * look.acWidth])

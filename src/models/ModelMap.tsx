@@ -1,7 +1,7 @@
 import { labelIn } from '../theme/i18n'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import maplibregl from 'maplibre-gl'
-import { mapLook } from '../theme/mapLook'
+import { baseLayers, baseSource, mapLook, showBase } from '../theme/mapLook'
 import type { ExpressionSpecification, StyleSpecification } from 'maplibre-gl'
 import type { Feature, FeatureCollection, MultiPolygon, Polygon, Position } from 'geojson'
 import { Box, Layers } from 'lucide-react'
@@ -55,8 +55,8 @@ function style(): StyleSpecification {
   return {
     version: 8,
     glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
-    sources: { light: { type: 'raster', tiles: L.tiles, tileSize: 256, maxzoom: 19, attribution: '© OpenStreetMap contributors © CARTO' } },
-    layers: [{ id: 'bg', type: 'background', paint: { 'background-color': L.bg } }, { id: 'light', type: 'raster', source: 'light', paint: { 'raster-opacity': 0.9 } }],
+    sources: { base: baseSource() },
+    layers: [{ id: 'bg', type: 'background', paint: { 'background-color': L.bg } }, ...baseLayers(L, 'base')],
   }
 }
 /** a box on screen (a DOMRect fits) */
@@ -375,7 +375,7 @@ export function ModelMap(p: Props) {
     // fills: PC colour on the whole-state view, AC colours once the ACs show
     map.setPaintProperty('ac-fill', 'fill-color', vis.acFill ? ['get', 'c'] : ['get', 'pc'])
     map.setPaintProperty('ac-fill', 'fill-opacity', look.fill)
-    on('light', look.basemap)
+    showBase(map, look.basemap)
     on('ac-line', vis.acLines)
     map.setFilter('ac-line', isolate ? inPc : null)
     map.setPaintProperty('ac-line', 'line-color', look.acBorder)

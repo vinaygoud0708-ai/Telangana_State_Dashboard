@@ -1,7 +1,7 @@
 import { labelIn } from '../theme/i18n'
 import { useEffect, useRef, useState } from 'react'
 import maplibregl from 'maplibre-gl'
-import { mapLook } from '../theme/mapLook'
+import { baseLayers, baseSource, mapLook, showBase } from '../theme/mapLook'
 import type { StyleSpecification } from 'maplibre-gl'
 import type { FeatureCollection } from 'geojson'
 import { data, mandalById, regionBounds, villageById } from '../lib/data'
@@ -73,11 +73,11 @@ function style(): StyleSpecification {
     version: 8,
     glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
     sources: {
-      light: { type: 'raster', tiles: L.tiles, tileSize: 256, maxzoom: 19, attribution: '© OpenStreetMap contributors © CARTO' },
+      base: baseSource(),
     },
     layers: [
       { id: 'bg', type: 'background', paint: { 'background-color': L.bg } },
-      { id: 'light', type: 'raster', source: 'light', paint: { 'raster-opacity': 0.9 } },
+      ...baseLayers(L, 'base'),
     ],
   }
 }
@@ -313,7 +313,7 @@ export function PlannerMap(p: Props) {
   // ---- basemap toggle
   useEffect(() => {
     const map = mapRef.current
-    if (ready && map) map.setLayoutProperty('light', 'visibility', p.basemap ? 'visible' : 'none')
+    if (ready && map) showBase(map, p.basemap)
   }, [ready, p.basemap])
 
   // ---- hover: highlight the whole area a click would take
