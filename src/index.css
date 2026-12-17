@@ -272,3 +272,9 @@
 
 /* Plan editor: name chips hidden while the map is dragged or wheeled (they come back when it stops) */
 .edit-moving .planner-ac-label, .edit-moving .models-pc-label, .edit-moving .models-lead-pin { display: none; }
+
+/* Assembly (AC) name chips on the Mapping models maps: solid chip with a stripe of the seat's colour, whole name (no "…") */
+.planner-ac-label.ac-chip { max-width: none; overflow: visible; text-overflow: clip; background: rgba(255, 255, 255, 0.97); color: #0b1220; border-left: calc(5px * var(--pl-scale, 1)) solid var(--c, #94a3b8); border-radius: 6px; padding: 0 calc(7px * var(--pl-scale, 1)) 0 calc(5px * var(--pl-scale, 1)); font-weight: 700; letter-spacing: 0; box-shadow: 0 0 0 1px rgba(11, 18, 32, 0.35), 0 2px 6px rgba(7, 12, 22, 0.25); }
+[data-theme='dark'] .planner-ac-label.ac-chip { background: rgba(9, 14, 26, 0.92); color: #f8fafc; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.28), 0 2px 8px rgba(0, 0, 0, 0.55); }
+.planner-z-low .planner-ac-label.ac-chip { max-width: none; padding: 0 calc(5px * var(--pl-scale, 1)) 0 calc(4px * var(--pl-scale, 1)); border-left-width: calc(4px * var(--pl-scale, 1)); }
+.planner-ac-label.ac-chip.ac-chip-active, [data-theme='dark'] .planner-ac-label.ac-chip.ac-chip-active { box-shadow: 0 0 0 2.5px #f2b632, 0 2px 8px rgba(0, 0, 0, 0.5); z-index: 3; }

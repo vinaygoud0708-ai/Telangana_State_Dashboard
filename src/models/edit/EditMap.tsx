@@ -9,7 +9,7 @@ import { cx } from '../../lib/format'
 import { inkOn } from '../../planner/colors'
 import type { Level, Look, Steps } from '../lod'
 import { LEVEL_NAME, levelOf, shows, stepsFor } from '../lod'
-import { declutter, pinFor, roomOf } from '../ModelMap'
+import { declutter, pinFor, roomOf, setAcChip } from '../ModelMap'
 import type { Shape } from '../villages'
 import { loadVillages } from '../villages'
 /** map name chips: screen readers read the chip's own text (not the default "Map marker") */
@@ -471,16 +471,13 @@ export function EditMap(p: Props) {
       let c = acChips.current.get(s.k)
       if (!c) {
         const el = document.createElement('div')
-        el.className = 'planner-ac-label'
         el.style.visibility = 'hidden'
         c = { el, m: new maplibregl.Marker({ element: el }).setLngLat(s.at).addTo(map), at: s.at }
         acChips.current.set(s.k, c)
       } else if (!same(c.at, s.at)) { c.m.setLngLat(s.at); c.at = s.at }
-      const el = c.el, text = labelIn(s.text)
-      if (el.textContent !== text) { el.textContent = text; named(el) }
-      if (el.dataset.bg !== s.color) { el.dataset.bg = s.color; el.style.background = s.color; el.style.color = inkOn(s.color) }
-      const sh = s.active ? '0 0 0 2.5px #d6a93b, 0 2px 6px rgba(7,12,22,.3)' : ''
-      if (el.style.boxShadow !== sh) el.style.boxShadow = sh
+      const el = c.el
+      setAcChip(el, labelIn(s.text), s.color)
+      el.classList.toggle('ac-chip-active', !!s.active)
       acMarkers.current.push(el)
     }
     for (const [k, c] of acChips.current) if (!seenAc.has(k)) { c.m.remove(); acChips.current.delete(k) }
@@ -523,7 +520,7 @@ export function EditMap(p: Props) {
       cancelAnimationFrame(raf)
       raf = requestAnimationFrame(() => {
         box.current?.classList.toggle('planner-z-low', map.getZoom() < 7.4)
-        declutter(acMarkers.current, declutter(pcMarkers.current, [], box.current ? roomOf(box.current) : undefined))
+        declutter(acMarkers.current, declutter(pcMarkers.current, [], box.current ? roomOf(box.current) : undefined), undefined, map.getZoom() >= 7.4)
       })
     }
     // after an edit, names are tidied once the clicks or the stroke pause (not on every step of a drag)
