@@ -113,7 +113,24 @@ export function pinFor(map: maplibregl.Map, el: HTMLElement, at: [number, number
  * Labels with a number form (data-tiny: all PC names) always show: as a badge, moved to the nearest free spot
  * when their place is taken (away from the crowd), with a line back to the place when moved far.
  */
-export function declutter(els: HTMLElement[], shown: Rect[] = [], room?: Room) {
+/**
+ * An Assembly (AC) name chip: dark (or white, light look) with a stripe of the seat's colour, so the name reads on any
+ * fill. Never cut off with "…": when there is no room for the whole name, declutter shows the AC number alone.
+ */
+export function setAcChip(el: HTMLElement, text: string, color: string) {
+  if (!el.classList.contains('ac-chip')) el.classList.add('planner-ac-label', 'ac-chip')
+  if (el.dataset.text !== text) {
+    el.dataset.text = text
+    el.textContent = text
+    el.dataset.full = el.innerHTML
+    const no = text.match(/^(\d+)/)?.[1]
+    if (no) el.dataset.short = no; else delete el.dataset.short
+    el.setAttribute('aria-label', text)
+  }
+  if (el.dataset.bg !== color) { el.dataset.bg = color; el.style.setProperty('--c', color) }
+}
+/** `short`: may fall back to the short text (e.g. an AC's number) when the whole name has no room */
+export function declutter(els: HTMLElement[], shown: Rect[] = [], room?: Room, short = true) {
   const hit = (r: Rect) => shown.some((o) => overlaps(r, o))
   for (const el of els) {
     el.style.visibility = 'hidden'
@@ -127,7 +144,7 @@ export function declutter(els: HTMLElement[], shown: Rect[] = [], room?: Room) {
   els.forEach((el, n) => {
     const r = boxes[n]
     if (!r || !r.width) return
-    if (!hit(r)) { el.style.visibility = 'visible'; shown.push(r) } else if (el.dataset.short) later.push(el)
+    if (!hit(r)) { el.style.visibility = 'visible'; shown.push(r) } else if (short && el.dataset.short) later.push(el)
   })
   const last: HTMLElement[] = []
   for (const el of later) {
@@ -437,13 +454,9 @@ export function ModelMap(p: Props) {
     for (const s of [...p.plan.seats].sort((a, b) => b.pop - a.pop)) {
       if (!s.lp) continue
       const el = document.createElement('div')
-      el.className = 'planner-ac-label'
       const r = s.res && s.res !== 'GEN' ? ` (${s.res})` : ''
-      el.textContent = look.acNameStyle === 'num' ? `${s.no}${r}` : look.acNameStyle === 'name' ? `${labelIn(s.name)}${r}` : `${s.no}. ${labelIn(s.name)}${r}`
       const c = look.acColors === 'pc' ? lighten(pcFill(pcIdx.get(s.no) ?? 0, p.order), SHADE_MIX[look.shade]) : colors.get(s.no) ?? '#e2e8f0'
-      el.style.background = c
-      el.style.color = inkOn(c)
-      el.setAttribute('aria-label', el.textContent ?? '')
+      setAcChip(el, look.acNameStyle === 'num' ? `${s.no}${r}` : look.acNameStyle === 'name' ? `${labelIn(s.name)}${r}` : `${s.no}. ${labelIn(s.name)}${r}`, c)
       acMarkers.current.push({ m: new maplibregl.Marker({ element: el }).setLngLat(s.lp).addTo(map), no: s.no, el })
     }
     p.plan.pcs.forEach((pc, i) => {
@@ -488,7 +501,8 @@ export function ModelMap(p: Props) {
       raf = requestAnimationFrame(() => {
         box.current?.classList.toggle('planner-z-low', map.getZoom() < 7.4)
         const taken = declutter(pcMarkers.current.map((m) => m.el), [], box.current ? roomOf(box.current) : undefined)
-        declutter(acMarkers.current.map((m) => m.el), taken)
+        // whole-state view: AC names that fit, no bare AC numbers (they look like the PC number badges)
+        declutter(acMarkers.current.map((m) => m.el), taken, undefined, map.getZoom() >= 7.4)
         // PCs whose badge had to drop its name: listed in a small key so every PC is named somewhere
         const cut = pcMarkers.current.filter((m) => m.el.dataset.off !== '1' && m.el.style.visibility !== 'hidden' && m.el.dataset.full && m.el.innerHTML !== m.el.dataset.full).map((m) => Number(m.el.dataset.no))
         setShortPcs((x) => (x.join() === cut.sort((a, b) => a - b).join() ? x : cut))

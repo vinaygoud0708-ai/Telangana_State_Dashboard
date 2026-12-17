@@ -7,7 +7,7 @@ import { useName, useT } from '../../theme/i18n'
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from 'react'
 import { useKept } from '../../lib/keep'
 import {
-  Calculator, Footprints, Check, ChevronDown, Crosshair, FileDown, FileText, FileUp, FolderOpen, Loader2, Minimize2,
+  Calculator, Footprints, PanelRightClose, PanelRightOpen, Check, ChevronDown, Crosshair, FileDown, FileText, FileUp, FolderOpen, Loader2, Minimize2,
   Maximize2, Palette, PenTool, RotateCcw, Save, Search, Trash2, X,
 } from 'lucide-react'
 import type { FeatureCollection, MultiLineString, MultiPolygon, Polygon, Position } from 'geojson'
@@ -44,10 +44,10 @@ const sg = (n: number) => `${n >= 0 ? '+' : ''}${f1(n)}`
 const RES_OPTS: Array<[Res | '', string]> = [['', 'By the rule'], ['GEN', 'General'], ['SC', 'SC'], ['ST', 'ST']]
 type ColorMode = 'seat' | 'pc' | 'res' | 'check'
 const COLOR_MODES: Array<[ColorMode, string]> = [['seat', 'Assembly (AC)'], ['pc', 'Parliament (PC)'], ['res', 'Reservation'], ['check', '±10% check']]
-interface View { color: ColorMode; /** the figures card on the map (on/off button, F key) */ figures: boolean }
+interface View { color: ColorMode; /** the figures card on the map (on/off button, F key) */ figures: boolean; /** the side panel is open (Hide/Show panel button) */ side: boolean }
 const VIEW_KEY = 'tsd-model-edit-view-v1'
-const DEFAULT_VIEW: View = { color: 'seat', figures: true }
-const loadView = (): View => { try { const v = JSON.parse(localStorage.getItem(VIEW_KEY) ?? '{}'); return { color: COLOR_MODES.some(([m]) => m === v.color) ? v.color : 'seat', figures: v.figures !== false } } catch { return DEFAULT_VIEW } }
+const DEFAULT_VIEW: View = { color: 'seat', figures: true, side: true }
+const loadView = (): View => { try { const v = JSON.parse(localStorage.getItem(VIEW_KEY) ?? '{}'); return { color: COLOR_MODES.some(([m]) => m === v.color) ? v.color : 'seat', figures: v.figures !== false, side: v.side !== false } } catch { return DEFAULT_VIEW } }
 
 /** #/models/edit/<plan>[/<PC no>][/move][/v/<saved id>]: "/v/<id>" opens a plan saved under a name */
 const routeArgs = () => {
@@ -856,7 +856,7 @@ function Editor({ loaded, plan, ctx, geo, initial, savedAs, onSaved, onDeleted, 
       ) : null}
 
       {/* the map and the live seat list: nothing else */}
-      <div className={cx('grid min-h-0 grid-cols-[minmax(0,1fr)] gap-2', full ? 'flex-1 lg:grid-cols-[minmax(0,1fr)_400px]' : 'h-[calc(100vh-150px)] min-h-[560px] lg:grid-cols-[minmax(0,1fr)_350px]')} data-testid="edit-stage">
+      <div className={cx('grid min-h-0 grid-cols-[minmax(0,1fr)] gap-2', full ? 'flex-1' : 'h-[calc(100vh-150px)] min-h-[560px]', view.side && (full ? 'lg:grid-cols-[minmax(0,1fr)_400px]' : 'lg:grid-cols-[minmax(0,1fr)_350px]'))} data-testid="edit-stage">
         <section ref={mapBox} className="relative min-h-[420px] overflow-hidden rounded-2xl">
           <EditMap units={unitsFc} unitState={unitState} acLines={acLines} pcLines={pcLines} activeLines={activeLines} pcSelLines={pcSelLines} mandalLines={mandalLines} districtLines={districtLines} names={names} labels={labels} pcLabels={pcLabels}
             bbox={planBox} focus={focus} activeSeat={active} editing pick={pick} dragPaint={dragPaint} paintBy={pick === 'ac' ? 'pc' : 'ac'} movedVillages={movedVillages} selectedUnit={intoMandal && mandalTarget !== null ? mandalTarget : unitSel} raised={sel} pcPicked flat={doc.pcs.length < 2} isolating={isolating} focusUnits={isoLines ? focusUnits : null} villageKey={`edit-${plan.ds}`} villageShapes={villageShapes} villageKeep={villageKeep}
@@ -872,6 +872,12 @@ function Editor({ loaded, plan, ctx, geo, initial, savedAs, onSaved, onDeleted, 
             <button onClick={() => setView({ ...view, figures: !view.figures })} aria-pressed={view.figures} title="Show or hide the figures card on the map (F)"
               className={cx('flex items-center gap-1 rounded-lg px-2 py-1 text-[11.5px] font-semibold shadow-lift ring-1', view.figures ? 'bg-[#f2b632] text-ink-950 ring-[#f2b632]' : 'bg-white/95 text-ink-900 ring-ink-200')} data-testid="edit-figures-toggle">
               <Calculator className="h-3.5 w-3.5" />Figures {view.figures ? 'on' : 'off'}
+            </button>
+          </div>
+          <div className="absolute right-14 top-3 z-10">
+            <button onClick={() => setView({ ...view, side: !view.side })} aria-pressed={!view.side} title={view.side ? 'Hide the side panel: the map takes the whole width' : 'Show the side panel'}
+              className="flex items-center gap-1 rounded-lg bg-white/95 px-2 py-1 text-[11.5px] font-semibold text-ink-900 shadow-lift ring-1 ring-ink-200" data-testid="edit-side-toggle">
+              {view.side ? <><PanelRightClose className="h-3.5 w-3.5" />Hide panel</> : <><PanelRightOpen className="h-3.5 w-3.5" />Show panel</>}
             </button>
           </div>
           {view.figures ? <MapFigures doc={doc} R={R} seatNo={seatNo} palette={palette} pcFill={(no) => pcColor(doc, no, EDIT_SHADE, order)} pick={pick} ac={active} pc={pcTarget} changed={changed} big={full}
@@ -898,7 +904,7 @@ function Editor({ loaded, plan, ctx, geo, initial, savedAs, onSaved, onDeleted, 
           ) : null}
         </section>
 
-        <aside className="flex min-h-[420px] flex-col overflow-hidden rounded-2xl bg-white ring-1 ring-ink-100" data-testid="edit-details">
+        <aside className={cx('min-h-[420px] flex-col overflow-hidden rounded-2xl bg-white ring-1 ring-ink-100', view.side ? 'flex' : 'hidden')} data-testid="edit-details">
           {details ? detailsBody : livePanel}
         </aside>
       </div>
