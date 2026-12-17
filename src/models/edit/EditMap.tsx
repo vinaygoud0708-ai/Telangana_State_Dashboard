@@ -84,6 +84,8 @@ interface Props {
   onStrokeEnd: () => void
   /** click without a seat being edited (or with Alt): select */
   onPick: (i: number | null) => void
+  /** editing mandals (villages into another mandal): mandal borders drawn bold */
+  mandalFocus?: boolean
   /** right-click: edit the seat there */
   onTake?: (i: number) => void
   onMap?: (m: maplibregl.Map) => void
@@ -387,6 +389,10 @@ export function EditMap(p: Props) {
     map.setPaintProperty('pc-case', 'line-width', ['interpolate', ['linear'], ['zoom'], 6, 1.1 * look.pcWidth + 3.5, 10, 1.5 * look.pcWidth + 4, 13, 2 * look.pcWidth + 4.5])
     // Edit ACs: mandal lines at every zoom (they are what a click takes)
     on('mandal-line', p.editing && p.pick === 'ac' ? false : vis.mandalLines || p.editing)
+    // editing mandals: their borders bold and solid; otherwise faint and dotted so they never read as a seat border
+    map.setPaintProperty('mandal-line', 'line-opacity', p.mandalFocus ? 0.95 : 0.35)
+    map.setPaintProperty('mandal-line', 'line-dasharray', p.mandalFocus ? [1, 0] : [1, 2])
+    map.setPaintProperty('mandal-line', 'line-width', p.mandalFocus ? ['interpolate', ['linear'], ['zoom'], 7, 1, 10, 2, 13, 3] : ['interpolate', ['linear'], ['zoom'], 7, 0.5, 10, 0.9, 13, 1.4])
     on('names', vis.mandalNames)
     const pickV = p.editing && p.pick === 'village'
     on('village-line', vis.villageLines || pickV)
@@ -405,7 +411,7 @@ export function EditMap(p: Props) {
       map.setPaintProperty('unit-3d', 'fill-extrusion-height', p.isolating && look.others !== 'show' ? ['case', inside, hgt, 0] : hgt)
       map.setPaintProperty('unit-fill', 'fill-opacity', 0)
     }
-  }, [ready, look, vis.acLines, vis.acFill, vis.mandalLines, vis.mandalNames, vis.villageLines, vis.villageNames, vis.districts, p.isolating, p.focusUnits, p.raised, fitZoom, p.editing, p.pick, p.paintBy, level])
+  }, [ready, look, vis.acLines, vis.acFill, vis.mandalLines, vis.mandalNames, vis.villageLines, vis.villageNames, vis.districts, p.isolating, p.focusUnits, p.raised, fitZoom, p.editing, p.pick, p.paintBy, p.mandalFocus, level])
 
   // 3D camera
   useEffect(() => {

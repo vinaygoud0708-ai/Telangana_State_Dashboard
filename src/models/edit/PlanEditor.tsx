@@ -7,8 +7,8 @@ import { useName, useT } from '../../theme/i18n'
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from 'react'
 import { useKept } from '../../lib/keep'
 import {
-  Footprints, Presentation, Check, ChevronDown, Crosshair, FileDown, FileText, FileUp, FolderOpen, Loader2, Minimize2,
-  Palette, PenTool, RotateCcw, Save, Search, Trash2, X,
+  Footprints, Check, ChevronDown, Crosshair, FileDown, FileText, FileUp, FolderOpen, Loader2, Minimize2,
+  Maximize2, Palette, PenTool, RotateCcw, Save, Search, Trash2, X,
 } from 'lucide-react'
 import type { FeatureCollection, MultiLineString, MultiPolygon, Polygon, Position } from 'geojson'
 import { cx, fmt } from '../../lib/format'
@@ -121,7 +121,8 @@ function Editor({ loaded, plan, ctx, geo, initial, savedAs, onSaved, onDeleted, 
   /** the selected Assembly seat (index); in Edit mode clicks add mandals to it */
   const [sel, setSel] = useKept<number | null>(`edit.${plan.code}.sel`, null, (v) => v === null || v < doc.acs.length)
   /** the map is always ready to edit: pick a seat (list or map), then click or Shift+drag */
-  const [mode, setMode] = useState<'select' | 'edit'>('edit')
+  // always editing: nothing on the screen can switch clicks off (the old Select mode, set by "Whole Telangana", locked editing)
+  const mode = 'edit' as 'select' | 'edit'
   /** Move by colour: the "No seat" / "No PC" colour (take out) */
   const [erase, setErase] = useState(false)
   /** Move by colour: the next tap on the map takes the colour of the seat there */
@@ -253,7 +254,7 @@ function Editor({ loaded, plan, ctx, geo, initial, savedAs, onSaved, onDeleted, 
   /** the plan's own area (a plan of part of the state, such as ADBM, sits on the state map) */
   const planBox = useMemo(() => boxOf(geo, U.map((_, i) => i).filter((i) => ctx.orig[i] >= 0)) ?? geo.bbox, [geo, U, ctx])
   const zoomTo = useCallback((units: number[], key: string, kind: FocusKind = 'ac') => { const b = boxOf(geo, units); if (b) setFocus({ box: b, key: `${key}:${Date.now()}`, kind }) }, [geo])
-  const wholePlan = () => { setShow('all'); setPcSel(null); setSel(null); setMode('select'); setFocus({ box: planBox, key: `all:${Date.now()}`, kind: 'plan' }) }
+  const wholePlan = () => { setShow('all'); setPcSel(null); setSel(null); setFocus({ box: planBox, key: `all:${Date.now()}`, kind: 'plan' }) }
   /** pick a PC: it is shown alone (other PCs hidden or faded, as set in Customize) */
   const pickPc = (no: number | null) => {
     if (no === null) { wholePlan(); return }
@@ -282,7 +283,6 @@ function Editor({ loaded, plan, ctx, geo, initial, savedAs, onSaved, onDeleted, 
   }
   /** Move mode; without a seat to fill yet, the first click on the map picks it */
   const startEdit = (k: number | null) => {
-    setMode('edit')
     if (k === null) return
     setSel(k); setPcSel(pcOrNull(doc.acs[k].pc)); setTab('seat'); setErase(false); setPicking(false)
     if (pick === 'ac') setLock('acs')
@@ -457,6 +457,10 @@ function Editor({ loaded, plan, ctx, geo, initial, savedAs, onSaved, onDeleted, 
   }
   /** Stop (Esc): no seat picked, so a click on the map changes nothing (it only picks the seat there) */
   const stopBrush = () => { setErase(false); setPicking(false); if (pick === 'ac') setPcSel(null); else setSel(null) }
+  const renameBrush = () => {
+    if (pick === 'ac' && pcTarget !== null && pcTarget !== NO_PC) { const n = window.prompt('Name of this Parliament seat (PC)', pcName(pcTarget)); if (n && n.trim()) apply(renamePc(doc, pcTarget, n.trim())); return }
+    if (active !== null && active >= 0) { const n = window.prompt('Name of this Assembly seat (AC)', doc.acs[active].name); if (n && n.trim()) apply(renameSeat(doc, active, n.trim())) }
+  }
   const stopKey = useRef(stopBrush)
   stopKey.current = stopBrush
   /** Edit PCs: the ACs of the PC being edited, listed under it */
@@ -571,7 +575,7 @@ function Editor({ loaded, plan, ctx, geo, initial, savedAs, onSaved, onDeleted, 
           <p className="text-ink-500">Village in {U[villageMandal(doc, v)].n} mandal{villageMandal(doc, v) !== v.home ? ` (moved from ${U[v.home].n})` : ''}</p>
           <p className="mt-0.5 tabular-nums text-ink-700">Population {fmt(v.p)} · SC {f1((v.sc / Math.max(v.p, 1)) * 100)}% · ST {f1((v.st / Math.max(v.p, 1)) * 100)}%</p>
           <p className="mt-0.5 text-ink-700">{cur >= 0 ? <>AC <b>{seatName(cur)}</b></> : <b className="text-rose-700">Not in any seat</b>}{doc.vil?.[v.id] !== undefined ? ' (moved)' : ''}</p>
-          <p className="mt-1 text-[10.5px] font-semibold text-amber-700">{intoMandal ? (picking || mandalTarget === null ? `Click: move villages into ${u.n} mandal` : erase ? (villageMandal(doc, v) === v.home ? 'Already in its own mandal' : `Click: back to ${U[v.home].n} mandal`) : villageMandal(doc, v) === mandalTarget ? `Already in ${U[mandalTarget].n} mandal` : `Click: move into ${U[mandalTarget].n} mandal`) : picking ? 'Click: take this colour' : erase ? (cur < 0 ? 'Already in no seat' : 'Click: take out of every seat') : active !== null ? (cur === active ? `Already in AC ${seatName(active)}` : `Click: move into AC ${seatName(active)}`) : 'Click: take this colour'}</p>
+          <p className="mt-1 text-[10.5px] font-semibold text-amber-700">{intoMandal ? (picking || mandalTarget === null ? `Click: move villages into ${u.n} mandal` : erase ? (villageMandal(doc, v) === v.home ? 'Already in its own mandal' : `Click: back to ${U[v.home].n} mandal`) : villageMandal(doc, v) === mandalTarget ? (v.home === mandalTarget ? `Already in ${U[mandalTarget].n} mandal (its own)` : `Click: send it back to ${U[v.home].n} mandal`) : `Click: move into ${U[mandalTarget].n} mandal`) : picking ? 'Click: take this colour' : erase ? (cur < 0 ? 'Already in no seat' : 'Click: take out of every seat') : active !== null ? (cur === active ? `Click: take it out of AC ${seatName(active)}` : `Click: move into AC ${seatName(active)}`) : 'Click: take this colour'}</p>
         </>
       )
     }
@@ -607,8 +611,8 @@ function Editor({ loaded, plan, ctx, geo, initial, savedAs, onSaved, onDeleted, 
     const hintText = mode !== 'edit'
       ? (k >= 0 ? `Click: select AC ${seatName(k)}` : 'Click: look at this mandal')
       : pick === 'ac'
-        ? (k < 0 ? 'Not in any AC' : picking || pcTarget === null ? `Click: take the colour of PC ${doc.acs[k].pc}` : erase ? (doc.acs[k].pc === NO_PC ? 'Already in no PC' : `Click: take AC ${seatName(k)} out of PC ${doc.acs[k].pc}`) : doc.acs[k].pc === pcTarget ? `Already in PC ${pcTarget}` : `Click: move AC ${seatName(k)} into PC ${pcTarget}`)
-        : picking || (active === null && !erase) ? (k >= 0 ? `Click: take the colour of AC ${seatName(k)}` : '') : erase ? (k < 0 ? 'Already in no seat' : 'Click: take out of every seat') : k === active ? `Already in AC ${seatName(active!)}` : `Click: move into AC ${seatName(active!)}`
+        ? (k < 0 ? 'Not in any AC' : picking || pcTarget === null ? `Click: take the colour of PC ${doc.acs[k].pc}` : erase ? (doc.acs[k].pc === NO_PC ? 'Already in no PC' : `Click: take AC ${seatName(k)} out of PC ${doc.acs[k].pc}`) : doc.acs[k].pc === pcTarget ? `Click: take it out of PC ${pcTarget}` : `Click: move AC ${seatName(k)} into PC ${pcTarget}`)
+        : picking || (active === null && !erase) ? (k >= 0 ? `Click: take the colour of AC ${seatName(k)}` : '') : erase ? (k < 0 ? 'Already in no seat' : 'Click: take out of every seat') : k === active ? `Click: take it out of AC ${seatName(active!)}` : `Click: move into AC ${seatName(active!)}`
     return (
       <>
         <p className="font-display text-[13px] font-extrabold text-ink-950">{u.n}</p>
@@ -631,7 +635,7 @@ function Editor({ loaded, plan, ctx, geo, initial, savedAs, onSaved, onDeleted, 
       villagesReady={!!vin}
       resSeats={`${R.E.filter((x) => x.res === 'ST').length} / ${R.E.filter((x) => x.res === 'SC').length}`} ok={R.E.filter((x) => x.ok).length} one={R.E.filter((x) => x.one).length} n={R.E.length} changes={changeList.length} unassigned={R.unassigned.length} last={lastText}
       onColour={(key, kind, c) => apply(kind === 'pc' ? setPcColor(doc, key, c) : setAcColor(doc, key, c))}
-      onStop={stopBrush} sub={subRows} onSub={(k) => { moveLevel(acPart); setSel(k); setPcSel(pcOrNull(doc.acs[k].pc)); setTab('seat'); around(R.E[k].u, `b-ac${k}`, 'ac') }}
+      onStop={stopBrush} onRename={renameBrush} sub={subRows} onSub={(k) => { moveLevel(acPart); setSel(k); setPcSel(pcOrNull(doc.acs[k].pc)); setTab('seat'); around(R.E[k].u, `b-ac${k}`, 'ac') }}
       canUndo={hist.past.length > 0} canRedo={hist.future.length > 0} onUndo={() => dispatch({ t: 'undo' })} onRedo={() => dispatch({ t: 'redo' })}
       onDetails={() => { setDetails(true); setTab(pick === 'ac' ? 'pc' : 'seat') }} big={full} />
   )
@@ -807,7 +811,7 @@ function Editor({ loaded, plan, ctx, geo, initial, savedAs, onSaved, onDeleted, 
           <button onClick={save} className="flex items-center gap-1.5 rounded-lg bg-white px-3 py-2 text-[12.5px] font-bold text-ink-950 hover:bg-ink-100" title="Save this plan under a name; it appears in Mapping models" data-testid="edit-save"><Save className="h-4 w-4" />Save</button>
           {full
             ? <button onClick={exitFull} className="flex items-center gap-1.5 rounded-lg bg-gold-500 px-3 py-2 text-[12.5px] font-bold text-ink-950" data-testid="edit-exit-full"><Minimize2 className="h-4 w-4" />Exit (Esc)</button>
-            : <button onClick={enterFull} className="flex items-center gap-1.5 rounded-lg bg-gold-500 px-3 py-2 text-[12.5px] font-bold text-ink-950" title="Full screen for clients; editing keeps working (P)" data-testid="edit-full"><Presentation className="h-4 w-4" />Present (P)</button>}
+            : <button onClick={enterFull} className="flex items-center gap-1.5 rounded-lg bg-gold-500 px-3 py-2 text-[12.5px] font-bold text-ink-950" title="Full screen for clients; editing keeps working (P)" data-testid="edit-full"><Maximize2 className="h-4 w-4" />Full screen (P)</button>}
           <details className="relative" data-testid="edit-more">
             <summary className="flex cursor-pointer list-none items-center gap-1 rounded-lg bg-glass/10 px-3 py-2 text-[12.5px] font-bold text-white hover:bg-glass/20">More<ChevronDown className="h-4 w-4" /></summary>
             <div className="absolute right-0 z-50 mt-1 w-[250px] rounded-xl bg-white p-1 shadow-lift ring-1 ring-ink-200" onClick={closeMenu}>
@@ -840,7 +844,7 @@ function Editor({ loaded, plan, ctx, geo, initial, savedAs, onSaved, onDeleted, 
         <section ref={mapBox} className="relative min-h-[420px] overflow-hidden rounded-2xl">
           <EditMap units={unitsFc} unitState={unitState} acLines={acLines} pcLines={pcLines} activeLines={activeLines} pcSelLines={pcSelLines} mandalLines={mandalLines} districtLines={districtLines} names={names} labels={labels} pcLabels={pcLabels}
             bbox={planBox} focus={focus} activeSeat={active} editing pick={pick} dragPaint={dragPaint} paintBy={pick === 'ac' ? 'pc' : 'ac'} movedVillages={movedVillages} selectedUnit={intoMandal && mandalTarget !== null ? mandalTarget : unitSel} raised={sel} pcPicked flat={doc.pcs.length < 2} isolating={isolating} focusUnits={isoLines ? focusUnits : null} villageKey={`edit-${plan.ds}`} villageShapes={villageShapes} villageKeep={villageKeep}
-            look={mapLook} onLook={(l) => setLook({ ...l, others: look.others })} onLevel={setLevel} padRight={showView ? 300 : 0} padLeft={0} padBottom={0}
+            mandalFocus={intoMandal} look={mapLook} onLook={(l) => setLook({ ...l, others: look.others })} onLevel={setLevel} padRight={showView ? 300 : 0} padLeft={0} padBottom={0}
             describe={describe} onStrokeStart={onStrokeStart} onUnit={onUnit} onStrokeEnd={onStrokeEnd} onPick={(i) => pickUnit(i)} onTake={takeSeat} />
           <div className="absolute left-3 top-3 z-10 flex flex-wrap items-center gap-1.5">
             <button onClick={wholePlan} className="flex items-center gap-1 rounded-lg bg-white/95 px-2 py-1 text-[11.5px] font-semibold text-ink-900 shadow-lift ring-1 ring-ink-200" title="Show the whole plan" data-testid="edit-whole"><Crosshair className="h-3.5 w-3.5" />{plan.ds === 'state' && !plan.approx ? 'Whole Telangana' : 'Whole plan'}</button>

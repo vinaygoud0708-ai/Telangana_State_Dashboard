@@ -11,17 +11,18 @@ import type { MandalTarget, MoveLevel, Swatch } from './ColourBar'
  * is used in presentation mode, only with bigger type.
  */
 export type Lock = MoveLevel
-/** inside Edit ACs: what a click on the map moves */
-const AC_PARTS: Array<[Lock, string, string]> = [
-  ['acs', 'Mandals', 'Click a mandal to add it to the AC (click again to take it out)'],
-  ['villages', 'Villages', 'Click a village to add it to the AC (click again to take it out)'],
-  ['mandals', 'Village to mandal', 'Move villages into another mandal'],
+/** the four things to edit: PCs (made of ACs), ACs (made of mandals), Mandals (made of villages), Villages (moved one by one between ACs) */
+const TABS: Array<[Lock, string, string]> = [
+  ['pcs', 'PCs', 'add / remove ACs'],
+  ['acs', 'ACs', 'add / remove mandals'],
+  ['mandals', 'Mandals', 'add / remove villages'],
+  ['villages', 'Villages', 'move to another AC'],
 ]
 const HOW: Record<MoveLevel, string> = {
   pcs: 'Pick a PC below. Click an AC on the map to add it to that PC; click one of its own ACs to take it out.',
   acs: 'Pick an AC below. Click a mandal on the map to add it to that AC; click one of its own mandals to take it out.',
-  villages: 'Pick an AC below, then zoom in. Click a village to add it to that AC; click one of its own villages to take it out.',
-  mandals: 'Click the mandal that villages should go into, then click the villages.',
+  villages: 'Pick an AC below. Click a village to move it into that AC; click one of its own villages to take it out. Zoom in to see villages.',
+  mandals: 'Pick the mandal to edit (click it on the map), then click villages to add them to it; click one of its added villages to send it back.',
 }
 const f1 = (n: number) => (Math.round(n * 10) / 10).toFixed(1)
 const RES_TONE: Record<string, string> = { SC: '#2563eb', ST: '#16a34a' }
@@ -40,6 +41,8 @@ export function LivePanel(p: {
   resSeats: string; ok: number; one: number; n: number; changes: number; unassigned: number; last: string
   /** stop editing: no seat picked, clicks on the map change nothing */
   onStop: () => void
+  /** rename the seat being edited */
+  onRename: () => void
   /** Edit PCs: the ACs of the PC being edited (shown under it); a click edits that AC */
   sub: Swatch[]; onSub: (k: number) => void
   /** a colour chosen for a seat (null = back to its default colour) */
@@ -60,30 +63,19 @@ export function LivePanel(p: {
     <div className={cx('flex h-full min-h-0 flex-col', p.big && 'text-[14px]')} data-testid="live-panel">
       {/* the one choice that matters: edit Parliament seats (move whole ACs) or Assembly seats (move mandals / villages) */}
       <div className="border-b border-ink-100 p-2">
-        {p.canPcs ? (
-          <div className="grid grid-cols-2 gap-1 rounded-lg bg-ink-100 p-1" role="radiogroup" aria-label="What you are editing">
-            {([['pcs', 'Edit PCs', 'Parliament seats: move whole ACs'], ['acs', 'Edit ACs', 'Assembly seats: move mandals and villages']] as const).map(([l, label, sub]) => {
-              const on = l === 'pcs' ? pcs : !pcs
-              return (
-                <button key={l} role="radio" aria-checked={on} onClick={() => p.onLock(l === 'pcs' ? 'pcs' : p.lastAcPart)}
-                  className={cx('rounded-md px-2 py-1.5 text-left', on ? 'bg-[#f2b632] text-[#1a1204] shadow-sm' : 'hover:bg-ink-50')} data-testid={`mode-${l}`}>
-                  <span className={cx('block font-bold', on ? 'text-[#1a1204]' : 'text-ink-950', p.big ? 'text-[15px]' : 'text-[13.5px]')}>{label}</span>
-                  <span className={cx('block', on ? 'text-[#1a1204]/75' : 'text-ink-500', p.big ? 'text-[12px]' : 'text-[10.5px]')}>{sub}</span>
-                </button>
-              )
-            })}
-          </div>
-        ) : null}
-        {!pcs ? (
-          <div className="mt-1.5 flex items-center gap-1" role="radiogroup" aria-label="What a click on the map moves">
-            <span className={cx('mr-1 text-ink-500', p.big ? 'text-[12.5px]' : 'text-[11px]')}>Click moves</span>
-            {AC_PARTS.map(([l, label, hint]) => (
-              <button key={l} role="radio" aria-checked={p.lock === l} title={hint} onClick={() => p.onLock(l)}
-                className={cx('rounded-md px-2 py-0.5 font-semibold ring-1', p.big ? 'text-[13px]' : 'text-[11.5px]', p.lock === l ? 'bg-ink-900 text-white ring-ink-900' : 'text-ink-700 ring-ink-200 hover:bg-ink-50')}
-                data-testid={`lock-${l}`}>{label}</button>
-            ))}
-          </div>
-        ) : null}
+        {/* one row of four: what you are editing. Each is its own option (owner, 17 Dec) */}
+        <div className={cx('grid gap-1 rounded-lg bg-ink-100 p-1', p.canPcs ? 'grid-cols-4' : 'grid-cols-3')} role="radiogroup" aria-label="What you are editing">
+          {TABS.filter(([l]) => l !== 'pcs' || p.canPcs).map(([l, label, sub]) => {
+            const on = p.lock === l
+            return (
+              <button key={l} role="radio" aria-checked={on} onClick={() => p.onLock(l)} title={HOW[l]}
+                className={cx('rounded-md px-1.5 py-1.5 text-center', on ? 'bg-[#f2b632] text-[#1a1204] shadow-sm' : 'hover:bg-ink-50')} data-testid={`lock-${l}`}>
+                <span className={cx('block font-bold', on ? 'text-[#1a1204]' : 'text-ink-950', p.big ? 'text-[15px]' : 'text-[13.5px]')}>{label}</span>
+                <span className={cx('block leading-tight', on ? 'text-[#1a1204]/75' : 'text-ink-500', p.big ? 'text-[11.5px]' : 'text-[10px]')}>{sub}</span>
+              </button>
+            )
+          })}
+        </div>
         <p className={cx('mt-1.5 text-ink-600', p.big ? 'text-[13px]' : 'text-[11.5px]')} data-testid="live-what">
           {HOW[p.level]}
           {(p.level === 'villages' || intoMandal) && !p.villagesReady ? ' Loading villages…' : ''}
@@ -113,6 +105,7 @@ export function LivePanel(p: {
               {brushName && typeof brushName !== 'string' ? <>Editing <b className="text-ink-950">{pcs ? '' : 'AC '}{brushName.no}. {brushName.name}</b></>
                 : <b className="text-amber-700">Pick the {pcs ? 'PC' : 'AC'} to edit below, or right-click it on the map</b>}
             </p>
+            {brushName && typeof brushName !== 'string' ? <button onClick={p.onRename} title="Change the name of this seat" className="rounded-md px-2 py-0.5 text-[11.5px] font-semibold text-ink-700 ring-1 ring-ink-200 hover:bg-ink-50" data-testid="live-rename">Rename</button> : null}
             {brushName && typeof brushName !== 'string' ? <button onClick={p.onStop} title="Stop editing: clicks on the map change nothing (Esc)" className="rounded-md px-2 py-0.5 text-[11.5px] font-semibold text-ink-700 ring-1 ring-ink-200 hover:bg-ink-50" data-testid="live-stop">Stop (Esc)</button> : null}
           </div>
           {brushName && typeof brushName !== 'string' && brushName.scp !== undefined ? <Figures s={brushName} pcs={pcs} big={p.big} /> : null}
