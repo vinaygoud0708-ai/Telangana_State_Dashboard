@@ -124,6 +124,8 @@ export function EditMap(p: Props) {
   useEffect(() => {
     const map = new maplibregl.Map({
       container: box.current!, style: style(), bounds: live.current.bbox, fitBoundsOptions: { padding: 24 },
+      // a sharp map without drawing 4x the pixels on very high-density screens
+      pixelRatio: Math.min(window.devicePixelRatio || 1, 1.5),
       attributionControl: { compact: true }, maxZoom: 15.5, maxPitch: 70, boxZoom: false, doubleClickZoom: false, fadeDuration: 0,
     })
     mapRef.current = map
@@ -231,13 +233,27 @@ export function EditMap(p: Props) {
     map.on('touchend', end)
     map.on('touchcancel', end)
     let hoverV = ''
+    // pointer: looked up at most once a frame, and not at all while the map is being dragged
+    let moveRaf = 0, lastPt: maplibregl.Point | null = null, lastHover = ''
     map.on('mousemove', (e) => {
-      const i = unitAt(e.point), v = villageAt(e.point)
-      if (painting) hit(i, v)
-      setHover(i !== null ? { x: e.point.x, y: e.point.y, i, v } : null)
-      if ((v ?? '') !== hoverV) { hoverV = v ?? ''; map.setFilter('village-hover', ['==', ['get', 'id'], hoverV]) }
-      map.getCanvas().style.cursor = i !== null ? (live.current.editing ? 'crosshair' : 'pointer') : ''
+      if (painting) { hit(unitAt(e.point), villageAt(e.point)); return }
+      if (moving) return
+      lastPt = e.point
+      if (moveRaf) return
+      moveRaf = requestAnimationFrame(() => {
+        moveRaf = 0
+        const pt = lastPt!
+        const i = unitAt(pt), v = villageAt(pt)
+        const key = `${i}|${v}|${Math.round(pt.x / 4)}|${Math.round(pt.y / 4)}`
+        if (key !== lastHover) { lastHover = key; setHover(i !== null ? { x: pt.x, y: pt.y, i, v } : null) }
+        if ((v ?? '') !== hoverV) { hoverV = v ?? ''; map.setFilter('village-hover', ['==', ['get', 'id'], hoverV]) }
+        map.getCanvas().style.cursor = i !== null ? (live.current.editing ? 'crosshair' : 'pointer') : ''
+      })
     })
+    // while the person drags or wheels the map, seat names step aside (200 name chips moved every frame made panning stutter)
+    let moving = false
+    map.on('movestart', (e) => { if (!(e as { originalEvent?: Event }).originalEvent) return; moving = true; setHover(null); box.current?.classList.add('edit-moving') })
+    map.on('moveend', () => { if (!moving) return; moving = false; box.current?.classList.remove('edit-moving') })
     map.on('mouseout', () => setHover(null))
     map.on('contextmenu', (e) => {
       e.preventDefault()
