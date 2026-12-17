@@ -2,7 +2,7 @@ import { useT } from '../theme/i18n'
 import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import maplibregl from 'maplibre-gl'
-import { mapLook } from '../theme/mapLook'
+import { baseLayers, mapLook, showBase } from '../theme/mapLook'
 import type { ExpressionSpecification, StyleSpecification } from 'maplibre-gl'
 import { BarChart3, Brush, Crosshair, Globe2, Maximize2, Minimize2 } from 'lucide-react'
 import type { PaintState, PaintTool } from '../lib/paint'
@@ -68,13 +68,6 @@ const ROAD = ['secondary', 'tertiary', 'minor']
 function baseStyle(): StyleSpecification {
   const L = mapLook()
   const sources: StyleSpecification['sources'] = {
-    light: {
-      type: 'raster',
-      tiles: L.tilesNamed,
-      tileSize: 256,
-      maxzoom: 19,
-      attribution: '© OpenStreetMap contributors © CARTO',
-    },
     satellite: {
       type: 'raster',
       tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],
@@ -92,7 +85,8 @@ function baseStyle(): StyleSpecification {
   const hidden = { visibility: 'none' as const }
   const layers: StyleSpecification['layers'] = [
     { id: 'bg', type: 'background', paint: { 'background-color': L.bg } },
-    { id: 'light', type: 'raster', source: 'light' },
+    // background map (OpenFreeMap vector tiles, no key)
+    ...baseLayers(L, 'osm', true),
     { id: 'satellite', type: 'raster', source: 'satellite', layout: hidden, paint: { 'raster-contrast': 0.08, 'raster-saturation': 0.12, 'raster-resampling': 'linear' } },
     // OpenStreetMap overlays (OpenMapTiles schema)
     { id: 'osm-forest', type: 'fill', source: 'osm', 'source-layer': 'landcover', filter: ['==', ['get', 'class'], 'wood'], layout: hidden, paint: { 'fill-color': '#2f855a', 'fill-opacity': 0.38 } },
@@ -626,7 +620,7 @@ export function MapView(p: Props) {
   useEffect(() => {
     const map = mapRef.current
     if (!map || !ready) return
-    map.setLayoutProperty('light', 'visibility', p.basemap === 'light' ? 'visible' : 'none')
+    showBase(map, p.basemap === 'light')
     map.setLayoutProperty('satellite', 'visibility', p.basemap === 'satellite' ? 'visible' : 'none')
     if (map.getLayer('google')) map.setLayoutProperty('google', 'visibility', p.basemap === 'google' ? 'visible' : 'none')
     // keep imagery clear: lighter tints and white boundary lines over satellite

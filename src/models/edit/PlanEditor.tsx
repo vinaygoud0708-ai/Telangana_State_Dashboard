@@ -7,7 +7,7 @@ import { useName, useT } from '../../theme/i18n'
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from 'react'
 import { useKept } from '../../lib/keep'
 import {
-  Footprints, Check, ChevronDown, Crosshair, FileDown, FileText, FileUp, FolderOpen, Loader2, Minimize2,
+  Calculator, Footprints, Check, ChevronDown, Crosshair, FileDown, FileText, FileUp, FolderOpen, Loader2, Minimize2,
   Maximize2, Palette, PenTool, RotateCcw, Save, Search, Trash2, X,
 } from 'lucide-react'
 import type { FeatureCollection, MultiLineString, MultiPolygon, Polygon, Position } from 'geojson'
@@ -44,10 +44,10 @@ const sg = (n: number) => `${n >= 0 ? '+' : ''}${f1(n)}`
 const RES_OPTS: Array<[Res | '', string]> = [['', 'By the rule'], ['GEN', 'General'], ['SC', 'SC'], ['ST', 'ST']]
 type ColorMode = 'seat' | 'pc' | 'res' | 'check'
 const COLOR_MODES: Array<[ColorMode, string]> = [['seat', 'Assembly (AC)'], ['pc', 'Parliament (PC)'], ['res', 'Reservation'], ['check', '±10% check']]
-interface View { color: ColorMode }
+interface View { color: ColorMode; /** the figures card on the map (on/off button, F key) */ figures: boolean }
 const VIEW_KEY = 'tsd-model-edit-view-v1'
-const DEFAULT_VIEW: View = { color: 'seat' }
-const loadView = (): View => { try { const v = JSON.parse(localStorage.getItem(VIEW_KEY) ?? '{}'); return { color: COLOR_MODES.some(([m]) => m === v.color) ? v.color : 'seat' } } catch { return DEFAULT_VIEW } }
+const DEFAULT_VIEW: View = { color: 'seat', figures: true }
+const loadView = (): View => { try { const v = JSON.parse(localStorage.getItem(VIEW_KEY) ?? '{}'); return { color: COLOR_MODES.some(([m]) => m === v.color) ? v.color : 'seat', figures: v.figures !== false } } catch { return DEFAULT_VIEW } }
 
 /** #/models/edit/<plan>[/<PC no>][/move][/v/<saved id>]: "/v/<id>" opens a plan saved under a name */
 const routeArgs = () => {
@@ -252,6 +252,7 @@ function Editor({ loaded, plan, ctx, geo, initial, savedAs, onSaved, onDeleted, 
       else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); dispatch({ t: 'redo' }) }
       else if (e.key === 'Escape') { setPicking(false); if (!document.fullscreenElement && !fullRef.current) stopKey.current(); setFull(false); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}) }
       else if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 'p') presentKey.current()
+      else if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 'f') setView((v) => ({ ...v, figures: !v.figures }))
     }
     const f = () => { if (!document.fullscreenElement) setFull(false) }
     window.addEventListener('keydown', k)
@@ -868,9 +869,13 @@ function Editor({ loaded, plan, ctx, geo, initial, savedAs, onSaved, onDeleted, 
                 {COLOR_MODES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
               </select>
             </label>
+            <button onClick={() => setView({ ...view, figures: !view.figures })} aria-pressed={view.figures} title="Show or hide the figures card on the map (F)"
+              className={cx('flex items-center gap-1 rounded-lg px-2 py-1 text-[11.5px] font-semibold shadow-lift ring-1', view.figures ? 'bg-[#f2b632] text-ink-950 ring-[#f2b632]' : 'bg-white/95 text-ink-900 ring-ink-200')} data-testid="edit-figures-toggle">
+              <Calculator className="h-3.5 w-3.5" />Figures {view.figures ? 'on' : 'off'}
+            </button>
           </div>
-          <MapFigures doc={doc} R={R} seatNo={seatNo} palette={palette} pcFill={(no) => pcColor(doc, no, EDIT_SHADE, order)} pick={pick} ac={active} pc={pcTarget} changed={changed} big={full}
-            acQuota={active !== null && active >= 0 ? seatQuota(ctx, active) : 0} tol={plan.rule.tol * 100} quotaWord={plan.rule.band === 'district' ? 'District quota' : 'Quota'} />
+          {view.figures ? <MapFigures doc={doc} R={R} seatNo={seatNo} palette={palette} pcFill={(no) => pcColor(doc, no, EDIT_SHADE, order)} pick={pick} ac={active} pc={pcTarget} changed={changed} big={full}
+            acQuota={active !== null && active >= 0 ? seatQuota(ctx, active) : 0} tol={plan.rule.tol * 100} quotaWord={plan.rule.band === 'district' ? 'District quota' : 'Quota'} /> : null}
           {showView ? (
             <div className="absolute bottom-3 right-3 top-3 z-20" data-testid="colour-panel">
               <LookPanel look={look} onChange={setLook} onClose={() => setShowView(false)} testid="edit-look" editor extra={
