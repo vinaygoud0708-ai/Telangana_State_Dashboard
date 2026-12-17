@@ -873,7 +873,7 @@ function Editor({ loaded, plan, ctx, geo, initial, savedAs, onSaved, onDeleted, 
             acQuota={active !== null && active >= 0 ? seatQuota(ctx, active) : 0} tol={plan.rule.tol * 100} quotaWord={plan.rule.band === 'district' ? 'District quota' : 'Quota'} />
           {showView ? (
             <div className="absolute bottom-3 right-3 top-3 z-20" data-testid="colour-panel">
-              <LookPanel look={look} onChange={setLook} onClose={() => setShowView(false)} testid="edit-look" extra={
+              <LookPanel look={look} onChange={setLook} onClose={() => setShowView(false)} testid="edit-look" editor extra={
                 <>
                   <p className="pt-1 text-[11.5px] font-semibold text-ink-600">Your colour for each PC</p>
                   <p className="text-[10.5px] text-ink-500">Its ACs get shades of it. Pick one AC's own colour under Details → AC. Saved with the plan.</p>

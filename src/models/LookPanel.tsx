@@ -5,8 +5,10 @@ import type { Look } from './lod'
 import { DEFAULT_LOOK, LEVEL_NAME, type Level } from './lod'
 
 /** "Customize the map" panel shared by the Ready plans map and the Plan editor map. */
-export function LookPanel({ look, onChange, onClose, extra, testid = 'look-panel' }: {
+export function LookPanel({ look, onChange, onClose, extra, testid = 'look-panel', editor = false }: {
   look: Look; onChange: (l: Look) => void; onClose: () => void; extra?: ReactNode; testid?: string
+  /** Plan editor: its colours are always the dark set and fill at least 0.88, so those controls are left out */
+  editor?: boolean
 }) {
   const set = (p: Partial<Look>) => onChange({ ...look, ...p })
   const box = (k: keyof Look, l: string) => (
@@ -36,8 +38,8 @@ export function LookPanel({ look, onChange, onClose, extra, testid = 'look-panel
       <p className="pl-6 text-[10.5px] text-ink-500">{(['state', 'ac', 'mandal', 'village'] as Level[]).map((l) => LEVEL_NAME[l]).join(' → ')}</p>
       {box('basemap', 'Background map')}
       {box('districts', 'District lines')}
-      <label className="block">Fill strength<input type="range" min={0.2} max={1} step={0.05} value={look.fill} onChange={(e) => set({ fill: +e.target.value })} className="w-full" data-testid="look-fill" /></label>
-      <div>Colours{seg(look.shade, [['light', 'Light'], ['medium', 'Medium'], ['dark', 'Dark']], (v) => set({ shade: v }), 'look-shade')}</div>
+      <label className="block">Fill strength<input type="range" min={editor ? 0.88 : 0.2} max={1} step={0.02} value={editor ? Math.max(look.fill, 0.88) : look.fill} onChange={(e) => set({ fill: +e.target.value })} className="w-full" data-testid="look-fill" /></label>
+      {editor ? null : <div>Colours{seg(look.shade, [['light', 'Light'], ['medium', 'Medium'], ['dark', 'Dark']], (v) => set({ shade: v }), 'look-shade')}</div>}
       <div>When a PC is picked, other PCs{seg(look.others, [['hide', 'Hide'], ['fade', 'Fade'], ['show', 'Show']], (v) => set({ others: v }), 'look-others')}</div>
       {box('d3', '3D view (tilt and raised seats)')}
       {look.d3 ? <label className="flex items-center gap-2 pl-6">Height<input type="range" min={0} max={3} step={0.25} value={look.raise} onChange={(e) => set({ raise: +e.target.value })} className="min-w-0 flex-1" data-testid="look-raise" /></label> : null}
@@ -57,6 +59,7 @@ export function LookPanel({ look, onChange, onClose, extra, testid = 'look-panel
         </>
       ) : null}
       <div>AC colours{seg(look.acColors, [['own', 'Own colour'], ['shades', 'Shades of PC'], ['pc', 'Same as PC']], (v) => set({ acColors: v }), 'look-acColors')}</div>
+      {editor ? null : <p className="text-[10.5px] text-ink-500">The whole-state map is coloured by PC. AC colours fill the map once you pick a PC or zoom in; AC name tags use them everywhere.</p>}
       <label className="flex items-center gap-2">Border colour<input type="color" value={look.acBorder} onChange={(e) => set({ acBorder: e.target.value })} className="h-6 w-9 cursor-pointer rounded border-0 bg-transparent p-0" data-testid="look-acBorder" /></label>
       {width('acWidth', 5)}
 
