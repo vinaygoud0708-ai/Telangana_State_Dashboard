@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { Fragment, useEffect, useRef } from 'react'
 import { Redo2, Undo2 } from 'lucide-react'
 import { cx, fmt } from '../../lib/format'
 import { devLevel } from '../../shell/Status'
@@ -37,7 +37,10 @@ export function LivePanel(p: {
   mandal: MandalTarget | null; mandalChoosing: boolean; onMandalHome: () => void; onMandalChoose: () => void
   villagesReady: boolean
   resSeats: string; ok: number; one: number; n: number; changes: number; unassigned: number; last: string
-  dragPaint: boolean; onDragPaint: (v: boolean) => void
+  /** stop editing: no seat picked, clicks on the map change nothing */
+  onStop: () => void
+  /** Edit PCs: the ACs of the PC being edited (shown under it); a click edits that AC */
+  sub: Swatch[]; onSub: (k: number) => void
   canUndo: boolean; canRedo: boolean; onUndo: () => void; onRedo: () => void
   onDetails: () => void; big: boolean
 }) {
@@ -105,13 +108,15 @@ export function LivePanel(p: {
               {brushName && typeof brushName !== 'string' ? <>Editing <b className="text-ink-950">{pcs ? '' : 'AC '}{brushName.no}. {brushName.name}</b></>
                 : <b className="text-amber-700">Pick the {pcs ? 'PC' : 'AC'} to edit below, or right-click it on the map</b>}
             </p>
+            {brushName && typeof brushName !== 'string' ? <button onClick={p.onStop} title="Stop editing: clicks on the map change nothing (Esc)" className="rounded-md px-2 py-0.5 text-[11.5px] font-semibold text-ink-700 ring-1 ring-ink-200 hover:bg-ink-50" data-testid="live-stop">Stop (Esc)</button> : null}
           </div>
           {brushName && typeof brushName !== 'string' && brushName.scp !== undefined ? <Figures s={brushName} pcs={pcs} big={p.big} /> : null}
           <div ref={list} className="min-h-0 flex-1 overflow-y-auto px-1.5 py-1" data-testid="live-seats">
             {p.swatches.map((s) => {
               const on = !p.erase && p.brush === s.key, lv = devLevel(s.dev) ?? 'ok'
               return (
-                <button key={s.key} onClick={() => p.onBrush(s.key)} aria-pressed={on}
+                <Fragment key={s.key}>
+                <button onClick={() => p.onBrush(s.key)} aria-pressed={on}
                   className={cx('mb-0.5 flex w-full items-center gap-2 rounded-lg px-2 text-left transition-colors duration-700', row, on ? 'bg-[#f2b632]/15 ring-2 ring-[#f2b632]' : p.touched.has(s.key) ? 'bg-amber-100' : 'hover:bg-ink-50')}
                   data-testid="live-seat">
                   <i className={cx('shrink-0 rounded ring-1 ring-black/15', p.big ? 'h-5 w-5' : 'h-4 w-4')} style={{ background: s.color }} />
@@ -131,6 +136,20 @@ export function LivePanel(p: {
                     <span className="block text-[11px] font-bold" style={{ color: TONE[lv] }}>{sg(s.dev)}%</span>
                   </span>
                 </button>
+                {on && pcs && p.sub.length ? (
+                  <div className="mb-1 ml-6 border-l-2 border-[#f2b632]/60 pl-1.5" data-testid="live-sub">
+                    <p className={cx('px-1 pt-0.5 font-semibold text-ink-500', p.big ? 'text-[12px]' : 'text-[10.5px]')}>Assembly seats (AC) in this PC: click one to edit its mandals</p>
+                    {p.sub.map((a) => (
+                      <button key={a.key} onClick={() => p.onSub(a.key)} className={cx('flex w-full items-center gap-2 rounded-md px-1.5 py-1 text-left hover:bg-ink-50', p.big ? 'text-[13px]' : 'text-[11.5px]')} data-testid="live-sub-ac">
+                        <i className="h-3 w-3 shrink-0 rounded-sm ring-1 ring-black/15" style={{ background: a.color }} />
+                        <span className="min-w-0 flex-1 truncate text-ink-900">{a.no}. {a.name}{a.res && a.res !== 'GEN' ? <b className="ml-1 rounded px-1 text-[10px] text-white" style={{ background: RES_TONE[a.res] }}>{a.res}</b> : null}</span>
+                        <span className="shrink-0 tabular-nums text-ink-700">{fmt(a.pop)}</span>
+                        <span className="w-12 shrink-0 text-right text-[10.5px] font-bold tabular-nums" style={{ color: TONE[devLevel(a.dev) ?? 'ok'] }}>{sg(a.dev)}%</span>
+                      </button>
+                    ))}
+                  </div>
+                ) : null}
+                </Fragment>
               )
             })}
             {p.more ? <button onClick={() => p.more!.onAll(!p.more!.all)} className="mt-1 w-full rounded-lg px-2 py-1 text-left text-[11.5px] font-semibold text-ink-600 hover:bg-ink-50" data-testid="live-all">{p.more.all ? 'Only this PC and its neighbours' : `Show all ${p.more.total} ACs`}</button> : null}
@@ -150,9 +169,7 @@ export function LivePanel(p: {
         <div className="mt-1.5 flex items-center gap-1">
           <button onClick={p.onUndo} disabled={!p.canUndo} title="Undo (Ctrl+Z)" className="flex items-center gap-1 rounded-md bg-[#f2b632] px-2.5 py-1.5 text-[12px] font-bold text-[#1a1204] disabled:opacity-40" data-testid="live-undo"><Undo2 className="h-4 w-4" />Undo</button>
           <button onClick={p.onRedo} disabled={!p.canRedo} title="Redo (Ctrl+Y)" className="rounded-md px-2 py-1.5 text-[12px] font-semibold ring-1 ring-ink-200 hover:bg-ink-50 disabled:opacity-40" data-testid="live-redo"><Redo2 className="h-4 w-4" /></button>
-          <label className="ml-1 flex items-center gap-1 text-[11px] text-ink-600" title="Drag on the map paints instead of moving the map (Shift+drag always paints)">
-            <input type="checkbox" checked={p.dragPaint} onChange={(e) => p.onDragPaint(e.target.checked)} data-testid="live-drag" />Drag paints
-          </label>
+          <span className="ml-1 text-[11px] text-ink-500">Shift+drag paints many</span>
           <button onClick={p.onDetails} className="ml-auto flex items-center gap-1 rounded-md px-2 py-1.5 text-[11.5px] font-semibold ring-1 ring-ink-200 hover:bg-ink-50" data-testid="live-details">Details</button>
         </div>
       </div>

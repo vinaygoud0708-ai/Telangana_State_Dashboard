@@ -374,7 +374,7 @@ export function EditMap(p: Props) {
     const on = (id: string, v: boolean) => map.setLayoutProperty(id, 'visibility', v ? 'visible' : 'none')
     const inside: ExpressionSpecification = ['==', fs('in', 1), 1]
     const hide = p.isolating && look.others === 'hide', fade = p.isolating && look.others === 'fade'
-    const base: ExpressionSpecification = ['to-color', fs(p.paintBy ? (p.paintBy === 'pc' ? 'pcc' : 'c') : vis.acLines ? 'c' : 'pcc', '#94a3b8')]
+    const base: ExpressionSpecification = ['to-color', fs(p.paintBy ? (p.paintBy === 'pc' ? 'pcc' : 'c') : vis.acFill ? 'c' : 'pcc', '#94a3b8')]
     map.setPaintProperty('unit-fill', 'fill-color', hide ? ['case', inside, base, mapLook().mask] : base)
     map.setPaintProperty('unit-fill', 'fill-opacity', hide ? ['case', inside, look.fill, 0.94] : fade ? ['case', inside, look.fill, 0.22] : look.fill)
     on('light', look.basemap)
@@ -405,7 +405,7 @@ export function EditMap(p: Props) {
       map.setPaintProperty('unit-3d', 'fill-extrusion-height', p.isolating && look.others !== 'show' ? ['case', inside, hgt, 0] : hgt)
       map.setPaintProperty('unit-fill', 'fill-opacity', 0)
     }
-  }, [ready, look, vis.acLines, vis.mandalLines, vis.mandalNames, vis.villageLines, vis.villageNames, vis.districts, p.isolating, p.focusUnits, p.raised, fitZoom, p.editing, p.pick, p.paintBy, level])
+  }, [ready, look, vis.acLines, vis.acFill, vis.mandalLines, vis.mandalNames, vis.villageLines, vis.villageNames, vis.districts, p.isolating, p.focusUnits, p.raised, fitZoom, p.editing, p.pick, p.paintBy, level])
 
   // 3D camera
   useEffect(() => {

@@ -372,7 +372,7 @@ export function ModelMap(p: Props) {
     const isolate = (p.pcPick !== null || !!only) && look.others !== 'show'
     const inPc: ExpressionSpecification = only ? ['in', ['get', 'no'], ['literal', only]] : ['==', ['get', 'pcn'], p.pcPick ?? -2]
     // fills: PC colour on the whole-state view, AC colours once the ACs show
-    map.setPaintProperty('ac-fill', 'fill-color', vis.acLines ? ['get', 'c'] : ['get', 'pc'])
+    map.setPaintProperty('ac-fill', 'fill-color', vis.acFill ? ['get', 'c'] : ['get', 'pc'])
     map.setPaintProperty('ac-fill', 'fill-opacity', look.fill)
     on('light', look.basemap)
     on('ac-line', vis.acLines)
@@ -394,11 +394,11 @@ export function ModelMap(p: Props) {
     if (raise) {
       const h = look.raise * 1000 * 2 ** (11.7 - fitZoom)
       map.setFilter('ac-3d', isolate ? inPc : null)
-      map.setPaintProperty('ac-3d', 'fill-extrusion-color', vis.acLines ? ['get', 'c'] : ['get', 'pc'])
+      map.setPaintProperty('ac-3d', 'fill-extrusion-color', vis.acFill ? ['get', 'c'] : ['get', 'pc'])
       map.setPaintProperty('ac-3d', 'fill-extrusion-height', ['case', ['==', ['get', 'no'], p.selected ?? -1], h * 2, (p.pcPick !== null || only) && !isolate ? ['case', inPc, h * 1.6, h * 0.6] : h])
       map.setPaintProperty('ac-fill', 'fill-opacity', 0)
     }
-  }, [ready, look, vis.acLines, vis.mandalLines, vis.mandalNames, vis.villageLines, vis.villageNames, vis.districts, p.pcPick, p.pcs, p.geo, only, p.selected, fitZoom])
+  }, [ready, look, vis.acLines, vis.acFill, vis.mandalLines, vis.mandalNames, vis.villageLines, vis.villageNames, vis.districts, p.pcPick, p.pcs, p.geo, only, p.selected, fitZoom])
 
   // 3D camera
   useEffect(() => {
@@ -502,7 +502,7 @@ export function ModelMap(p: Props) {
   const noPc = noPcSeats.map((s) => s.name)
   const hs = hover ? p.plan.seats.find((s) => s.no === hover.no) : null
   const hpc = hs ? p.plan.pcs.find((x) => x.acs.includes(hs.no)) : null
-  const showPc = !!(hpc && !vis.acLines)
+  const showPc = !!(hpc && !vis.acFill)
   const lv: Level = level === 'state' && (p.pcPick !== null || flat || !!only) ? 'ac' : level
   const next = lv === 'state' ? 'Tap a PC or zoom in for its Assembly seats' : lv === 'ac' ? 'Zoom in for mandals' : lv === 'mandal' ? 'Zoom in for villages' : ''
   return (

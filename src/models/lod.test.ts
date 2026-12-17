@@ -30,7 +30,7 @@ describe('Mapping models map look', () => {
     expect(levelOf(9.2, s)).toBe('mandal')
     expect(levelOf(10.5, s)).toBe('village')
     const st = shows(DEFAULT_LOOK, 'state', false)
-    expect([st.pcNames, st.acLines, st.acNames, st.mandalLines, st.villageLines]).toEqual([true, false, false, false, false])
+    expect([st.pcNames, st.acLines, st.acNames, st.mandalLines, st.villageLines]).toEqual([true, true, true, false, false])
     const pc = shows(DEFAULT_LOOK, 'state', true)
     expect([pc.pcNames, pc.acLines, pc.acNames, pc.mandalLines]).toEqual([false, true, true, false])
     const m = shows(DEFAULT_LOOK, 'mandal', true)

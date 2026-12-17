@@ -186,13 +186,17 @@ export const atLeast = (l: Level, m: Level) => LEVELS.indexOf(l) >= LEVELS.index
 /** what to draw at a level (with byZoom off, everything the switches allow) */
 export function shows(look: Look, level: Level, pcPicked: boolean) {
   const all = !look.byZoom
-  const ac = all || pcPicked || atLeast(level, 'ac')
+  // Assembly seats always show beside the Parliament seats (owner, 17 Dec): AC lines and names at the whole-state view too
+  const ac = true
+  /** fill by AC colour (else by PC colour): the whole-state view keeps one colour per PC */
+  const acFill = all || pcPicked || atLeast(level, 'ac')
   const mandal = all || atLeast(level, 'mandal')
   const village = atLeast(level, 'village')
   return {
     pcNames: look.pcNames && (all || (!pcPicked && level === 'state')),
     acLines: ac,
-    acNames: look.acNames && ac && (all || level !== 'village'),
+    acFill,
+    acNames: look.acNames && (all || level !== 'village'),
     mandalLines: look.mandalLines && mandal,
     mandalNames: look.mandalNames && mandal && (all || level === 'mandal'),
     villageLines: look.villageLines && village,

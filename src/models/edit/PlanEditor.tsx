@@ -35,6 +35,8 @@ import { LivePanel, type Lock } from './LivePanel'
  * the map selects the AC there. In Edit mode a click adds a mandal to the selected AC, a click on one of its own mandals
  * takes it out, and Shift + drag paints. Figures and checks follow every change. Numbers are the model's own.
  */
+/** the editor always uses the deep (dark) seat colours, whatever the Ready plans shade is (owner, 17 Dec) */
+const EDIT_SHADE = 'dark' as const
 const f1 = (n: number) => (Math.round(n * 10) / 10).toFixed(1)
 const sg = (n: number) => `${n >= 0 ? '+' : ''}${f1(n)}`
 const RES_OPTS: Array<[Res | '', string]> = [['', 'By the rule'], ['GEN', 'General'], ['SC', 'SC'], ['ST', 'ST']]
@@ -126,7 +128,8 @@ function Editor({ loaded, plan, ctx, geo, initial, savedAs, onSaved, onPlan, onO
   const [picking, setPicking] = useState(false)
   /** Move by colour: list every AC, not only those of the PC in view and next to it */
   const [allSwatches, setAllSwatches] = useState(false)
-  const [dragPaint, setDragPaint] = useKept<boolean>('edit.dragPaint', false)
+  /** dragging always moves the map (Shift + drag paints): no painting by a slip of the mouse */
+  const dragPaint = false
   /** the mandal villages go into (villageInto 'mandal') */
   const [mandalTarget, setMandalTarget] = useState<number | null>(null)
   const [lastMove, setLastMove] = useState<LastMove | null>(null)
@@ -166,6 +169,8 @@ function Editor({ loaded, plan, ctx, geo, initial, savedAs, onSaved, onPlan, onO
   vinRef.current = vin
   const [showView, setShowView] = useState(false)
   const [full, setFull] = useState(false)
+  const fullRef = useRef(false)
+  fullRef.current = full
   const [focus, setFocus] = useState<{ box: [number, number, number, number]; key: string; kind: FocusKind } | null>(null)
   const [dialog, setDialog] = useState<'versions' | 'pdf' | null>(null)
   const closeDialog = useCallback(() => setDialog(null), [])
@@ -211,7 +216,7 @@ function Editor({ loaded, plan, ctx, geo, initial, savedAs, onSaved, onPlan, onO
     plan.acs.forEach((a, x) => plan.acs.forEach((b, y) => { if (x < y && a.pc === b.pc) pairs.push([x, y]) }))
     return acColourOrder(plan.acs.length, pairs)
   }, [plan, ctx, geo])
-  const palette = useMemo(() => seatPalette(doc, look.shade, order, look.acColors, acOrder), [doc, look.shade, order, look.acColors, acOrder])
+  const palette = useMemo(() => seatPalette(doc, EDIT_SHADE, order, look.acColors, acOrder), [doc, EDIT_SHADE, order, look.acColors, acOrder])
   /** units in the plan: fixed per plan (R.inPlan is a new array with every edit) */
   const inPlan = useMemo(() => Array.from(ctx.orig, (k) => k >= 0), [ctx])
   const own = useMemo(() => Int32Array.from(doc.own), [doc.own])
@@ -236,7 +241,7 @@ function Editor({ loaded, plan, ctx, geo, initial, savedAs, onSaved, onPlan, onO
       if (el && (el.tagName === 'INPUT' || el.tagName === 'SELECT' || el.tagName === 'TEXTAREA')) return
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); dispatch({ t: e.shiftKey ? 'redo' : 'undo' }) }
       else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); dispatch({ t: 'redo' }) }
-      else if (e.key === 'Escape') { setPicking(false); setFull(false); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}) }
+      else if (e.key === 'Escape') { setPicking(false); if (!document.fullscreenElement && !fullRef.current) stopKey.current(); setFull(false); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}) }
       else if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 'p') presentKey.current()
     }
     const f = () => { if (!document.fullscreenElement) setFull(false) }
@@ -425,7 +430,7 @@ function Editor({ loaded, plan, ctx, geo, initial, savedAs, onSaved, onPlan, onO
       const ks = st?.acs ?? []
       const mu = ctx.ds.muslim ? ks.reduce((a, k) => a + R.E[k].mu, 0) : 0
       return {
-        key: p.no, no: `PC ${p.no}`, name: p.name, color: pcColor(doc, p.no, look.shade, order), pop: st?.p ?? 0, dev: st?.dev ?? 0, extra: `${ks.length} ACs`,
+        key: p.no, no: `PC ${p.no}`, name: p.name, color: pcColor(doc, p.no, EDIT_SHADE, order), pop: st?.p ?? 0, dev: st?.dev ?? 0, extra: `${ks.length} ACs`,
         scp: st?.scp ?? 0, stp: st?.stp ?? 0, mup: ctx.ds.muslim && st?.p ? (mu / st.p) * 100 : null, sc: ks.reduce((a, k) => a + R.E[k].sc, 0), st: ks.reduce((a, k) => a + R.E[k].st, 0),
         res: st?.res ?? 'GEN', one: st?.one ?? true, units: ks.reduce((a, k) => a + R.E[k].u.length, 0), seats: ks.length,
         districts: new Set(ks.flatMap((k) => Object.keys(R.E[k].ds))).size,
@@ -440,7 +445,7 @@ function Editor({ loaded, plan, ctx, geo, initial, savedAs, onSaved, onPlan, onO
         scp: e.scp, stp: e.stp, mup: ctx.ds.muslim ? e.mup : null, sc: e.sc, st: e.st, res: e.res, one: e.one, units: e.u.length, districts: Object.keys(e.ds).length,
       }
     })
-  }, [pick, doc, R, look.shade, order, allSwatches, nearAcs, sel, palette]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [pick, doc, R, EDIT_SHADE, order, allSwatches, nearAcs, sel, palette]) // eslint-disable-line react-hooks/exhaustive-deps
   /** right-click on the map: edit the seat there (Edit PCs: its PC; villages into a mandal: that mandal) */
   const takeSeat = (i: number) => {
     setErase(false); setPicking(false)
@@ -450,6 +455,15 @@ function Editor({ loaded, plan, ctx, geo, initial, savedAs, onSaved, onPlan, onO
     if (pick === 'ac') { if (doc.acs[k].pc !== NO_PC) { setPcSel(doc.acs[k].pc); setTab('pc') } else setNotice('This AC is not in any Parliament seat.'); return }
     setSel(k); setPcSel(pcOrNull(doc.acs[k].pc)); setTab('seat')
   }
+  /** Stop (Esc): no seat picked, so a click on the map changes nothing (it only picks the seat there) */
+  const stopBrush = () => { setErase(false); setPicking(false); if (pick === 'ac') setPcSel(null); else setSel(null) }
+  const stopKey = useRef(stopBrush)
+  stopKey.current = stopBrush
+  /** Edit PCs: the ACs of the PC being edited, listed under it */
+  const subRows = useMemo<Swatch[]>(() => (pick !== 'ac' || pcTarget === null ? [] : seatsOfPc(pcTarget).map((k) => {
+    const e = R.E[k]
+    return { key: k, no: String(seatNo(k)), name: doc.acs[k].name, color: palette[k], pop: e.p, dev: e.dev, scp: e.scp, stp: e.stp, res: e.res, one: e.one }
+  })), [pick, pcTarget, R, doc, palette]) // eslint-disable-line react-hooks/exhaustive-deps
   /** the seat to edit, picked in the list: the map goes to it, with room around it for the seats next door */
   const around = (units: number[], key: string, kind: FocusKind) => {
     const b = boxOf(geo, units)
@@ -473,26 +487,27 @@ function Editor({ loaded, plan, ctx, geo, initial, savedAs, onSaved, onPlan, onO
   }, [show, own, sel, pcSel, doc.acs])
   const isolating = show !== 'all' && (show === 'ac' ? sel !== null : pcSel !== null)
   /** while editing, other PCs are faded rather than hidden, so the mandals next door stay visible */
-  const mapLook = useMemo<Look>(() => (mode === 'edit' && look.others === 'hide' ? { ...look, others: 'fade' } : look), [look, mode])
+  // deep colours while editing: fills no lighter than in Ready plans
+  const mapLook = useMemo<Look>(() => ({ ...look, fill: Math.max(look.fill, 0.88), others: mode === 'edit' && look.others === 'hide' ? 'fade' : look.others }), [look, mode])
   const isoLines = isolating && mapLook.others === 'hide'
   const inF = useMemo(() => U.map((_, i) => shown(i)), [U, shown])
   const seatFill = useMemo(() => {
     const E = R.E
     return (k: number) => {
       if (k < 0) return themeLook().empty
-      if (view.color === 'pc') return pcColor(doc, doc.acs[k].pc, look.shade, order)
-      if (view.color === 'res') return RES_COLOR[E[k].res] + (E[k].res === 'GEN' ? '' : look.shade === 'dark' ? '' : 'b0')
+      if (view.color === 'pc') return pcColor(doc, doc.acs[k].pc, EDIT_SHADE, order)
+      if (view.color === 'res') return RES_COLOR[E[k].res] + (E[k].res === 'GEN' ? '' : EDIT_SHADE === 'dark' ? '' : 'b0')
       if (view.color === 'check') return !E[k].one ? '#fdba74' : E[k].ok ? '#86efac' : '#fca5a5'
       return palette[k]
     }
-  }, [R, view.color, look.shade, doc, palette, order])
+  }, [R, view.color, EDIT_SHADE, doc, palette, order])
   const fills = useCallback((i: number) => seatFill(own[i]), [seatFill, own])
   const movedVillages = useMemo(() => ({
     ...Object.fromEntries(Object.entries(doc.vmd ?? {}).map(([id, m]) => [id, own[m] >= 0 ? seatFill(own[m]) : ''])),
     ...Object.fromEntries(Object.entries(doc.vil ?? {}).map(([id, k]) => [id, k >= 0 ? seatFill(k) : ''])),
   }), [doc.vil, doc.vmd, own, seatFill])
   // whole-state view: one colour per PC (seat colouring), else the same as the seat colour
-  const pcFillOf = useCallback((i: number) => (own[i] < 0 ? themeLook().empty : view.color === 'seat' || view.color === 'pc' ? pcColor(doc, doc.acs[own[i]].pc, look.shade, order) : fills(i)), [own, view.color, doc, look.shade, order, fills])
+  const pcFillOf = useCallback((i: number) => (own[i] < 0 ? themeLook().empty : view.color === 'seat' || view.color === 'pc' ? pcColor(doc, doc.acs[own[i]].pc, EDIT_SHADE, order) : fills(i)), [own, view.color, doc, EDIT_SHADE, order, fills])
   const pairs = useMemo(() => new Set(geo.pieces.map((p) => `${p.i},${p.j}`)), [geo])
   const oneSide = useCallback((a: number, b: number) => b < 0 || a < b || !pairs.has(`${b},${a}`), [pairs])
   /** draw a piece once; when one PC/AC is shown alone, only pieces on its side */
@@ -538,8 +553,8 @@ function Editor({ loaded, plan, ctx, geo, initial, savedAs, onSaved, onPlan, onO
     const st = R.PR[pc.no]
     const full = `<b>PC ${pc.no}</b> ${labelIn(pc.name).replace(/[<>&]/g, '')}${st && st.res !== 'GEN' ? ` (${st.res})` : ''}`
     const area = units.reduce((a, i) => a + unitArea[i], 0)
-    return { no: pc.no, full, at: geo.centre[at] as [number, number], fill: pcColor(doc, pc.no, look.shade, order), line: look.pcBorder === 'own' ? pcEdge(doc, pc.no, order) : look.pcBorder === 'red' ? '#dc2626' : '#0b1220', area }
-  }).filter((x): x is PcLabel => !!x)), [doc, R, U, geo, unitArea, look.shade, look.pcBorder, order]) // eslint-disable-line react-hooks/exhaustive-deps
+    return { no: pc.no, full, at: geo.centre[at] as [number, number], fill: pcColor(doc, pc.no, EDIT_SHADE, order), line: look.pcBorder === 'own' ? pcEdge(doc, pc.no, order) : look.pcBorder === 'red' ? '#dc2626' : '#0b1220', area }
+  }).filter((x): x is PcLabel => !!x)), [doc, R, U, geo, unitArea, EDIT_SHADE, look.pcBorder, order]) // eslint-disable-line react-hooks/exhaustive-deps
   const focusUnits = useMemo(() => (isolating ? U.map((_, i) => i).filter((i) => inF[i]) : null), [isolating, U, inF])
   const villageKeep = useCallback((g: number) => g >= 0 && ctx.orig[g] >= 0, [ctx])
   const villageShapes = useCallback(() => geo.polys.map((polys, i) => ({ key: i, polys, box: geo.box[i] })), [geo])
@@ -615,7 +630,7 @@ function Editor({ loaded, plan, ctx, geo, initial, savedAs, onSaved, onPlan, onO
       mandalChoosing={picking || mandalTarget === null} onMandalChoose={() => { setPicking(true); setErase(false) }} onMandalHome={() => { setErase(true); setPicking(false) }}
       villagesReady={!!vin}
       resSeats={`${R.E.filter((x) => x.res === 'ST').length} / ${R.E.filter((x) => x.res === 'SC').length}`} ok={R.E.filter((x) => x.ok).length} one={R.E.filter((x) => x.one).length} n={R.E.length} changes={changeList.length} unassigned={R.unassigned.length} last={lastText}
-      dragPaint={dragPaint} onDragPaint={setDragPaint}
+      onStop={stopBrush} sub={subRows} onSub={(k) => { moveLevel(acPart); setSel(k); setPcSel(pcOrNull(doc.acs[k].pc)); setTab('seat'); around(R.E[k].u, `b-ac${k}`, 'ac') }}
       canUndo={hist.past.length > 0} canRedo={hist.future.length > 0} onUndo={() => dispatch({ t: 'undo' })} onRedo={() => dispatch({ t: 'redo' })}
       onDetails={() => { setDetails(true); setTab(pick === 'ac' ? 'pc' : 'seat') }} big={full} />
   )
@@ -680,7 +695,7 @@ function Editor({ loaded, plan, ctx, geo, initial, savedAs, onSaved, onPlan, onO
   if (tPc) {
     const ks = seatsOfPc(tPc.no), st = R.PR[tPc.no]
     tourSteps.push({
-      kicker: t('Parliament (PC)'), title: `PC ${tPc.no}. ${nm(tPc.name)}`, color: pcColor(doc, tPc.no, look.shade, order),
+      kicker: t('Parliament (PC)'), title: `PC ${tPc.no}. ${nm(tPc.name)}`, color: pcColor(doc, tPc.no, EDIT_SHADE, order),
       caption: <>{ks.length} Assembly seats{st ? <>; reserved: <b className="text-white">{resWord(st.res)}</b></> : null}.</>, bounds: null,
       onEnter: () => pickPc(tPc.no),
       figures: st ? [{ label: t('Population'), value: fmt(st.p) }, { label: t('vs average'), value: `${sg(st.dev)}%`, level: devLevel(st.dev) }, { label: t('SC'), value: `${f1(st.scp)}%` }, { label: t('ST'), value: `${f1(st.stp)}%` }] : [],
@@ -729,7 +744,7 @@ function Editor({ loaded, plan, ctx, geo, initial, savedAs, onSaved, onPlan, onO
         ) : tab === 'pc' ? (
           <PcTab order={order} doc={doc} R={R} B={B} pc={pcSel ?? (sel !== null ? doc.acs[sel].pc : null)} plan={plan} palette={palette} active={sel} seatName={seatName} onApply={apply} onLiveColor={liveColor} onSeat={(k) => pickSeat(k)} />
         ) : tab === 'plan' ? (
-          <PlanTab ctx={ctx} doc={doc} R={R} plan={plan} palette={palette} shade={look.shade} order={order} seatName={seatName} problems={problems} onSeat={(k) => pickSeat(k)} onPc={(n) => pickPc(n)} onUnit={(i) => pickUnit(i, true)} />
+          <PlanTab ctx={ctx} doc={doc} R={R} plan={plan} palette={palette} shade={EDIT_SHADE} order={order} seatName={seatName} problems={problems} onSeat={(k) => pickSeat(k)} onPc={(n) => pickPc(n)} onUnit={(i) => pickUnit(i, true)} />
         ) : (
           <div data-testid="edit-changes">
             {changeList.length ? (
