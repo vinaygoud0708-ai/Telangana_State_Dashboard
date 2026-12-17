@@ -1,4 +1,5 @@
-import { Fragment, useEffect, useRef } from 'react'
+import { Fragment, useEffect, useRef, useState } from 'react'
+import { AC36 } from '../lod'
 import { Redo2, Undo2 } from 'lucide-react'
 import { cx, fmt } from '../../lib/format'
 import { devLevel } from '../../shell/Status'
@@ -41,6 +42,8 @@ export function LivePanel(p: {
   onStop: () => void
   /** Edit PCs: the ACs of the PC being edited (shown under it); a click edits that AC */
   sub: Swatch[]; onSub: (k: number) => void
+  /** a colour chosen for a seat (null = back to its default colour) */
+  onColour: (key: number, kind: 'pc' | 'ac', c: string | null) => void
   canUndo: boolean; canRedo: boolean; onUndo: () => void; onRedo: () => void
   onDetails: () => void; big: boolean
 }) {
@@ -50,6 +53,8 @@ export function LivePanel(p: {
   const max = Math.max(1, ...p.swatches.map((s) => s.pop))
   const list = useRef<HTMLDivElement>(null)
   useEffect(() => { list.current?.querySelector('[aria-pressed=true]')?.scrollIntoView({ block: 'nearest' }) }, [p.brush, p.level, p.erase])
+  /** the seat whose colour choice is open (s<key> = list row, a<key> = AC under the PC being edited) */
+  const [picker, setPicker] = useState<string | null>(null)
   const row = p.big ? 'py-2 text-[14px]' : 'py-1.5 text-[12.5px]'
   return (
     <div className={cx('flex h-full min-h-0 flex-col', p.big && 'text-[14px]')} data-testid="live-panel">
@@ -119,7 +124,10 @@ export function LivePanel(p: {
                 <button onClick={() => p.onBrush(s.key)} aria-pressed={on}
                   className={cx('mb-0.5 flex w-full items-center gap-2 rounded-lg px-2 text-left transition-colors duration-700', row, on ? 'bg-[#f2b632]/15 ring-2 ring-[#f2b632]' : p.touched.has(s.key) ? 'bg-amber-100' : 'hover:bg-ink-50')}
                   data-testid="live-seat">
-                  <i className={cx('shrink-0 rounded ring-1 ring-black/15', p.big ? 'h-5 w-5' : 'h-4 w-4')} style={{ background: s.color }} />
+                  <span role="button" tabIndex={0} title="Change this colour" aria-label={`Colour of ${s.no}. ${s.name}`}
+                    onClick={(e) => { e.stopPropagation(); setPicker(picker === `s${s.key}` ? null : `s${s.key}`) }}
+                    onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); setPicker(picker === `s${s.key}` ? null : `s${s.key}`) } }}
+                    className={cx('shrink-0 cursor-pointer rounded ring-1 ring-black/15 hover:ring-2 hover:ring-[#f2b632]', p.big ? 'h-6 w-6' : 'h-5 w-5')} style={{ background: s.color }} data-testid="live-colour" />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-semibold text-ink-950">{s.no}. {s.name}</span>
                     <span className="mt-0.5 block h-1 rounded-full bg-ink-100"><span className="block h-1 rounded-full bg-ink-400" style={{ width: `${(s.pop / max) * 100}%` }} /></span>
@@ -136,17 +144,21 @@ export function LivePanel(p: {
                     <span className="block text-[11px] font-bold" style={{ color: TONE[lv] }}>{sg(s.dev)}%</span>
                   </span>
                 </button>
+                {picker === `s${s.key}` ? <Swatches current={s.color} onPick={(c) => { p.onColour(s.key, pcs ? 'pc' : 'ac', c); setPicker(null) }} /> : null}
                 {on && pcs && p.sub.length ? (
                   <div className="mb-1 ml-6 border-l-2 border-[#f2b632]/60 pl-1.5" data-testid="live-sub">
                     <p className={cx('px-1 pt-0.5 font-semibold text-ink-500', p.big ? 'text-[12px]' : 'text-[10.5px]')}>Assembly seats (AC) in this PC: click one to edit its mandals</p>
                     {p.sub.map((a) => (
                       <button key={a.key} onClick={() => p.onSub(a.key)} className={cx('flex w-full items-center gap-2 rounded-md px-1.5 py-1 text-left hover:bg-ink-50', p.big ? 'text-[13px]' : 'text-[11.5px]')} data-testid="live-sub-ac">
-                        <i className="h-3 w-3 shrink-0 rounded-sm ring-1 ring-black/15" style={{ background: a.color }} />
+                        <span role="button" tabIndex={0} title="Change this colour" aria-label={`Colour of AC ${a.no}`}
+                          onClick={(e) => { e.stopPropagation(); setPicker(picker === `a${a.key}` ? null : `a${a.key}`) }}
+                          className="h-4 w-4 shrink-0 cursor-pointer rounded-sm ring-1 ring-black/15 hover:ring-2 hover:ring-[#f2b632]" style={{ background: a.color }} data-testid="live-sub-colour" />
                         <span className="min-w-0 flex-1 truncate text-ink-900">{a.no}. {a.name}{a.res && a.res !== 'GEN' ? <b className="ml-1 rounded px-1 text-[10px] text-white" style={{ background: RES_TONE[a.res] }}>{a.res}</b> : null}</span>
                         <span className="shrink-0 tabular-nums text-ink-700">{fmt(a.pop)}</span>
                         <span className="w-12 shrink-0 text-right text-[10.5px] font-bold tabular-nums" style={{ color: TONE[devLevel(a.dev) ?? 'ok'] }}>{sg(a.dev)}%</span>
                       </button>
                     ))}
+                    {p.sub.filter((a) => picker === `a${a.key}`).map((a) => <Swatches key={a.key} current={a.color} onPick={(c) => { p.onColour(a.key, 'ac', c); setPicker(null) }} />)}
                   </div>
                 ) : null}
                 </Fragment>
@@ -207,6 +219,21 @@ function Figures({ s, pcs, big }: { s: Swatch; pcs: boolean; big: boolean }) {
         {cell(pcs ? 'ACs' : 'Mandals', String(pcs ? s.seats ?? 0 : s.units ?? 0), `${s.districts ?? 0} district${s.districts === 1 ? '' : 's'}`, (s.districts ?? 0) > 1 && !pcs ? TONE.warn : undefined)}
         {cell('One piece', s.one ? 'Yes' : 'No', undefined, s.one ? TONE.ok : TONE.bad)}
       </div>
+    </div>
+  )
+}
+
+/** the dark colours to choose from (each deep enough for white names), plus the seat's default colour */
+function Swatches({ current, onPick }: { current: string; onPick: (c: string | null) => void }) {
+  const cur = current.slice(0, 7).toLowerCase()
+  return (
+    <div className="mb-1 rounded-lg bg-ink-50 p-1.5 ring-1 ring-ink-200" data-testid="live-swatches">
+      <div className="grid grid-cols-12 gap-1">
+        {AC36.map((c) => (
+          <button key={c} onClick={() => onPick(c)} title={c} aria-label={`Colour ${c}`} className={cx('aspect-square rounded ring-1 ring-black/20 hover:scale-110', c.toLowerCase() === cur && 'ring-2 ring-[#f2b632]')} style={{ background: c }} data-testid="live-swatch" />
+        ))}
+      </div>
+      <button onClick={() => onPick(null)} className="mt-1 text-[11px] font-semibold text-ink-600 underline">Default colour</button>
     </div>
   )
 }

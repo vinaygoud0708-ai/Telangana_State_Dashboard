@@ -91,7 +91,7 @@ function Shell({ loaded }: { loaded: Loaded }) {
   const open = (doc: Doc, as: { id: string; name: string } | null = null) => { setPending(doc); setCode(doc.code); setSavedAs(as); setSeq((n) => n + 1) }
   if (geoErr) return <p className="rounded-xl bg-rose-50 p-4 text-[13px] text-rose-800">Could not load the map ({geoErr}).</p>
   if (!geo || geo.ds !== plan.ds) return <div className="grid h-[60vh] place-items-center"><Loader2 className="h-5 w-5 animate-spin text-ink-500" /></div>
-  return <Editor key={`${code}:${seq}`} loaded={loaded} plan={plan} ctx={ctx} geo={geo.g} initial={pending} savedAs={savedAs} onSaved={setSavedAs} onPlan={(c) => { setPending(null); setSavedAs(null); setCode(c) }} onOpen={open} />
+  return <Editor key={`${code}:${seq}`} loaded={loaded} plan={plan} ctx={ctx} geo={geo.g} initial={pending} savedAs={savedAs} onSaved={setSavedAs} onDeleted={() => setSavedAs(null)} onPlan={(c) => { setPending(null); setSavedAs(null); setCode(c) }} onOpen={open} />
 }
 
 // ------------------------------------------------------------------ history
@@ -107,9 +107,9 @@ function reduce(h: Hist, a: Act): Hist {
   }
 }
 
-function Editor({ loaded, plan, ctx, geo, initial, savedAs, onSaved, onPlan, onOpen }: {
+function Editor({ loaded, plan, ctx, geo, initial, savedAs, onSaved, onDeleted, onPlan, onOpen }: {
   loaded: Loaded; plan: PPlan; ctx: Ctx; geo: UnitGeo; initial: Doc | null; savedAs: { id: string; name: string } | null
-  onSaved: (v: { id: string; name: string }) => void; onPlan: (c: string) => void; onOpen: (d: Doc, as?: { id: string; name: string } | null) => void
+  onSaved: (v: { id: string; name: string }) => void; onDeleted: () => void; onPlan: (c: string) => void; onOpen: (d: Doc, as?: { id: string; name: string } | null) => void
 }) {
   const U = ctx.ds.units
   const [hist, dispatch] = useReducer(reduce, null, () => ({ past: initial ? [loadWork(plan, ctx)] : [], now: initial ?? loadWork(plan, ctx), future: [] }))
@@ -630,6 +630,7 @@ function Editor({ loaded, plan, ctx, geo, initial, savedAs, onSaved, onPlan, onO
       mandalChoosing={picking || mandalTarget === null} onMandalChoose={() => { setPicking(true); setErase(false) }} onMandalHome={() => { setErase(true); setPicking(false) }}
       villagesReady={!!vin}
       resSeats={`${R.E.filter((x) => x.res === 'ST').length} / ${R.E.filter((x) => x.res === 'SC').length}`} ok={R.E.filter((x) => x.ok).length} one={R.E.filter((x) => x.one).length} n={R.E.length} changes={changeList.length} unassigned={R.unassigned.length} last={lastText}
+      onColour={(key, kind, c) => apply(kind === 'pc' ? setPcColor(doc, key, c) : setAcColor(doc, key, c))}
       onStop={stopBrush} sub={subRows} onSub={(k) => { moveLevel(acPart); setSel(k); setPcSel(pcOrNull(doc.acs[k].pc)); setTab('seat'); around(R.E[k].u, `b-ac${k}`, 'ac') }}
       canUndo={hist.past.length > 0} canRedo={hist.future.length > 0} onUndo={() => dispatch({ t: 'undo' })} onRedo={() => dispatch({ t: 'redo' })}
       onDetails={() => { setDetails(true); setTab(pick === 'ac' ? 'pc' : 'seat') }} big={full} />
@@ -725,6 +726,13 @@ function Editor({ loaded, plan, ctx, geo, initial, savedAs, onSaved, onPlan, onO
     onSaved({ id: v.id, name: v.name })
     setNotice(`Saved "${v.name}" in this browser. Find it under Mapping models → My saved plans.`)
   }
+  /** delete the saved plan open now; the edits stay on screen as unsaved work */
+  const deleteSaved = () => {
+    if (!savedAs || !window.confirm(`Delete the saved plan "${savedAs.name}" from this browser? The map keeps your edits until you reset.`)) return
+    deleteVersion(savedAs.id)
+    setNotice(`Deleted "${savedAs.name}".`)
+    onDeleted()
+  }
   const reset = () => { if (window.confirm('Go back to the plan as delivered? (You can undo this.)')) apply(fresh(plan, ctx)) }
   const menuItem = 'flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-[12.5px] text-ink-900 hover:bg-ink-50'
   const closeMenu = (e: React.MouseEvent) => { (e.currentTarget.closest('details') as HTMLDetailsElement | null)?.removeAttribute('open') }
@@ -794,6 +802,8 @@ function Editor({ loaded, plan, ctx, geo, initial, savedAs, onSaved, onPlan, onO
           <MandalFinder ctx={ctx} own={own} inPlan={inPlan} seatName={seatName} active={active} onPick={(i) => pickUnit(i, true)} onAdd={(i) => { if (active !== null) apply(moveUnits(doc, [i], active)); pickUnit(i, true) }} />
         </div>
         <div className="ml-auto flex items-center gap-1.5">
+          <button onClick={reset} disabled={!changeList.length} className="flex items-center gap-1.5 rounded-lg bg-glass/10 px-3 py-2 text-[12.5px] font-bold text-white hover:bg-glass/20 disabled:opacity-40" title="Undo every change: back to the plan as delivered (you can still undo this)" data-testid="edit-reset-top"><RotateCcw className="h-4 w-4" />Reset</button>
+          {savedAs ? <button onClick={deleteSaved} className="flex items-center gap-1.5 rounded-lg bg-glass/10 px-3 py-2 text-[12.5px] font-bold text-rose-200 hover:bg-rose-500/20" title={`Delete the saved plan "${savedAs.name}" from this browser`} data-testid="edit-delete-saved"><Trash2 className="h-4 w-4" />Delete</button> : null}
           <button onClick={save} className="flex items-center gap-1.5 rounded-lg bg-white px-3 py-2 text-[12.5px] font-bold text-ink-950 hover:bg-ink-100" title="Save this plan under a name; it appears in Mapping models" data-testid="edit-save"><Save className="h-4 w-4" />Save</button>
           {full
             ? <button onClick={exitFull} className="flex items-center gap-1.5 rounded-lg bg-gold-500 px-3 py-2 text-[12.5px] font-bold text-ink-950" data-testid="edit-exit-full"><Minimize2 className="h-4 w-4" />Exit (Esc)</button>
