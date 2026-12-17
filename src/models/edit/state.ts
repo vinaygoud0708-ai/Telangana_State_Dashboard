@@ -142,7 +142,16 @@ export function evalDoc(ctx: Ctx, doc: Doc, vin: VillageIndex | null = null): Re
 export function seatPalette(doc: Doc, shade: Shade = 'light', order?: Order, acMode: Look['acColors'] = 'shades', acOrder?: number[] | null): string[] {
   const out: string[] = new Array(doc.acs.length).fill('#cbd5e1')
   const mixK = SHADE_MIX[shade]
-  if (acMode === 'own') doc.acs.forEach((_, k) => { out[k] = lighten(acFill(acOrder?.[k] ?? k), mixK) })
+  if (acMode === 'own') {
+    doc.acs.forEach((_, k) => { out[k] = lighten(acFill(acOrder?.[k] ?? k), mixK) })
+    // a PC given its own colour by the user: its ACs take shades of that colour (the user's choice wins over the default own colours)
+    for (const [no, c] of Object.entries(doc.colors?.pc ?? {})) {
+      if (!isHex(c)) continue
+      const ks = doc.acs.map((a, k) => (a.pc === +no ? k : -1)).filter((k) => k >= 0)
+      const sh = acShades(c, Math.max(ks.length, 1)).map((h) => lighten(h, mixK))
+      ks.forEach((k, j) => { out[k] = sh[j] })
+    }
+  }
   else if (acMode === 'pc') doc.acs.forEach((a, k) => { out[k] = pcColor(doc, a.pc, shade, order) })
   else doc.pcs.forEach((pc, i) => {
     const ks = doc.acs.map((a, k) => (a.pc === pc.no ? k : -1)).filter((k) => k >= 0)

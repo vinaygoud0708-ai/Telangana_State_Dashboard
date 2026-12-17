@@ -8,7 +8,7 @@ import { Box, Layers } from 'lucide-react'
 import { cx, fmt } from '../lib/format'
 import { inkOn } from '../planner/colors'
 import type { Base, ModelPlan, PcShapes, PlanGeo } from './data'
-import { ownSeatColors, pcIndexOf, resLabel, seatColors } from './data'
+import { lighten, ownSeatColors, pcIndexOf, resLabel, seatColors } from './data'
 import type { Level, Look, Steps } from './lod'
 import { areaOf, LEVEL_NAME, levelOf, pcBorderColor, pcFill, SHADE_MIX, shows, stepsFor } from './lod'
 import { loadVillages } from './villages'
@@ -316,7 +316,8 @@ export function ModelMap(p: Props) {
       ...p.geo.acs,
       features: p.geo.acs.features.map((f) => {
         const i = pcIdx.get(f.properties.no) ?? -1
-        const pc = i >= 0 ? pcFill(i, p.order) : colors.get(f.properties.no) ?? '#e2e8f0'
+        // whole-state fill: the PC colour, lightened by Customize → Colours (Light / Medium / Dark)
+        const pc = i >= 0 ? lighten(pcFill(i, p.order), SHADE_MIX[look.shade]) : colors.get(f.properties.no) ?? '#e2e8f0'
         return { ...f, properties: { no: f.properties.no, i, pcn: i >= 0 ? p.plan.pcs[i].no : -1, c: look.acColors === 'pc' ? pc : colors.get(f.properties.no) ?? '#e2e8f0', pc } }
       }),
     })
@@ -324,7 +325,7 @@ export function ModelMap(p: Props) {
       type: 'FeatureCollection',
       features: p.pcs.features.map((f) => { const i = p.plan.pcs.findIndex((x) => x.no === f.properties.no); return { ...f, properties: { no: f.properties.no, lc: pcBorderColor(look, i, p.order) } } }),
     })
-  }, [ready, p.plan, p.geo, p.pcs, colors, pcIdx, look.acColors, look.pcBorder, p.order]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [ready, p.plan, p.geo, p.pcs, colors, pcIdx, look.acColors, look.pcBorder, look.shade, p.order]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // zoom: whole plan, the picked PC, or one AC; the level steps follow what is in view
   useEffect(() => {
@@ -439,7 +440,7 @@ export function ModelMap(p: Props) {
       el.className = 'planner-ac-label'
       const r = s.res && s.res !== 'GEN' ? ` (${s.res})` : ''
       el.textContent = look.acNameStyle === 'num' ? `${s.no}${r}` : look.acNameStyle === 'name' ? `${labelIn(s.name)}${r}` : `${s.no}. ${labelIn(s.name)}${r}`
-      const c = look.acColors === 'pc' ? pcFill(pcIdx.get(s.no) ?? 0, p.order) : colors.get(s.no) ?? '#e2e8f0'
+      const c = look.acColors === 'pc' ? lighten(pcFill(pcIdx.get(s.no) ?? 0, p.order), SHADE_MIX[look.shade]) : colors.get(s.no) ?? '#e2e8f0'
       el.style.background = c
       el.style.color = inkOn(c)
       el.setAttribute('aria-label', el.textContent ?? '')
@@ -468,7 +469,7 @@ export function ModelMap(p: Props) {
     })
     // names of the biggest PCs first, so as many full names as possible fit
     pcMarkers.current.sort((a, b) => b.area - a.area)
-  }, [ready, p.plan, p.pcs, colors, pcIdx, look.acNameStyle, look.acColors, look.pcBorder, p.order]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [ready, p.plan, p.pcs, colors, pcIdx, look.acNameStyle, look.acColors, look.pcBorder, look.shade, p.order]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // which names show, and tidy them after every move
   useEffect(() => {
