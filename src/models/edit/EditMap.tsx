@@ -25,8 +25,11 @@ export interface SeatLabel { k: number; text: string; at: [number, number]; colo
 export interface PcLabel { no: number; full: string; at: [number, number]; fill: string; line: string; area: number }
 export type FocusKind = 'plan' | 'pc' | 'ac'
 interface Props {
-  /** unit fills: i, c (colour), pcc (PC colour), own (AC index), in (1 = in view when one PC/AC is shown alone) */
+  /** unit shapes (property i = unit index, feature id = i): set once per plan, never on an edit */
   units: FeatureCollection<MultiPolygon>
+  /** per unit: c (colour), pcc (PC colour), own (AC index), in (1 = in view when one PC/AC is shown alone).
+   * Kept as feature state, so an edit only recolours the units it touched (no new shapes for the map to cut). */
+  unitState: UnitState
   acLines: MultiLineString
   /** PC outlines, each with its border colour (lc) */
   pcLines: FeatureCollection<MultiLineString>
@@ -81,8 +84,12 @@ interface Props {
   onStrokeEnd: () => void
   /** click without a seat being edited (or with Alt): select */
   onPick: (i: number | null) => void
+  /** right-click: edit the seat there */
+  onTake?: (i: number) => void
   onMap?: (m: maplibregl.Map) => void
 }
+export interface UnitState { c: string[]; pcc: string[]; own: ArrayLike<number>; inF: ArrayLike<boolean> }
+const fs = (k: string, d: string | number) => ['coalesce', ['feature-state', k], d] as unknown as ExpressionSpecification
 const EMPTY: FeatureCollection = { type: 'FeatureCollection', features: [] }
 const NONE: MultiLineString = { type: 'MultiLineString', coordinates: [] }
 function style(): StyleSpecification {
@@ -107,7 +114,6 @@ export function EditMap(p: Props) {
   const steps = useRef<Steps>(stepsFor('plan', 7))
   const acMarkers = useRef<HTMLElement[]>([])
   const pcMarkers = useRef<HTMLElement[]>([])
-  const markers = useRef<maplibregl.Marker[]>([])
   const villagesAsked = useRef('')
   const live = useRef(p)
   live.current = p
@@ -133,17 +139,25 @@ export function EditMap(p: Props) {
       // village outlines: simplified a little more and cut at zoom 12 (drawn larger from there), so panning stays smooth
       map.addSource('villages', { type: 'geojson', data: EMPTY, tolerance: 0.6, maxzoom: 12, buffer: 32 })
       map.addSource('village-names', { type: 'geojson', data: EMPTY, maxzoom: 12 })
-      map.addLayer({ id: 'unit-fill', type: 'fill', source: 'units', paint: { 'fill-color': ['get', 'c'], 'fill-opacity': 0.75 } })
-      ln('unit-free', 'units', { 'line-color': '#e11d48', 'line-width': 1.4, 'line-dasharray': [2, 1.5] }, { filter: ['<', ['get', 'own'], 0] })
+      map.addLayer({ id: 'unit-fill', type: 'fill', source: 'units', paint: { 'fill-color': ['to-color', fs('c', '#94a3b8')], 'fill-opacity': 0.75 } })
+      ln('unit-free', 'units', { 'line-color': '#e11d48', 'line-width': 1.4, 'line-dasharray': [2, 1.5], 'line-opacity': ['case', ['<', fs('own', 0), 0], 1, 0] })
       // villages moved on their own: filled with their new AC's colour, with a bold edge; invisible fill to pick villages
       map.addLayer({ id: 'village-moved', type: 'fill', source: 'villages', filter: ['in', ['get', 'id'], ['literal', []]], paint: { 'fill-color': '#ffffff', 'fill-opacity': 0.92 } })
       map.addLayer({ id: 'village-hit', type: 'fill', source: 'villages', paint: { 'fill-color': '#000000', 'fill-opacity': 0 } })
       ln('village-line', 'villages', { 'line-color': L.lineSoft, 'line-opacity': 0.7, 'line-width': ['interpolate', ['linear'], ['zoom'], 9, 0.4, 13, 1.1] })
-      ln('village-moved-line', 'villages', { 'line-color': '#f8fafc', 'line-width': ['interpolate', ['linear'], ['zoom'], 8, 1, 12, 2.4], 'line-dasharray': [2, 1] }, { filter: ['in', ['get', 'id'], ['literal', []]] })
+      // a moved village takes its new seat's colour with no border of its own (only shown while picking villages)
+      ln('village-moved-line', 'villages', { 'line-color': '#f8fafc', 'line-opacity': 0, 'line-width': 1 }, { filter: ['in', ['get', 'id'], ['literal', []]] })
       ln('village-hover', 'villages', { 'line-color': '#f59e0b', 'line-width': 3 }, { filter: ['==', ['get', 'id'], ''] })
-      ln('mandal-line', 'mandal-lines', { 'line-color': L.lineMandal, 'line-opacity': 0.8, 'line-width': ['interpolate', ['linear'], ['zoom'], 7, 0.6, 10, 1.4, 13, 2.4] })
+      // mandal lines: faint and dotted, so they never read as a seat border (a mandal added to a seat shows no border of its own)
+      ln('mandal-line', 'mandal-lines', { 'line-color': L.dark ? '#e2e8f0' : '#334155', 'line-opacity': 0.35, 'line-dasharray': [1, 2], 'line-width': ['interpolate', ['linear'], ['zoom'], 7, 0.5, 10, 0.9, 13, 1.4] })
       ln('district-line', 'district-lines', { 'line-color': L.dark ? '#c3cee2' : '#475569', 'line-dasharray': [3, 2], 'line-width': ['interpolate', ['linear'], ['zoom'], 6, 0.8, 10, 1.8] })
+      // what the next click takes: the mandal (or, in Edit PCs, the whole AC) under the pointer, lit up
+      map.addLayer({ id: 'unit-hover', type: 'fill', source: 'units', filter: ['in', ['get', 'i'], ['literal', []]], paint: { 'fill-color': '#ffffff', 'fill-opacity': 0.3 } })
+      ln('unit-hover-line', 'units', { 'line-color': '#ffffff', 'line-width': 2 }, { filter: ['in', ['get', 'i'], ['literal', []]] })
+      // AC and PC borders each with a casing, so both read clearly on any fill colour; PC borders are drawn on top
+      ln('ac-case', 'ac-lines', { 'line-color': '#ffffff', 'line-opacity': 0.5, 'line-width': 3 })
       ln('ac-line', 'ac-lines', { 'line-color': '#0b1220', 'line-width': 1.4 })
+      ln('pc-case', 'pc-lines', { 'line-color': '#ffffff', 'line-opacity': 0.95, 'line-width': 6 })
       ln('pc-line', 'pc-lines', { 'line-color': ['get', 'lc'], 'line-width': 3 })
       ln('pc-on', 'pc-sel-lines', { 'line-color': L.dark ? '#f8fafc' : '#0b1220', 'line-width': 4.5, 'line-opacity': 0.95 })
       ln('seat-on', 'active-lines', { 'line-color': '#f59e0b', 'line-width': 4, 'line-opacity': 0.95 })
@@ -155,7 +169,7 @@ export function EditMap(p: Props) {
         'text-field': ['get', 'n'], 'text-font': ['Noto Sans Regular'], 'text-size': ['interpolate', ['linear'], ['zoom'], 7.4, 10, 11, 14], 'text-padding': 3, 'text-max-width': 8,
         'symbol-sort-key': ['-', 0, ['get', 'p']],
       }, paint: { 'text-color': L.textBlue, 'text-halo-color': L.halo, 'text-halo-width': 1.6 } })
-      map.addLayer({ id: 'unit-3d', type: 'fill-extrusion', source: 'units', layout: { visibility: 'none' }, paint: { 'fill-extrusion-color': ['get', 'c'], 'fill-extrusion-height': 0, 'fill-extrusion-opacity': 0.92, 'fill-extrusion-vertical-gradient': true } })
+      map.addLayer({ id: 'unit-3d', type: 'fill-extrusion', source: 'units', layout: { visibility: 'none' }, paint: { 'fill-extrusion-color': ['to-color', fs('c', '#94a3b8')], 'fill-extrusion-height': 0, 'fill-extrusion-opacity': 0.92, 'fill-extrusion-vertical-gradient': true } })
       setReady(true)
     })
 
@@ -223,9 +237,27 @@ export function EditMap(p: Props) {
       map.getCanvas().style.cursor = i !== null ? (live.current.editing ? 'crosshair' : 'pointer') : ''
     })
     map.on('mouseout', () => setHover(null))
+    map.on('contextmenu', (e) => {
+      e.preventDefault()
+      const i = unitAt(e.point)
+      if (i !== null) live.current.onTake?.(i)
+    })
     map.on('zoom', () => setLevel(levelOf(map.getZoom(), steps.current)))
     return () => { window.removeEventListener('mouseup', end); map.remove() }
   }, [])
+  // light up what a click would take: the mandal, or in Edit PCs the whole AC (none while picking villages)
+  const hi = hover && p.editing && p.pick !== 'village' ? (p.pick === 'ac' ? p.unitState.own[hover.i] : hover.i) : null
+  useEffect(() => {
+    const map = mapRef.current
+    if (!ready || !map) return
+    let ids: number[] = []
+    if (hi !== null && hi >= 0) {
+      if (p.pick === 'ac') { const own = p.unitState.own; for (let i = 0; i < own.length; i++) if (own[i] === hi) ids.push(i) } else ids = [hi]
+    }
+    const f: ExpressionSpecification = ['in', ['get', 'i'], ['literal', ids]]
+    map.setFilter('unit-hover', f)
+    map.setFilter('unit-hover-line', p.pick === 'ac' ? ['in', ['get', 'i'], ['literal', []]] : f)
+  }, [ready, hi, p.pick, p.unitState.own])
   useEffect(() => { p.onLevel?.(level) }, [level]) // eslint-disable-line react-hooks/exhaustive-deps
   // "Drag to paint": one finger / the mouse paints, so it does not move the map
   useEffect(() => {
@@ -235,15 +267,40 @@ export function EditMap(p: Props) {
     map.getCanvas().style.touchAction = p.editing && p.dragPaint ? 'none' : ''
   }, [ready, p.editing, p.dragPaint])
 
+  // unit shapes: once per plan. Colours and seats: feature state, only for the units whose values changed
+  const sent = useRef<{ c: string[]; pcc: string[]; own: number[]; inF: boolean[] } | null>(null)
   useEffect(() => {
     const map = mapRef.current
     if (!ready || !map) return
     ;(map.getSource('units') as maplibregl.GeoJSONSource).setData(p.units)
-    ;(map.getSource('ac-lines') as maplibregl.GeoJSONSource).setData(line(p.acLines))
-    ;(map.getSource('pc-lines') as maplibregl.GeoJSONSource).setData(p.pcLines)
-    ;(map.getSource('active-lines') as maplibregl.GeoJSONSource).setData(line(p.activeLines))
-    ;(map.getSource('pc-sel-lines') as maplibregl.GeoJSONSource).setData(line(p.pcSelLines))
-  }, [ready, p.units, p.acLines, p.pcLines, p.activeLines, p.pcSelLines])
+    sent.current = null
+  }, [ready, p.units])
+  useEffect(() => {
+    const map = mapRef.current
+    if (!ready || !map) return
+    const S = p.unitState, was = sent.current
+    for (const f of p.units.features) {
+      const i = f.properties!.i as number
+      if (was && was.c[i] === S.c[i] && was.pcc[i] === S.pcc[i] && was.own[i] === S.own[i] && was.inF[i] === S.inF[i]) continue
+      map.setFeatureState({ source: 'units', id: i }, { c: S.c[i], pcc: S.pcc[i], own: S.own[i], in: S.inF[i] ? 1 : 0 })
+    }
+    sent.current = { c: S.c, pcc: S.pcc, own: Array.from(S.own), inF: Array.from(S.inF) }
+  }, [ready, p.units, p.unitState])
+  // seat lines: at most once a frame (a drag stroke changes the plan many times a second)
+  const lineData = useRef(p)
+  lineData.current = p
+  useEffect(() => {
+    const map = mapRef.current
+    if (!ready || !map) return
+    const raf = requestAnimationFrame(() => {
+      const q = lineData.current
+      ;(map.getSource('ac-lines') as maplibregl.GeoJSONSource).setData(line(q.acLines))
+      ;(map.getSource('pc-lines') as maplibregl.GeoJSONSource).setData(q.pcLines)
+      ;(map.getSource('active-lines') as maplibregl.GeoJSONSource).setData(line(q.activeLines))
+      ;(map.getSource('pc-sel-lines') as maplibregl.GeoJSONSource).setData(line(q.pcSelLines))
+    })
+    return () => cancelAnimationFrame(raf)
+  }, [ready, p.acLines, p.pcLines, p.activeLines, p.pcSelLines])
   useEffect(() => {
     const map = mapRef.current
     if (!ready || !map) return
@@ -315,17 +372,21 @@ export function EditMap(p: Props) {
     const map = mapRef.current
     if (!ready || !map) return
     const on = (id: string, v: boolean) => map.setLayoutProperty(id, 'visibility', v ? 'visible' : 'none')
-    const inside: ExpressionSpecification = ['==', ['get', 'in'], 1]
+    const inside: ExpressionSpecification = ['==', fs('in', 1), 1]
     const hide = p.isolating && look.others === 'hide', fade = p.isolating && look.others === 'fade'
-    const base: ExpressionSpecification = p.paintBy ? ['get', p.paintBy === 'pc' ? 'pcc' : 'c'] : vis.acLines ? ['get', 'c'] : ['get', 'pcc']
+    const base: ExpressionSpecification = ['to-color', fs(p.paintBy ? (p.paintBy === 'pc' ? 'pcc' : 'c') : vis.acFill ? 'c' : 'pcc', '#94a3b8')]
     map.setPaintProperty('unit-fill', 'fill-color', hide ? ['case', inside, base, mapLook().mask] : base)
     map.setPaintProperty('unit-fill', 'fill-opacity', hide ? ['case', inside, look.fill, 0.94] : fade ? ['case', inside, look.fill, 0.22] : look.fill)
     on('light', look.basemap)
     on('ac-line', vis.acLines)
     map.setPaintProperty('ac-line', 'line-color', look.acBorder)
-    map.setPaintProperty('ac-line', 'line-width', ['interpolate', ['linear'], ['zoom'], 6, 0.6 * look.acWidth, 10, 1.3 * look.acWidth, 13, 2 * look.acWidth])
-    map.setPaintProperty('pc-line', 'line-width', ['interpolate', ['linear'], ['zoom'], 6, 0.8 * look.pcWidth, 10, 1.4 * look.pcWidth, 13, 2 * look.pcWidth])
-    on('mandal-line', vis.mandalLines)
+    map.setPaintProperty('ac-line', 'line-width', ['interpolate', ['linear'], ['zoom'], 6, 0.75 * look.acWidth, 10, 1.3 * look.acWidth, 13, 2 * look.acWidth])
+    map.setPaintProperty('ac-case', 'line-width', ['interpolate', ['linear'], ['zoom'], 6, 0.75 * look.acWidth + 1.6, 10, 1.3 * look.acWidth + 2, 13, 2 * look.acWidth + 2.4])
+    on('ac-case', vis.acLines)
+    map.setPaintProperty('pc-line', 'line-width', ['interpolate', ['linear'], ['zoom'], 6, 1.1 * look.pcWidth, 10, 1.5 * look.pcWidth, 13, 2 * look.pcWidth])
+    map.setPaintProperty('pc-case', 'line-width', ['interpolate', ['linear'], ['zoom'], 6, 1.1 * look.pcWidth + 3.5, 10, 1.5 * look.pcWidth + 4, 13, 2 * look.pcWidth + 4.5])
+    // Edit ACs: mandal lines at every zoom (they are what a click takes)
+    on('mandal-line', p.editing && p.pick === 'ac' ? false : vis.mandalLines || p.editing)
     on('names', vis.mandalNames)
     const pickV = p.editing && p.pick === 'village'
     on('village-line', vis.villageLines || pickV)
@@ -339,12 +400,12 @@ export function EditMap(p: Props) {
     on('unit-3d', raise)
     if (raise) {
       const h = look.raise * 1000 * 2 ** (11.7 - fitZoom)
-      map.setFilter('unit-3d', p.isolating && look.others !== 'show' ? inside : null)
+      const hgt: ExpressionSpecification = ['case', ['==', fs('own', -1), p.raised ?? -2], h * 2, h]
       map.setPaintProperty('unit-3d', 'fill-extrusion-color', base)
-      map.setPaintProperty('unit-3d', 'fill-extrusion-height', ['case', ['==', ['get', 'own'], p.raised ?? -2], h * 2, h])
+      map.setPaintProperty('unit-3d', 'fill-extrusion-height', p.isolating && look.others !== 'show' ? ['case', inside, hgt, 0] : hgt)
       map.setPaintProperty('unit-fill', 'fill-opacity', 0)
     }
-  }, [ready, look, vis.acLines, vis.mandalLines, vis.mandalNames, vis.villageLines, vis.villageNames, vis.districts, p.isolating, p.focusUnits, p.raised, fitZoom, p.editing, p.pick, p.paintBy, level])
+  }, [ready, look, vis.acLines, vis.acFill, vis.mandalLines, vis.mandalNames, vis.villageLines, vis.villageNames, vis.districts, p.isolating, p.focusUnits, p.raised, fitZoom, p.editing, p.pick, p.paintBy, level])
 
   // 3D camera
   useEffect(() => {
@@ -370,37 +431,61 @@ export function EditMap(p: Props) {
     }, () => { villagesAsked.current = '' })
   }, [ready, vis.villageLines, vis.villageNames, level, p.villageKey, p.editing, p.pick, p.movedVillages]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  // AC chips (largest first) and PC chips
+  // AC chips (largest first) and PC chips: kept between edits; only the text, colour and place of each are updated
+  const acChips = useRef(new Map<number, { el: HTMLElement; m: maplibregl.Marker; at: [number, number] }>())
+  const pcChips = useRef(new Map<number, { el: HTMLElement; m: maplibregl.Marker; pin: maplibregl.Marker; at: [number, number] }>())
+  useEffect(() => () => {
+    for (const c of acChips.current.values()) c.m.remove()
+    for (const c of pcChips.current.values()) { c.m.remove(); c.pin.remove() }
+  }, [])
   useEffect(() => {
     const map = mapRef.current
     if (!ready || !map) return
-    for (const m of markers.current) m.remove()
-    markers.current = []
+    const same = (a: [number, number], b: [number, number]) => a[0] === b[0] && a[1] === b[1]
+    const seenAc = new Set<number>()
     acMarkers.current = []
-    pcMarkers.current = []
     for (const s of [...p.labels].sort((a, b) => Number(b.active) - Number(a.active) || b.pop - a.pop)) {
-      const el = document.createElement('div')
-      el.className = 'planner-ac-label'
-      el.textContent = labelIn(s.text)
-      el.style.background = s.color
-      el.style.color = inkOn(s.color)
-      if (s.active) el.style.boxShadow = '0 0 0 2.5px #d6a93b, 0 2px 6px rgba(7,12,22,.3)'
+      seenAc.add(s.k)
+      let c = acChips.current.get(s.k)
+      if (!c) {
+        const el = document.createElement('div')
+        el.className = 'planner-ac-label'
+        el.style.visibility = 'hidden'
+        c = { el, m: new maplibregl.Marker({ element: el }).setLngLat(s.at).addTo(map), at: s.at }
+        acChips.current.set(s.k, c)
+      } else if (!same(c.at, s.at)) { c.m.setLngLat(s.at); c.at = s.at }
+      const el = c.el, text = labelIn(s.text)
+      if (el.textContent !== text) { el.textContent = text; named(el) }
+      if (el.dataset.bg !== s.color) { el.dataset.bg = s.color; el.style.background = s.color; el.style.color = inkOn(s.color) }
+      const sh = s.active ? '0 0 0 2.5px #d6a93b, 0 2px 6px rgba(7,12,22,.3)' : ''
+      if (el.style.boxShadow !== sh) el.style.boxShadow = sh
       acMarkers.current.push(el)
-      markers.current.push(new maplibregl.Marker({ element: named(el) }).setLngLat(s.at).addTo(map))
     }
+    for (const [k, c] of acChips.current) if (!seenAc.has(k)) { c.m.remove(); acChips.current.delete(k) }
+    const seenPc = new Set<number>()
+    pcMarkers.current = []
     for (const s of [...p.pcLabels].sort((a, b) => b.area - a.area)) {
-      const el = document.createElement('div')
-      el.className = 'models-pc-label'
-      el.innerHTML = s.full
-      el.dataset.full = s.full
-      el.dataset.short = `<b>PC ${s.no}</b>`
-      el.dataset.tiny = `<b>${s.no}</b>`
-      el.style.background = s.fill
-      el.style.borderColor = s.line
-      el.style.color = inkOn(s.fill)
+      seenPc.add(s.no)
+      let c = pcChips.current.get(s.no)
+      if (!c) {
+        const el = document.createElement('div')
+        el.className = 'models-pc-label'
+        el.style.visibility = 'hidden'
+        c = { el, m: new maplibregl.Marker({ element: el }).setLngLat(s.at).addTo(map), pin: pinFor(map, el, s.at), at: s.at }
+        pcChips.current.set(s.no, c)
+      } else if (!same(c.at, s.at)) { c.m.setLngLat(s.at); c.pin.setLngLat(s.at); c.at = s.at }
+      const el = c.el
+      if (el.dataset.full !== s.full) {
+        el.innerHTML = s.full
+        el.dataset.full = s.full
+        el.dataset.short = `<b>PC ${s.no}</b>`
+        el.dataset.tiny = `<b>${s.no}</b>`
+        named(el)
+      }
+      if (el.dataset.bg !== s.fill + s.line) { el.dataset.bg = s.fill + s.line; el.style.background = s.fill; el.style.borderColor = s.line; el.style.color = inkOn(s.fill) }
       pcMarkers.current.push(el)
-      markers.current.push(new maplibregl.Marker({ element: named(el) }).setLngLat(s.at).addTo(map), pinFor(map, el, s.at))
     }
+    for (const [k, c] of pcChips.current) if (!seenPc.has(k)) { c.m.remove(); c.pin.remove(); pcChips.current.delete(k) }
   }, [ready, p.labels, p.pcLabels])
   useEffect(() => {
     const map = mapRef.current
@@ -411,7 +496,7 @@ export function EditMap(p: Props) {
     const k = (box.current?.clientWidth ?? 800) < 600 ? 0.82 : 1
     box.current?.style.setProperty('--pl-scale', String(look.acNameSize * k))
     box.current?.style.setProperty('--pc-scale', String(look.pcNameSize * k))
-    let raf = 0
+    let raf = 0, wait = 0
     const tidy = () => {
       cancelAnimationFrame(raf)
       raf = requestAnimationFrame(() => {
@@ -419,9 +504,10 @@ export function EditMap(p: Props) {
         declutter(acMarkers.current, declutter(pcMarkers.current, [], box.current ? roomOf(box.current) : undefined))
       })
     }
-    tidy()
+    // after an edit, names are tidied once the clicks or the stroke pause (not on every step of a drag)
+    wait = window.setTimeout(tidy, 120)
     map.on('moveend', tidy)
-    return () => { map.off('moveend', tidy); cancelAnimationFrame(raf) }
+    return () => { map.off('moveend', tidy); cancelAnimationFrame(raf); clearTimeout(wait) }
   }, [ready, p.labels, p.pcLabels, vis.acNames, vis.pcNames, look.acNameSize, look.pcNameSize])
 
   const lv: Level = level === 'state' && (p.pcPicked || p.flat) ? 'ac' : level

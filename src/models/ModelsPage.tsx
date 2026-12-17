@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowLeft, Footprints, Presentation, Crosshair, ExternalLink, FileText, Layers, Loader2, FolderOpen, Maximize2, Minimize2, PenTool, Trash2, Shapes, SlidersHorizontal, Split, X } from 'lucide-react'
+import { ArrowLeft, Footprints, Presentation, Crosshair, ExternalLink, FileText, Layers, Loader2, FolderOpen, Download, Upload, Maximize2, Minimize2, PenTool, Trash2, Shapes, SlidersHorizontal, Split, X } from 'lucide-react'
 import { PresentCards, PresentTitle } from '../shell/PresentCards'
 import { useKept } from '../lib/keep'
 import { Tour } from '../shell/Tour'
@@ -462,21 +462,59 @@ function dropSaved(id: string) {
     if (s && Array.isArray(s.versions)) { s.versions = s.versions.filter((v) => v.id !== id); localStorage.setItem(STORE_KEY, JSON.stringify(s)) }
   } catch { /* ignore */ }
 }
-/** "My saved plans": every plan saved under a name in the Plan editor, one click opens it ready to show or edit */
+/** the whole saved plan (with its seats), as the plan file the Plan editor reads */
+function savedFile(id: string): { name: string; code: string; text: string } | null {
+  try {
+    const s = JSON.parse(localStorage.getItem(STORE_KEY) ?? 'null') as { versions?: Array<SavedPlan & { doc: unknown }> } | null
+    const v = s?.versions?.find((x) => x.id === id)
+    return v ? { name: v.name, code: v.code, text: JSON.stringify({ kind: 'tsd-model-plan', v: 1, name: v.name, doc: v.doc }, null, 1) } : null
+  } catch { return null }
+}
+/** "My saved plans": every plan saved under a name in the Plan editor, one click opens it ready to show or edit;
+ * each can be downloaded as a file or deleted, and a plan file can be uploaded into the list */
 function MySaved() {
   const [list, setList] = useState(readSaved)
+  const [note, setNote] = useState('')
+  const file = useRef<HTMLInputElement>(null)
+  const download = (id: string) => {
+    const f = savedFile(id)
+    if (!f) return
+    const a = document.createElement('a')
+    a.href = URL.createObjectURL(new Blob([f.text], { type: 'application/json' }))
+    a.download = `${f.code}-${f.name.replace(/[^a-z0-9]+/gi, '-')}.json`
+    a.click()
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000)
+  }
+  const upload = async (f: File) => {
+    setNote('Reading the file…')
+    try {
+      const st = await import('./edit/state')
+      const loaded = await st.loadEditorData()
+      const { doc, name } = st.parseImport(await f.text(), loaded.data.plans, (p) => st.ctxFor(loaded, p))
+      const v = st.saveVersion(doc, name)
+      setList(readSaved())
+      setNote(`Uploaded "${v.name}". Click it to open it in the Plan editor.`)
+    } catch (e) { setNote(e instanceof Error ? e.message : 'Could not read that file.') }
+  }
+  const btn = 'rounded-lg p-1 text-ink-500 hover:bg-ink-100 hover:text-ink-900'
   return (
     <div className="rounded-2xl bg-white p-2 ring-1 ring-ink-100" data-testid="my-saved">
-      <p className="flex items-center gap-1.5 px-2 pb-1 pt-1 text-[12px] font-bold text-ink-800"><FolderOpen className="h-4 w-4" />My saved plans</p>
+      <div className="flex items-center gap-1.5 px-2 pb-1 pt-1">
+        <p className="flex flex-1 items-center gap-1.5 text-[12px] font-bold text-ink-800"><FolderOpen className="h-4 w-4" />My saved plans</p>
+        <button onClick={() => file.current?.click()} className="flex items-center gap-1 rounded-lg px-2 py-1 text-[11.5px] font-semibold text-ink-800 ring-1 ring-ink-200 hover:bg-ink-50" title="Add a plan file (.json) downloaded from the Plan editor" data-testid="my-saved-upload"><Upload className="h-3.5 w-3.5" />Upload</button>
+        <input ref={file} type="file" accept=".json,application/json" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) upload(f); e.target.value = '' }} />
+      </div>
+      {note ? <p className="mx-2 mb-1 rounded-lg bg-amber-50 px-2 py-1 text-[11.5px] text-amber-900 ring-1 ring-amber-200" data-testid="my-saved-note">{note}</p> : null}
       {list.length ? list.map((v) => (
-        <div key={v.id} className="group flex items-center gap-1 rounded-xl hover:bg-ink-50">
+        <div key={v.id} className="flex items-center gap-0.5 rounded-xl hover:bg-ink-50">
           <a href={`#/models/edit/${encodeURIComponent(v.code)}/v/${v.id}`} className="min-w-0 flex-1 px-2 py-1.5 text-[12px]" data-testid="my-saved-open">
             <b className="block truncate text-ink-950">{v.name}</b>
             <span className="block truncate text-[11px] text-ink-500">{v.code} · {new Date(v.saved).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span>
           </a>
-          <button onClick={() => { if (window.confirm(`Delete "${v.name}" from this browser?`)) { dropSaved(v.id); setList(readSaved()) } }} title="Delete" className="mr-1 rounded-lg p-1 text-ink-400 opacity-0 hover:bg-rose-50 hover:text-rose-700 group-hover:opacity-100"><Trash2 className="h-3.5 w-3.5" /></button>
+          <button onClick={() => download(v.id)} title="Download as a file" className={btn} data-testid="my-saved-download"><Download className="h-3.5 w-3.5" /></button>
+          <button onClick={() => { if (window.confirm(`Delete "${v.name}" from this browser?`)) { dropSaved(v.id); setList(readSaved()); setNote(`Deleted "${v.name}".`) } }} title="Delete" className="mr-1 rounded-lg p-1 text-ink-500 hover:bg-rose-50 hover:text-rose-700" data-testid="my-saved-delete"><Trash2 className="h-3.5 w-3.5" /></button>
         </div>
-      )) : <p className="px-2 pb-1.5 text-[11.5px] text-ink-500">None yet. In the Plan editor, press Save and the plan shows up here.</p>}
+      )) : <p className="px-2 pb-1.5 text-[11.5px] text-ink-500">None yet. In the Plan editor, press Save, or upload a plan file here.</p>}
     </div>
   )
 }

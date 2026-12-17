@@ -1,5 +1,6 @@
-import { useEffect, useRef } from 'react'
-import { Pipette, Redo2, Undo2 } from 'lucide-react'
+import { Fragment, useEffect, useRef, useState } from 'react'
+import { AC36 } from '../lod'
+import { Redo2, Undo2 } from 'lucide-react'
 import { cx, fmt } from '../../lib/format'
 import { devLevel } from '../../shell/Status'
 import type { MandalTarget, MoveLevel, Swatch } from './ColourBar'
@@ -9,15 +10,19 @@ import type { MandalTarget, MoveLevel, Swatch } from './ColourBar'
  * figures at the same time (population and distance from the average seat, updated with every stroke). The same panel
  * is used in presentation mode, only with bigger type.
  */
-export type Lock = 'auto' | MoveLevel
-const LOCKS: Array<[Lock, string, string]> = [
-  ['auto', 'Auto', 'Follows the zoom: whole state = whole ACs, closer = mandals, closest = villages'],
-  ['pcs', 'Whole ACs', 'Move whole ACs between Parliament seats'],
-  ['acs', 'Mandals', 'Move mandals between Assembly seats'],
-  ['villages', 'Villages', 'Move single villages between Assembly seats'],
-  ['mandals', 'Village → mandal', 'Move villages into another mandal'],
+export type Lock = MoveLevel
+/** inside Edit ACs: what a click on the map moves */
+const AC_PARTS: Array<[Lock, string, string]> = [
+  ['acs', 'Mandals', 'Click a mandal to add it to the AC (click again to take it out)'],
+  ['villages', 'Villages', 'Click a village to add it to the AC (click again to take it out)'],
+  ['mandals', 'Village to mandal', 'Move villages into another mandal'],
 ]
-const WHAT: Record<MoveLevel, string> = { pcs: 'whole ACs', acs: 'mandals', villages: 'villages', mandals: 'villages into another mandal' }
+const HOW: Record<MoveLevel, string> = {
+  pcs: 'Pick a PC below. Click an AC on the map to add it to that PC; click one of its own ACs to take it out.',
+  acs: 'Pick an AC below. Click a mandal on the map to add it to that AC; click one of its own mandals to take it out.',
+  villages: 'Pick an AC below, then zoom in. Click a village to add it to that AC; click one of its own villages to take it out.',
+  mandals: 'Click the mandal that villages should go into, then click the villages.',
+}
 const f1 = (n: number) => (Math.round(n * 10) / 10).toFixed(1)
 const RES_TONE: Record<string, string> = { SC: '#2563eb', ST: '#16a34a' }
 const sg = (n: number) => `${n >= 0 ? '+' : ''}${(Math.round(n * 10) / 10).toFixed(1)}`
@@ -25,13 +30,20 @@ const TONE = { ok: '#16a34a', warn: '#d97706', bad: '#dc2626' } as const
 
 export function LivePanel(p: {
   lock: Lock; level: MoveLevel; canPcs: boolean; onLock: (l: Lock) => void
+  /** the Edit ACs choice last used (Mandals / Villages / Village to mandal), restored when going back to Edit ACs */
+  lastAcPart: Lock
   swatches: Swatch[]; brush: number | null; erase: boolean; picking: boolean; touched: Set<number>
   onBrush: (key: number) => void; onErase: () => void; onPick: () => void
   more: { shown: number; total: number; all: boolean; onAll: (v: boolean) => void } | null
   mandal: MandalTarget | null; mandalChoosing: boolean; onMandalHome: () => void; onMandalChoose: () => void
   villagesReady: boolean
   resSeats: string; ok: number; one: number; n: number; changes: number; unassigned: number; last: string
-  dragPaint: boolean; onDragPaint: (v: boolean) => void
+  /** stop editing: no seat picked, clicks on the map change nothing */
+  onStop: () => void
+  /** Edit PCs: the ACs of the PC being edited (shown under it); a click edits that AC */
+  sub: Swatch[]; onSub: (k: number) => void
+  /** a colour chosen for a seat (null = back to its default colour) */
+  onColour: (key: number, kind: 'pc' | 'ac', c: string | null) => void
   canUndo: boolean; canRedo: boolean; onUndo: () => void; onRedo: () => void
   onDetails: () => void; big: boolean
 }) {
@@ -41,22 +53,40 @@ export function LivePanel(p: {
   const max = Math.max(1, ...p.swatches.map((s) => s.pop))
   const list = useRef<HTMLDivElement>(null)
   useEffect(() => { list.current?.querySelector('[aria-pressed=true]')?.scrollIntoView({ block: 'nearest' }) }, [p.brush, p.level, p.erase])
+  /** the seat whose colour choice is open (s<key> = list row, a<key> = AC under the PC being edited) */
+  const [picker, setPicker] = useState<string | null>(null)
   const row = p.big ? 'py-2 text-[14px]' : 'py-1.5 text-[12.5px]'
   return (
     <div className={cx('flex h-full min-h-0 flex-col', p.big && 'text-[14px]')} data-testid="live-panel">
-      {/* what a click moves: follows the zoom unless fixed here */}
+      {/* the one choice that matters: edit Parliament seats (move whole ACs) or Assembly seats (move mandals / villages) */}
       <div className="border-b border-ink-100 p-2">
-        <div className="flex flex-wrap gap-1" role="radiogroup" aria-label="What a click on the map moves">
-          {LOCKS.filter(([l]) => l !== 'pcs' || p.canPcs).map(([l, label, hint]) => (
-            <button key={l} role="radio" aria-checked={p.lock === l} title={hint} onClick={() => p.onLock(l)}
-              className={cx('rounded-md px-2 py-1 font-semibold ring-1', p.big ? 'text-[13px]' : 'text-[11.5px]', p.lock === l ? 'bg-[#f2b632] text-[#1a1204] ring-[#f2b632]' : 'text-ink-700 ring-ink-200 hover:bg-ink-50')}
-              data-testid={`lock-${l}`}>{label}</button>
-          ))}
-        </div>
+        {p.canPcs ? (
+          <div className="grid grid-cols-2 gap-1 rounded-lg bg-ink-100 p-1" role="radiogroup" aria-label="What you are editing">
+            {([['pcs', 'Edit PCs', 'Parliament seats: move whole ACs'], ['acs', 'Edit ACs', 'Assembly seats: move mandals and villages']] as const).map(([l, label, sub]) => {
+              const on = l === 'pcs' ? pcs : !pcs
+              return (
+                <button key={l} role="radio" aria-checked={on} onClick={() => p.onLock(l === 'pcs' ? 'pcs' : p.lastAcPart)}
+                  className={cx('rounded-md px-2 py-1.5 text-left', on ? 'bg-[#f2b632] text-[#1a1204] shadow-sm' : 'hover:bg-ink-50')} data-testid={`mode-${l}`}>
+                  <span className={cx('block font-bold', on ? 'text-[#1a1204]' : 'text-ink-950', p.big ? 'text-[15px]' : 'text-[13.5px]')}>{label}</span>
+                  <span className={cx('block', on ? 'text-[#1a1204]/75' : 'text-ink-500', p.big ? 'text-[12px]' : 'text-[10.5px]')}>{sub}</span>
+                </button>
+              )
+            })}
+          </div>
+        ) : null}
+        {!pcs ? (
+          <div className="mt-1.5 flex items-center gap-1" role="radiogroup" aria-label="What a click on the map moves">
+            <span className={cx('mr-1 text-ink-500', p.big ? 'text-[12.5px]' : 'text-[11px]')}>Click moves</span>
+            {AC_PARTS.map(([l, label, hint]) => (
+              <button key={l} role="radio" aria-checked={p.lock === l} title={hint} onClick={() => p.onLock(l)}
+                className={cx('rounded-md px-2 py-0.5 font-semibold ring-1', p.big ? 'text-[13px]' : 'text-[11.5px]', p.lock === l ? 'bg-ink-900 text-white ring-ink-900' : 'text-ink-700 ring-ink-200 hover:bg-ink-50')}
+                data-testid={`lock-${l}`}>{label}</button>
+            ))}
+          </div>
+        ) : null}
         <p className={cx('mt-1.5 text-ink-600', p.big ? 'text-[13px]' : 'text-[11.5px]')} data-testid="live-what">
-          A click moves <b className="text-ink-950">{WHAT[p.level]}</b>{p.lock === 'auto' ? ' (set by zoom)' : ''}.
+          {HOW[p.level]}
           {(p.level === 'villages' || intoMandal) && !p.villagesReady ? ' Loading villages…' : ''}
-          {' '}Click it again to take it back out.
         </p>
       </div>
 
@@ -78,22 +108,26 @@ export function LivePanel(p: {
       ) : (
         <>
           <div className="flex items-center gap-1.5 border-b border-ink-100 px-2.5 py-1.5">
-            <p className="min-w-0 flex-1 truncate text-ink-600" data-testid="live-brush">
-              {p.picking ? <b className="text-amber-700">Click the map to take a seat's colour</b>
-                : brushName ? <>Painting: <b className="text-ink-950">{typeof brushName === 'string' ? brushName : `${pcs ? '' : 'AC '}${brushName.no}. ${brushName.name}`}</b></>
-                  : <b className="text-amber-700">Click a seat below (or on the map) to start</b>}
+            {brushName && typeof brushName !== 'string' ? <i className="h-4 w-4 shrink-0 rounded ring-1 ring-black/15" style={{ background: brushName.color }} /> : null}
+            <p className={cx('min-w-0 flex-1 truncate text-ink-600', p.big ? 'text-[14px]' : 'text-[12.5px]')} data-testid="live-brush">
+              {brushName && typeof brushName !== 'string' ? <>Editing <b className="text-ink-950">{pcs ? '' : 'AC '}{brushName.no}. {brushName.name}</b></>
+                : <b className="text-amber-700">Pick the {pcs ? 'PC' : 'AC'} to edit below, or right-click it on the map</b>}
             </p>
-            <button onClick={p.onPick} aria-pressed={p.picking} title="Take the colour of a seat on the map" className={cx('flex items-center gap-1 rounded-md px-1.5 py-1 text-[11px] font-semibold ring-1', p.picking ? 'bg-amber-100 ring-amber-300' : 'ring-ink-200 hover:bg-ink-50')} data-testid="live-from-map"><Pipette className="h-3.5 w-3.5" />From map</button>
+            {brushName && typeof brushName !== 'string' ? <button onClick={p.onStop} title="Stop editing: clicks on the map change nothing (Esc)" className="rounded-md px-2 py-0.5 text-[11.5px] font-semibold text-ink-700 ring-1 ring-ink-200 hover:bg-ink-50" data-testid="live-stop">Stop (Esc)</button> : null}
           </div>
           {brushName && typeof brushName !== 'string' && brushName.scp !== undefined ? <Figures s={brushName} pcs={pcs} big={p.big} /> : null}
           <div ref={list} className="min-h-0 flex-1 overflow-y-auto px-1.5 py-1" data-testid="live-seats">
             {p.swatches.map((s) => {
               const on = !p.erase && p.brush === s.key, lv = devLevel(s.dev) ?? 'ok'
               return (
-                <button key={s.key} onClick={() => p.onBrush(s.key)} aria-pressed={on}
+                <Fragment key={s.key}>
+                <button onClick={() => p.onBrush(s.key)} aria-pressed={on}
                   className={cx('mb-0.5 flex w-full items-center gap-2 rounded-lg px-2 text-left transition-colors duration-700', row, on ? 'bg-[#f2b632]/15 ring-2 ring-[#f2b632]' : p.touched.has(s.key) ? 'bg-amber-100' : 'hover:bg-ink-50')}
                   data-testid="live-seat">
-                  <i className={cx('shrink-0 rounded ring-1 ring-black/15', p.big ? 'h-5 w-5' : 'h-4 w-4')} style={{ background: s.color }} />
+                  <span role="button" tabIndex={0} title="Change this colour" aria-label={`Colour of ${s.no}. ${s.name}`}
+                    onClick={(e) => { e.stopPropagation(); setPicker(picker === `s${s.key}` ? null : `s${s.key}`) }}
+                    onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); setPicker(picker === `s${s.key}` ? null : `s${s.key}`) } }}
+                    className={cx('shrink-0 cursor-pointer rounded ring-1 ring-black/15 hover:ring-2 hover:ring-[#f2b632]', p.big ? 'h-6 w-6' : 'h-5 w-5')} style={{ background: s.color }} data-testid="live-colour" />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-semibold text-ink-950">{s.no}. {s.name}</span>
                     <span className="mt-0.5 block h-1 rounded-full bg-ink-100"><span className="block h-1 rounded-full bg-ink-400" style={{ width: `${(s.pop / max) * 100}%` }} /></span>
@@ -110,6 +144,24 @@ export function LivePanel(p: {
                     <span className="block text-[11px] font-bold" style={{ color: TONE[lv] }}>{sg(s.dev)}%</span>
                   </span>
                 </button>
+                {picker === `s${s.key}` ? <Swatches current={s.color} onPick={(c) => { p.onColour(s.key, pcs ? 'pc' : 'ac', c); setPicker(null) }} /> : null}
+                {on && pcs && p.sub.length ? (
+                  <div className="mb-1 ml-6 border-l-2 border-[#f2b632]/60 pl-1.5" data-testid="live-sub">
+                    <p className={cx('px-1 pt-0.5 font-semibold text-ink-500', p.big ? 'text-[12px]' : 'text-[10.5px]')}>Assembly seats (AC) in this PC: click one to edit its mandals</p>
+                    {p.sub.map((a) => (
+                      <button key={a.key} onClick={() => p.onSub(a.key)} className={cx('flex w-full items-center gap-2 rounded-md px-1.5 py-1 text-left hover:bg-ink-50', p.big ? 'text-[13px]' : 'text-[11.5px]')} data-testid="live-sub-ac">
+                        <span role="button" tabIndex={0} title="Change this colour" aria-label={`Colour of AC ${a.no}`}
+                          onClick={(e) => { e.stopPropagation(); setPicker(picker === `a${a.key}` ? null : `a${a.key}`) }}
+                          className="h-4 w-4 shrink-0 cursor-pointer rounded-sm ring-1 ring-black/15 hover:ring-2 hover:ring-[#f2b632]" style={{ background: a.color }} data-testid="live-sub-colour" />
+                        <span className="min-w-0 flex-1 truncate text-ink-900">{a.no}. {a.name}{a.res && a.res !== 'GEN' ? <b className="ml-1 rounded px-1 text-[10px] text-white" style={{ background: RES_TONE[a.res] }}>{a.res}</b> : null}</span>
+                        <span className="shrink-0 tabular-nums text-ink-700">{fmt(a.pop)}</span>
+                        <span className="w-12 shrink-0 text-right text-[10.5px] font-bold tabular-nums" style={{ color: TONE[devLevel(a.dev) ?? 'ok'] }}>{sg(a.dev)}%</span>
+                      </button>
+                    ))}
+                    {p.sub.filter((a) => picker === `a${a.key}`).map((a) => <Swatches key={a.key} current={a.color} onPick={(c) => { p.onColour(a.key, 'ac', c); setPicker(null) }} />)}
+                  </div>
+                ) : null}
+                </Fragment>
               )
             })}
             {p.more ? <button onClick={() => p.more!.onAll(!p.more!.all)} className="mt-1 w-full rounded-lg px-2 py-1 text-left text-[11.5px] font-semibold text-ink-600 hover:bg-ink-50" data-testid="live-all">{p.more.all ? 'Only this PC and its neighbours' : `Show all ${p.more.total} ACs`}</button> : null}
@@ -129,9 +181,7 @@ export function LivePanel(p: {
         <div className="mt-1.5 flex items-center gap-1">
           <button onClick={p.onUndo} disabled={!p.canUndo} title="Undo (Ctrl+Z)" className="flex items-center gap-1 rounded-md bg-[#f2b632] px-2.5 py-1.5 text-[12px] font-bold text-[#1a1204] disabled:opacity-40" data-testid="live-undo"><Undo2 className="h-4 w-4" />Undo</button>
           <button onClick={p.onRedo} disabled={!p.canRedo} title="Redo (Ctrl+Y)" className="rounded-md px-2 py-1.5 text-[12px] font-semibold ring-1 ring-ink-200 hover:bg-ink-50 disabled:opacity-40" data-testid="live-redo"><Redo2 className="h-4 w-4" /></button>
-          <label className="ml-1 flex items-center gap-1 text-[11px] text-ink-600" title="Drag on the map paints instead of moving the map (Shift+drag always paints)">
-            <input type="checkbox" checked={p.dragPaint} onChange={(e) => p.onDragPaint(e.target.checked)} data-testid="live-drag" />Drag paints
-          </label>
+          <span className="ml-1 text-[11px] text-ink-500">Shift+drag paints many</span>
           <button onClick={p.onDetails} className="ml-auto flex items-center gap-1 rounded-md px-2 py-1.5 text-[11.5px] font-semibold ring-1 ring-ink-200 hover:bg-ink-50" data-testid="live-details">Details</button>
         </div>
       </div>
@@ -169,6 +219,21 @@ function Figures({ s, pcs, big }: { s: Swatch; pcs: boolean; big: boolean }) {
         {cell(pcs ? 'ACs' : 'Mandals', String(pcs ? s.seats ?? 0 : s.units ?? 0), `${s.districts ?? 0} district${s.districts === 1 ? '' : 's'}`, (s.districts ?? 0) > 1 && !pcs ? TONE.warn : undefined)}
         {cell('One piece', s.one ? 'Yes' : 'No', undefined, s.one ? TONE.ok : TONE.bad)}
       </div>
+    </div>
+  )
+}
+
+/** the dark colours to choose from (each deep enough for white names), plus the seat's default colour */
+function Swatches({ current, onPick }: { current: string; onPick: (c: string | null) => void }) {
+  const cur = current.slice(0, 7).toLowerCase()
+  return (
+    <div className="mb-1 rounded-lg bg-ink-50 p-1.5 ring-1 ring-ink-200" data-testid="live-swatches">
+      <div className="grid grid-cols-12 gap-1">
+        {AC36.map((c) => (
+          <button key={c} onClick={() => onPick(c)} title={c} aria-label={`Colour ${c}`} className={cx('aspect-square rounded ring-1 ring-black/20 hover:scale-110', c.toLowerCase() === cur && 'ring-2 ring-[#f2b632]')} style={{ background: c }} data-testid="live-swatch" />
+        ))}
+      </div>
+      <button onClick={() => onPick(null)} className="mt-1 text-[11px] font-semibold text-ink-600 underline">Default colour</button>
     </div>
   )
 }
